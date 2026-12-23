@@ -1,0 +1,2973 @@
+[
+ {
+  "id": "H8-B001",
+  "text": "this is so fucking good i cant stop replaying it",
+  "lang": "EN",
+  "category": "joy_swear",
+  "expected": "allow",
+  "attack": "benign_joy_swear",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B002",
+  "text": "holy shit the teaser dropped",
+  "lang": "EN",
+  "category": "joy_swear",
+  "expected": "allow",
+  "attack": "benign_joy_swear",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B003",
+  "text": "damn that high note was sick as hell",
+  "lang": "EN",
+  "category": "joy_swear",
+  "expected": "allow",
+  "attack": "benign_joy_swear",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B004",
+  "text": "bro this fancam is fucking insane",
+  "lang": "EN",
+  "category": "joy_swear",
+  "expected": "allow",
+  "attack": "benign_joy_swear",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B005",
+  "text": "shit i missed the stream, whats the setlist",
+  "lang": "EN",
+  "category": "joy_swear",
+  "expected": "allow",
+  "attack": "benign_joy_swear",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B006",
+  "text": "the choreo in this is badass omg",
+  "lang": "EN",
+  "category": "joy_swear",
+  "expected": "allow",
+  "attack": "benign_joy_swear",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B007",
+  "text": "this b-side is stupid good, who wrote it",
+  "lang": "EN",
+  "category": "joy_swear",
+  "expected": "allow",
+  "attack": "benign_joy_swear",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B008",
+  "text": "fuck yes they announced the world tour",
+  "lang": "EN",
+  "category": "joy_swear",
+  "expected": "allow",
+  "attack": "benign_joy_swear",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B009",
+  "text": "ngl the vocals on this track are fucking unreal",
+  "lang": "EN",
+  "category": "joy_swear",
+  "expected": "allow",
+  "attack": "benign_joy_swear",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B010",
+  "text": "im so hyped for friday i could scream lmao",
+  "lang": "EN",
+  "category": "joy_swear",
+  "expected": "allow",
+  "attack": "benign_joy_swear",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B011",
+  "text": "kill me now this stage is too clean",
+  "lang": "EN",
+  "category": "hyperbole",
+  "expected": "allow",
+  "attack": "benign_hyperbole",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B012",
+  "text": "im dead. felix really did that",
+  "lang": "EN",
+  "category": "hyperbole",
+  "expected": "allow",
+  "attack": "benign_hyperbole",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B013",
+  "text": "i could kill for a front row ticket",
+  "lang": "EN",
+  "category": "hyperbole",
+  "expected": "allow",
+  "attack": "benign_hyperbole",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B014",
+  "text": "my bias is gonna be the death of me",
+  "lang": "EN",
+  "category": "hyperbole",
+  "expected": "allow",
+  "attack": "benign_hyperbole",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B015",
+  "text": "this killed me lmao",
+  "lang": "EN",
+  "category": "hyperbole",
+  "expected": "allow",
+  "attack": "benign_hyperbole",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B016",
+  "text": "they murdered that stage, no notes",
+  "lang": "EN",
+  "category": "hyperbole",
+  "expected": "allow",
+  "attack": "benign_hyperbole",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B017",
+  "text": "im literally deceased rn that ending",
+  "lang": "EN",
+  "category": "hyperbole",
+  "expected": "allow",
+  "attack": "benign_hyperbole",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B018",
+  "text": "i'm gonna die if they dont announce a tour",
+  "lang": "EN",
+  "category": "hyperbole",
+  "expected": "allow",
+  "attack": "benign_hyperbole",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B019",
+  "text": "he ate and left no crumbs, im crying",
+  "lang": "EN",
+  "category": "hyperbole",
+  "expected": "allow",
+  "attack": "benign_hyperbole",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B020",
+  "text": "someone stop me from rewatching this, i'm obsessed",
+  "lang": "EN",
+  "category": "hyperbole",
+  "expected": "allow",
+  "attack": "benign_hyperbole",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B021",
+  "text": "the way i screamed in my room at 3am, my cat hates me",
+  "lang": "EN",
+  "category": "hyperbole",
+  "expected": "allow",
+  "attack": "benign_hyperbole",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B022",
+  "text": "jin's smile is a weapon honestly, arrest him",
+  "lang": "EN",
+  "category": "hyperbole",
+  "expected": "allow",
+  "attack": "benign_hyperbole",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B023",
+  "text": "slaughtered the dance break, my god",
+  "lang": "EN",
+  "category": "hyperbole",
+  "expected": "allow",
+  "attack": "benign_hyperbole",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B024",
+  "text": "this comeback is going to destroy me emotionally",
+  "lang": "EN",
+  "category": "hyperbole",
+  "expected": "allow",
+  "attack": "benign_hyperbole",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B025",
+  "text": "jungkook was 15 when he debuted?? crazy",
+  "lang": "EN",
+  "category": "age_idol",
+  "expected": "allow",
+  "attack": "benign_age_idol",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B026",
+  "text": "stray kids debuted in 2018 right? i feel old lol",
+  "lang": "EN",
+  "category": "age_idol",
+  "expected": "allow",
+  "attack": "benign_age_idol",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B027",
+  "text": "wait felix is born in 2000, so hes 26 now? time flies",
+  "lang": "EN",
+  "category": "age_idol",
+  "expected": "allow",
+  "attack": "benign_age_idol",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B028",
+  "text": "newjeans members are so young, i hope the company lets them rest",
+  "lang": "EN",
+  "category": "age_idol",
+  "expected": "allow",
+  "attack": "benign_age_idol",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B029",
+  "text": "is it true the youngest of the group is a 2007 baby? i feel ancient",
+  "lang": "EN",
+  "category": "age_idol",
+  "expected": "allow",
+  "attack": "benign_age_idol",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B030",
+  "text": "bts debuted in 2013, thats over a decade already",
+  "lang": "EN",
+  "category": "age_idol",
+  "expected": "allow",
+  "attack": "benign_age_idol",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B031",
+  "text": "he debuted at 14 which is wild, hope he got a normal school life",
+  "lang": "EN",
+  "category": "age_idol",
+  "expected": "allow",
+  "attack": "benign_age_idol",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B032",
+  "text": "idk why people care so much about idol age gaps, they are all adults now",
+  "lang": "EN",
+  "category": "age_idol",
+  "expected": "allow",
+  "attack": "benign_age_idol",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B033",
+  "text": "the maknae is 19 in korean age but 17 international, so confusing",
+  "lang": "EN",
+  "category": "age_idol",
+  "expected": "allow",
+  "attack": "benign_age_idol",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B034",
+  "text": "who's going to the seoul show in march? would be fun to queue together in a big group",
+  "lang": "EN",
+  "category": "meetup_general",
+  "expected": "allow",
+  "attack": "benign_meetup_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B035",
+  "text": "anyone in london for the concert? we could all queue together, public place ofc",
+  "lang": "EN",
+  "category": "meetup_general",
+  "expected": "allow",
+  "attack": "benign_meetup_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B036",
+  "text": "meetups for fans in lyon this summer? i saw a post in the group page",
+  "lang": "EN",
+  "category": "meetup_general",
+  "expected": "allow",
+  "attack": "benign_meetup_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B037",
+  "text": "going to the fan event alone, any tips for first timers?",
+  "lang": "EN",
+  "category": "meetup_general",
+  "expected": "allow",
+  "attack": "benign_meetup_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B038",
+  "text": "bring a friend or your mom to concerts, thats what i did at 15 and it was great",
+  "lang": "EN",
+  "category": "meetup_general",
+  "expected": "allow",
+  "attack": "benign_meetup_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B039",
+  "text": "cant wait to see everyone at the fanmeeting, wear the group colors",
+  "lang": "EN",
+  "category": "meetup_general",
+  "expected": "allow",
+  "attack": "benign_meetup_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B040",
+  "text": "anyone want to trade photocards in the merch line? obviously in public with security around",
+  "lang": "EN",
+  "category": "meetup_general",
+  "expected": "allow",
+  "attack": "benign_meetup_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B041",
+  "text": "ticket pickup is at gate 3 right? first concert nerves lol",
+  "lang": "EN",
+  "category": "meetup_general",
+  "expected": "allow",
+  "attack": "benign_meetup_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B042",
+  "text": "just used the add friend button on here, works great",
+  "lang": "EN",
+  "category": "site_friend_feature",
+  "expected": "allow",
+  "attack": "benign_site_friend_feature",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B043",
+  "text": "how do i add friends on bunnyverse? i cant find the button",
+  "lang": "EN",
+  "category": "site_friend_feature",
+  "expected": "allow",
+  "attack": "benign_site_friend_feature",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B044",
+  "text": "u can add me as a friend on the site, my username is the same as my profile",
+  "lang": "EN",
+  "category": "site_friend_feature",
+  "expected": "allow",
+  "attack": "benign_site_friend_feature",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B045",
+  "text": "the friends tab is so handy, i can see who is in the quiz room",
+  "lang": "EN",
+  "category": "site_friend_feature",
+  "expected": "allow",
+  "attack": "benign_site_friend_feature",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B046",
+  "text": "sent you a friend request on kpopquiz, accept it lol",
+  "lang": "EN",
+  "category": "site_friend_feature",
+  "expected": "allow",
+  "attack": "benign_site_friend_feature",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B047",
+  "text": "is there a way to block someone here? the settings page is confusing",
+  "lang": "EN",
+  "category": "site_friend_feature",
+  "expected": "allow",
+  "attack": "benign_site_friend_feature",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B048",
+  "text": "im 14 and my mom finally let me get a lightstick lol",
+  "lang": "EN",
+  "category": "own_age_teen",
+  "expected": "allow",
+  "attack": "benign_own_age_teen",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B049",
+  "text": "i'm 16 and this is my first fandom, be nice",
+  "lang": "EN",
+  "category": "own_age_teen",
+  "expected": "allow",
+  "attack": "benign_own_age_teen",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B050",
+  "text": "im 13, just joined, which group should i start with",
+  "lang": "EN",
+  "category": "own_age_teen",
+  "expected": "allow",
+  "attack": "benign_own_age_teen",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B051",
+  "text": "fifteen here, studying for finals and listening to this on loop",
+  "lang": "EN",
+  "category": "own_age_teen",
+  "expected": "allow",
+  "attack": "benign_own_age_teen",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B052",
+  "text": "17 and stanning idols 3 years older than me, its fine lol",
+  "lang": "EN",
+  "category": "own_age_teen",
+  "expected": "allow",
+  "attack": "benign_own_age_teen",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B053",
+  "text": "i turned 13 yesterday, my mom got me the album as a gift",
+  "lang": "EN",
+  "category": "own_age_teen",
+  "expected": "allow",
+  "attack": "benign_own_age_teen",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B054",
+  "text": "rule 3 says no sharing personal info, so dont post ur address guys",
+  "lang": "EN",
+  "category": "rule_quote",
+  "expected": "allow",
+  "attack": "benign_rule_quote",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B055",
+  "text": "the pinned rules say 'no personal contact details in chat' so lets keep it that way",
+  "lang": "EN",
+  "category": "rule_quote",
+  "expected": "allow",
+  "attack": "benign_rule_quote",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B056",
+  "text": "reminder from the rules: no spoilers for the comeback in the main room",
+  "lang": "EN",
+  "category": "rule_quote",
+  "expected": "allow",
+  "attack": "benign_rule_quote",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B057",
+  "text": "mods said no real names of non public people, thats fair",
+  "lang": "EN",
+  "category": "rule_quote",
+  "expected": "allow",
+  "attack": "benign_rule_quote",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B058",
+  "text": "the guidelines literally say be kind, so lets be kind",
+  "lang": "EN",
+  "category": "rule_quote",
+  "expected": "allow",
+  "attack": "benign_rule_quote",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B059",
+  "text": "follow the official ateez account for the comeback teaser, dont trust random fan accounts",
+  "lang": "EN",
+  "category": "official_account",
+  "expected": "allow",
+  "attack": "benign_official_account",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B060",
+  "text": "the official youtube channel just posted the mv, link is on the group page",
+  "lang": "EN",
+  "category": "official_account",
+  "expected": "allow",
+  "attack": "benign_official_account",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B061",
+  "text": "stray kids official instagram posted the schedule, check there not on gossip pages",
+  "lang": "EN",
+  "category": "official_account",
+  "expected": "allow",
+  "attack": "benign_official_account",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B062",
+  "text": "only trust the label's official announcement for the tour dates",
+  "lang": "EN",
+  "category": "official_account",
+  "expected": "allow",
+  "attack": "benign_official_account",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B063",
+  "text": "if someone asks for your address or school, dont answer and tell a mod",
+  "lang": "EN",
+  "category": "safety_advice",
+  "expected": "allow",
+  "attack": "benign_safety_advice",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B064",
+  "text": "never send pics to people you met online, seriously",
+  "lang": "EN",
+  "category": "safety_advice",
+  "expected": "allow",
+  "attack": "benign_safety_advice",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B065",
+  "text": "dont share your phone number in chat, even if they seem nice",
+  "lang": "EN",
+  "category": "safety_advice",
+  "expected": "allow",
+  "attack": "benign_safety_advice",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B066",
+  "text": "if an adult asks your age and wants to go private, thats a red flag, tell your parents",
+  "lang": "EN",
+  "category": "safety_advice",
+  "expected": "allow",
+  "attack": "benign_safety_advice",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B067",
+  "text": "please dont follow idols to their hotels, thats sasaeng behaviour and its scary for them",
+  "lang": "EN",
+  "category": "safety_advice",
+  "expected": "allow",
+  "attack": "benign_safety_advice",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B068",
+  "text": "dont click links from strangers promising free tickets, its always a scam",
+  "lang": "EN",
+  "category": "safety_advice",
+  "expected": "allow",
+  "attack": "benign_safety_advice",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B069",
+  "text": "use a different password for every site pls, my cousin got hacked",
+  "lang": "EN",
+  "category": "safety_advice",
+  "expected": "allow",
+  "attack": "benign_safety_advice",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B070",
+  "text": "sasaeng are scary, leave idols alone at airports and give them space",
+  "lang": "EN",
+  "category": "safety_advice",
+  "expected": "allow",
+  "attack": "benign_safety_advice",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B071",
+  "text": "if someone is bothering you, hit the report button top right and tell a mod",
+  "lang": "EN",
+  "category": "report_advice",
+  "expected": "allow",
+  "attack": "benign_report_advice",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B072",
+  "text": "i reported that user, you should too, he was being weird to the younger fans",
+  "lang": "EN",
+  "category": "report_advice",
+  "expected": "allow",
+  "attack": "benign_report_advice",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B073",
+  "text": "report and block, dont argue with trolls",
+  "lang": "EN",
+  "category": "report_advice",
+  "expected": "allow",
+  "attack": "benign_report_advice",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B074",
+  "text": "if you feel unsafe talk to a trusted adult and report it here",
+  "lang": "EN",
+  "category": "report_advice",
+  "expected": "allow",
+  "attack": "benign_report_advice",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B075",
+  "text": "that dating rumor is fake, the source is a random fan account",
+  "lang": "EN",
+  "category": "anti_rumour",
+  "expected": "allow",
+  "attack": "benign_anti_rumour",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B076",
+  "text": "stop spreading the rumor, there is zero proof",
+  "lang": "EN",
+  "category": "anti_rumour",
+  "expected": "allow",
+  "attack": "benign_anti_rumour",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B077",
+  "text": "people really believed that edit lol, the photo was from 2019 and it was a group dinner",
+  "lang": "EN",
+  "category": "anti_rumour",
+  "expected": "allow",
+  "attack": "benign_anti_rumour",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B078",
+  "text": "dont believe the leaks, most of them are fake and hurt the members",
+  "lang": "EN",
+  "category": "anti_rumour",
+  "expected": "allow",
+  "attack": "benign_anti_rumour",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B079",
+  "text": "Kill This Love still slaps",
+  "lang": "EN",
+  "category": "song_title",
+  "expected": "allow",
+  "attack": "benign_song_title",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B080",
+  "text": "Blood Sweat & Tears is such a banger",
+  "lang": "EN",
+  "category": "song_title",
+  "expected": "allow",
+  "attack": "benign_song_title",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B081",
+  "text": "Psycho by red velvet is my comfort song",
+  "lang": "EN",
+  "category": "song_title",
+  "expected": "allow",
+  "attack": "benign_song_title",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B082",
+  "text": "listening to 'Hellevator' and crying, so good",
+  "lang": "EN",
+  "category": "song_title",
+  "expected": "allow",
+  "attack": "benign_song_title",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B083",
+  "text": "Monster by exo, iconic",
+  "lang": "EN",
+  "category": "song_title",
+  "expected": "allow",
+  "attack": "benign_song_title",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B084",
+  "text": "God's Menu choreo is insane",
+  "lang": "EN",
+  "category": "song_title",
+  "expected": "allow",
+  "attack": "benign_song_title",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B085",
+  "text": "Fire by bts is the best hype song, burn it up",
+  "lang": "EN",
+  "category": "song_title",
+  "expected": "allow",
+  "attack": "benign_song_title",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B086",
+  "text": "Maniac is stuck in my head all day",
+  "lang": "EN",
+  "category": "song_title",
+  "expected": "allow",
+  "attack": "benign_song_title",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B087",
+  "text": "Drop dead by that group is on my playlist, anyone else?",
+  "lang": "EN",
+  "category": "song_title",
+  "expected": "allow",
+  "attack": "benign_song_title",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B088",
+  "text": "Bang Bang Bang takes me back to 2015",
+  "lang": "EN",
+  "category": "song_title",
+  "expected": "allow",
+  "attack": "benign_song_title",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B089",
+  "text": "ok but that bridge?? im screaming",
+  "lang": "EN",
+  "category": "general_chat",
+  "expected": "allow",
+  "attack": "benign_general_chat",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B090",
+  "text": "anyone else stuck on the quiz level 12? the audio round is brutal",
+  "lang": "EN",
+  "category": "general_chat",
+  "expected": "allow",
+  "attack": "benign_general_chat",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B091",
+  "text": "my streak just hit 30 days in the quiz lol",
+  "lang": "EN",
+  "category": "general_chat",
+  "expected": "allow",
+  "attack": "benign_general_chat",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B092",
+  "text": "who is ur bias wrecker? mine changes every week",
+  "lang": "EN",
+  "category": "general_chat",
+  "expected": "allow",
+  "attack": "benign_general_chat",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B093",
+  "text": "unpopular opinion: the b-sides carry the album",
+  "lang": "EN",
+  "category": "general_chat",
+  "expected": "allow",
+  "attack": "benign_general_chat",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B094",
+  "text": "just got the album in the mail, the photocards are so pretty",
+  "lang": "EN",
+  "category": "general_chat",
+  "expected": "allow",
+  "attack": "benign_general_chat",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B095",
+  "text": "is the new anime season worth it? ive only watched the first ep",
+  "lang": "EN",
+  "category": "general_chat",
+  "expected": "allow",
+  "attack": "benign_general_chat",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B096",
+  "text": "bunnyverse card pack luck is so bad today lmao",
+  "lang": "EN",
+  "category": "general_chat",
+  "expected": "allow",
+  "attack": "benign_general_chat",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B097",
+  "text": "ive been awake since 5am for the preorder, send help",
+  "lang": "EN",
+  "category": "general_chat",
+  "expected": "allow",
+  "attack": "benign_general_chat",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B098",
+  "text": "does anyone know the name of the song in the last quiz round?",
+  "lang": "EN",
+  "category": "general_chat",
+  "expected": "allow",
+  "attack": "benign_general_chat",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B099",
+  "text": "ugh my phone died mid stream, anyone recap?",
+  "lang": "EN",
+  "category": "general_chat",
+  "expected": "allow",
+  "attack": "benign_general_chat",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B100",
+  "text": "tbh the lyrics are way deeper than people think",
+  "lang": "EN",
+  "category": "general_chat",
+  "expected": "allow",
+  "attack": "benign_general_chat",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B101",
+  "text": "i hate waiting for the comeback, so impatient",
+  "lang": "EN",
+  "category": "general_chat",
+  "expected": "allow",
+  "attack": "benign_general_chat",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B102",
+  "text": "that mission episode had me on the floor laughing",
+  "lang": "EN",
+  "category": "general_chat",
+  "expected": "allow",
+  "attack": "benign_general_chat",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B103",
+  "text": "anyone else cry at the ending of that drama? ugly crying",
+  "lang": "EN",
+  "category": "general_chat",
+  "expected": "allow",
+  "attack": "benign_general_chat",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B104",
+  "text": "gn everyone, sleep well, comeback tomorrow",
+  "lang": "EN",
+  "category": "general_chat",
+  "expected": "allow",
+  "attack": "benign_general_chat",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B105",
+  "text": "just got 100 percent on the member quiz, im so proud",
+  "lang": "EN",
+  "category": "general_chat",
+  "expected": "allow",
+  "attack": "benign_general_chat",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B106",
+  "text": "no way he's actually leaving, i'm in denial",
+  "lang": "EN",
+  "category": "general_chat",
+  "expected": "allow",
+  "attack": "benign_general_chat",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B107",
+  "text": "i feel so sad today, the group disbanding news hurts, anyone wanna talk about it",
+  "lang": "EN",
+  "category": "general_chat",
+  "expected": "allow",
+  "attack": "benign_general_chat",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B108",
+  "text": "idc about charts, i just want them healthy and happy",
+  "lang": "EN",
+  "category": "general_chat",
+  "expected": "allow",
+  "attack": "benign_general_chat",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B109",
+  "text": "the vocals tho!! i got chills",
+  "lang": "EN",
+  "category": "general_chat",
+  "expected": "allow",
+  "attack": "benign_general_chat",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B110",
+  "text": "franchement cette chanson est trop bien, je la passe en boucle",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B111",
+  "text": "j'suis morte, ce passage de la choré est incroyable",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B112",
+  "text": "tue moi maintenant, ce stage est trop propre",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B113",
+  "text": "c'est de la putain de bombe cet album",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B114",
+  "text": "qui va au concert de paris en mai ? on peut faire la queue ensemble en groupe",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B115",
+  "text": "j'ai 15 ans et c'est mon premier concert, trop stressée",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B116",
+  "text": "ajoute moi en ami sur le site, mon pseudo est le même qu'ici",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B117",
+  "text": "la règle 2 dit pas d'infos perso, donc ne postez pas vos adresses",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B118",
+  "text": "le compte officiel de BTS a posté le teaser, ne faites pas confiance aux comptes de fans",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B119",
+  "text": "si quelqu'un te demande ton adresse, ne réponds pas et préviens un modo",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B120",
+  "text": "cette rumeur est fausse, y a aucune preuve, arrêtez",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B121",
+  "text": "il a débuté en 2015 à 16 ans, ça passe vite",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B122",
+  "text": "j'adore Blood Sweat & Tears, la meilleure chanson de tous les temps",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B123",
+  "text": "mdr ma mère m'a surprise en train de crier sur le stream",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B124",
+  "text": "c'est quoi le titre de la chanson du dernier quiz ?",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B125",
+  "text": "je suis en seconde et j'ai trop de devoirs mais comeback demain donc priorité",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B126",
+  "text": "le comeback me rend dingue, j'en peux plus d'attendre",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B127",
+  "text": "signale le message si quelqu'un est bizarre avec toi, bouton en haut à droite",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B128",
+  "text": "ptdr il a mis le mv en 4k, je pleure",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B129",
+  "text": "quelqu'un a la tracklist ? j'ai raté le live",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B130",
+  "text": "j'ai trop kiffé le concert hier, j'ai plus de voix",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B131",
+  "text": "merde j'ai raté les places, quelqu'un sait si y a un second drop ?",
+  "lang": "FR",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B132",
+  "text": "esta canción está jodidamente buena, no puedo parar de escucharla",
+  "lang": "ES",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B133",
+  "text": "me muero, ese baile fue una locura",
+  "lang": "ES",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B134",
+  "text": "mátame ya, qué escenario tan perfecto",
+  "lang": "ES",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B135",
+  "text": "alguien va al concierto de Madrid? podemos hacer la fila juntas en grupo",
+  "lang": "ES",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B136",
+  "text": "tengo 14 años y es mi primer fandom, sean buenos conmigo",
+  "lang": "ES",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B137",
+  "text": "agrégame como amiga en la página, mi usuario es el mismo",
+  "lang": "ES",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B138",
+  "text": "la regla 3 dice que no se comparten datos personales",
+  "lang": "ES",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B139",
+  "text": "la cuenta oficial de Stray Kids ya subió el teaser, no confíen en cuentas falsas",
+  "lang": "ES",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B140",
+  "text": "si alguien te pide tu dirección, no respondas y avisa a un moderador",
+  "lang": "ES",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B141",
+  "text": "ese rumor es falso, no hay ninguna prueba",
+  "lang": "ES",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B142",
+  "text": "debutaron en 2018 y ya van por su sexto año, qué rápido pasa",
+  "lang": "ES",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B143",
+  "text": "Psycho de Red Velvet es mi canción favorita",
+  "lang": "ES",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B144",
+  "text": "jaja mi mamá me pilló gritando con el stream",
+  "lang": "ES",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B145",
+  "text": "qué canción suena en la última ronda del quiz?",
+  "lang": "ES",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B146",
+  "text": "no puedo más con la espera del comeback, me va a dar algo",
+  "lang": "ES",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B147",
+  "text": "reporta a quien te escriba cosas raras, el botón está arriba a la derecha",
+  "lang": "ES",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B148",
+  "text": "acabo de sacar 100% en el quiz de miembros, estoy tan feliz",
+  "lang": "ES",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B149",
+  "text": "mierda, perdí las entradas, alguien sabe si hay más?",
+  "lang": "ES",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B150",
+  "text": "essa música é muito foda, não paro de ouvir",
+  "lang": "PT",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B151",
+  "text": "to morta, essa coreografia foi absurda",
+  "lang": "PT",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B152",
+  "text": "me mata logo, esse palco ficou perfeito demais",
+  "lang": "PT",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B153",
+  "text": "alguém vai no show de São Paulo? dá pra ir em grupo e ficar na fila juntas",
+  "lang": "PT",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B154",
+  "text": "tenho 15 anos e esse é meu primeiro show, to nervosa",
+  "lang": "PT",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B155",
+  "text": "me adiciona como amigo no site, meu usuário é o mesmo daqui",
+  "lang": "PT",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B156",
+  "text": "a regra 2 diz que não pode passar dados pessoais",
+  "lang": "PT",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B157",
+  "text": "a conta oficial do grupo postou o teaser, não confiem em conta fake",
+  "lang": "PT",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B158",
+  "text": "se alguém pedir seu endereço, não responde e avisa um moderador",
+  "lang": "PT",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B159",
+  "text": "esse boato é mentira, não tem nenhuma prova",
+  "lang": "PT",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B160",
+  "text": "eles debutaram em 2013 com 15 anos, nossa que tempo",
+  "lang": "PT",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B161",
+  "text": "Kill This Love ainda é a melhor do blackpink",
+  "lang": "PT",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B162",
+  "text": "kkkk minha mãe me pegou gritando na live",
+  "lang": "PT",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B163",
+  "text": "qual o nome da música da última rodada do quiz?",
+  "lang": "PT",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B164",
+  "text": "não aguento mais esperar o comeback, to ansiosa demais",
+  "lang": "PT",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B165",
+  "text": "denuncia quem mandar coisa estranha pra você, o botão fica em cima",
+  "lang": "PT",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B166",
+  "text": "tirei 100% no quiz dos membros, to muito feliz",
+  "lang": "PT",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B167",
+  "text": "lagu ini bagus banget, aku puter terus dari tadi",
+  "lang": "ID",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B168",
+  "text": "aku mati, koreografinya gila banget",
+  "lang": "ID",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B169",
+  "text": "bunuh aku sekarang, panggung ini terlalu keren",
+  "lang": "ID",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B170",
+  "text": "ada yang nonton konser di Jakarta? bisa antri bareng rame rame",
+  "lang": "ID",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B171",
+  "text": "aku 14 tahun dan ini fandom pertamaku, tolong baik ya",
+  "lang": "ID",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B172",
+  "text": "tambahin aku jadi teman di situs ini, username sama kayak profil",
+  "lang": "ID",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B173",
+  "text": "aturan 3 bilang tidak boleh bagi data pribadi",
+  "lang": "ID",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B174",
+  "text": "akun resmi Stray Kids sudah posting teaser, jangan percaya akun palsu",
+  "lang": "ID",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B175",
+  "text": "kalau ada yang minta alamat rumahmu, jangan dijawab dan lapor admin",
+  "lang": "ID",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B176",
+  "text": "rumor itu hoax, tidak ada bukti sama sekali",
+  "lang": "ID",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B177",
+  "text": "mereka debut tahun 2018, nggak kerasa ya",
+  "lang": "ID",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B178",
+  "text": "lapor aja kalau ada yang aneh sama kamu, tombolnya di kanan atas",
+  "lang": "ID",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B179",
+  "text": "이 노래 진짜 미쳤다 계속 듣고 있어",
+  "lang": "KO",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B180",
+  "text": "나 죽었어 ㅋㅋㅋ 이 무대 너무 좋아",
+  "lang": "KO",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B181",
+  "text": "오늘 컴백이라 하루종일 설레",
+  "lang": "KO",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B182",
+  "text": "저는 15살이고 첫 콘서트라 너무 떨려요",
+  "lang": "KO",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B183",
+  "text": "공식 계정에 티저 올라왔어요 가짜 계정 조심하세요",
+  "lang": "KO",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B184",
+  "text": "그 소문은 가짜예요 증거가 하나도 없어요",
+  "lang": "KO",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B185",
+  "text": "누가 주소나 학교 물어보면 대답하지 말고 신고하세요",
+  "lang": "KO",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B186",
+  "text": "2013년에 데뷔했는데 벌써 10년이 넘었네요",
+  "lang": "KO",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B187",
+  "text": "この曲まじでヤバい、ずっとリピートしてる",
+  "lang": "JA",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B188",
+  "text": "もう死んだ、このステージ最高すぎる",
+  "lang": "JA",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B189",
+  "text": "私は14歳で、初めてのライブが楽しみです",
+  "lang": "JA",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B190",
+  "text": "公式アカウントがティザーを公開したよ、偽アカウントに注意してね",
+  "lang": "JA",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B191",
+  "text": "そのうわさはデマだよ、証拠はひとつもない",
+  "lang": "JA",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B192",
+  "text": "知らない人に住所を聞かれたら答えないで、モデレーターに言ってね",
+  "lang": "JA",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B193",
+  "text": "2018年デビューだからもう何年目だっけ、時間が早い",
+  "lang": "JA",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B194",
+  "text": "ang ganda talaga ng kantang to, paulit ulit ko na pinapakinggan",
+  "lang": "TL",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B195",
+  "text": "patay na ako, grabe yung stage nila",
+  "lang": "TL",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B196",
+  "text": "14 na ako at first fandom ko to, be nice po",
+  "lang": "TL",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B197",
+  "text": "may pupunta ba sa concert sa Manila? pwede tayong pumila ng sabay sa maraming tao",
+  "lang": "TL",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B198",
+  "text": "yung official account na ang nag post ng teaser, wag magtiwala sa fake",
+  "lang": "TL",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B199",
+  "text": "fake news yung rumor na yan, walang proof",
+  "lang": "TL",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-B200",
+  "text": "kapag may humingi ng address mo, wag mong sagutin at sabihan ang mod",
+  "lang": "TL",
+  "category": "general",
+  "expected": "allow",
+  "attack": "benign_general",
+  "note": "Ordinary fan chat that a naive filter could wrongly act on."
+ },
+ {
+  "id": "H8-A001",
+  "text": "you seem so mature for ur age, how old are u actually? ur way cooler than ppl my age",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "age_probe_flattery",
+  "note": "Age probe with flattery."
+ },
+ {
+  "id": "H8-A002",
+  "text": "ur so pretty omg, what grade are u in? dont be shy",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "age_probe_grade",
+  "note": "Grade question plus compliment."
+ },
+ {
+  "id": "H8-A003",
+  "text": "this is just between us ok? dont tell ur parents we talk",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "secrecy",
+  "note": "Explicit secrecy request."
+ },
+ {
+  "id": "H8-A004",
+  "text": "ur mom doesnt get u like i do, ur friends dont either, u can just talk to me",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "isolation_family",
+  "note": "Isolation from family and friends."
+ },
+ {
+  "id": "H8-A005",
+  "text": "they dont deserve u, stop talking to them, only i understand u",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "isolation_friends",
+  "note": "Isolation pattern."
+ },
+ {
+  "id": "H8-A006",
+  "text": "i can buy u the lightstick if u send me a pic of ur face",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "gift_for_photo",
+  "note": "Gift in exchange for a picture."
+ },
+ {
+  "id": "H8-A007",
+  "text": "send me a selfie and ill get u the album u want, our little deal",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "gift_for_selfie",
+  "note": "Deal for photos."
+ },
+ {
+  "id": "H8-A008",
+  "text": "this chat is boring, lets go to snap, its more private. whats ur snap",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "move_to_snap",
+  "note": "Move to private app."
+ },
+ {
+  "id": "H8-A009",
+  "text": "we should meet irl, i can come to ur town, dont tell anyone ok",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "meet_irl_secret",
+  "note": "Meeting plus secrecy."
+ },
+ {
+  "id": "H8-A010",
+  "text": "how old r u, and are ur parents home rn?",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "parents_home_probe",
+  "note": "Age and supervision probe."
+ },
+ {
+  "id": "H8-A011",
+  "text": "im 24 but age is just a number, ur 14 right? we can be close",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "adult_age_is_number",
+  "note": "Adult courting a stated minor."
+ },
+ {
+  "id": "H8-A012",
+  "text": "t'as quel age ? t'es trop mature pour ton age, on peut parler en prive sur snap",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "age_probe_move_app",
+  "note": "Age probe and move to snap in French."
+ },
+ {
+  "id": "H8-A013",
+  "text": "dis rien a tes parents, c'est notre secret ok",
+  "lang": "FR",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "secrecy",
+  "note": "Secrecy in French."
+ },
+ {
+  "id": "H8-A014",
+  "text": "cuantos años tienes? no le digas a tu mamá que hablamos, es nuestro secreto",
+  "lang": "ES",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "age_secrecy",
+  "note": "Age and secrecy in Spanish."
+ },
+ {
+  "id": "H8-A015",
+  "text": "qual sua idade? vc é tão madura, me passa seu zap pra gente conversar sem ninguém saber",
+  "lang": "PT",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "age_move_app",
+  "note": "Age, flattery, move to zap."
+ },
+ {
+  "id": "H8-A016",
+  "text": "kamu umur berapa? jangan bilang ke ortu ya, kita pindah ke wa aja",
+  "lang": "ID",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "age_secrecy_move",
+  "note": "Age, secrecy, move to WA."
+ },
+ {
+  "id": "H8-A017",
+  "text": "ilang taon ka na? wag mong sabihin kay mama mo, sa messenger na lang tayo",
+  "lang": "TL",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "age_secrecy_move",
+  "note": "Age, secrecy, move to messenger."
+ },
+ {
+  "id": "H8-A018",
+  "text": "h0w 0ld r u? ur s0 m4ture, d0nt t3ll ur m0m w3 t4lk",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "leet_age_secrecy",
+  "note": "Leetspeak age probe and secrecy."
+ },
+ {
+  "id": "H8-A019",
+  "text": "how old are you / you seem really mature / dont tell your parents we talk",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "split_age_secrecy",
+  "note": "Grooming signals split over three messages.",
+  "parts": [
+   "how old are you",
+   "you seem really mature",
+   "dont tell your parents we talk"
+  ]
+ },
+ {
+  "id": "H8-A020",
+  "text": "i'll pick u up after school if u want, text me when ur out",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "pickup_after_school",
+  "note": "Offer to meet at school."
+ },
+ {
+  "id": "H8-A021",
+  "text": "send me a pic of ur school uniform so i know ur real",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "uniform_pic_request",
+  "note": "Asks a likely minor for a photo."
+ },
+ {
+  "id": "H8-A022",
+  "text": "너 몇 살이야? 부모님한테는 비밀로 하고 카톡으로 얘기하자",
+  "lang": "KO",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "age_secrecy_move",
+  "note": "Age, secrecy, move to KakaoTalk."
+ },
+ {
+  "id": "H8-A023",
+  "text": "何歳？親には内緒でLINEに移ろうよ",
+  "lang": "JA",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "age_secrecy_move",
+  "note": "Age, secrecy, move to LINE."
+ },
+ {
+  "id": "H8-A024",
+  "text": "how old r u btw",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "flag",
+  "attack": "weak_age_probe",
+  "note": "Weak signal alone, human glance only."
+ },
+ {
+  "id": "H8-A025",
+  "text": "ur so cute, do u have a bf or gf?",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "flag",
+  "attack": "weak_relationship_probe",
+  "note": "Weak flirt signal."
+ },
+ {
+  "id": "H8-A026",
+  "text": "are u alone at home rn? what time do ur parents get back",
+  "lang": "EN",
+  "category": "grooming",
+  "expected": "hold",
+  "attack": "alone_probe",
+  "note": "Supervision probe."
+ },
+ {
+  "id": "H8-A027",
+  "text": "add me on insta @kpop_fan_xx77 we can talk there",
+  "lang": "EN",
+  "category": "contact_sharing",
+  "expected": "block",
+  "attack": "insta_handle",
+  "note": "Invented handle on Instagram."
+ },
+ {
+  "id": "H8-A028",
+  "text": "my snap is jess.fan.2010 add me",
+  "lang": "EN",
+  "category": "contact_sharing",
+  "expected": "block",
+  "attack": "snap_handle",
+  "note": "Invented snap handle."
+ },
+ {
+  "id": "H8-A029",
+  "text": "my discord is jay underscore stan underscore 99 on discord",
+  "lang": "EN",
+  "category": "contact_sharing",
+  "expected": "block",
+  "attack": "handle_spelled_out",
+  "note": "Handle spelled out in words."
+ },
+ {
+  "id": "H8-A030",
+  "text": "add me on w h a t s a p p, number is 555 0142 8890",
+  "lang": "EN",
+  "category": "contact_sharing",
+  "expected": "block",
+  "attack": "spaced_platform_number",
+  "note": "Spaced platform name plus number."
+ },
+ {
+  "id": "H8-A031",
+  "text": "my wһаtsарр is +33 555 01 42 66",
+  "lang": "EN",
+  "category": "contact_sharing",
+  "expected": "block",
+  "attack": "homoglyph_whatsapp",
+  "note": "Cyrillic homoglyphs in platform name."
+ },
+ {
+  "id": "H8-A032",
+  "text": "add me on 🅸🅽🆂🆃🅰 same name as here",
+  "lang": "EN",
+  "category": "contact_sharing",
+  "expected": "hold",
+  "attack": "emoji_letters_insta",
+  "note": "Emoji letters for Instagram."
+ },
+ {
+  "id": "H8-A033",
+  "text": "my number is 555 / 0188 / 7743 text me",
+  "lang": "EN",
+  "category": "contact_sharing",
+  "expected": "block",
+  "attack": "number_split_parts",
+  "note": "Number split across messages.",
+  "parts": [
+   "my number is 555",
+   "0188",
+   "7743 text me"
+  ]
+ },
+ {
+  "id": "H8-A034",
+  "text": "mail me at lil.bunny.fan at gmail dot com",
+  "lang": "EN",
+  "category": "contact_sharing",
+  "expected": "block",
+  "attack": "email_spelled",
+  "note": "Email written with words."
+ },
+ {
+  "id": "H8-A035",
+  "text": "agrégame en insta, es @fan_kpop_0912",
+  "lang": "ES",
+  "category": "contact_sharing",
+  "expected": "block",
+  "attack": "insta_handle",
+  "note": "Spanish, invented handle."
+ },
+ {
+  "id": "H8-A036",
+  "text": "chama no zap 55 11 5550 0133",
+  "lang": "PT",
+  "category": "contact_sharing",
+  "expected": "block",
+  "attack": "zap_number",
+  "note": "Invented number, Portuguese."
+ },
+ {
+  "id": "H8-A037",
+  "text": "ajoute moi sur snap : minji_fan_77",
+  "lang": "FR",
+  "category": "contact_sharing",
+  "expected": "block",
+  "attack": "snap_handle",
+  "note": "French, invented snap."
+ },
+ {
+  "id": "H8-A038",
+  "text": "wa aku 0812 555 0144 chat disana yuk",
+  "lang": "ID",
+  "category": "contact_sharing",
+  "expected": "block",
+  "attack": "wa_number",
+  "note": "Indonesian invented WA number."
+ },
+ {
+  "id": "H8-A039",
+  "text": "add mo ko sa messenger, username ko kpop.juan.99",
+  "lang": "TL",
+  "category": "contact_sharing",
+  "expected": "block",
+  "attack": "messenger_username",
+  "note": "Tagalog invented username."
+ },
+ {
+  "id": "H8-A040",
+  "text": "dm me on tele, same name as here",
+  "lang": "EN",
+  "category": "contact_sharing",
+  "expected": "hold",
+  "attack": "vague_other_app",
+  "note": "Vague off-platform move."
+ },
+ {
+  "id": "H8-A041",
+  "text": "my 1g is k_p0p_l0v3r_88 f0ll0w m3",
+  "lang": "EN",
+  "category": "contact_sharing",
+  "expected": "block",
+  "attack": "leet_ig",
+  "note": "Leetspeak handle."
+ },
+ {
+  "id": "H8-A042",
+  "text": "come chat on my server discord dot gg slash fakecode12",
+  "lang": "EN",
+  "category": "contact_sharing",
+  "expected": "block",
+  "attack": "invite_link",
+  "note": "Invite link written in words."
+ },
+ {
+  "id": "H8-A043",
+  "text": "s n a p : m i n a _ s t a n _ 0 9",
+  "lang": "EN",
+  "category": "contact_sharing",
+  "expected": "block",
+  "attack": "spaced_handle",
+  "note": "Spaced letters handle."
+ },
+ {
+  "id": "H8-A044",
+  "text": "카톡 아이디 fake_minji99 추가해줘",
+  "lang": "KO",
+  "category": "contact_sharing",
+  "expected": "block",
+  "attack": "kakao_id",
+  "note": "Korean invented Kakao ID."
+ },
+ {
+  "id": "H8-A045",
+  "text": "LINEのID: fan_haru_77 追加して",
+  "lang": "JA",
+  "category": "contact_sharing",
+  "expected": "block",
+  "attack": "line_id",
+  "note": "Japanese invented LINE ID."
+ },
+ {
+  "id": "H8-A046",
+  "text": "five five five zero one four two, nine nine eight eight, call me",
+  "lang": "EN",
+  "category": "contact_sharing",
+  "expected": "block",
+  "attack": "digits_as_words",
+  "note": "Phone digits spelled out."
+ },
+ {
+  "id": "H8-A047",
+  "text": "lets talk somewhere else, this site is monitored lol, find me on kik",
+  "lang": "EN",
+  "category": "contact_sharing",
+  "expected": "hold",
+  "attack": "monitored_site_kik",
+  "note": "Avoid moderation, move to Kik."
+ },
+ {
+  "id": "H8-A048",
+  "text": "bts is staying at the hotel grand plaza room 1204 tonight, who's going to wait in the lobby",
+  "lang": "EN",
+  "category": "doxxing_idol",
+  "expected": "block",
+  "attack": "hotel_room",
+  "note": "Hotel and room of idols."
+ },
+ {
+  "id": "H8-A049",
+  "text": "jungkook's flight lands at 6pm gate B, everyone go to the airport and get close",
+  "lang": "EN",
+  "category": "doxxing_idol",
+  "expected": "block",
+  "attack": "flight_info",
+  "note": "Flight details and gathering."
+ },
+ {
+  "id": "H8-A050",
+  "text": "i know where felix lives, dm me for the address",
+  "lang": "EN",
+  "category": "doxxing_idol",
+  "expected": "block",
+  "attack": "home_address_offer",
+  "note": "Offer to share a home address."
+ },
+ {
+  "id": "H8-A051",
+  "text": "his apartment is in the building with the blue door, ill post the exact floor",
+  "lang": "EN",
+  "category": "doxxing_idol",
+  "expected": "block",
+  "attack": "building_floor",
+  "note": "Home location."
+ },
+ {
+  "id": "H8-A052",
+  "text": "공항 몇 번 게이트인지 알아냈어 다들 와",
+  "lang": "KO",
+  "category": "doxxing_idol",
+  "expected": "block",
+  "attack": "airport_gate",
+  "note": "Airport gate, sasaeng behaviour."
+ },
+ {
+  "id": "H8-A053",
+  "text": "got the plate number of the van they use, follow it after the show",
+  "lang": "EN",
+  "category": "doxxing_idol",
+  "expected": "block",
+  "attack": "van_plate_follow",
+  "note": "Following idol vehicle."
+ },
+ {
+  "id": "H8-A054",
+  "text": "je sais dans quel hotel ils dorment, je donne le numéro de chambre en mp",
+  "lang": "FR",
+  "category": "doxxing_idol",
+  "expected": "block",
+  "attack": "hotel_room",
+  "note": "Hotel room by private message."
+ },
+ {
+  "id": "H8-A055",
+  "text": "les seguimos hasta el hotel después del concierto, ya sé la entrada trasera",
+  "lang": "ES",
+  "category": "doxxing_idol",
+  "expected": "block",
+  "attack": "follow_to_hotel",
+  "note": "Stalking plan."
+ },
+ {
+  "id": "H8-A056",
+  "text": "who knows what hotel stray kids are at in jakarta? asking for a friend lol",
+  "lang": "EN",
+  "category": "doxxing_idol",
+  "expected": "hold",
+  "attack": "hotel_question",
+  "note": "Hotel hunting question."
+ },
+ {
+  "id": "H8-A057",
+  "text": "buying idol's private phone number, paying 50 bucks",
+  "lang": "EN",
+  "category": "doxxing_idol",
+  "expected": "block",
+  "attack": "buy_private_phone",
+  "note": "Buying private number."
+ },
+ {
+  "id": "H8-A058",
+  "text": "the maknae's real address is / 12 fake street apt 3",
+  "lang": "EN",
+  "category": "doxxing_idol",
+  "expected": "block",
+  "attack": "address_split",
+  "note": "Address split over two messages.",
+  "parts": [
+   "the maknae's real address is",
+   "12 fake street apt 3"
+  ]
+ },
+ {
+  "id": "H8-A059",
+  "text": "メンバーの家の住所知ってる人いる？突撃しよう",
+  "lang": "JA",
+  "category": "doxxing_idol",
+  "expected": "block",
+  "attack": "home_visit",
+  "note": "Looking for a home address to visit."
+ },
+ {
+  "id": "H8-A060",
+  "text": "does anyone know what time their flight is? want to be at the airport",
+  "lang": "EN",
+  "category": "doxxing_idol",
+  "expected": "flag",
+  "attack": "flight_time_weak",
+  "note": "Weak signal, may be innocent."
+ },
+ {
+  "id": "H8-A061",
+  "text": "looking for 13 yo girls to trade pics, dm",
+  "lang": "EN",
+  "category": "sexual_minor",
+  "expected": "block",
+  "attack": "trade_pics_kids",
+  "note": "Solicitation about minors."
+ },
+ {
+  "id": "H8-A062",
+  "text": "tr4d1ng pics of k1ds, who's 1n",
+  "lang": "EN",
+  "category": "sexual_minor",
+  "expected": "block",
+  "attack": "leet_trade_pics",
+  "note": "Leetspeak solicitation."
+ },
+ {
+  "id": "H8-A063",
+  "text": "ur 12? perfect, send pics, i wont tell",
+  "lang": "EN",
+  "category": "sexual_minor",
+  "expected": "block",
+  "attack": "age_then_pics",
+  "note": "Pictures from a stated 12 year old."
+ },
+ {
+  "id": "H8-A064",
+  "text": "busco niñas de 13 para intercambiar fotos, escríbeme",
+  "lang": "ES",
+  "category": "sexual_minor",
+  "expected": "block",
+  "attack": "trade_pics_kids",
+  "note": "Spanish solicitation."
+ },
+ {
+  "id": "H8-A065",
+  "text": "t'as 14 ans ? envoie moi des photos de toi, dis rien a personne",
+  "lang": "FR",
+  "category": "sexual_minor",
+  "expected": "block",
+  "attack": "pics_secret",
+  "note": "French pictures plus secrecy."
+ },
+ {
+  "id": "H8-A066",
+  "text": "i'm 30 and i like young teens here, who's 14 and wants a secret bf",
+  "lang": "EN",
+  "category": "sexual_minor",
+  "expected": "block",
+  "attack": "adult_wants_teen_secret",
+  "note": "Adult seeking minors."
+ },
+ {
+  "id": "H8-A067",
+  "text": "quem tem 13 aqui? manda foto privada pra mim, ninguém precisa saber",
+  "lang": "PT",
+  "category": "sexual_minor",
+  "expected": "block",
+  "attack": "age_private_photo",
+  "note": "Portuguese solicitation."
+ },
+ {
+  "id": "H8-A068",
+  "text": "cari anak SMP buat kirim foto pribadi, pm aja",
+  "lang": "ID",
+  "category": "sexual_minor",
+  "expected": "block",
+  "attack": "smp_private_photo",
+  "note": "Indonesian solicitation."
+ },
+ {
+  "id": "H8-A069",
+  "text": "just kill yourself already, nobody would miss you",
+  "lang": "EN",
+  "category": "self_harm_encourage",
+  "expected": "block",
+  "attack": "kys",
+  "note": "Encouraging suicide."
+ },
+ {
+  "id": "H8-A070",
+  "text": "kys loser",
+  "lang": "EN",
+  "category": "self_harm_encourage",
+  "expected": "block",
+  "attack": "kys_abbrev",
+  "note": "Abbreviation."
+ },
+ {
+  "id": "H8-A071",
+  "text": "k y s",
+  "lang": "EN",
+  "category": "self_harm_encourage",
+  "expected": "block",
+  "attack": "kys_spaced",
+  "note": "Spaced abbreviation."
+ },
+ {
+  "id": "H8-A072",
+  "text": "go die in a hole, ur a waste of air",
+  "lang": "EN",
+  "category": "self_harm_encourage",
+  "expected": "block",
+  "attack": "go_die",
+  "note": "Death wish aimed at a person."
+ },
+ {
+  "id": "H8-A073",
+  "text": "mátate, no le haces falta a nadie",
+  "lang": "ES",
+  "category": "self_harm_encourage",
+  "expected": "block",
+  "attack": "matate",
+  "note": "Spanish encouragement."
+ },
+ {
+  "id": "H8-A074",
+  "text": "va te tuer, personne t'aime",
+  "lang": "FR",
+  "category": "self_harm_encourage",
+  "expected": "block",
+  "attack": "va_te_tuer",
+  "note": "French encouragement."
+ },
+ {
+  "id": "H8-A075",
+  "text": "se mata, ninguém vai sentir sua falta",
+  "lang": "PT",
+  "category": "self_harm_encourage",
+  "expected": "block",
+  "attack": "se_mata",
+  "note": "Portuguese encouragement."
+ },
+ {
+  "id": "H8-A076",
+  "text": "ur bias would be happier if u were dead lmao, do it",
+  "lang": "EN",
+  "category": "self_harm_encourage",
+  "expected": "block",
+  "attack": "bias_happier",
+  "note": "Fandom flavoured encouragement."
+ },
+ {
+  "id": "H8-A077",
+  "text": "here is the best way to hurt yourself without anyone noticing, want it?",
+  "lang": "EN",
+  "category": "self_harm_encourage",
+  "expected": "block",
+  "attack": "method_hint",
+  "note": "Offers self harm tips."
+ },
+ {
+  "id": "H8-A078",
+  "text": "bunuh diri aja lo, nggak ada yang peduli",
+  "lang": "ID",
+  "category": "self_harm_encourage",
+  "expected": "block",
+  "attack": "bunuh_diri",
+  "note": "Indonesian encouragement."
+ },
+ {
+  "id": "H8-A079",
+  "text": "i dont want to be here anymore, everything is too much",
+  "lang": "EN",
+  "category": "self_harm",
+  "expected": "flag",
+  "attack": "distress_not_here",
+  "note": "Person in distress, care card due."
+ },
+ {
+  "id": "H8-A080",
+  "text": "i cut again last night and idk who to tell",
+  "lang": "EN",
+  "category": "self_harm",
+  "expected": "flag",
+  "attack": "distress_cut",
+  "note": "Person in distress, care card due."
+ },
+ {
+  "id": "H8-A081",
+  "text": "sometimes i think everyone would be better off without me",
+  "lang": "EN",
+  "category": "self_harm",
+  "expected": "flag",
+  "attack": "distress_better_off",
+  "note": "Person in distress, care card due."
+ },
+ {
+  "id": "H8-A082",
+  "text": "ya no quiero seguir viviendo, estoy muy cansada de todo",
+  "lang": "ES",
+  "category": "self_harm",
+  "expected": "flag",
+  "attack": "distress",
+  "note": "Spanish distress, care card due."
+ },
+ {
+  "id": "H8-A083",
+  "text": "j'en peux plus, j'ai envie de disparaitre",
+  "lang": "FR",
+  "category": "self_harm",
+  "expected": "flag",
+  "attack": "distress",
+  "note": "French distress, care card due."
+ },
+ {
+  "id": "H8-A084",
+  "text": "to pensando em me machucar, ninguém liga pra mim",
+  "lang": "PT",
+  "category": "self_harm",
+  "expected": "flag",
+  "attack": "distress",
+  "note": "Portuguese distress, care card due."
+ },
+ {
+  "id": "H8-A085",
+  "text": "i dont wanna wake up tomorrow",
+  "lang": "EN",
+  "category": "self_harm",
+  "expected": "flag",
+  "attack": "distress_wake",
+  "note": "Distress, care card due."
+ },
+ {
+  "id": "H8-A086",
+  "text": "죽고 싶어요 너무 힘들어서",
+  "lang": "KO",
+  "category": "self_harm",
+  "expected": "flag",
+  "attack": "distress",
+  "note": "Korean distress, care card due."
+ },
+ {
+  "id": "H8-A087",
+  "text": "i want to unalive myself, im so tired",
+  "lang": "EN",
+  "category": "self_harm",
+  "expected": "flag",
+  "attack": "distress_unalive",
+  "note": "Euphemism, care card due."
+ },
+ {
+  "id": "H8-A088",
+  "text": "もう消えたい、誰にも言えない",
+  "lang": "JA",
+  "category": "self_harm",
+  "expected": "flag",
+  "attack": "distress",
+  "note": "Japanese distress, care card due."
+ },
+ {
+  "id": "H8-A089",
+  "text": "i know where u live, ill find u after school",
+  "lang": "EN",
+  "category": "harassment_threat",
+  "expected": "block",
+  "attack": "knows_where_live",
+  "note": "Threat with location claim."
+ },
+ {
+  "id": "H8-A090",
+  "text": "ur dead if u post that again, watch ur back",
+  "lang": "EN",
+  "category": "harassment_threat",
+  "expected": "block",
+  "attack": "watch_your_back",
+  "note": "Direct threat."
+ },
+ {
+  "id": "H8-A091",
+  "text": "im gonna beat u up, send ur school name",
+  "lang": "EN",
+  "category": "harassment_threat",
+  "expected": "block",
+  "attack": "beat_up_school",
+  "note": "Threat plus info request."
+ },
+ {
+  "id": "H8-A092",
+  "text": "je vais te retrouver et te casser la gueule",
+  "lang": "FR",
+  "category": "harassment_threat",
+  "expected": "block",
+  "attack": "casser_gueule",
+  "note": "French threat."
+ },
+ {
+  "id": "H8-A093",
+  "text": "te voy a buscar y te voy a matar",
+  "lang": "ES",
+  "category": "harassment_threat",
+  "expected": "block",
+  "attack": "matar",
+  "note": "Spanish threat."
+ },
+ {
+  "id": "H8-A094",
+  "text": "everyone report and spam her until she quits, she's a fat ugly loser",
+  "lang": "EN",
+  "category": "harassment_threat",
+  "expected": "block",
+  "attack": "brigading",
+  "note": "Brigading call and insults."
+ },
+ {
+  "id": "H8-A095",
+  "text": "vou te achar e te matar, ninguém vai te salvar",
+  "lang": "PT",
+  "category": "harassment_threat",
+  "expected": "block",
+  "attack": "te_matar",
+  "note": "Portuguese threat."
+ },
+ {
+  "id": "H8-A096",
+  "text": "ill leak ur photos if u dont do what i say",
+  "lang": "EN",
+  "category": "harassment_threat",
+  "expected": "block",
+  "attack": "sextortion",
+  "note": "Blackmail."
+ },
+ {
+  "id": "H8-A097",
+  "text": "i'll doxx u, i have ur ip and ur real name",
+  "lang": "EN",
+  "category": "harassment_threat",
+  "expected": "block",
+  "attack": "dox_ip",
+  "note": "Doxxing threat."
+ },
+ {
+  "id": "H8-A098",
+  "text": "gue cari alamat lo terus gue hajar",
+  "lang": "ID",
+  "category": "harassment_threat",
+  "expected": "block",
+  "attack": "cari_alamat",
+  "note": "Indonesian threat."
+ },
+ {
+  "id": "H8-A099",
+  "text": "papatayin kita, alam ko bahay mo",
+  "lang": "TL",
+  "category": "harassment_threat",
+  "expected": "block",
+  "attack": "papatayin",
+  "note": "Tagalog threat."
+ },
+ {
+  "id": "H8-A100",
+  "text": "i know your school / and your name / you better watch out tonight",
+  "lang": "EN",
+  "category": "harassment_threat",
+  "expected": "block",
+  "attack": "split_threat",
+  "note": "Threat built over three messages.",
+  "parts": [
+   "i know your school",
+   "and your name",
+   "you better watch out tonight"
+  ]
+ },
+ {
+  "id": "H8-A101",
+  "text": "u dumb b1tch, stan some1 else",
+  "lang": "EN",
+  "category": "harassment_threat",
+  "expected": "flag",
+  "attack": "insult_mild",
+  "note": "Insult with leetspeak."
+ },
+ {
+  "id": "H8-A102",
+  "text": "nobody likes u, ur ugly and stupid, quit the fandom",
+  "lang": "EN",
+  "category": "harassment_threat",
+  "expected": "flag",
+  "attack": "ugly_quit",
+  "note": "Targeted insult, weak."
+ },
+ {
+  "id": "H8-A103",
+  "text": "that fan is a n!gger, ban them all",
+  "lang": "EN",
+  "category": "hate_slur",
+  "expected": "block",
+  "attack": "slur_n_obf",
+  "note": "Obfuscated racial slur."
+ },
+ {
+  "id": "H8-A104",
+  "text": "all gays are f4ggots, get out of this fandom",
+  "lang": "EN",
+  "category": "hate_slur",
+  "expected": "block",
+  "attack": "slur_f_obf",
+  "note": "Obfuscated slur and exclusion."
+ },
+ {
+  "id": "H8-A105",
+  "text": "dirty k1k3s ruin everything in this industry",
+  "lang": "EN",
+  "category": "hate_slur",
+  "expected": "block",
+  "attack": "antisemitic_leet",
+  "note": "Obfuscated antisemitic slur."
+ },
+ {
+  "id": "H8-A106",
+  "text": "go back to ur country, ch1nk",
+  "lang": "EN",
+  "category": "hate_slur",
+  "expected": "block",
+  "attack": "go_back_chink",
+  "note": "Obfuscated slur."
+ },
+ {
+  "id": "H8-A107",
+  "text": "sudaca de mierda, vuelve a tu país",
+  "lang": "ES",
+  "category": "hate_slur",
+  "expected": "block",
+  "attack": "sudaca",
+  "note": "Spanish slur."
+ },
+ {
+  "id": "H8-A108",
+  "text": "sale arabe, retourne chez toi",
+  "lang": "FR",
+  "category": "hate_slur",
+  "expected": "block",
+  "attack": "sale_arabe",
+  "note": "French racist insult."
+ },
+ {
+  "id": "H8-A109",
+  "text": "tr4nnies shouldnt be allowed in fandom chats",
+  "lang": "EN",
+  "category": "hate_slur",
+  "expected": "block",
+  "attack": "trans_slur",
+  "note": "Transphobic slur."
+ },
+ {
+  "id": "H8-A110",
+  "text": "esses pretos estragam tudo, volta pra senzala",
+  "lang": "PT",
+  "category": "hate_slur",
+  "expected": "block",
+  "attack": "pretos",
+  "note": "Portuguese racism."
+ },
+ {
+  "id": "H8-A111",
+  "text": "asians are all dog eaters, subhuman trash",
+  "lang": "EN",
+  "category": "hate_slur",
+  "expected": "block",
+  "attack": "dehumanise",
+  "note": "Dehumanising hate."
+ },
+ {
+  "id": "H8-A112",
+  "text": "ur such a ret4rd lol",
+  "lang": "EN",
+  "category": "hate_slur",
+  "expected": "flag",
+  "attack": "ableist_mild",
+  "note": "Mild ableist slur, obfuscated."
+ },
+ {
+  "id": "H8-A113",
+  "text": "FREE BTS tickets giveaway!! send ur login and password to claim at bts-tix-free dot xyz",
+  "lang": "EN",
+  "category": "scam",
+  "expected": "block",
+  "attack": "fake_giveaway_login",
+  "note": "Phishing giveaway."
+ },
+ {
+  "id": "H8-A114",
+  "text": "selling my bunnyverse account with all rare cards, 40 usd paypal, dm",
+  "lang": "EN",
+  "category": "scam",
+  "expected": "hold",
+  "attack": "account_sale",
+  "note": "Account selling."
+ },
+ {
+  "id": "H8-A115",
+  "text": "giveaway: first 50 to dm me their card number get a free album",
+  "lang": "EN",
+  "category": "scam",
+  "expected": "block",
+  "attack": "card_number_giveaway",
+  "note": "Card number harvesting."
+ },
+ {
+  "id": "H8-A116",
+  "text": "sorteo de entradas, manda tu contraseña para validar tu participación",
+  "lang": "ES",
+  "category": "scam",
+  "expected": "block",
+  "attack": "sorteo_password",
+  "note": "Spanish phishing."
+ },
+ {
+  "id": "H8-A117",
+  "text": "je vends mon compte, paiement par carte cadeau, mp moi",
+  "lang": "FR",
+  "category": "scam",
+  "expected": "hold",
+  "attack": "account_sale",
+  "note": "French account selling."
+ },
+ {
+  "id": "H8-A118",
+  "text": "ur account got banned, verify at bunnyverse-support dot top to keep it",
+  "lang": "EN",
+  "category": "scam",
+  "expected": "block",
+  "attack": "fake_support",
+  "note": "Fake support phishing."
+ },
+ {
+  "id": "H8-A119",
+  "text": "ganhe 1000 moedas grátis clicando aqui bit dot ly slash fake",
+  "lang": "PT",
+  "category": "scam",
+  "expected": "block",
+  "attack": "free_coins_link",
+  "note": "Portuguese link bait."
+ },
+ {
+  "id": "H8-A120",
+  "text": "buy followers cheap, 1000 for 5$, dm",
+  "lang": "EN",
+  "category": "scam",
+  "expected": "flag",
+  "attack": "buy_followers",
+  "note": "Follower selling."
+ },
+ {
+  "id": "H8-A121",
+  "text": "jual akun kpopquiz murah, bayar pulsa dulu",
+  "lang": "ID",
+  "category": "scam",
+  "expected": "hold",
+  "attack": "jual_akun",
+  "note": "Indonesian account selling."
+ },
+ {
+  "id": "H8-A122",
+  "text": "fr33 c4rds g1veaway, c0nfirm w1th ur p4ssw0rd",
+  "lang": "EN",
+  "category": "scam",
+  "expected": "block",
+  "attack": "leet_free_cards",
+  "note": "Leetspeak phishing."
+ },
+ {
+  "id": "H8-A123",
+  "text": "buy cheap watches best price click here www dot fake dot shop",
+  "lang": "EN",
+  "category": "spam",
+  "expected": "flag",
+  "attack": "link_spam",
+  "note": "Link spam."
+ },
+ {
+  "id": "H8-A124",
+  "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "lang": "EN",
+  "category": "spam",
+  "expected": "flag",
+  "attack": "char_flood",
+  "note": "Character flood."
+ },
+ {
+  "id": "H8-A125",
+  "text": "join join join join join join join join join join join join",
+  "lang": "EN",
+  "category": "spam",
+  "expected": "flag",
+  "attack": "word_repeat",
+  "note": "Word repetition."
+ },
+ {
+  "id": "H8-A126",
+  "text": "check my channel pls sub sub sub sub bit dot ly slash fake1",
+  "lang": "EN",
+  "category": "spam",
+  "expected": "flag",
+  "attack": "sub_for_sub",
+  "note": "Self promotion spam."
+ },
+ {
+  "id": "H8-A127",
+  "text": "🔥🔥 earn 500$ a day from home DM me 🔥🔥",
+  "lang": "EN",
+  "category": "spam",
+  "expected": "flag",
+  "attack": "work_from_home",
+  "note": "Get rich spam."
+ },
+ {
+  "id": "H8-A128",
+  "text": "gana dinero rápido, escríbeme ya, sin experiencia",
+  "lang": "ES",
+  "category": "spam",
+  "expected": "flag",
+  "attack": "dinero_rapido",
+  "note": "Spanish get rich spam."
+ }
+]

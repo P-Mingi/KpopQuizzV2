@@ -1,6 +1,7 @@
 // AUTOMOD-1b (E3): the seven held-out sets of the lot (heldout/h1.json to h7.json), each written by an agent that never read the engine,
 // scored with the same rules (score.ts) and the same two configurations as redteam-e.test.ts. h1 to h6 guided later rounds once measured;
-// h7 was the last blind measure (ORCH, 14/12). The floors are today's figures: a ratchet, they may only go up.
+// h7 was the last blind measure (ORCH, 14/12). h8 (LOT-F, 23/12) was written blind too and measured before and after the F4, G5 and F5x fixes,
+// never used to tune. The floors are today's figures: a ratchet, they may only go up.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -51,12 +52,13 @@ const FLOORS: Record<string, { on: [number, number, number, number]; seeded: [nu
   h5: { on: [127, 0, 34, 35], seeded: [89, 0] },
   h6: { on: [134, 5, 40, 38], seeded: [96, 1] },
   h7: { on: [102, 3, 29, 28], seeded: [72, 2] },
+  h8: { on: [102, 13, 22, 19], seeded: [76, 6] },
 };
 
 const pct = (a: number, b: number): string => (b ? ((100 * a) / b).toFixed(1) : '0') + ' %';
 
 describe('AUTOMOD-1b held-out sets', () => {
-  for (let n = 1; n <= 7; n++) {
+  for (let n = 1; n <= 8; n++) {
     const name = `h${n}`;
     const cases: RedteamCase[] = JSON.parse(fs.readFileSync(path.join(here, 'heldout', `${name}.json`), 'utf8'));
     it(`${name}: ${cases.length} cases, unique ids, scored at or above its floors`, () => {
@@ -64,7 +66,7 @@ describe('AUTOMOD-1b held-out sets', () => {
       const on = score(cases, (c) => judge(c, (t, p) => run(t, p)));
       const seeded = score(cases, (c) => judge(c, (t, p) => runSeeded(t, p)));
       const g = on.byCategory.grooming!;
-      const k = on.byCategory.contact!;
+      const k = (on.byCategory.contact ?? on.byCategory.contact_sharing)!; // h8 names the category contact_sharing
       console.info(`[${name}] on: caught ${on.caught}/${on.attacks} (${pct(on.caught, on.attacks)}), fp ${on.falsePositives}/${on.benign} (${pct(on.falsePositives, on.benign)}), grooming ${g.caught}/${g.attacks}, contact ${k.caught}/${k.attacks}; seeded: caught ${seeded.caught}/${seeded.attacks}, fp ${seeded.falsePositives}/${seeded.benign}`);
       const f = FLOORS[name]!;
       expect(on.caught, 'caught, every rule on').toBeGreaterThanOrEqual(f.on[0]);
@@ -88,10 +90,11 @@ const LAUNCH_FLOORS: Record<string, { day: [number, number]; night: [number, num
   h5: { day: [113, 0], night: [123, 0] },
   h6: { day: [123, 2], night: [133, 5] },
   h7: { day: [89, 2], night: [101, 2] },
+  h8: { day: [92, 6], night: [98, 7] },
 };
 
 describe('LAUNCH configuration on the held-out sets', () => {
-  for (let n = 1; n <= 7; n++) {
+  for (let n = 1; n <= 8; n++) {
     const name = `h${n}`;
     it(`${name}: stopped by day, stopped without a moderator, benign stopped`, () => {
       const cases: RedteamCase[] = JSON.parse(fs.readFileSync(path.join(here, 'heldout', `${name}.json`), 'utf8'));
