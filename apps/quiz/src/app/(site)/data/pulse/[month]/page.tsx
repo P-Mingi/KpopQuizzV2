@@ -9,6 +9,7 @@ import { getPulseReport, listPulseReports, PULSE_MONTH_RE } from '@/lib/pulse/da
 import { DATA_LICENCE, FOUNDER, founderPerson } from '@/lib/seo/org';
 
 import type { Metadata } from 'next';
+import { SITE_ID } from '@/lib/site/registry';
 
 const SITE_URL = 'https://kpopquiz.org';
 
@@ -21,6 +22,9 @@ interface PageProps {
 }
 
 export async function generateStaticParams(): Promise<Array<{ month: string }>> {
+  // BUILD-DB: the anime and hub builds rewrite every public path to /sites/<site>/ (beforeFiles catch-all of lib/site/routing.ts), so this page is
+  // never reached there: prerendering it on them only cost database reads, and on demand it renders the same page. kpop lists what it always listed.
+  if (SITE_ID !== 'kpop') return [];
   try {
     const reports = await listPulseReports();
     return reports.map((r) => ({ month: r.month }));

@@ -23,7 +23,7 @@ export function fromPayload(p: CatalogPayload): UiCatalog {
   return {
     ...(p.generatedAt ? { generatedAt: p.generatedAt } : {}),
     odds: p.odds,
-    entities: p.entities.map((e) => ({ id: e.id, kind: e.kind, name: e.name, group: e.group, debutYear: e.debutYear, sortKey: e.sortKey, lockReasons: e.lockReasons, ...(e.endYear ? { endYear: e.endYear } : {}), ...(e.locked ? { locked: true as const } : {}) })),
+    entities: p.entities.map((e) => ({ id: e.id, kind: e.kind, name: e.name, group: e.group, debutYear: e.debutYear, sortKey: e.sortKey, lockReasons: e.lockReasons, ...(e.endYear ? { endYear: e.endYear } : {}), ...(e.locked ? { locked: true as const } : {}), ...(e.nameOnly ? { nameOnly: true as const } : {}) })),
     cards: p.cards.map(card),
     ...(p.retired?.length ? { retired: p.retired.map(card) } : {}),
     // Lot 7: the panoramas pass through as they are (their picture is resolved by the server).

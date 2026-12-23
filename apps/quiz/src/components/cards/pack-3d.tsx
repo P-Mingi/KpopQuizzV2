@@ -9,7 +9,7 @@ import { useId, useImperativeHandle, useLayoutEffect, useMemo, useRef } from 're
 import { ODDS, RARITY_LABEL } from '@/lib/cards/rules';
 
 import { colorwayOf, seriesName } from './pack-inks';
-import { GEM, NS, PACK_RATIO, RARITY_ORDER, STRIP_H, brushURL, grainURL, packMasks, polyBody, polyRim, polyStrip, polyWhole, ragAt } from './pack-shape';
+import { GEM, NS, PACK_RATIO, RARITY_ORDER, STRIP_H, brushURL, grainURL, packMasks, polyBody, polyFlap, polyRim, polyStrip, polyWhole, ragAt } from './pack-shape';
 
 import type { Pack3DHandle, Pack3DProps } from './design2-contract';
 import '@/styles/cards/cards-pack.css';
@@ -30,6 +30,7 @@ function ensureShapes(): void {
   const whole = polyWhole();
   let css = `.bvc .kp-face,.bvc .kp-back .kpf{clip-path:${whole}}.bvc .kp.torn .kp-face{clip-path:${polyBody()}}.bvc .kp-rim .kp-rw i{clip-path:${polyRim()}}`;
   for (let i = 0; i < NS; i++) css += `.bvc .kp-strip:nth-child(${i + 1}){clip-path:${polyStrip(i)}}`;
+  css += `.bvc .kp-strip.lite{clip-path:${polyFlap()}}`;
   const s = document.createElement('style');
   s.setAttribute('data-kp-shapes', '');
   s.textContent = css;
@@ -104,7 +105,8 @@ function flapHTML(golden: boolean): string {
 interface Movers { readonly [k: string]: readonly HTMLElement[] }
 const MOVER_KEYS = ['fbase', 'fholo', 'fspec', 'band', 'sheen', 'stspec', 'crimp', 'pbase', 'piri', 'pspec', 'obi'] as const;
 
-export function Pack3D({ kind, w, theme = null, lot, floor = true, className, ref }: Pack3DProps): React.ReactElement {
+/** `lite`: the tear is one piece, not sixteen strips (the five mini packs of Open 5, which tear at once with one slide). */
+export function Pack3D({ kind, w, theme = null, lot, floor = true, className, lite = false, ref }: Pack3DProps & { readonly lite?: boolean }): React.ReactElement {
   const W = Math.round(w);
   const H = Math.round(W / PACK_RATIO);
   const golden = kind === 'golden';
@@ -158,6 +160,11 @@ export function Pack3D({ kind, w, theme = null, lot, floor = true, className, re
       const p = parts.current;
       if (!p || st.current.stripsMade) return;
       st.current.stripsMade = true;
+      if (lite) {
+        p.box.innerHTML = `<div class="kp-strip lite" style="left:0;width:${W}px;height:${((STRIP_H / 100) * H).toFixed(2)}px"><div class="kp-flapc" style="left:0">${flapHTML(golden)}</div></div>`;
+        p.strips = [...p.box.querySelectorAll<HTMLElement>('.kp-strip')];
+        return;
+      }
       let html = '';
       for (let i = 0; i < NS; i++) html += `<div class="kp-strip" style="left:${((i * W) / NS).toFixed(2)}px;width:${(W / NS + (i < NS - 1 ? 0.7 : 0)).toFixed(2)}px;height:${((STRIP_H / 100) * H).toFixed(2)}px"><div class="kp-flapc" style="left:${((-i * W) / NS).toFixed(2)}px">${flapHTML(golden)}</div></div>`;
       p.box.innerHTML = html;
@@ -205,7 +212,7 @@ export function Pack3D({ kind, w, theme = null, lot, floor = true, className, re
         s.dir = dir;
         if (s.tear > 0 && !s.torn) { s.torn = true; makeStrips(); rootRef.current?.classList.add('torn'); }
         const f = s.tear * NS;
-        p.strips.forEach((strip, i) => {
+        if (!lite) p.strips.forEach((strip, i) => {
           const k = dir > 0 ? i : NS - 1 - i;
           const l = clamp((f - k) / 2.4, 0, 1), e = smooth(l), far = clamp((f - k - 2.4) / 7, 0, 1);
           strip.style.transform = l <= 0 ? '' : `translate3d(${(dir * -e * far * 4).toFixed(2)}px,${(-e * H * (0.016 + far * 0.022)).toFixed(2)}px,0) rotateX(${(e * 38).toFixed(1)}deg) rotate(${(dir * -(e * 2.5 + far * 6)).toFixed(2)}deg)`;
@@ -256,10 +263,10 @@ export function Pack3D({ kind, w, theme = null, lot, floor = true, className, re
       },
     };
     return api;
-  }, [W, H, D, golden]);
+  }, [W, H, D, golden, lite]);
 
   const style: Vars = { '--W': `${W}px`, '--H': `${H}px`, '--D': `${D}px`, '--body': cw.body, '--mid': cw.mid, '--edge': cw.edge, '--dot': cw.dot, '--deep': cw.deep, '--crimp': cw.crimp, '--type': cw.type };
-  const cls = `kp ${golden ? 'golden' : 'regular'}${floor ? '' : ' nofloor'}${className ? ` ${className}` : ''}`;
+  const cls = `kp ${golden ? 'golden' : 'regular'}${floor ? '' : ' nofloor'}${lite ? ' lite' : ''}${className ? ` ${className}` : ''}`;
   return (
     <div ref={rootRef} className={cls} style={style} data-kp-kind={kind}>
       <i className="kp-shadow" />

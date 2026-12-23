@@ -111,8 +111,23 @@ describe('128-admin-stats.sql: the files', () => {
   });
 });
 
+/** The figures of the day count by the Paris day: a seed row a few hours old falls on yesterday after Paris midnight. These tests run at a fixed
+ * 13:00 in Paris (PGlite now() follows Date), so the night of the CI changes no figure. The db closes before the real clock comes back. */
+const NOON = new Date('2026-12-12T12:00:00Z');
+async function atNoon(body: () => Promise<Db>): Promise<void> {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(NOON);
+  let db: Db | undefined;
+  try {
+    db = await body();
+  } finally {
+    await db?.close();
+    vi.useRealTimers();
+  }
+}
+
 describe('128-admin-stats.sql: the figures', () => {
-  it('counts every figure of every player', async () => {
+  it('counts every figure of every player', () => atNoon(async () => {
     const { db, alice, bob, inPacks, hidden } = await world();
     await run(db, rd(UP));
     const r = await stats(db, { limit: 100, sort: 'packs' });
@@ -135,8 +150,9 @@ describe('128-admin-stats.sql: the figures', () => {
       avg_pct: Math.round((10 * (100 * (6 + 12)) / inCat) / 5) / 10 });
     expect(r.totals.ads_total).toBe(2 + 1 + 1);
     void alice; void bob; void inPacks;
-  });
-  it('the totals do not move with the filters', async () => {
+    return db;
+  }));
+  it('the totals do not move with the filters', () => atNoon(async () => {
     const { db } = await world();
     await run(db, rd(UP));
     const all = await stats(db);
@@ -144,7 +160,8 @@ describe('128-admin-stats.sql: the figures', () => {
     expect(some.total).toBe(0);
     expect(some.rows).toEqual([]);
     expect(some.totals).toEqual(all.totals);
-  });
+    return db;
+  }));
 });
 
 describe('128-admin-stats.sql: filters, sort and pages', () => {

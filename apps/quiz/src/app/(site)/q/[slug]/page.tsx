@@ -70,6 +70,10 @@ export const revalidate = 3600;
 export const maxDuration = 30;
 const TOP_PRERENDER = 1000;
 export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
+  // BUILD-DB: the anime and hub builds rewrite every public path to /sites/<site>/ (beforeFiles catch-all of lib/site/routing.ts), so this page is
+  // never reached there, and its scoped reads find no row. Prerendering the kpop top list there only cost database reads: on demand it
+  // renders the same page, so nothing served changes. The kpop build lists what it always listed.
+  if (SITE_ID !== 'kpop') return [];
   // Fail-soft: if the DB is saturated at build time, fall back to [] (every
   // slug becomes on-demand ISR like before). A degraded build is better
   // than a failed build.

@@ -49,6 +49,15 @@ svg.gem{width:1em;height:1em;fill:currentColor}
 .v7-takeover .v7-prism{position:absolute;left:50%;top:56%;width:125vmax;height:125vmax;margin:-62.5vmax 0 0 -62.5vmax;opacity:.55;
   background:repeating-conic-gradient(from 0deg,rgba(255,92,158,0) 0deg 5deg,rgba(255,92,158,.42) 7deg,rgba(255,194,75,.38) 9deg,rgba(124,242,154,.34) 11deg,rgba(79,195,255,.4) 13deg,rgba(167,123,255,.4) 15deg,rgba(255,255,255,0) 17deg 24deg);
   animation:kcv7-spin 26s linear infinite}
+/* C2: the Spotlight world (kit DESIGN-PACK): the photo's side strips, blurred by a 120 x 190 bitmap (--wimg), continue past the card under two
+   stage beams. Shown only when the bitmap is ready (.v7-world-on); otherwise the palette above stays alone. The photo and its shade are the
+   takeover's own background, painted once: no layer of their own (measured, CPU 4x). Only the two beams move, by transform. */
+.v7-takeover.v7-world-on{background:radial-gradient(80% 60% at 50% 42%,rgba(8,4,12,.6),rgba(8,4,12,.74) 70%,rgba(6,3,9,.92)),linear-gradient(180deg,rgba(0,0,0,.4),transparent 24%,transparent 72%,rgba(0,0,0,.7)),var(--wimg) 50% 30%/cover no-repeat,#05020B}
+.v7-takeover .v7-world{position:absolute;inset:0;display:none;overflow:hidden}
+.v7-takeover.v7-world-on .v7-world{display:block}
+.v7-w-beam{position:absolute;top:-10%;left:50%;width:48vmax;height:120%;margin-left:-24vmax;transform-origin:50% 0;background-size:100% 100%;transform:rotate(-24deg);will-change:transform}
+.v7-w-beam.v7-w-b2{transform:rotate(24deg)}
+.v7-takeover.v7-world-on .v7-prism{opacity:.4}
 .v7-takeover .v7-prism2{position:absolute;inset:0;background:radial-gradient(closest-side at 50% 56%,rgba(255,255,255,.0) 30%,rgba(5,2,11,.55) 100%)}
 @keyframes kcv7-spin{to{transform:rotate(360deg)}}
 
@@ -66,48 +75,9 @@ svg.gem{width:1em;height:1em;fill:currentColor}
 .v7-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
 .v7-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:45}
 
-/* ---------------- the pack: a real 3D object (front, edges, back, crimps), a holographic foil that follows the pointer ---------------- */
+/* ---------------- the pack zone (the pack itself is Pack3D, see pack-3d.tsx) ---------------- */
 .v7-packzone{position:absolute;left:50%;top:var(--cy);width:var(--packW);height:var(--packH);margin:calc(var(--packH)/-2) 0 0 calc(var(--packW)/-2);perspective:1100px;touch-action:none}
-.v7-pk-float{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
-.v7-pk-obj{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;--d:calc(var(--packW) * .06)}
-.v7-pk-front{position:absolute;inset:0;transform:translateZ(calc(var(--d) / 2))}
-.v7-pk-backf{position:absolute;inset:0;visibility:hidden;transform:rotateY(180deg) translateZ(calc(var(--d) / 2));background:linear-gradient(168deg,#7a1f4c,#4b2a7c 50%,#1f4f73);border-radius:2px}
-.v7-pk-inner{position:absolute;left:4%;right:4%;top:var(--tearY,13.5%);bottom:9%;transform:translateZ(calc(var(--d) / -2 + 1px));background:linear-gradient(180deg,#140a24,#2a1446);border-radius:3px}
-.v7-pk-edge{position:absolute;top:7%;bottom:7%;width:var(--d);left:50%;margin-left:calc(var(--d) / -2);
-  background:linear-gradient(180deg,rgba(255,255,255,.35),transparent 12%,transparent 88%,rgba(255,255,255,.3)),linear-gradient(180deg,var(--p1),var(--p2) 50%,var(--p3));filter:brightness(.62)}
-.v7-pk-edge.v7-l{transform:translateX(calc(var(--packW) / -2)) rotateY(-90deg)}
-.v7-pk-edge.v7-r{transform:translateX(calc(var(--packW) / 2)) rotateY(90deg)}
-/* the face: drawn once, cloned into the body and the strips of the flap so the art stays continuous across the tear */
-.v7-pf{position:absolute;inset:0;container-type:inline-size;overflow:hidden;
-  background:
-    radial-gradient(120% 60% at 50% -6%,rgba(255,255,255,.42),transparent 55%),
-    radial-gradient(90% 45% at 50% 112%,rgba(30,0,70,.42),transparent 70%),
-    linear-gradient(168deg,var(--p1) 0%,var(--p2) 46%,var(--p3) 100%)}
-.v7-pf::before{content:"";position:absolute;inset:0;background:
-    linear-gradient(90deg,rgba(255,255,255,.34),rgba(255,255,255,0) 9%,rgba(255,255,255,0) 84%,rgba(40,0,80,.34)),
-    repeating-linear-gradient(118deg,rgba(255,255,255,0) 0 14px,rgba(255,255,255,.09) 14px 16px,rgba(255,255,255,0) 16px 30px)}
-.v7-pf .v7-crimp{position:absolute;left:0;right:0;height:7%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.42) 0 2px,rgba(255,255,255,.08) 2px 5px),linear-gradient(180deg,rgba(255,255,255,.25),rgba(0,0,0,.12))}
-.v7-pf .v7-crimp.v7-t{top:0;box-shadow:0 1px 0 rgba(255,255,255,.35),0 3px 6px rgba(40,0,70,.25)}
-.v7-pf .v7-crimp.v7-b{bottom:0;box-shadow:0 -1px 0 rgba(255,255,255,.35),0 -3px 6px rgba(40,0,70,.25)}
-.v7-pf .v7-word{position:absolute;left:0;right:0;top:27%;text-align:center;font-family:var(--f-card);font-weight:900;font-stretch:64%;font-size:22cqi;line-height:.84;letter-spacing:.01em;text-transform:uppercase;color:#fff;text-shadow:0 3px 14px rgba(60,0,80,.38)}
-.v7-pf .v7-word b{display:block;font-weight:900}
-.v7-pf .v7-title{position:absolute;left:0;right:0;top:60%;text-align:center;font-weight:800;font-size:7cqi;letter-spacing:.26em;padding-left:.26em;color:#fff;text-shadow:0 2px 10px rgba(60,0,80,.4)}
-.v7-pf .v7-count{position:absolute;bottom:12%;left:0;right:0;text-align:center;font-family:var(--f-card);font-weight:800;font-stretch:70%;font-size:5.6cqi;letter-spacing:.22em;color:rgba(255,255,255,.92)}
-.v7-pf .v7-spark4{position:absolute;width:7cqi;height:7cqi;fill:#fff;opacity:.85}
-.v7-pf .v7-ring{position:absolute;left:50%;top:44%;width:84cqi;height:84cqi;margin:-42cqi 0 0 -42cqi;border-radius:50%;border:.6cqi solid rgba(255,255,255,.22);box-shadow:inset 0 0 8cqi rgba(255,255,255,.12)}
-/* holographic foil: a rainbow film and a specular highlight, both larger than the face and moved by transform from the pointer or the tilt */
-.v7-pf .v7-holo{position:absolute;inset:-45%;opacity:.55;transform:translate3d(var(--fx,0%),var(--fy,0%),0);
-  background:repeating-linear-gradient(122deg,rgba(255,92,158,0) 0%,rgba(255,92,158,.26) 3%,rgba(255,236,120,.22) 6%,rgba(120,240,200,.22) 9%,rgba(90,190,255,.26) 12%,rgba(190,140,255,.24) 15%,rgba(255,92,158,0) 18%)}
-.v7-pf .v7-spec{position:absolute;inset:-60%;transform:translate3d(var(--gx,0%),var(--gy,0%),0);background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.55),rgba(255,255,255,.12) 12%,transparent 26%)}
 .v7-pack.v7-golden{--p1:#FFF1B8;--p2:#F2B53A;--p3:#B77A0E}
-/* the intact face (before a tear) and its serrated crimp edges: static clip paths, never animated */
-.v7-pk-whole,.v7-pk-body{position:absolute;inset:0}
-.v7-pk-strips{position:absolute;inset:0;display:none}
-.v7-packzone.v7-torn .v7-pk-whole{display:none}
-.v7-packzone.v7-torn .v7-pk-strips{display:block}
-.v7-pk-strip{position:absolute;top:0;overflow:hidden;will-change:transform;transform-origin:50% 0}
-.v7-pk-strip > .v7-pf{right:auto;bottom:auto}
-.v7-pk-glow{position:absolute;left:0;right:0;top:calc(var(--tearY,13.5%) - 5px);height:10px;background:linear-gradient(180deg,transparent,rgb(var(--lc,255,240,250)) 45%,rgb(var(--lc,255,240,250)) 55%,transparent);box-shadow:0 0 18px 6px rgba(var(--lc,255,240,250),.8)}
 /* the perforation: a glowing dashed line and a bead that runs along it to show the gesture */
 .v7-perf{position:absolute;left:5%;right:5%;top:calc(var(--tearY,13.5%) - 1px);height:2px;pointer-events:none;
   background:repeating-linear-gradient(90deg,rgba(255,255,255,.95) 0 6px,transparent 6px 11px);filter:drop-shadow(0 0 4px rgba(var(--lc,255,214,236),1));animation:kcv7-perf 1.8s ease-in-out infinite}
@@ -115,8 +85,6 @@ svg.gem{width:1em;height:1em;fill:currentColor}
 .v7-perf i{position:absolute;left:0;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(var(--lc,255,214,236),.8) 45%,transparent);animation:kcv7-bead 2.2s var(--ease) infinite}
 @keyframes kcv7-bead{0%{transform:translateX(0);opacity:0}12%{opacity:1}70%{opacity:1}100%{transform:translateX(calc(var(--packW) * .9));opacity:0}}
 .v7-packzone.v7-torn .v7-perf,.v7-packzone.v7-held .v7-perf i{display:none}
-.v7-tearfront{position:absolute;top:var(--tearY,13.5%);left:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;opacity:0;pointer-events:none;
-  background:radial-gradient(closest-side,#fff,rgba(var(--lc,255,214,236),.9) 35%,transparent);will-change:transform,opacity}
 /* the hold ring (press and hold to tear) */
 .v7-holdring{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;left:0;top:0;opacity:0;pointer-events:none}
 .v7-holdring i{position:absolute;left:29px;top:29px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.18;box-shadow:0 0 6px rgba(var(--lc,255,214,236),1)}
@@ -128,14 +96,9 @@ svg.gem{width:1em;height:1em;fill:currentColor}
 .v7-halo{position:absolute;left:-55%;right:-55%;top:-24%;bottom:-24%;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(var(--lc),.7),rgba(var(--lc),.22) 55%,transparent)}
 .v7-packzone.v7-warn .v7-halo{animation:kcv7-halo 2.4s ease-in-out infinite}
 @keyframes kcv7-halo{0%,100%{opacity:.45;transform:scale(.94)}50%{opacity:.9;transform:scale(1.04)}}
-.v7-pk-shadow{position:absolute;left:8%;right:8%;top:calc(100% + var(--packH) * .07);height:10%;margin-top:-5%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent);will-change:transform,opacity}
-.v7-pk-refl{position:absolute;left:0;right:0;top:calc(100% + var(--packH) * .07);height:100%;opacity:.17;transform-origin:50% 0;will-change:transform;pointer-events:none}
-.v7-pk-refl .v7-pf{transform:scaleY(-1)}
-.v7-pk-refl::after{content:"";position:absolute;inset:-2px -20%;background:linear-gradient(180deg,rgba(5,2,11,.15),#05020B 55%)}
 /* the five cards inside the pack, rising out of the mouth (between the front and the back faces in 3D) */
 .v7-emerge{position:absolute;left:8%;width:84%;top:15%;transform-style:flat;transform:translateZ(0);visibility:hidden}
 .v7-packzone.v7-open .v7-emerge{visibility:visible}
-.v7-pk-whole .v7-holo,.v7-pk-whole .v7-spec,.v7-pk-body .v7-holo,.v7-pk-body .v7-spec{will-change:transform}
 .v7-emerge .cback{position:absolute;left:0;top:0}
 
 /* ---------------- the pile: swipe the top card away (TCG-Pocket style) ---------------- */
@@ -230,11 +193,14 @@ button:focus-visible,.v7-packzone:focus-visible,.v7-pile:focus-visible{outline:2
 
 /* ---------------- Open 5: five packs, 25 cards ---------------- */
 .v7-mpacks{position:absolute;left:50%;top:var(--cy);width:0;height:0}
-.v7-mpk{position:absolute;left:0;top:0;width:var(--mpW);height:calc(var(--mpW) * 1.6);margin:calc(var(--mpW) * -.8) 0 0 calc(var(--mpW) / -2);will-change:transform}
-.v7-mpk .v7-mp-body,.v7-mpk .v7-mp-flap{position:absolute;inset:0}
-.v7-mpk .v7-mp-flap{will-change:transform,opacity}
-.v7-mpk .v7-mp-light{position:absolute;left:-40%;right:-40%;bottom:calc(100% - var(--tearY,13.5%));height:200%;transform-origin:50% 100%;opacity:0;background:radial-gradient(40% 100% at 50% 100%,rgba(var(--lc,255,240,250),.9),transparent 72%)}
-.v7-mpk .v7-pf{box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.v7-mpk{position:absolute;left:0;top:0;width:var(--mpW);height:var(--mpH);margin:calc(var(--mpH) / -2) 0 0 calc(var(--mpW) / -2);will-change:transform}
+.v7-mp-host{position:absolute;inset:0}
+/* the light pack of Open 5 is drawn flat and still: no perspective, no 3D context, no promoted layer under a mask (five printed packs are 500 nodes on screen at once) */
+.v7-mpk .kp.lite{perspective:none}
+.v7-mpk .kp.lite .kp-float,.v7-mpk .kp.lite .kp-obj,.v7-mpk .kp.lite .kp-front,.v7-mpk .kp.lite .kp-strips{transform-style:flat}
+.v7-mpk .kp.lite .kp-back,.v7-mpk .kp.lite .kp-side,.v7-mpk .kp.lite .kp-inner,.v7-mpk .kp.lite .kp-emerge{display:none}
+.v7-mpk .kp.lite *{will-change:auto}
+.v7-mpk .kp.lite .kp-strips{will-change:transform}
 .v7-mpk-sh{position:absolute;left:10%;right:10%;bottom:-9%;height:8%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.7),transparent)}
 .v7-mgrid{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .v7-mc{position:absolute;left:0;top:0;width:var(--mcW);aspect-ratio:55/85;padding:0;border:0;background:none;will-change:transform;pointer-events:auto}

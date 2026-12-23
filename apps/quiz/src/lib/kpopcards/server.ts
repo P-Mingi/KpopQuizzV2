@@ -64,6 +64,11 @@ export const statusOf = (e: ApiError): number => ERROR_STATUS[e.error];
 
 const GENDER_THEME: Record<string, ThemeId | undefined> = { girl: 'girls', boy: 'boys' };
 
+/**
+ * CARDS-C1a (owner decision of Mingi, 2026-12-22: SHOW the real group, the packs do not change): an idol whose group has no card in packs shows its
+ * real group (lib/cards/catalog.ts groupLineOf), and its PACK stays the one cards_theme_of (110) gives it: the Soloists pack. The draw and the pool
+ * checks of cards_open therefore keep the same pools as before this lot.
+ */
 /** The catalog as a World: the theme of each group and idol, the way cards_theme_of (110) decides it. Pure. */
 export function worldFrom(cat: Pick<CatalogPayload, 'cards' | 'entities'> & Partial<Pick<CatalogPayload, 'panoramas' | 'retired' | 'variants'>>, types: ReadonlyMap<string, string>): World {
   const entities: UiEntity[] = cat.entities.map((e) => ({
@@ -85,6 +90,7 @@ export function worldFrom(cat: Pick<CatalogPayload, 'cards' | 'entities'> & Part
       if (t) themeOf.set(e.id, t);
     } else if (e.kind === 'idol') {
       const g = e.groupId ? byId.get(e.groupId) : undefined;
+      // the rule of 110, unchanged by CARDS-C1a: no group, an unknown group, or a group with no card in packs is the Soloists pack
       if (!e.groupId || !g || g.kind !== 'group' || !groupHasCard.has(e.groupId)) themeOf.set(e.id, 'solo');
       else {
         const t = GENDER_THEME[types.get(e.groupId) ?? ''];

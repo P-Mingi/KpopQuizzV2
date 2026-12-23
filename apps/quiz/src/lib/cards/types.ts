@@ -137,6 +137,8 @@ export interface CatalogEntity {
   id: string;
   kind: CardKind;
   name: string;
+  /** CARDS-C1a: a group row with no card that only names its idols (catalog.ts groupLineRows). Never a pack, a pocket or a counted group. */
+  nameOnly?: true;
   /** cards_entities.id of the group, for an idol. */
   groupId: string | null;
   group: string | null;

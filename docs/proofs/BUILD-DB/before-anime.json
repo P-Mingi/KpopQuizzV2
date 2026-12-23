@@ -1,0 +1,19 @@
+{
+  "site": "anime",
+  "build": true,
+  "quizzesInDb": 1000,
+  "q": {
+    "pages": 1000,
+    "paramsRequests": 1,
+    "pageRequests": 1000
+  },
+  "embed": {
+    "pages": 200,
+    "paramsRequests": 1,
+    "pageRequests": 0
+  },
+  "total": 1002,
+  "byTable": {
+    "quizzes": 1002
+  }
+}
