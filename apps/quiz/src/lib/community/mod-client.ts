@@ -76,7 +76,12 @@ export interface MemberRowView {
   sanctions: Array<{ kind: CmSanctionRow['kind']; ends_at: string | null; rule: RuleCode | null }>; notes: Array<{ id: Id; body: string; at: string }>;
 }
 
+/** CM-2 (D5): the answer of the duty routes. `staffed` is the whole team: somebody clicked "I'm on duty" or opened the queue in the last 15 minutes. */
+export interface DutyState { staffed: boolean; last_seen_at: string | null }
+
 export const modApi = {
+  duty: () => call<DutyState>('GET', '/api/community/mod/duty'),
+  setDuty: (on: boolean) => call<DutyState>('POST', '/api/community/mod/duty', { on }),
   queue: (p: QueueParams = {}) => call<CmQueuePage>('GET', `/api/community/mod/queue${qs({ ...p })}`),
   /** `radius` 10 to 50: the messages shown before and after (Show 10 earlier, Show 10 later). */
   queueItem: (key: string, radius?: number) => call<CmQueueDetail>('GET', `/api/community/mod/queue${qs({ key, radius })}`),
@@ -123,6 +128,8 @@ export interface GifTermView { id: Id; term: string | null; at: string; added_by
 
 const A = '/api/admin/community';
 export const adminApi = {
+  duty: () => call<DutyState>('GET', `${A}/duty`),
+  setDuty: (on: boolean) => call<DutyState>('POST', `${A}/duty`, { on }),
   spaces: () => call<{ spaces: CmAdminSpace[] }>('GET', `${A}/spaces`),
   createSpace: (b: { site: SiteId; kind: 'fandom' | 'lounge'; slug: string; name: string; group_id?: number | null; fandom_name?: string | null; tagline?: string | null; welcome?: string | null; color?: string | null; text_color?: string | null; access?: 'invite' | 'open' }) =>
     call<{ space: CmSpaceRow; channels: CmChannelRow[] }>('POST', `${A}/spaces`, b),

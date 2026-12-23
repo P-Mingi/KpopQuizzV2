@@ -137,6 +137,10 @@
     {
       "path": "/api/cron/community-digest",
       "schedule": "17 8 * * 1"
+    },
+    {
+      "path": "/api/cron/community-sweep",
+      "schedule": "41 * * * *"
     }
   ]
 }

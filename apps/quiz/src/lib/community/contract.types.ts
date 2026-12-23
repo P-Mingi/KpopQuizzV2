@@ -381,7 +381,7 @@ export interface CmEffects {
   /** Realtime `n` ping on the personal topic. */ pings?: Array<{ user_id: Uuid; type: CmNotificationType }>;
   /** Realtime `s` on the channel topic. */ room_state?: Array<{ channel_id: Id }>;
   /** Realtime `gif_removed` on each channel topic (at most 50). */ gif_channels?: Id[];
-  /** Staff alert (raid guard, P0, escalation): the route notifies the owner and on-call staff. */ alerts?: Array<{ kind: 'raid' | 'p0' | 'escalation' | 'lockdown'; space_id: Id | null; ref: string }>;
+  /** Staff alert (raid guard, P0, escalation): the route notifies the owner and on-call staff. */ alerts?: Array<{ kind: 'raid' | 'p0' | 'escalation' | 'lockdown' | 'brigade'; space_id: Id | null; ref: string }>;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -511,7 +511,7 @@ export interface CmRpcMap {
     };
     result: ReportResult;
   };
-  cm_filter_hit: { args: Svc<{ p_category: HitCategory; p_channel_kind: HitChannel; p_space?: Id | null }>; result: { hits_24h: number; flagged: boolean } };
+  cm_filter_hit: { args: Svc<{ p_category: HitCategory; p_channel_kind: HitChannel; p_space?: Id | null; /** AM04: the room of a chat refusal, counted for the raid level. */ p_channel?: Id | null }>; result: { hits_24h: number; flagged: boolean; /** AM04: a raid alert, an automatic lock or a mute. */ muted_s?: number | null; effects?: CmEffects } };
   cm_block: { args: Svc<{ p_other: Uuid; p_kind: BlockKind; p_on: boolean }>; result: { ok: true } };
   cm_mod_act: {
     args: Svc<{ p_space?: Id | null; p_site?: SiteId | null; p_target_type: AuditTargetType; p_target_id: string; p_actions: ModActItem[]; p_rule?: RuleCode | null; p_reason?: string | null; p_report?: Id | null }>;

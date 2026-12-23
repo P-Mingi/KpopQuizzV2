@@ -3,6 +3,7 @@
 
 import Link from 'next/link';
 
+import { ConsoleDuty } from './duty';
 import { tabHref, visibleTabs } from '@/lib/community/console-view';
 
 import type { TabId } from '@/lib/community/console-view';
@@ -14,6 +15,7 @@ export function ConsoleShell({ tab, gifsOn, children }: { tab: TabId; gifsOn: bo
         <Link href="/admin" className="hover:text-primary">Admin</Link> / Community
       </p>
       <h1 id="cm-console-h" className="text-2xl font-extrabold text-primary">Community</h1>
+      <div className="mt-3"><ConsoleDuty /></div>
       <nav aria-label="Community console" className="mt-4 mb-6 flex flex-wrap gap-1 border-b border-default">
         {visibleTabs(gifsOn).map((t) => {
           const on = t.id === tab;

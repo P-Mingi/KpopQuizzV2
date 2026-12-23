@@ -17,10 +17,10 @@ import pseudos from '../filters/lists/pseudos.json';
 import { fold } from '../filters/normalise';
 import { allOn, buildTermSet, compileNames, DEFAULT_FILTER_ROWS, filterBudgetMs, filterText } from '../filters';
 import { loadFilterData } from '../filters/load';
-import { isNight } from '../filters/night';
 import { SITE } from '@/lib/site/registry';
 
 import { escalateBlock, journalDecision } from './automod';
+import { unstaffedNow } from './presence';
 
 import type { FilterCategory } from '../filters';
 
@@ -110,7 +110,7 @@ const BIO_FALLBACK = 'Your bio cannot contain contact details or content that is
 export async function screenBio(userId: string, bio: string): Promise<ProfileVerdict> {
   const data = await loadFilterData();
   const now = Date.now();
-  const night = isNight(now, data.night);
+  const night = await unstaffedNow(now, data.night);
   const r = filterText(bio, {
     site: SITE.id, channel: 'comment', tier: 'member', terms: data.terms, names: [], linkAllow: data.linkAllow, night, budgetMs: filterBudgetMs('comment', bio.length),
     ...(data.ruleModes ? { ruleModes: data.ruleModes } : {}),

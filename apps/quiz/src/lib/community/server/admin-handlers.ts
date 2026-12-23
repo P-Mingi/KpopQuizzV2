@@ -16,6 +16,7 @@
 //   GET    stats?site=&from=&to=       cm_stats (+ KPI rows with floors in lib/community/kpis)
 //   GET    escalations / appeals       the queue, filtered     POST escalations/resolve      cm_mod_act (report_dismiss, note in the log)
 //   POST   invites                     cm_invite_create (the code is shown once)
+//   GET    duty / POST duty            cm_coverage / cm_duty_set ("I'm on duty", AM04)
 
 import { createHash, randomBytes } from 'node:crypto';
 
@@ -26,11 +27,11 @@ import { SITE } from '@/lib/site/registry';
 import { filterBudgetMs, filterText } from '../filters';
 import { ruleDef } from '../filters/rules';
 import { dropFilterCache, loadFilterData, loadSpaceNames } from '../filters/load';
-import { isNight } from '../filters/night';
 import { FILTER_ACTIONS, FILTER_CATEGORIES } from '../types';
 import { unlockGates } from '../unlock';
 
 import { applyEffects } from './notify';
+import { dutySet, readCoverage, unstaffedNow } from './presence';
 import { mailDecision, notifierOfReport } from './notifier';
 import { cmAnon, cmService } from './rpc';
 import { fail, json, notFound, query, sameSiteOrigin, toInt } from './route-kit';
@@ -75,6 +76,7 @@ const testBody = obj({ sentence: str(1, 1000), space: int(1), channel: opt(lit('
 const linkBody = obj({ domain: str(3, 100), site: opt(nullable(lit(...SITES))), note: opt(nullable(str(0, 200))) });
 const resolveBody = obj({ key: str(3, 80), outcome: lit('action_taken', 'no_action', 'authorities'), note: str(1, 500) });
 const inviteBody = obj({ space: int(1), max_uses: int(1, 500), days: opt(int(1, 90)) });
+const dutyBody = obj({ on: bool });
 
 async function body<B>(req: NextRequest, parse: (raw: unknown) => B | null): Promise<B | null> {
   try {
@@ -218,7 +220,7 @@ export async function adminDispatch(method: string, req: NextRequest, segs: stri
         const sentence = x.sentence.replace(/\[member\]/gi, stage);
         const replayChannel = x.channel ?? 'chat';
         // The replay answers what the live path would: the same cap as the channel's call site.
-        const r = filterText(sentence, { site: space.site_id, channel: replayChannel, budgetMs: filterBudgetMs(replayChannel, sentence.length), tier: 'member', terms: data.terms, names: sp.names, titles: sp.titles, linkAllow: data.linkAllow, night: isNight(Date.now(), data.night), ...(data.ruleModes ? { ruleModes: data.ruleModes } : {}) });
+        const r = filterText(sentence, { site: space.site_id, channel: replayChannel, budgetMs: filterBudgetMs(replayChannel, sentence.length), tier: 'member', terms: data.terms, names: sp.names, titles: sp.titles, linkAllow: data.linkAllow, night: await unstaffedNow(Date.now(), data.night), ...(data.ruleModes ? { ruleModes: data.ruleModes } : {}) });
         return json({ result: { verdict: r.verdict, category: r.category, rule: r.rule, priority: r.priority, reason: r.reason, message: r.message, care: r.care, hits: r.hits.map((h) => ({ category: h.category, verdict: h.verdict })) } });
       }
       case 'GET automod':
@@ -278,6 +280,17 @@ export async function adminDispatch(method: string, req: NextRequest, segs: stri
         const expires = x.days ? new Date(Date.now() + x.days * 86_400_000).toISOString() : null;
         const r = await svc.call('cm_invite_create', { p_actor: actor, p_space: x.space, p_code_hash: hash, p_max_uses: x.max_uses, p_expires_at: expires });
         return json({ invite_id: r.invite_id, code });
+      }
+      case 'GET duty': {
+        const c = await readCoverage();
+        return json({ staffed: c?.staffed === true, last_seen_at: c?.last_seen_at ?? null });
+      }
+      case 'POST duty': {
+        // CM-2 (D5): "I'm on duty" for the owner. The database function checks that the actor is the owner or staff.
+        const x = await body(req, dutyBody);
+        if (!x) return bad();
+        const c = await dutySet(actor, x.on);
+        return json({ staffed: c.staffed, last_seen_at: c.last_seen_at });
       }
       default:
         return notFound();

@@ -78,7 +78,8 @@ export async function applyEffects(e: CmEffects | undefined, opts: { gif?: { p: 
   await raiseAlerts(e, opts.spaceName ?? null);
 }
 
-async function raiseAlerts(e: CmEffects, spaceName: string | null): Promise<void> {
+/** Mails the staff alerts of an effects object (raid, lock, brigade, P0). Never throws; no mail unless the safety mail flag is on. */
+export async function raiseAlerts(e: CmEffects, spaceName: string | null): Promise<void> {
   for (const a of e.alerts ?? []) {
     const info: AlertInfo = { kind: a.kind, space_name: spaceName, ref: a.ref };
     await safe(async () => {

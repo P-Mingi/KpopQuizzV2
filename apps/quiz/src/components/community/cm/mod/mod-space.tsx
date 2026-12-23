@@ -17,7 +17,8 @@ import { ModQueue, READ_ONLY_BANNER } from './mod-queue';
 import { EventsTab } from './events-tab';
 import { StatsTab } from './stats-tab';
 import { MOD_TABS, isModTab } from './mod-tabs';
-import { CARD, cx, FOCUS, Initials, MUTED, TOUCH } from './mod-ui';
+import { CARD, cx, defaultApi, FOCUS, Initials, MUTED, TOUCH } from './mod-ui';
+import { DutyToggle } from './duty-toggle';
 
 import type { ModTab } from './mod-tabs';
 
@@ -81,6 +82,7 @@ export function ModSpace({ space, channels, viewer, aal, tab: tab0 = 'queue', ba
           <h1 className="text-[20px] font-semibold">{title} · Staff</h1>
           <p className={cx('text-[14px]', MUTED)}>{tab === 'events' && !readOnly ? 'Signed in with two-step sign-in' : `@${viewer.handle} · ${roleBadge(viewer.role)} · ${readOnly ? 'two-step sign-in off' : 'two-step sign-in on'}`}</p>
         </div>
+        {readOnly ? null : <div className="ml-auto"><DutyToggle api={{ duty: api?.duty ?? defaultApi.duty, setDuty: api?.setDuty ?? defaultApi.setDuty }} /></div>}
       </header>
 
       {readOnly ? <TwoStepBanner href={mfaHref} /> : null}

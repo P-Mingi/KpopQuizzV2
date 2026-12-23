@@ -15,6 +15,7 @@ import { ackMail, sendToAddress } from './email';
 import { applyEffects, defer, sendNoticeEmailAfterUndo } from './notify';
 import { mailDecision, notifierOfReport } from './notifier';
 import { buildStatement } from './notices';
+import { dutySet, readCoverage } from './presence';
 import { cmAnon, cmService, cmUser } from './rpc';
 import { fail, flagOff, json, notFound, query, run, sameSiteOrigin, toInt } from './route-kit';
 import { any, arr, bool, int, lit, nullable, obj, opt, str } from './shape';
@@ -512,3 +513,24 @@ export function postGifBlock(req: NextRequest): Promise<NextResponse> {
 }
 
 export type { ReportReason };
+
+// ---------------------------------------------------------------------------------------------
+// CM-2 (D5): "I'm on duty". Staff at aal2 only (the route gate), and the database function checks the role again (`forbidden`, reason `not_staff`).
+
+const dutyBody = obj({ on: bool });
+
+/** GET /api/community/mod/duty: is a moderator on duty right now (the database's own answer; unreadable is `staffed: false`). */
+export function getDuty(req: NextRequest): Promise<NextResponse> {
+  return run(req, STAFF_READ, async () => {
+    const c = await readCoverage();
+    return { staffed: c?.staffed === true, last_seen_at: c?.last_seen_at ?? null };
+  });
+}
+
+/** POST /api/community/mod/duty { on }: on or off for the caller. The page calls it again every 5 minutes while the console is open. */
+export function postDuty(req: NextRequest): Promise<NextResponse> {
+  return run(req, { ...STAFF_WRITE, parse: dutyBody }, async ({ userId, body }) => {
+    const c = await dutySet(userId, body.on);
+    return { staffed: c.staffed, last_seen_at: c.last_seen_at };
+  });
+}

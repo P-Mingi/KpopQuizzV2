@@ -16,6 +16,7 @@ import { ageContextFor, recipientOf } from './age-context';
 import { gifFilterContext, kit } from './chat-kit';
 import { firstQuizUrl, parseQuizUrl, quizAllowedInSpace, quizSitesFor } from './cards';
 import { afterAnswer, badShape, channelInfo, fail, failBody, filterContextFor, flagGate, guarded, idOf, isResponse, isUuid, json, needUser, onlyKeys, originGate, readObject, recordHit, screenText, warmRoom } from './chat-http';
+import { raiseAlerts } from './notify';
 import { cmAnon, cmService, cmUser } from './rpc';
 import { dispatch, msgEdit, msgNew, msgPins, msgReactions, sendAll } from './send';
 import { startTimer, timingOn, withTiming } from './timing';
@@ -202,7 +203,7 @@ export function messagesPost(req: Request, ctx: { params: Params }): Promise<Nex
     // the sender does not wait for the broadcast (it runs after the answer and never fails the write).
     const loaders = kit().loaders;
     const send = r.created && !r.held && r.message.status === 'visible' ? dispatch(r.effects, [msgNew(r.message)], loaders) : dispatch(r.effects, [], loaders);
-    await afterAnswer(async () => { const t0 = performance.now(); await send; if (timingOn()) console.info(`community-timing bcast;dur=${Math.round(performance.now() - t0)}`); });
+    await afterAnswer(async () => { const t0 = performance.now(); await send; await raiseAlerts(r.effects, info?.space.name ?? null); if (timingOn()) console.info(`community-timing bcast;dur=${Math.round(performance.now() - t0)}`); });
     return withTiming(json(200, { message: r.message, created: r.created, held: r.held, ...(care ? { care: true } : {}) }), T);
   });
 }
@@ -367,6 +368,7 @@ export function shareResultPost(req: Request): Promise<NextResponse> {
     });
     if (r.created && !r.held && r.message.status === 'visible') await dispatch(r.effects, [msgNew(r.message)], k.loaders);
     else await dispatch(r.effects, [], k.loaders);
+    await raiseAlerts(r.effects, null);
     return json(200, { message: r.message, created: r.created, held: r.held, channel_id: vs.chat_channel_id, space: vs.space_id, ...(care ? { care: true } : {}) });
   });
 }

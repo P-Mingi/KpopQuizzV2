@@ -6,12 +6,13 @@ import { NextResponse } from 'next/server';
 import { siteOrigin } from '@/lib/auth/site-base';
 import { chatOn, gifsOn } from '../flags';
 import { filterText, filterBudgetMs, PROTECTED_TITLES, compileNames, CARE_CARD } from '../filters';
-import { isNight } from '../filters/night';
 import { CM_ERRORS, CmError } from '../types';
 import { MENTIONS_PER_MESSAGE } from '../limits';
 import { cmService, cmUser, cmAnon, errorAnswer } from './rpc';
 import { kit } from './chat-kit';
 import { afterAnswer } from './after';
+import { applyEffects } from './notify';
+import { unstaffedNow } from './presence';
 import { escalateBlock, journalDecision, journalSurface } from './automod';
 import { recentTextsOf, rememberText } from './recent-texts';
 
@@ -176,7 +177,7 @@ export async function filterContextFor(info: Pick<ChannelInfo, 'space' | 'tier' 
     site: k.site, channel: info ? (channel === 'chat' ? info.channelKind : channel) : channel, tier: info?.tier ?? fallbackTier, terms: base.terms, names: compiledNamesOf(names), titles: PROTECTED_TITLES,
     ...(base.linkAllow ? { linkAllow: base.linkAllow } : {}),
     ...(base.ruleModes ? { ruleModes: base.ruleModes } : {}),
-    night: isNight(now, base.night),
+    night: await unstaffedNow(now, base.night),
     ...(k.filterClock ? { now: k.filterClock } : {}),
     ...(recent.length ? { recentTexts: recent } : {}),
   };
@@ -189,9 +190,13 @@ function errorCodeFor(r: FilterResult): 'blocked_term' | 'link_blocked' | 'conta
 }
 
 /** Writes the `cm_filter_hits` row of a refusal (no text). Never throws. */
-export async function recordHit(user: string, category: string | null, channel: HitChannel, space: Id | null): Promise<void> {
+export async function recordHit(user: string, category: string | null, channel: HitChannel, space: Id | null, room?: Id): Promise<void> {
   if (!category) return;
-  try { await cmService().call('cm_filter_hit', { p_actor: user, p_category: category as HitCategory, p_channel_kind: channel, p_space: space }); } catch { /* the refusal still stands */ }
+  try {
+    // CM-2 (D2, D3): the room goes with the hit, so the database counts it for the raid level, and what it answers (a raid alert, an automatic lock, a mute) is sent like any other effect.
+    const r = await cmService().call('cm_filter_hit', { p_actor: user, p_category: category as HitCategory, p_channel_kind: channel, p_space: space, ...(room !== undefined ? { p_channel: room } : {}) });
+    if (r.effects) await applyEffects(r.effects);
+  } catch { /* the refusal still stands */ }
 }
 
 /** Runs the text through lane D's engine and maps the verdict: block = 422 with message and spans, hold and flag go to the RPC. `room` is the channel, to remember the text for the next check. */
@@ -204,7 +209,7 @@ export async function screenText(user: VerifiedUser, text: string, ctx: FilterCo
   if (room !== undefined && surface !== 'gif_alt') rememberText(user.id, room, text, kit().now());
   switch (r.verdict) {
     case 'block': {
-      await recordHit(user.id, r.category, ctx.channel === 'mod' ? 'mod' : ctx.channel === 'event' ? 'event' : 'chat', spaceId);
+      await recordHit(user.id, r.category, ctx.channel === 'mod' ? 'mod' : ctx.channel === 'event' ? 'event' : 'chat', spaceId, room);
       // A grooming attempt with contact is refused but must still reach a human: the text is kept as evidence (piece 4). A failure changes nothing for the fan.
       if (surface) await escalateBlock(r, { site: ctx.site, spaceId, authorId: user.id, surface, text, ...(ctx.recentTexts ? { recentTexts: ctx.recentTexts } : {}) });
       await journal();
