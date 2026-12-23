@@ -1,0 +1,179 @@
+// LOT-F F3 points 2 and 6, server side: who a public chat text is written to, the age read, and the band never leaving (response, message, spans,
+// journal rows, hit rows, escalation, logs). The refusal is identical whatever the age of the recipient.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { ageContextFor, dmAgeKind, publicAgeKind, recipientOf } from './age-context';
+import { useAgeBandReader } from './ads-minor';
+import { chatWorld, ctx, freshNonce, patch, post } from './chat-test-support';
+import { messagePatch, messagesPost } from './chat-handlers';
+import { resetRecentTexts } from './recent-texts';
+
+import type { ChatWorld } from './chat-test-support';
+import type { Id } from '../contract.types';
+
+const U = 'https://kpopquiz.org/api/community';
+let w: ChatWorld;
+let general: Id;
+const bands = new Map<string, string | null | 'FAIL'>();
+
+beforeEach(async () => {
+  w = await chatWorld();
+  general = w.d.world.channel.stay_general;
+  bands.clear();
+  resetRecentTexts();
+  useAgeBandReader(async (id) => { const b = bands.get(id); if (b === 'FAIL') throw new Error('down'); return b ?? null; });
+});
+afterEach(() => { w.done(); useAgeBandReader(null); vi.restoreAllMocks(); });
+
+const send = async (who: string, body: Record<string, unknown>): Promise<{ status: number; json: Record<string, any> }> => {
+  w.as(who);
+  const r = await messagesPost(post(`${U}/channels/${general}/messages`, { kind: 'text', client_nonce: freshNonce(), ...body }), ctx({ id: String(general) }));
+  return { status: r.status, json: await r.json() };
+};
+const firstMessageOf = async (who: string): Promise<number> => {
+  const r = await send(who, { body: 'good morning everyone' });
+  return r.json.message.id as number;
+};
+
+describe('the age read', () => {
+  it.each([['18p', 'adult'], ['15_17', 'minor'], ['13_14', 'minor'], ['u13', 'minor'], ['strange', 'minor']])('public: band %s reads as %s', async (band, kind) => {
+    bands.set('a', band);
+    expect(await publicAgeKind('a')).toBe(kind);
+  });
+  it('public: no profile and a failed read are undefined, never an error', async () => {
+    expect(await publicAgeKind('none')).toBeUndefined();
+    bands.set('f', 'FAIL');
+    expect(await publicAgeKind('f')).toBeUndefined();
+  });
+  it('DM use: no profile and a failed read are unknown', async () => {
+    expect(await dmAgeKind('none')).toBe('unknown');
+    bands.set('f', 'FAIL');
+    expect(await dmAgeKind('f')).toBe('unknown');
+    bands.set('m', '15_17'); bands.set('x', '18p');
+    expect([await dmAgeKind('m'), await dmAgeKind('x')]).toEqual(['minor', 'adult']);
+  });
+  it('without a recipient nothing is read at all', async () => {
+    const spy = vi.fn(async () => '18p');
+    useAgeBandReader(spy);
+    expect(await ageContextFor('a', null)).toEqual({});
+    expect(spy).not.toHaveBeenCalled();
+  });
+  it('a failed read gives an empty context, not a throw', async () => {
+    bands.set('a', 'FAIL'); bands.set('b', 'FAIL');
+    expect(await ageContextFor('a', 'b')).toEqual({});
+    bands.set('a', '18p'); bands.set('b', '15_17');
+    expect(await ageContextFor('a', 'b')).toEqual({ recipient: 'minor', author: 'adult' });
+  });
+});
+
+describe('who the text is written to', () => {
+  const M = (...ids: string[]): Map<string, { user_id: string }> => new Map(ids.map((id, i) => [`h${i}`, { user_id: id }]));
+  it('the only person mentioned', async () => {
+    expect(await recipientOf({ authorId: 'a', mentions: M('b'), mentionCount: 1 })).toBe('b');
+  });
+  it('two mentions, an unresolved mention, none: nobody', async () => {
+    expect(await recipientOf({ authorId: 'a', mentions: M('b', 'c'), mentionCount: 2 })).toBeNull();
+    expect(await recipientOf({ authorId: 'a', mentions: M('b'), mentionCount: 2 })).toBeNull();
+    expect(await recipientOf({ authorId: 'a', mentions: M(), mentionCount: 1 })).toBeNull();
+    expect(await recipientOf({ authorId: 'a', mentions: M(), mentionCount: 0 })).toBeNull();
+  });
+  it('yourself is nobody', async () => {
+    expect(await recipientOf({ authorId: 'a', mentions: M('a'), mentionCount: 1 })).toBeNull();
+  });
+  it('a reply wins over a mention, and is the author of the replied message', async () => {
+    const id = await firstMessageOf('sol');
+    expect(await recipientOf({ authorId: w.uid('hanbyul'), replyTo: id, mentions: M('zzz'), mentionCount: 1 })).toBe(w.uid('sol'));
+  });
+  it('a reply to yourself is nobody; an unknown reply falls back to the mention', async () => {
+    const id = await firstMessageOf('sol');
+    expect(await recipientOf({ authorId: w.uid('sol'), replyTo: id, mentions: M(), mentionCount: 0 })).toBeNull();
+    expect(await recipientOf({ authorId: 'a', replyTo: 99999999, mentions: M('b'), mentionCount: 1 })).toBe('b');
+  });
+});
+
+// A text the engine reads differently by recipient: a bare age question towards a minor is held (public), towards an adult or nobody it is not.
+const ASK = 'how old are you';
+
+describe('the wiring in public chat', () => {
+  it('a reply to a minor is judged with the minor rule, a reply to an adult is not', async () => {
+    const target = await firstMessageOf('sol');
+    bands.set(w.uid('sol'), '15_17'); bands.set(w.uid('hanbyul'), '18p');
+    const toMinor = await send('hanbyul', { body: ASK, reply_to: target });
+    bands.set(w.uid('sol'), '18p');
+    const toAdult = await send('hanbyul', { body: ASK, reply_to: target });
+    const alone = await send('hanbyul', { body: ASK });
+    expect(toMinor.json.held === true || toMinor.status === 422).toBe(true);
+    expect(toAdult.json.held === true || toAdult.status === 422).toBe(false);
+    expect(alone.json.held === true || alone.status === 422).toBe(false);
+  });
+  it('the only person mentioned is the recipient; two people mentioned are nobody', async () => {
+    bands.set(w.uid('sol'), '15_17'); bands.set(w.uid('mira'), '15_17'); bands.set(w.uid('hanbyul'), '18p');
+    const one = await send('hanbyul', { body: '@sol_moa ' + ASK });
+    resetRecentTexts();
+    const two = await send('hanbyul', { body: '@sol_moa @mira_reads ' + ASK });
+    expect(one.json.held).toBe(true);
+    expect(two.json.held).toBe(false);
+  });
+  it('an edit is judged towards the person the message replied to', async () => {
+    const target = await firstMessageOf('sol');
+    bands.set(w.uid('sol'), '15_17'); bands.set(w.uid('hanbyul'), '18p');
+    const ok = await send('hanbyul', { body: 'nice one', reply_to: target });
+    w.as('hanbyul');
+    const r = await messagePatch(patch(`${U}/messages/${ok.json.message.id}`, { body: ASK }), ctx({ id: String(ok.json.message.id) }));
+    expect([r.status, (await r.json()).error]).toEqual([422, 'blocked_term']);
+    bands.set(w.uid('sol'), '18p');
+    const ok2 = await send('hanbyul', { body: 'another', reply_to: target });
+    const r2 = await messagePatch(patch(`${U}/messages/${ok2.json.message.id}`, { body: ASK + ' lol' }), ctx({ id: String(ok2.json.message.id) }));
+    expect(r2.status).toBe(200);
+  });
+  it('a failed age read never blocks a send and gives the no-age behaviour', async () => {
+    const target = await firstMessageOf('sol');
+    bands.set(w.uid('sol'), 'FAIL'); bands.set(w.uid('hanbyul'), 'FAIL');
+    const r = await send('hanbyul', { body: ASK, reply_to: target });
+    expect(r.status).toBe(200);
+    expect(r.json.held).toBe(false);
+  });
+  it('the age is not read for a text with no recipient', async () => {
+    const spy = vi.fn(async () => '15_17');
+    useAgeBandReader(spy);
+    await send('hanbyul', { body: 'hello everyone' });
+    expect(spy).not.toHaveBeenCalled();
+  });
+});
+
+describe('the age band never leaves', () => {
+  const BLOCKED = 'whats your insta';
+  const everything = (o: unknown): string => JSON.stringify(o);
+
+  it('refuses identically whatever the age of the recipient, with no band anywhere in the answer', async () => {
+    const target = await firstMessageOf('sol');
+    const answers: string[] = [];
+    for (const band of ['15_17', '18p', '13_14', null, 'FAIL'] as const) {
+      bands.set(w.uid('sol'), band as never); bands.set(w.uid('hanbyul'), '18p');
+      const r = await send('hanbyul', { body: BLOCKED, reply_to: target });
+      expect(r.status, String(band)).toBe(422);
+      answers.push(everything(r.json));
+      expect(Object.keys(r.json).sort()).toEqual(['error', 'message', 'spans']);
+    }
+    // the same code, message and spans for the five ages (the nonce differs, but a refusal carries none)
+    expect(new Set(answers).size).toBe(1);
+  });
+
+  it('no journal row, hit row, escalation, log or response holds a band word', async () => {
+    const target = await firstMessageOf('sol');
+    const log = vi.spyOn(w.store, 'rpc_cm_automod_log');
+    const hit = vi.spyOn(w.store, 'rpc_cm_filter_hit');
+    const esc = vi.spyOn(w.store, 'rpc_cm_automod_escalate');
+    const spies = [vi.spyOn(console, 'log'), vi.spyOn(console, 'info'), vi.spyOn(console, 'warn'), vi.spyOn(console, 'error')];
+    const seen: unknown[] = [];
+    for (const band of ['15_17', '18p']) {
+      bands.set(w.uid('sol'), band); bands.set(w.uid('hanbyul'), band === '18p' ? '15_17' : '18p');
+      for (const body of [BLOCKED, ASK, 'hello', 'send me a photo of you', 'you can trust me i am older']) seen.push((await send('hanbyul', { body, reply_to: target })).json);
+    }
+    const out = everything([seen, log.mock.calls, hit.mock.calls, esc.mock.calls, spies.map((s) => s.mock.calls)]);
+    expect(log.mock.calls.length + hit.mock.calls.length).toBeGreaterThan(0);
+    // `minor_risk` is a report reason, not a band: only the bare words count.
+    for (const word of ['15_17', '13_14', '18p', 'u13', 'age_band', 'recipient']) expect(out.includes(word), word).toBe(false);
+    for (const word of ['minor', 'adult']) expect(new RegExp(`(?<![a-z_])${word}(?![a-z_])`).test(out), word).toBe(false);
+  });
+});

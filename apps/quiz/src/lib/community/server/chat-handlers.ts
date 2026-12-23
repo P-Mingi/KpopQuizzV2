@@ -12,6 +12,7 @@ import { isRendition, MEDIA_CONTENT_TYPES, MEDIA_MAX_BYTES, MEDIA_TIMEOUT_MS } f
 import { parseGifInput } from '../gifs/schema';
 import { mediaUrlAllowed } from '../gifs/providers/klipy';
 import { ensureFreshMedia, searchGifs, trendingGifs } from '../gifs/service';
+import { ageContextFor, recipientOf } from './age-context';
 import { gifFilterContext, kit } from './chat-kit';
 import { firstQuizUrl, parseQuizUrl, quizAllowedInSpace, quizSitesFor } from './cards';
 import { afterAnswer, badShape, channelInfo, fail, failBody, filterContextFor, flagGate, guarded, idOf, isResponse, isUuid, json, needUser, onlyKeys, originGate, readObject, recordHit, screenText, warmRoom } from './chat-http';
@@ -171,8 +172,12 @@ export function messagesPost(req: Request, ctx: { params: Params }): Promise<Nex
     let care = false;
     let screened: Awaited<ReturnType<typeof screenText>> | null = null;
     let holdCat: Awaited<ReturnType<typeof screenText>>['hold'] = null; let flagCat: Awaited<ReturnType<typeof screenText>>['flag'] = null;
+    // F3: the mentions are resolved before the filter, so the engine knows who the text is written to (the replied-to person, or the only person mentioned).
+    const resolved: Awaited<ReturnType<typeof mentionMap>> = text !== undefined && text !== '' && info ? await mentionMap(user, info.space.id, text) : new Map();
     if (text !== undefined && text.trim() !== '') {
-      const fctx = await filterContextFor(info, 'chat', 'member', { userId: user.id });
+      const base = await filterContextFor(info, 'chat', 'member', { userId: user.id });
+      const to = await recipientOf({ authorId: user.id, ...(typeof raw.reply_to === 'number' ? { replyTo: raw.reply_to } : {}), mentions: resolved, mentionCount: mentionCandidates(text, MENTION_CAP + 1).length });
+      const fctx = { ...base, ...(await ageContextFor(user.id, to)) };
       const s = await screenText(user, text, fctx, info?.space.id ?? null, channel);
       if (s.refusal) return s.refusal;
       holdCat = s.hold; flagCat = s.flag; care = s.care; screened = s;
@@ -181,7 +186,6 @@ export function messagesPost(req: Request, ctx: { params: Params }): Promise<Nex
     T.mark('filter');
     let entities: CmEntities | null = null;
     if (text !== undefined && text !== '') {
-      const resolved = info ? await mentionMap(user, info.space.id, text) : new Map();
       entities = buildEntities(text, resolved, () => true, MENTION_CAP + 1);
     }
 
@@ -216,11 +220,17 @@ export function messagePatch(req: Request, ctx: { params: Params }): Promise<Nex
     // The room of the message (R1): its own names and the fan's tier there.
     const mctx = await cmService().call('cm_message_ctx', { p_message: id });
     const info = await channelInfo(user, mctx.channel_id);
-    const fctx = await filterContextFor(info, 'chat');
+    const base = await filterContextFor(info, 'chat');
+    const mentions = await mentionMap(user, mctx.space_id, raw.body);
+    // F3: an edit is judged towards the same person as the send (the message's reply, else the only mention).
+    let replyTo: number | undefined;
+    try { replyTo = (await cmService().call('cm_message_out', { p_message: id }))?.reply?.id; } catch { /* no reply known */ }
+    const to = await recipientOf({ authorId: user.id, ...(replyTo !== undefined ? { replyTo } : {}), mentions, mentionCount: mentionCandidates(raw.body, MENTION_CAP + 1).length });
+    const fctx = { ...base, ...(await ageContextFor(user.id, to)) };
     const s = await screenText(user, raw.body, fctx, info?.space.id ?? mctx.space_id);
     if (s.refusal) return s.refusal;
     if (s.hold) { await s.journal({ type: 'message', id }); return failBody(422, { error: 'blocked_term' }); } // an edit is never held: nothing to hold it with
-    const entities = buildEntities(raw.body, await mentionMap(user, mctx.space_id, raw.body), () => true, MENTION_CAP + 1);
+    const entities = buildEntities(raw.body, mentions, () => true, MENTION_CAP + 1);
     const r = await cmService().call('cm_edit_message', { p_actor: user.id, p_message: id, p_body: raw.body, ...(entities ? { p_entities: entities } : {}), ...(raw.remove_gif === true ? { p_remove_gif: true } : {}) });
     await s.journal({ type: 'message', id });
     if (r.message.status === 'visible') await dispatch(r.effects, [msgEdit(r.message)], kit().loaders);

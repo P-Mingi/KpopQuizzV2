@@ -6,12 +6,16 @@
 //   - a `block` stem refuses the name; a `hold` stem (official, verified, agencies) is refused too: a profile has no review queue, so an
 //     impersonation name is not accepted until a person sets it. The `real` stem needs a name of the site and is not applied here.
 //   - the display name refuses a check mark (U+2714, U+2611, U+2705) and the word "verified";
+//   - LOT-F F4: a username and a display name holding contact details (a platform and a handle, an e-mail, a phone number: findContact) or an insult
+//     (the abuse terms of the engine, read on the name as words, plus the long ones anywhere inside it) are refused with the same answers as above;
 //   - the bio goes through the engine: contact, abuse, sexual, grooming and doxxing are refused, the other categories are not a profile matter.
 // The answers are the route's own kind: a plain English `error` string, status 400. Never the word that matched.
 
+import { ABUSE_SEED } from '../filters/abuse-seed';
+import { findContact } from '../filters/contact';
 import pseudos from '../filters/lists/pseudos.json';
 import { fold } from '../filters/normalise';
-import { filterBudgetMs, filterText } from '../filters';
+import { allOn, buildTermSet, compileNames, DEFAULT_FILTER_ROWS, filterBudgetMs, filterText } from '../filters';
 import { loadFilterData } from '../filters/load';
 import { isNight } from '../filters/night';
 import { SITE } from '@/lib/site/registry';
@@ -52,12 +56,41 @@ function stemHits(name: string): Stem | null {
   return null;
 }
 
+// ---- LOT-F F4: contact details and insults in a name -------------------------------------------------------------------------------------
+const NAME_TERMS = buildTermSet(ABUSE_SEED, allOn(DEFAULT_FILTER_ROWS));
+const NO_NAMES = compileNames([]);
+/** Abuse terms read anywhere inside a name that has no spaces ("fuckyou", "ㅅㅂ새끼"): only terms long enough never to sit in a plain name ("sange" is inside "Sangeeta", so 6 letters at least). Hangul needs 2. */
+const INSIDE: readonly string[] = [...new Set([...ABUSE_SEED.map((t) => fold(t.term).text.replace(/\s+/g, '')).filter((t) => /^[\p{L}\p{N}]+$/u.test(t) && (/[ㄱ-힣]/u.test(t) ? t.length >= 2 : t.length >= 6)), 'fuck', 'nigga', 'nigger', 'faggot'])];
+
+const asWords = (v: string): string => v.replace(/[_.\-]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+/** The views of a name the checks read: as typed, with the separators as spaces, and with leet digits and symbols read as letters. */
+function nameTexts(name: string): string[] {
+  const v = nameViews(name);
+  return [...new Set([name, asWords(name), asWords(v.plain), asWords(v.leet), v.plain, v.leet].filter((t) => t.trim() !== ''))];
+}
+
+/** True when a name holds contact details (any findContact hit: a profile has no review queue, so a guess is refused too). */
+export function nameHoldsContact(name: string): boolean {
+  return nameTexts(name).some((t) => findContact(t).length > 0);
+}
+
+/** True when a name holds an abuse term of the engine, as a word of the name or (long terms) anywhere inside it. */
+export function nameHoldsInsult(name: string): boolean {
+  const v = nameViews(name);
+  for (const t of nameTexts(name)) {
+    const r = filterText(t, { site: 'kpop', channel: 'comment', tier: 'member', terms: NAME_TERMS, names: NO_NAMES, titles: [], now: () => 0 });
+    if (r.hits.some((h) => h.category === 'abuse')) return true;
+  }
+  return v.joined.some((j) => INSIDE.some((t) => j.includes(t)));
+}
+
 export type ProfileVerdict = { ok: true } | { ok: false; error: string };
 const OK: ProfileVerdict = { ok: true };
 
 /** A username (already in the `[a-z0-9_]{3,20}` shape): refused when a staff, platform, brand, agency or "official" name hides in it. */
 export function screenUsername(name: string): ProfileVerdict {
-  return stemHits(name) ? { ok: false, error: 'This username is not available' } : OK;
+  return stemHits(name) || nameHoldsContact(name) || nameHoldsInsult(name) ? { ok: false, error: 'This username is not available' } : OK;
 }
 
 const CHECKS = /[✔☑✅]/u;
@@ -65,7 +98,7 @@ const CHECKS = /[✔☑✅]/u;
 /** A display name: no verification mark and no "verified" (a look-alike letter or a leet digit does not get past). */
 export function screenDisplayName(name: string): ProfileVerdict {
   const v = nameViews(name);
-  if (CHECKS.test(name) || v.plain.includes('verified') || v.leet.includes('verified') || v.joined.some((j) => j.includes('verified'))) return { ok: false, error: 'This display name is not available' };
+  if (CHECKS.test(name) || v.plain.includes('verified') || v.leet.includes('verified') || v.joined.some((j) => j.includes('verified')) || nameHoldsContact(name) || nameHoldsInsult(name)) return { ok: false, error: 'This display name is not available' };
   return OK;
 }
 
