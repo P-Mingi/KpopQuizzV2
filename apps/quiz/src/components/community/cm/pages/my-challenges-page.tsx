@@ -19,6 +19,7 @@ import '@/styles/community/challenges.css';
 const ICON = {
   back: <path d="m15 5-7 7 7 7" />,
   target: <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r=".8" /></>,
+  duel: <><path d="M5 19 15 9M15 9V5h4v4h-4M19 19 9 9M9 9V5H5v4h4" /><path d="M5 19l2-2M19 19l-2-2" /></>,
   bell: <><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2h-14z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></>,
 };
 function Svg({ name, small }: { name: keyof typeof ICON; small?: boolean }): React.ReactElement {
@@ -30,7 +31,7 @@ const Pill = ({ s }: { s: ChallengeStatus }): React.ReactElement => <span classN
 function Row({ icon, title, meta, status, cta }: { icon: boolean; title: string; meta: string; status: ChallengeStatus; cta?: React.ReactNode }): React.ReactElement {
   return (
     <li className="row" style={{ listStyle: 'none' }}>
-      <span className={`ic${icon ? ' k' : ''}`}>{icon ? <Svg name="target" small /> : null}</span>
+      <span className={`ic${icon ? ' k' : ''}`}><Svg name={icon ? 'target' : 'duel'} small /></span>
       <span className="tx"><b>{title}</b><small>{meta}</small></span>
       <Pill s={status} />
       {cta}
