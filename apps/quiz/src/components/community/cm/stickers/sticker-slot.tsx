@@ -2,7 +2,7 @@
 
 // COMMUNITY-V2 CM-3b: the composer slot. One button (the smile of the prototype) that opens the picker; the first open reads the list and runs a
 // sync, and a sticker the sync just unlocked is announced once (the unlock moment). The room mounts it through the composer's `tools` prop:
-//   <Composer tools={<StickerSlot transport={fetchStickerTransport()} send={(id) => ...} />} ... />
+//   <Composer stickerSlot={<StickerSlot transport={fetchStickerTransport()} send={(id) => ...} />} ... />
 // `send` is the room's: it posts a message of kind 'sticker' with the embed of `stickerEmbed(id)` and answers ok or a plain refusal text.
 
 import '@/styles/community/stickers.css';
