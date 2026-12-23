@@ -30,7 +30,7 @@ import { ChannelList, DetailsPane, RoomSwitcher } from './panes';
 import { useChatModHooks } from '../mod/chat-mod-sheets';
 import { KickNote, LiftedNote, MuteBanner, SanctionBanner } from '../safety/sanction-banners';
 import { REACTION_LABEL, ReactionIcon } from './icons';
-import { ConnectionState, JumpToLatest, LiveBadge, PinnedBar } from './small';
+import { ConnectionState, JumpToLatest, LiveBadge, PinnedBar, RulesBanner } from './small';
 
 import type { MessageListHandle } from './message-list';
 import type { RowCtx } from './message-row';
@@ -204,6 +204,7 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
                 <MessageList
                   ref={list} rows={snap.rows} ctx={ctx} me={{ name: viewer.name, avatar: viewer.avatar, handle: viewer.handle }} unreadFromSeq={snap.unreadFromSeq} hasMoreBefore={snap.hasMoreBefore}
                   typing={props.typingNames} onLoadOlder={() => void store.loadOlder()} onAtBottom={(b) => store.setAtBottom(b)} onRetry={(n) => void store.retry(n)} onDiscard={(n) => store.discard(n)} label={`Messages in #${room.name}`}
+                  intro={<RulesBanner space={space.displayName} href={space.rulesHref} />}
                 />
                 <JumpToLatest show={!snap.atBottom} count={snap.newBelow} onJump={() => { list.current?.toBottom(true); store.setAtBottom(true); void store.markRead(); }} />
               </>

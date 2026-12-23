@@ -34,6 +34,8 @@ export interface MessageListProps {
   label: string;
   /** Display names of the fans typing now. Empty or absent: no line (the room has no source for it yet). */
   typing?: readonly string[] | undefined;
+  /** CM-3d: what opens the room, above the first message (the rules strip). */
+  intro?: React.ReactNode;
 }
 
 const EST = 76;
@@ -41,7 +43,7 @@ const EST = 76;
 const smoothOk = (): boolean => typeof window !== 'undefined' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const OVERSCAN = 700;
 
-export const MessageList = forwardRef<MessageListHandle, MessageListProps>(function MessageList({ rows, ctx, me, unreadFromSeq, hasMoreBefore, onLoadOlder, onAtBottom, onRetry, onDiscard, label, typing }, ref) {
+export const MessageList = forwardRef<MessageListHandle, MessageListProps>(function MessageList({ rows, ctx, me, unreadFromSeq, hasMoreBefore, onLoadOlder, onAtBottom, onRetry, onDiscard, label, typing, intro }, ref) {
   const box = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
   const prevHeight = useRef(0);
@@ -114,6 +116,7 @@ export const MessageList = forwardRef<MessageListHandle, MessageListProps>(funct
 
   return (
     <div ref={box} className="cmc-scroll" role="log" aria-label={label} aria-relevant="additions" tabIndex={0} onScroll={onScroll} data-virtual={virtual || undefined}>
+      {intro}
       {hasMoreBefore ? <p className="cmc-older">{CHAT.loadOlder}</p> : null}
       <ol className="cmc-list">
         {spaceTop > 0 ? <li aria-hidden="true" style={{ height: spaceTop }} /> : null}
