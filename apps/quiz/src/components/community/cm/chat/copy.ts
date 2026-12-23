@@ -90,6 +90,7 @@ export const CHAT = {
   moreActions: 'More actions',
   yourMessage: (t: string): string => `Your message · ${t}`,
   copied: 'Copied',
+  stickerLabel: 'Sticker',
   quizPlay: 'Play',
   quizQuestions: (n: number): string => `${n} questions`,
   verified: 'Verified score',

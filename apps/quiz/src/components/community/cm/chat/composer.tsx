@@ -195,7 +195,7 @@ export function Composer(p: ComposerProps): React.ReactElement {
       {care ? <CareCard onClose={() => setCare(false)} /> : null}
       {p.replyTo && !p.editing ? (
         <div className="cmc-comp-reply">
-          <ReplyQuote reply={{ id: p.replyTo.id, handle: p.replyTo.author?.handle ?? null, snippet: p.replyTo.body ?? (p.replyTo.gif && !('removed' in p.replyTo.gif) ? (p.replyTo.gif.alt ?? 'GIF') : ''), gif: !!p.replyTo.gif && !('removed' in p.replyTo.gif) }} onJump={p.onJump} onCancel={p.onCancelReply} />
+          <ReplyQuote reply={{ id: p.replyTo.id, handle: p.replyTo.author?.handle ?? null, snippet: p.replyTo.body ?? (p.replyTo.gif && !('removed' in p.replyTo.gif) ? (p.replyTo.gif.alt ?? 'GIF') : ''), gif: !!p.replyTo.gif && !('removed' in p.replyTo.gif), sticker: p.replyTo.kind === 'sticker' }} onJump={p.onJump} onCancel={p.onCancelReply} />
         </div>
       ) : null}
       {p.editing ? <div className="cmc-edit"><b>{phone ? CHAT.editing : CHAT.editingEsc}</b>{phone ? <button type="button" onClick={p.onCancelEdit}>{CHAT.cancel}</button> : null}</div> : null}

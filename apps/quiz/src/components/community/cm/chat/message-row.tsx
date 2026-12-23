@@ -16,6 +16,7 @@ import { IcMore, IcShield, IcTrash } from './icons';
 import { MessageBody } from './message-body';
 import { ReactionBar } from './reaction-bar';
 import { ReplyQuote } from './reply-quote';
+import { StickerMessage } from '../stickers/sticker-message';
 import { HeldMessageNote } from './small';
 
 import type { CmAuthor, CmMessageView } from '@/lib/community/contract.types';
@@ -108,10 +109,11 @@ export const MessageRow = memo(function MessageRow({ m, ctx, mentioned, grouped 
         </div>
         {hasBubble ? (
           <div className="cmc-bub">
-            {m.reply ? <ReplyQuote reply={m.reply} onJump={ctx.onJump} /> : null}
+            {m.reply ? <ReplyQuote reply={{ ...m.reply, sticker: m.reply.handle !== null && m.reply.snippet === '' && !m.reply.gif }} onJump={ctx.onJump} /> : null}
             {m.body ? <MessageBody body={m.body} entities={m.entities} /> : null}
           </div>
         ) : null}
+        {m.kind === 'sticker' ? <StickerMessage message={m} /> : null}
         {gif ? <GifTile gif={gif} autoplay={ctx.autoplay} /> : null}
         {m.kind === 'quiz_card' && m.embed?.kind === 'quiz' ? <QuizCard embed={m.embed} /> : null}
         {m.kind === 'result_card' && m.embed?.kind === 'result' ? <ResultCard embed={m.embed} handle={a?.handle ?? 'a fan'} /> : null}

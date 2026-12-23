@@ -9,6 +9,7 @@ import { forwardRef, useCallback, useImperativeHandle, useLayoutEffect, useMemo,
 import { VIRTUALISE_ABOVE } from '@/lib/community/chat-store';
 import { layoutRows } from '@/lib/community/chat-layout';
 import { GifTile } from '../gifs/gif-tile';
+import { StickerMessage } from '../stickers/sticker-message';
 import { CHAT } from './copy';
 import { MessageBody } from './message-body';
 import { MessageRow } from './message-row';
@@ -147,6 +148,7 @@ function PendingView({ p, me, grouped, onRetry, onDiscard }: { p: PendingRow; me
           <div className="cmc-head"><span className="cmc-who cmc-sr">@{me.handle}</span><span className="cmc-edited">{waiting ? CHAT.notSent : CHAT.sending}</span></div>
           {p.body ? <div className="cmc-bub"><MessageBody body={p.body} entities={null} /></div> : null}
           {p.gif && p.gif.w && p.gif.h ? <GifTile gif={{ p: p.gif.p, id: p.gif.id, w: p.gif.w, h: p.gif.h, ...(p.gif.alt ? { alt: p.gif.alt } : {}) }} autoplay={false} /> : null}
+          {p.embed?.kind === 'sticker' ? <StickerMessage message={{ kind: 'sticker', embed: p.embed }} /> : null}
           {p.embed?.kind === 'quiz' ? <QuizCard embed={p.embed} /> : null}
           {waiting ? (
             <p className="cmc-wait" role="status">{CHAT.waitingToSend}<button type="button" onClick={() => onRetry(p.nonce)}>{CHAT.retry}</button><button type="button" onClick={() => onDiscard(p.nonce)}>{CHAT.cancel}</button></p>

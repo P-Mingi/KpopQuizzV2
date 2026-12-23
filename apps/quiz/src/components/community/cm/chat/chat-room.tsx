@@ -19,6 +19,7 @@ import { ConfirmSheet } from '@/components/ux-v1/confirm-sheet';
 import { Sheet } from '@/components/ux-v1/sheet';
 import { useUxToast } from '@/components/ux-v1/toast';
 import { GifListProvider } from '../gifs/gif-tile';
+import { RoomStickerSlot } from '../stickers/room-sticker-slot';
 import { deleteMessage, fetchTransport, muteFan, pinMessage, reactors as loadReactors } from './chat-api';
 import { CHAT } from './copy';
 import { Composer } from './composer';
@@ -242,7 +243,8 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
             store={store} roomName={room.name} spaceId={space.id} spaceName={space.word ?? space.displayName} roomKind={room.kind} channel={snap.channel} tier={viewer.tier} empty={empty}
             waiting={waiting} replyTo={replyTo} onCancelReply={() => setReplyTo(null)} editing={editing} onCancelEdit={() => setEditing(null)} onEdited={onEdited}
             gifs={viewer.gifs ? { on: true, provider: viewer.gifs.provider, locked: viewer.tier === 'new' } : null} onJump={(id) => void jumpTo(id)} focusKey={focusKey}
-            prefill={prefill} hint={hint} stickerSlot={props.stickerSlot}
+            prefill={prefill} hint={hint}
+            stickerSlot={props.stickerSlot ?? <RoomStickerSlot store={store} replyTo={replyTo?.id ?? null} onSent={() => setReplyTo(null)} phone={phone} />}
           />
         )}
       </section>
@@ -251,7 +253,7 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
       {mod.sheets}
       <RoomSwitcher open={switcher} onClose={() => setSwitcher(false)} space={space} rooms={rooms} currentId={room.id} />
       <Sheet open={pinsOpen} onClose={() => setPinsOpen(false)} title={CHAT.pinnedHeading} width={420}>
-        <ul className="cmc-pins">{snap.pins.map((id) => <li key={id}><button type="button" onClick={() => { setPinsOpen(false); void jumpTo(id); }}>{messages.get(id)?.body ?? 'GIF'}</button></li>)}</ul>
+        <ul className="cmc-pins">{snap.pins.map((id) => <li key={id}><button type="button" onClick={() => { setPinsOpen(false); void jumpTo(id); }}>{messages.get(id)?.body ?? (messages.get(id)?.kind === 'sticker' ? CHAT.stickerLabel : 'GIF')}</button></li>)}</ul>
       </Sheet>
       <ConfirmSheet
         open={del !== null} title={CHAT.deleteTitle} body={CHAT.deleteBody} confirmLabel={CHAT.deleteConfirm} cancelLabel={CHAT.cancel}
