@@ -6,6 +6,9 @@ import { createPublicReadClient, createServerClient, createServiceRoleClient } f
 import { isExpired, UUID_RE } from '@/lib/ux-v1/p4/challenge';
 import { guestHash, underLimit, verifyChallenge } from '@/lib/ux-v1/p4/challenge-server';
 import { maxScoreFor } from '@/lib/ux-v1/p4/engine';
+import { communityOn } from '@/lib/community/flags';
+import { afterAnswer } from '@/lib/community/server/after';
+import { notifyChallengeLauncherSafe } from '@/lib/community/server/challenges';
 
 import type { NextRequest } from 'next/server';
 import type { QuizType } from '@/lib/db/types';
@@ -32,8 +35,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   if (typeof timeMs !== 'number' || !Number.isFinite(timeMs) || timeMs < 0 || timeMs > 3_600_000) return NextResponse.json({ error: 'invalid_time' }, { status: 400 });
 
   const pub = createPublicReadClient();
-  const { data: row } = await pub.from('battles').select('id, quiz_id, questions, challenger_score, created_at').eq('id', id).maybeSingle();
-  const b = row as { id: string; quiz_id: string | null; questions: unknown[] | null; challenger_score: number | null; created_at: string } | null;
+  const { data: row } = await pub.from('battles').select('id, quiz_id, questions, challenger_score, challenger_hash, created_at').eq('id', id).maybeSingle();
+  const b = row as { id: string; quiz_id: string | null; questions: unknown[] | null; challenger_score: number | null; challenger_hash: string | null; created_at: string } | null;
   if (!b || !b.quiz_id || !Array.isArray(b.questions) || b.challenger_score === null) return NextResponse.json({ error: 'not_found' }, { status: 404 });
   if (isExpired(b.created_at)) return NextResponse.json({ error: 'expired' }, { status: 410 });
   if (perQuestion.length !== b.questions.length) return NextResponse.json({ error: 'invalid_answers' }, { status: 400 });
@@ -52,7 +55,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   // count and the rate limit were checked above, and `battle_results` has no public
   // insert policy any more (r1-rls-tighten.sql). user_id is the session's, never
   // a value from the body.
-  const { error } = await createServiceRoleClient().from('battle_results').insert({
+  const { data: saved, error } = await createServiceRoleClient().from('battle_results').insert({
     battle_id: b.id,
     player_hash: who,
     score,
@@ -60,10 +63,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     time_ms: Math.round(timeMs),
     user_id: user?.id ?? null,
     anon_id: proven && isUuid(proven) ? proven : null,
-  });
+  }).select('id').single();
   if (error) {
     console.error('[ux-v1/p4/challenge attempt] insert failed:', error.message);
     return NextResponse.json({ error: 'failed' }, { status: 500 });
+  }
+  // COMMUNITY-V2 CM-1: tell the launcher their challenge was played. NET_COMMUNITY off: nothing runs, the answer is today's.
+  const resultId = (saved as { id?: string } | null)?.id;
+  if (communityOn() && resultId) {
+    const played = { battleId: b.id, resultId, challengerHash: b.challenger_hash ?? '', playerId: user?.id ?? null, score, total: maxScoreFor(quizType, b.questions.length) };
+    void afterAnswer(() => notifyChallengeLauncherSafe(played));
   }
   return NextResponse.json({ won: score >= b.challenger_score });
 }

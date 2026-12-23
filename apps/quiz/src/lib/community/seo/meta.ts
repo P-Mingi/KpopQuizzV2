@@ -13,12 +13,12 @@ import { SITE } from '@/lib/site/registry';
 import type { CmPostFull } from '../contract.types';
 import type { Metadata } from 'next';
 
-export type CommunityPageType = 'home' | 'space' | 'board' | 'about' | 'requests' | 'welcome' | 'write' | 'chat' | 'post' | 'notice';
+export type CommunityPageType = 'home' | 'space' | 'board' | 'about' | 'requests' | 'welcome' | 'write' | 'chat' | 'post' | 'notice' | 'mine';
 
 /** Robots per page type (plan 10): lists of UGC links are noindex, follow; forms, onboarding and rooms are noindex, nofollow too. */
 export function robotsFor(t: CommunityPageType, indexable = false): { index: boolean; follow: boolean } {
   switch (t) {
-    case 'welcome': case 'write': case 'chat': case 'notice': return { index: false, follow: false };
+    case 'welcome': case 'write': case 'chat': case 'notice': case 'mine': return { index: false, follow: false };
     case 'post': return { index: indexable, follow: true };
     default: return { index: false, follow: true };
   }

@@ -1,0 +1,58 @@
+/* COMMUNITY-V2 CM-1: the My challenges screen, pixel to prototypes/community/community-prototype-v2.html (scrMych). Every rule lives under .cmx, so
+   nothing here touches another page. The tokens are the prototype's own (light and dark); dark follows the site theme (explicit class, then system). */
+.cmx {
+  --bg: #FAF8F5; --card: #FFFFFF; --surf: #F1EFEA; --line: #E6E0D7; --line2: #D9D2C7; --ink: #1F1B17; --ink2: #3A342E; --mut: #6B655E; --inv: #FFFFFF;
+  --k: #D13A6E; --k-ink: #BC3260; --k-soft: #FCE8EF; --ok-ink: #256B42; --ok-soft: #DDF1E4; --close-soft: #FBEFD5; --ex-ink: #7A4E0E;
+  --r-md: 12px; --r-lg: 16px; --pill: 999px; --ease: cubic-bezier(.2, .7, .2, 1);
+  font: 16px/1.5 var(--ux-font, Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+  background: var(--bg); color: var(--ink); max-width: 790px; margin: 0 auto; min-height: 60vh; box-sizing: border-box;
+}
+html.ux-v1.dark .cmx, .ux-theme-dark .cmx {
+  --bg: #141312; --card: #1C1B19; --surf: #232220; --line: #2F2D2A; --line2: #3A3733; --ink: #F3F0EB; --ink2: #D9D4CC; --mut: #A8A196; --inv: #141312;
+  --k: #E0558A; --k-ink: #F07AA0; --k-soft: #3A1C27; --ok-ink: #7ED3A0; --ok-soft: #1E3326; --close-soft: #3A3020; --ex-ink: #E9BE68;
+}
+@media (prefers-color-scheme: dark) {
+  html.ux-v1:not(.light) .cmx {
+    --bg: #141312; --card: #1C1B19; --surf: #232220; --line: #2F2D2A; --line2: #3A3733; --ink: #F3F0EB; --ink2: #D9D4CC; --mut: #A8A196; --inv: #141312;
+    --k: #E0558A; --k-ink: #F07AA0; --k-soft: #3A1C27; --ok-ink: #7ED3A0; --ok-soft: #1E3326; --close-soft: #3A3020; --ex-ink: #E9BE68;
+  }
+}
+.cmx, .cmx *, .cmx *::before, .cmx *::after { box-sizing: border-box; }
+.cmx a, .cmx button { color: inherit; text-decoration: none; cursor: pointer; font: inherit; }
+.cmx button { background: none; border: 0; padding: 0; margin: 0; text-align: inherit; }
+.cmx :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
+.cmx svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+.cmx svg.i.s { width: 18px; height: 18px; }
+.cmx .ib { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; flex: 0 0 auto; color: var(--ink); }
+.cmx .ib:hover { background: var(--surf); }
+.cmx .shd { display: flex; align-items: center; gap: 6px; padding: 8px 8px 8px 4px; border-bottom: 1px solid var(--line); background: var(--bg); flex: 0 0 auto; }
+.cmx .shd .nm { flex: 1; min-width: 0; line-height: 1.25; }
+.cmx .shd .nm > h1 { display: block; margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmx .shd .nm > small { display: block; font-size: 13px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmx main.p { padding: 16px 16px 24px; flex: 1; }
+.cmx .sec-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 26px 0 8px; }
+.cmx .sec-h h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.cmx .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.cmx .rows { overflow: hidden; }
+.cmx .row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 64px; border-top: 1px solid var(--line); width: 100%; }
+.cmx .row:first-child { border-top: 0; }
+.cmx .row .tx { flex: 1; min-width: 0; }
+.cmx .row .tx b { display: block; font-size: 15px; line-height: 1.3; }
+.cmx .row .tx small { display: block; font-size: 13px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmx .ic { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; font-weight: 800; font-size: 12px; flex: 0 0 auto; background: var(--surf); color: var(--ink); overflow: hidden; position: relative; }
+.cmx .ic.k { background: var(--k-soft); color: var(--k-ink); }
+.cmx .st { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: var(--pill); white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+.cmx .st.done { background: var(--ok-soft); color: var(--ok-ink); }
+.cmx .st.todo { background: var(--surf); color: var(--mut); }
+.cmx .st.y { background: var(--close-soft); color: var(--ex-ink); }
+.cmx .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: var(--r-md); font-weight: 600; font-size: 15px; border: 0; transition: transform .06s var(--ease), background .15s; white-space: nowrap; }
+.cmx .btn:active { transform: scale(.97); }
+.cmx .b-line { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line2); }
+.cmx .b-sm { font-size: 14px; padding: 0 14px; }
+.cmx .callout { display: flex; gap: 10px; align-items: flex-start; background: var(--surf); border-radius: var(--r-md); padding: 12px 14px; font-size: 14px; color: var(--ink2); line-height: 1.5; margin-top: 14px; }
+.cmx .callout b { color: var(--ink); }
+.cmx .card.empty { padding: 28px 20px; text-align: center; color: var(--mut); font-size: 15px; }
+.cmx .card.empty b { display: block; font-size: 20px; color: var(--ink); margin-bottom: 4px; }
+@media (min-width: 1024px) {
+  .cmx main.p { padding: 24px 28px 36px; }
+}
