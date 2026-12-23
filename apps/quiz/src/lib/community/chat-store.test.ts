@@ -218,6 +218,14 @@ describe('own messages and the nonce', () => {
     expect(nonces[0]).toBe(nonces[1]);
     expect(r.store.getSnapshot().rows.filter((x) => x.kind === 'pending')).toHaveLength(0);
   });
+  it('posts a sticker as kind sticker with its embed and no text, and a quiz card as quiz_card', async () => {
+    const bodies: Array<{ kind: string; body?: string; embed?: unknown }> = [];
+    const r = rig({ send: async (b) => { bodies.push(b); return { message: msg(4, { author: author(ME, 'me'), kind: b.kind }), created: true, held: false }; } });
+    await r.store.load(history([1, 2, 3]));
+    await r.store.send({ body: '', embed: { kind: 'sticker', id: 'hi' } });
+    await r.store.send({ body: '', embed: { kind: 'quiz', site: 'kpop', quiz_id: 'q1' } });
+    expect(bodies.map((b) => [b.kind, b.body, b.embed])).toEqual([['sticker', undefined, { kind: 'sticker', id: 'hi' }], ['quiz_card', undefined, { kind: 'quiz', site: 'kpop', quiz_id: 'q1' }]]);
+  });
   it('a refusal removes the pending row and hands the error to the composer', async () => {
     const r = rig({ send: async () => { throw new ChatError('slow_mode', 429, { error: 'slow_mode', retry_after: 18 }); } });
     await r.store.load(history([1, 2, 3]));

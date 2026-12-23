@@ -90,7 +90,9 @@ export interface CmEntities {
 }
 export type CmEmbed =
   | { kind: 'quiz'; site: SiteId; quiz_id: string }
-  | { kind: 'result'; site: SiteId; play_id: string; quiz_id: string; score: number; total: number };
+  | { kind: 'result'; site: SiteId; play_id: string; quiz_id: string; score: number; total: number }
+  /** CM-ST02: a sticker message carries the id of the closed list and nothing else (no text, no GIF, no mention). */
+  | { kind: 'sticker'; id: string };
 
 export interface CmMessageRow {
   id: Id; channel_id: Id; space_id: Id; site_id: SiteId; seq: number; author_id: Uuid | null; kind: MessageKind; body: string | null;
@@ -349,6 +351,14 @@ export interface CmPublicStaff { handle: string; flair: StaffFlair; where: strin
 export interface CmReportSummary { total: number; led_to_action: number; month: string; items: Array<{ id: Id; reason: ReportReason; status: ReportStatus; at: Iso }> }
 export interface CmBlockView { user: CmAuthor; kind: BlockKind; at: Iso }
 
+/** CM-ST01: one row of `cm_sticker_list`, as the viewer sees it. */
+export interface CmStickerRow {
+  id: string; name: string; alt: string; free: boolean; unlocked: boolean; unlocked_at: Iso | null; is_new: boolean; label: string; threshold: number | null;
+}
+export interface CmStickerList { stickers: CmStickerRow[] }
+/** CM-ST01: `cm_sticker_sync`: the ids earned just now, and `{ have, need }` for each rule not yet earned. */
+export interface CmStickerSync { unlocked: string[]; progress: Record<string, { have: number; need: number }> }
+
 // Staff views (service role behind the staff check)
 export interface CmQueueItem {
   key: string; source: 'reports' | 'held' | 'flags' | 'appeals' | 'escalations'; priority: 0 | 1 | 2 | 3; created_at: Iso; sla_due_at: Iso;
@@ -468,6 +478,10 @@ export interface CmRpcMap {
     }>;
     result: SendResult;
   };
+  // ---- stickers (CM-ST01): the catalogue as the viewer sees it, the unlocks earned, the unlock seen
+  cm_sticker_list: { args: Record<string, never>; result: CmStickerList };
+  cm_sticker_sync: { args: ArgActor; result: CmStickerSync };
+  cm_sticker_seen: { args: Svc<{ p_sticker: string }>; result: { ok: true } };
   cm_edit_message: { args: Svc<{ p_message: Id; p_body: string; p_entities?: CmEntities | null; p_remove_gif?: boolean }>; result: { message: CmMessageOut; effects: CmEffects } };
   cm_delete_message: { args: Svc<{ p_message: Id }>; result: { id: Id; channel_id: Id; effects: CmEffects } };
   cm_react: { args: Svc<{ p_message: Id; p_reaction: Reaction; p_on: boolean }>; result: ReactResult };
@@ -632,7 +646,7 @@ export type RpcGrant = 'service' | 'authenticated' | 'public';
 
 export const CM_RPC_GRANTS = {
   cm_onboard: 'service', cm_accept_rules: 'service', cm_set_prefs: 'service', cm_join: 'service', cm_leave: 'service',
-  cm_invite_create: 'service', cm_redeem_invite: 'service', cm_send: 'service', cm_edit_message: 'service', cm_delete_message: 'service',
+  cm_invite_create: 'service', cm_redeem_invite: 'service', cm_send: 'service', cm_edit_message: 'service', cm_delete_message: 'service', cm_sticker_list: 'public', cm_sticker_sync: 'service', cm_sticker_seen: 'service',
   cm_react: 'service', cm_pin: 'service', cm_mark_read: 'authenticated', cm_message_ctx: 'service', cm_message_out: 'service', cm_room_state: 'service', cm_post_create: 'service', cm_post_edit: 'service',
   cm_post_delete: 'service', cm_post_pin: 'service', cm_comment: 'service', cm_comment_edit: 'service', cm_comment_delete: 'service',
   cm_heart: 'service', cm_poll_vote: 'service', cm_report: 'service', cm_filter_hit: 'service', cm_block: 'service', cm_mod_act: 'service',
@@ -662,6 +676,9 @@ export const CM_RPC_PARAMS = {
   cm_invite_create: ['p_actor', 'p_space', 'p_code_hash', 'p_max_uses', 'p_expires_at'],
   cm_redeem_invite: ['p_actor', 'p_code_hash'],
   cm_send: ['p_actor', 'p_channel', 'p_kind', 'p_nonce', 'p_body', 'p_entities', 'p_embed', 'p_reply_to', 'p_hold', 'p_flag', 'p_gif'],
+  cm_sticker_list: [],
+  cm_sticker_sync: ['p_actor'],
+  cm_sticker_seen: ['p_actor', 'p_sticker'],
   cm_edit_message: ['p_actor', 'p_message', 'p_body', 'p_entities', 'p_remove_gif'],
   cm_delete_message: ['p_actor', 'p_message'],
   cm_react: ['p_actor', 'p_message', 'p_reaction', 'p_on'],
@@ -802,6 +819,7 @@ export interface ReadBody { seq: number }
 export interface PostBodyIn { flair: string; title: string; body: CmDoc; summary?: string; cover?: CmPostRow['cover']; spoiler_arc_ord?: number | null; series_group_id?: number | null; search_opt_in?: boolean; poll?: { options: string[]; closes_at: Iso } }
 export interface CommentBodyIn { parent_id?: Id; body?: string; gif?: GifInput }
 export interface HeartBody { target_type: HeartTarget; target_id: Id; on: boolean }
+export interface StickerSeenBody { id: string }
 export interface PollVoteBody { option_id: number }
 export interface ShareResultBody { play_id: string; space: Id; line?: string }
 export interface ReportBody { target_type: Exclude<ReportTargetType, 'url'>; target_id: string; reason: ReportReason; details?: string; space?: Id }
@@ -833,6 +851,9 @@ export const CM_ROUTES: readonly CmRoute[] = [
   { method: ['POST'], path: '/api/community/spaces/[id]/leave', who: 'member', lane: 'C', flag: 'community', rpcs: ['cm_leave'] },
   { method: ['POST'], path: '/api/community/invites/redeem', who: 'signed_in', lane: 'C', flag: 'community', rpcs: ['cm_redeem_invite'], body: 'InviteRedeemBody' },
   { method: ['GET', 'POST'], path: '/api/community/channels/[id]/messages', who: 'member', lane: 'B', flag: 'chat', rpcs: ['cm_history', 'cm_around', 'cm_send', 'cm_filter_hit', 'cm_automod_log', 'cm_automod_escalate'], body: 'SendBody', note: 'GET: before, after, around, limit' },
+  { method: ['GET'], path: '/api/community/stickers', who: 'signed_in', lane: 'B', flag: 'chat', rpcs: ['cm_sticker_list'], note: 'CM-ST01: the 16 stickers, open or locked for the viewer' },
+  { method: ['POST'], path: '/api/community/stickers/sync', who: 'signed_in', lane: 'B', flag: 'chat', rpcs: ['cm_sticker_sync'], note: 'CM-ST01: writes the unlocks earned, answers the new ids and the progress of the others; no body' },
+  { method: ['POST'], path: '/api/community/stickers/seen', who: 'signed_in', lane: 'B', flag: 'chat', rpcs: ['cm_sticker_seen'], body: 'StickerSeenBody', note: 'CM-ST01: the member opened a new sticker' },
   { method: ['PATCH', 'DELETE'], path: '/api/community/messages/[id]', who: 'author', lane: 'B', flag: 'chat', rpcs: ['cm_edit_message', 'cm_delete_message'], body: 'EditMessageBody' },
   { method: ['GET', 'POST'], path: '/api/community/messages/[id]/reactions', who: 'member', lane: 'B', flag: 'chat', rpcs: ['cm_reactors', 'cm_react'], body: 'ReactBody' },
   { method: ['POST'], path: '/api/community/posts/[id]/pin', who: 'staff_aal2', lane: 'C', flag: 'community', rpcs: ['cm_post_pin'], body: 'PinBody', note: 'R-C-6: a post is pinned here, not through /api/community/mod/actions (pin is not a cm_mod_act action)' },
@@ -912,7 +933,7 @@ export const CM_TABLES = [
   'cm_staff', 'cm_spaces', 'cm_channels', 'cm_members', 'cm_profiles', 'cm_age', 'cm_mod_actions', 'cm_sanctions', 'cm_member_notes',
   'cm_messages', 'cm_message_edits', 'cm_reactions', 'cm_pins', 'cm_reads', 'cm_events', 'cm_event_reminders',
   'cm_posts', 'cm_post_edits', 'cm_comments', 'cm_hearts', 'cm_polls', 'cm_poll_votes',
-  'cm_reports', 'cm_appeals', 'cm_blocks', 'cm_filter_terms', 'cm_filter_hits', 'cm_link_allow', 'cm_gif_media', 'cm_gif_blocks', 'cm_rate_buckets',
+  'cm_reports', 'cm_appeals', 'cm_blocks', 'cm_filter_terms', 'cm_filter_hits', 'cm_link_allow', 'cm_gif_media', 'cm_gif_blocks', 'cm_rate_buckets', 'cm_stickers', 'cm_sticker_unlocks',
   'cm_automod_rules', 'cm_automod_settings', 'cm_automod_decisions', 'cm_legacy_screen',
   'cm_space_requests', 'cm_mod_applications', 'cm_invites', 'cm_stats_daily', 'cm_digest_sends', 'cm_filter_proposals', 'cm_rest_dismissals', 'cm_rate_hits', 'cm_notice_hits',
 ] as const;

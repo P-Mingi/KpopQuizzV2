@@ -57,7 +57,7 @@ export type Tier = (typeof TIERS)[number];
 export const AGE_BANDS = ['u13', '13_14', '15_17', '18p'] as const;
 export type AgeBand = (typeof AGE_BANDS)[number];
 
-export const MESSAGE_KINDS = ['text', 'quiz_card', 'result_card', 'system'] as const;
+export const MESSAGE_KINDS = ['text', 'quiz_card', 'result_card', 'system', 'sticker'] as const;
 export type MessageKind = (typeof MESSAGE_KINDS)[number];
 
 export const CONTENT_STATUSES = ['visible', 'held', 'hidden', 'deleted'] as const;

@@ -8,7 +8,7 @@ win over the plan text; the plan wins for rules, data and security everywhere el
 How to read it:
 
 - Section 1 lists the closed lists. Section 2 lists every table. Section 3 says who may read and execute what.
-- Section 4 is the RPC reference: 112 functions, each with its exact SQL signature, grant, checks in the order they run, effect
+- Section 4 is the RPC reference: 115 functions, each with its exact SQL signature, grant, checks in the order they run, effect
   and return shape. Section 5 maps every `cm:<code>` to an HTTP status and a JSON body. Section 6 lists every route.
 - Section 7 is Realtime, section 8 notifications, section 9 the constants (limits, floors, slugs, reasons, actions).
 - Section 10 walks the two flow boards step by step. Section 11 lists what this contract decided where the plan and the ten
@@ -40,7 +40,7 @@ same preamble: the actor exists (`unauthorized`), is not a Team account (`team_a
 | staff rank, low to high | `member` 0, `probation` 1, `moderator` 2, `space_admin` 3, `global_admin` 4, `owner` 5 |
 | tier | `new`, `member`, `trusted`, `staff` (every staff rank, probation included) |
 | age band | `u13`, `13_14`, `15_17`, `18p` |
-| message kind | `text`, `quiz_card`, `result_card`, `system` |
+| message kind | `text`, `quiz_card`, `result_card`, `system`, `sticker` |
 | content status | `visible`, `held`, `hidden`, `deleted` |
 | reactions | `love`, `haha`, `shook`, `crying`, `fire`, `cheer` |
 | hit categories | `abuse`, `sexual_idol`, `private_life`, `sasaeng`, `contact`, `self_harm`, `lyrics`, `spam`, `grooming`, `doxxing`, `scam`, `rumour`, `link`, `gif_term` |
@@ -78,7 +78,7 @@ with plan 11.2 are marked **new** (their reason is in section 11).
 
 | Table | Columns | Constraints and indexes |
 |---|---|---|
-| `cm_messages` | `id`, `channel_id` FK cascade, `space_id`, `site_id`, `seq bigint`, `author_id` FK set null, `kind`, `body` (1000, null once wiped), `entities jsonb` ({mentions, spoilers, links}), `embed jsonb` (quiz_card: {kind: 'quiz', site, quiz_id}; result_card: {kind: 'result', site, play_id, quiz_id, score, total}), `gif jsonb` (17.5), `reply_to_id` FK self set null, `client_nonce uuid`, `status`, `moderation jsonb` ({action_id, rule, automated, bundle_id}), `reaction_counts jsonb default '{}'`, `edited_at`, `created_at`, `legal_hold`, **new** `wipe_at` (hidden by staff: the text is wiped then, 6 months) | unique (channel_id, seq); unique (author_id, client_nonce); (channel_id, seq desc); (author_id, created_at desc); (space_id, created_at desc); partial (space_id, created_at) where status = 'held'; partial (author_id, created_at desc) where gif is not null; constraints `cm_messages_gif_shape`, `cm_messages_gif_kind` (`gif is null or kind = 'text'`), `cm_messages_has_content` |
+| `cm_messages` | `id`, `channel_id` FK cascade, `space_id`, `site_id`, `seq bigint`, `author_id` FK set null, `kind`, `body` (1000, null once wiped), `entities jsonb` ({mentions, spoilers, links}), `embed jsonb` (quiz_card: {kind: 'quiz', site, quiz_id}; result_card: {kind: 'result', site, play_id, quiz_id, score, total}; sticker: {kind: 'sticker', id}, no text and no GIF), `gif jsonb` (17.5), `reply_to_id` FK self set null, `client_nonce uuid`, `status`, `moderation jsonb` ({action_id, rule, automated, bundle_id}), `reaction_counts jsonb default '{}'`, `edited_at`, `created_at`, `legal_hold`, **new** `wipe_at` (hidden by staff: the text is wiped then, 6 months) | unique (channel_id, seq); unique (author_id, client_nonce); (channel_id, seq desc); (author_id, created_at desc); (space_id, created_at desc); partial (space_id, created_at) where status = 'held'; partial (author_id, created_at desc) where gif is not null; constraints `cm_messages_gif_shape`, `cm_messages_gif_kind` (`gif is null or kind = 'text'`), `cm_messages_has_content` |
 | `cm_message_edits` | `id`, `message_id` FK cascade, `old_body`, `edited_at` | (message_id) |
 | `cm_reactions` | `id`, `message_id` FK cascade, `user_id` FK cascade, `reaction`, `created_at` | unique (message_id, user_id, reaction); (message_id); **new** (user_id, created_at desc) for the per-minute cap; trigger keeps `reaction_counts` |
 | `cm_pins` | `id`, `channel_id` FK cascade, `message_id` FK cascade, `pinned_by`, `pinned_at` | unique (message_id); max 5 per channel in the RPC |
@@ -113,6 +113,8 @@ The post doc: a GIF is a top-level node `gif` with `attrs {p, id, w, h, alt, spo
 | `cm_link_allow` | `id`, `domain` (`^[a-z0-9.-]+$`), `site_id` (null = every site), `note`, `added_by`, `added_at` | unique (domain, site_id) |
 | `cm_gif_media` | `id`, `provider`, `gif_id` (`^[A-Za-z0-9_-]{1,64}$`), `title` (200), `tags text[]` (20), `rating`, `w`, `h`, `thumb_url`, `thumb_loop_url`, `still_url`, `loop_url`, `webm_url` (https, host in the provider list, not an IP literal), `resolved_at`, `sent_count`, `last_sent_at`, `blocked`, `gone_at` | unique (provider, gif_id); (resolved_at) where sent_count = 0 |
 | `cm_gif_blocks` | `id`, `kind` (gif, term), `provider`, `gif_id`, `term` (normalised, 50), `rule`, `reason` (500), `places_removed`, `action_id`, `created_by`, `created_at`, `lifted_at`, `lifted_by` | unique (provider, gif_id) where kind = 'gif' and lifted_at is null; unique (term) where kind = 'term' and lifted_at is null |
+| **new** `cm_stickers` | `id` (text, the closed list of 16), `name`, `alt`, `sort`, `rule` (null for the 8 free ones), `threshold`, `label`, `active`, `created_at` | primary key (id); RLS on, no policy, no grant to the browser roles (CM-ST01) |
+| **new** `cm_sticker_unlocks` | `user_id` FK cascade, `sticker_id` FK restrict, `unlocked_at`, `seen_at` | primary key (user_id, sticker_id); (sticker_id); RLS on, no policy, no grant to the browser roles; an unlock is never taken back (CM-ST01) |
 | `cm_rate_buckets` | `id`, `user_id` FK cascade, `bucket` (gif_search, gif_search_day, gif_trending), `window_start`, `hits` | unique (user_id, bucket, window_start); purged after 1 day |
 
 ### Growth and operations
@@ -963,6 +965,30 @@ Checks, in order: `auth.uid()` set.
 Effect: none.  
 Returns: `{ blocks }`.
 
+#### `cm_sticker_list`
+
+SQL: `cm_sticker_list()`  
+Grant: anon, authenticated  
+Checks, in order: none (a guest sees the free stickers open).  
+Effect: none.  
+Returns: `{ stickers }`: every active sticker in display order, each `{ id, name, alt, free, unlocked, unlocked_at, is_new, label, threshold }`; `is_new` is an unlock never seen.
+
+#### `cm_sticker_sync`
+
+SQL: `cm_sticker_sync(p_actor uuid)`  
+Grant: service role  
+Checks, in order: preamble.  
+Effect: for each sticker to earn that the member does not hold, counts the rule from the games that exist (reads only) and writes the unlock when the count reaches the threshold; no XP, badge or play is written, an unlock is never taken back.  
+Returns: `{ unlocked, progress }`: the ids written by this call, and `{ have, need }` for each rule not yet earned.
+
+#### `cm_sticker_seen`
+
+SQL: `cm_sticker_seen(p_actor uuid, p_sticker text)`  
+Grant: service role  
+Checks, in order: preamble.  
+Effect: stamps `seen_at` of the member's own unlock when it was never seen; anything else changes nothing.  
+Returns: `{ ok }`.
+
 #### `cm_my_export`
 
 SQL: `cm_my_export(p_actor uuid)`  
@@ -1231,8 +1257,13 @@ Every route is `dynamic = 'force-dynamic'`. Order of every write route: (1) flag
 | POST | `/api/community/gifs/search` | member | gifs | B | `cm_gif_gate`, `cm_rate_take`, `cm_gif_media_upsert`, `cm_gif_blocklist`, `cm_filter_hit` | `GifSearchBody` |  |
 | POST | `/api/community/gifs/trending` | member | gifs | B | `cm_gif_gate`, `cm_rate_take`, `cm_gif_media_upsert`, `cm_gif_blocklist` | `GifTrendingBody` |  |
 | GET | `/api/community/gifs/m/[provider]/[id]/[rendition]` | anyone | gifs | B | none |  | the media proxy; reads cm_gif_media with the service role |
+| GET | `/api/community/stickers` | signed_in | chat | B | `cm_sticker_list` |  | CM-ST01: the 16 stickers, open or locked for the viewer |
+| POST | `/api/community/stickers/sync` | signed_in | chat | B | `cm_sticker_sync` |  | CM-ST01: writes the unlocks earned, answers the new ids and the progress of the others; no body |
+| POST | `/api/community/stickers/seen` | signed_in | chat | B | `cm_sticker_seen` | `StickerSeenBody` | CM-ST01: the member opened a new sticker |
 
 Route bodies (types of `contract.types.ts`): `OnboardBody` is `{ birth_ym: "YYYY-MM-01", rules_version, bell_mentions?, digest_weekly? }` and answers `{ band, locked, start_deletion, next }`; `PrefsBody` is any of `bell_mentions`, `digest_weekly`, `gif_autoplay`, and `space` with `space_notif`; `SendBody` is `{ kind, body?, reply_to?, client_nonce, embed?, gif? }`; `gif` is `{ p, id, alt?, spoiler? }` and nothing else (any other key, a URL included, is `400 bad_shape`); `ModActBody` carries the whole decision (`actions` array, one `rule`, one `reason`, optional `report`); the others are listed in the file. `MeResponse` is `CmViewerState` plus `{ gifs: { on }, site_id, chat_on }`; a guest gets `{ signed_in: false, gifs: { on }, site_id, chat_on }`.
+
+**Stickers (CM-ST01, CM-ST02).** A sticker is sent through `POST /api/community/channels/[id]/messages` with `kind: "sticker"`, `embed: { kind: "sticker", id }`, a `client_nonce` and optionally `reply_to`; any `body`, `gif` or extra key is refused (`400 bad_shape`, `gif_invalid` for a GIF), an id outside the closed list of 16 is `422 body_invalid`, and an id the member has not unlocked is `403 forbidden` with `reason: "sticker_locked"` (the server alone judges the unlock). It then follows the path of a text message with no filter step (there is no text): flag, Origin, user, `cm_send` (membership, sanctions, room lock, slow mode, chat limits, blocks of a reply) and the sticker limits (new 1 per 30 s and 10 an hour, member 2 and 30, trusted 3 and 60, staff none), the third same sticker in a row is `409 duplicate`, a room whose write right is owner or cards refuses it. A sticker cannot be edited (`403 forbidden`, reason `sticker`) and can be deleted; a report of a sticker keeps its id in the snapshot. Stickers are for rooms only: the DM send (CM-DM01) has no route in this contract yet. The three sticker routes answer `404 flag_off` when the chat flag is off; `GET` reads with the viewer's own client, the two `POST` routes check the Origin and a Team account, and the actor is always the session's user.
 
 **GIF routes (17.4 and 17.6).** `POST /api/community/gifs/search` and `/trending` run: flag and provider (404); Origin; strict body; `getUser`; `cm_gif_gate` (anything but `ok` is `403 gif_locked` with `reason`); `cm_rate_take` buckets `gif_search` 60 s and 30, `gif_search_day` 24 h and 300, `gif_trending` 60 s and 20 (`429 rate_limited`); `filterGifQuery` (`422 term_blocked`, `care`); the cached provider call; `filterGifMeta` on every result; `cm_gif_blocklist`; `cm_gif_media_upsert`. The media route reads `cm_gif_media` with the service role and forwards nothing of the viewer. A write that carries a GIF re-reads the media row: older than 24 hours is re-resolved first.
 
@@ -1518,6 +1549,6 @@ Eight flags, all off by default, set per Vercel project (`O1_FLAGS`, `docs/o1/co
 
 ## 13. Shared cases and the fake store
 
-`fake-store.ts` implements every RPC of section 4 in memory with the same checks in the same order, the same errors and the same effects: `new FakeCommunity()`, then `store.as(userId)`, `store.asService()` or `store.anon()` give a `CmClient` whose `call(name, args)` enforces the grants of section 3 and returns a JSON copy. `server/rpc.ts` routes the same calls to Supabase, or to the fake store when a test injects it (`useFakeCommunity`) or `COMMUNITY_FAKE=1` is set outside production. World helpers (not RPCs): `addUser`, `stamp`, `addGroup`, `advance`, `setNow`, `notificationsOf`, `eraseUser`.
+`fake-store.ts` implements every RPC of section 4 in memory with the same checks in the same order, the same errors and the same effects: `new FakeCommunity()`, then `store.as(userId)`, `store.asService()` or `store.anon()` give a `CmClient` whose `call(name, args)` enforces the grants of section 3 and returns a JSON copy. `server/rpc.ts` routes the same calls to Supabase, or to the fake store when a test injects it (`useFakeCommunity`) or `COMMUNITY_FAKE=1` is set outside production. World helpers (not RPCs): `addUser`, `stamp`, `setStickerCount`, `addGroup`, `advance`, `setNow`, `notificationsOf`, `eraseUser`.
 
-`contract-cases.ts` is the one list of "call, expected result or error" (100 cases). It seeds a world with RPCs only (the cast of plan 14.1: K-pop Lounge, STAY space, Anime Lounge open; the Bunnyverse Lounge planned; `mingi` owner) and runs against a `CaseDriver`: the fake driver now (`fake-store.test.ts`), a PGlite and an o1-dev driver in S2. A case that moves time asks the driver to advance it.
+`contract-cases.ts` is the one list of "call, expected result or error" (100 cases). It seeds a world with RPCs only (the cast of plan 14.1: K-pop Lounge, STAY space, Anime Lounge open; the Bunnyverse Lounge planned; `mingi` owner) and runs against a `CaseDriver`: the fake driver now (`fake-store.test.ts`), a PGlite and an o1-dev driver in S2. A case that moves time asks the driver to advance it. The sticker cases (`STICKER_CASES`, 6 cases) are a second list, run by `stickers-cases.test.ts` on the fake store: the SQL runners apply the C files only, and the two sticker files join that chain when they are in the repository.

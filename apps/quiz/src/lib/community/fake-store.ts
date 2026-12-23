@@ -12,7 +12,9 @@ import {
   STAFF_FLAIRS, SYSTEM_FLAIRS, POST_SLUG_RE, UNDO_WINDOW_SECONDS, UNLOCK, spaceTypeOf, FILTER_ACTIONS, FILTER_CATEGORIES,
 } from './types';
 
+import { STICKER_RATE } from './limits';
 import { notificationTitle } from './notification-text';
+import { STICKERS } from './stickers/catalogue';
 
 const FILTER_LANGS = ['en', 'fr', 'es', 'id', 'pt', 'ko'];
 import { CM_RPC_GRANTS } from './contract.types';
@@ -137,6 +139,10 @@ export class FakeCommunity {
   readonly notes: CmMemberNoteRow[] = [];
   readonly gifMedia: CmGifMediaRow[] = [];
   readonly gifBlocks: CmGifBlockRow[] = [];
+  /** `cm_sticker_unlocks` (CM-ST01): the stickers a member earned. The catalogue is the closed list of `stickers/catalogue.ts`. */
+  readonly stickerUnlocks: Array<{ user: Uuid; sticker: string; unlocked_at: Iso; seen_at: Iso | null }> = [];
+  /** What a sticker rule counts for a member, set by a test: the fake has no plays tables behind the rules it cannot read from its own rows. */
+  private readonly stickerCounts = new Map<string, number>();
   readonly rateBuckets: CmRateBucketRow[] = [];
   readonly notifications: NotifRow[] = [];
   /** The groups table the request board reads (`groups`): slug, name, site. */
@@ -170,6 +176,8 @@ export class FakeCommunity {
     return p;
   }
   stamp(user: Uuid, site: SiteId): void { this.stamps.add(`${site}:${user}`); }
+  /** World helper: the number a sticker rule counts for a member (the SQL reads plays, blind tests, Kpopdle and duels). */
+  setStickerCount(user: Uuid, rule: string, n: number): void { this.stickerCounts.set(`${user}:${rule}`, n); }
   playsOf(user: Uuid): number { return this.profiles.get(user)?.plays ?? 0; }
   addGroupPlays(groupId: number, n: number, daysAgo = 0): void { this.groupPlays.push({ group_id: groupId, n, at: this.iso(this.ms - daysAgo * DAY) }); }
   addPlayLog(user: Uuid, groupId: number, daysAgo = 0): void { this.playLog.push({ user, group_id: groupId, at: this.iso(this.ms - daysAgo * DAY) }); }
@@ -801,6 +809,7 @@ export class FakeCommunity {
     if (a.p_kind === 'result_card' && (a.p_embed?.kind !== 'result' || !(a.p_embed.site === sp.site_id || sp.site_id === 'hub'))) throw this.err('body_invalid');
     const body = this.validText(a.p_body, SIZES.chatBody, SIZES.chatLines);
     if (a.p_kind === 'text' && !body.trim() && !a.p_gif) throw this.err('body_invalid');
+    if (a.p_kind === 'sticker') this.stickerCheck(a, ch, tier, body);
     const mentions = this.mentionIds(sp, a.p_entities, a.p_actor, tier);
     let reply: CmMessageRow | undefined;
     if (a.p_reply_to != null) {
@@ -852,12 +861,68 @@ export class FakeCommunity {
     return { message: this.msgOut(row, a.p_actor), created: true, held, effects: fx };
   }
 
+  /** `cm_sticker_check`: what a sticker send needs on top of the checks of a message (CM-ST02). */
+  private stickerCheck(a: RpcArgs<'cm_send'>, ch: CmChannelRow, tier: Tier, body: string): void {
+    if ((ch.min_write_role as string) === 'owner' || (ch.min_write_role as string) === 'cards') throw this.err('role_required');
+    const e = a.p_embed;
+    const id = e && e.kind === 'sticker' ? e.id : null;
+    if (!e || typeof id !== 'string' || Object.keys(e).length !== 2 || body.trim() !== '' || (a.p_entities?.mentions.length ?? 0) > 0) throw this.err('body_invalid');
+    if (!this.stickerUsable(a.p_actor, id)) throw this.err('forbidden', { reason: 'sticker_locked' });
+    const last = this.messages.filter((m) => m.channel_id === ch.id && m.author_id === a.p_actor).sort((x, y) => y.seq - x.seq).slice(0, 2);
+    if (last.length === 2 && last.every((m) => m.kind === 'sticker' && m.embed?.kind === 'sticker' && m.embed.id === id)) throw this.err('duplicate');
+    const stamps = this.messages.filter((m) => m.author_id === a.p_actor && m.kind === 'sticker' && this.ms - this.t(m.created_at) < 3600 * MS).map((m) => this.t(m.created_at));
+    this.limitOr(this.windowCheck(stamps, STICKER_RATE[tier]));
+  }
+  /** `cm_sticker_usable`: in the closed list, and free or earned. */
+  private stickerUsable(uid: Uuid, id: string): boolean {
+    const s = STICKERS.find((x) => x.id === id);
+    return !!s && (s.rule === null || this.stickerUnlocks.some((u) => u.user === uid && u.sticker === id));
+  }
+  /** `cm_sticker_value`: reads what the fake has (plays, the play log), else the number a test set. */
+  private stickerValue(uid: Uuid, rule: string): number {
+    const set = this.stickerCounts.get(`${uid}:${rule}`);
+    if (set !== undefined) return set;
+    if (rule === 'distinct_quizzes_finished') return this.profiles.get(uid)?.plays ?? 0;
+    if (rule === 'distinct_groups_played') return new Set(this.playLog.filter((p) => p.user === uid).map((p) => p.group_id)).size;
+    return 0;
+  }
+
+  rpc_cm_sticker_list(_a: Record<string, never>, viewer: Uuid | null): RpcResult<'cm_sticker_list'> {
+    return {
+      stickers: STICKERS.map((s) => {
+        const u = viewer ? this.stickerUnlocks.find((x) => x.user === viewer && x.sticker === s.id) : undefined;
+        return { id: s.id, name: s.name, alt: s.alt, free: s.rule === null, unlocked: s.rule === null || !!u, unlocked_at: u?.unlocked_at ?? null, is_new: !!u && u.seen_at === null, label: s.label, threshold: s.threshold };
+      }),
+    };
+  }
+
+  rpc_cm_sticker_sync(a: RpcArgs<'cm_sticker_sync'>): RpcResult<'cm_sticker_sync'> {
+    this.pre(a.p_actor);
+    const unlocked: string[] = [];
+    const progress: Record<string, { have: number; need: number }> = {};
+    for (const s of STICKERS) {
+      if (s.rule === null || this.stickerUnlocks.some((u) => u.user === a.p_actor && u.sticker === s.id)) continue;
+      const v = this.stickerValue(a.p_actor, s.rule);
+      if (v >= s.threshold) { this.stickerUnlocks.push({ user: a.p_actor, sticker: s.id, unlocked_at: this.iso(), seen_at: null }); unlocked.push(s.id); }
+      else progress[s.id] = { have: v, need: s.threshold };
+    }
+    return { unlocked, progress };
+  }
+
+  rpc_cm_sticker_seen(a: RpcArgs<'cm_sticker_seen'>): RpcResult<'cm_sticker_seen'> {
+    this.pre(a.p_actor);
+    const u = this.stickerUnlocks.find((x) => x.user === a.p_actor && x.sticker === a.p_sticker && x.seen_at === null);
+    if (u) u.seen_at = this.iso();
+    return { ok: true };
+  }
+
   rpc_cm_edit_message(a: RpcArgs<'cm_edit_message'>): RpcResult<'cm_edit_message'> {
     this.pre(a.p_actor);
     const m = this.must(this.messages.find((x) => x.id === a.p_message), 'not_found');
     if (m.author_id !== a.p_actor) throw this.err('not_author');
     if (m.status === 'deleted') throw this.err('not_found');
     if (m.status === 'hidden') throw this.err('forbidden', { reason: 'hidden' });
+    if (m.kind === 'sticker') throw this.err('forbidden', { reason: 'sticker' });
     this.assertNotRestricted(a.p_actor, m.space_id);
     if (this.ms - this.t(m.created_at) > LIMITS.editWindowChat * MS) throw this.err('edit_window');
     const body = this.validText(a.p_body, SIZES.chatBody, SIZES.chatLines);
@@ -1320,7 +1385,9 @@ export class FakeCommunity {
   private snapshotOf(type: string, row: CmMessageRow | CmPostRow | CmCommentRow): JsonObject {
     if (type === 'post') { const p = row as CmPostRow; return { kind: 'post', title: p.title, body_text: clip(p.body_text ?? '', 2000), flair: p.flair }; }
     const m = row as CmMessageRow | CmCommentRow;
-    return { kind: type, body: m.body, gif: (m.gif as unknown as JsonObject) ?? null };
+    const out: JsonObject = { kind: type, body: m.body, gif: (m.gif as unknown as JsonObject) ?? null };
+    if (type === 'message' && (m as CmMessageRow).kind === 'sticker' && (m as CmMessageRow).embed?.kind === 'sticker') out.sticker = ((m as CmMessageRow).embed as { id: string }).id;
+    return out;
   }
 
   rpc_cm_block(a: RpcArgs<'cm_block'>): RpcResult<'cm_block'> {

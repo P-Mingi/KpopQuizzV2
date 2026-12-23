@@ -14,6 +14,7 @@ import { mediaUrlAllowed } from '../gifs/providers/klipy';
 import { ensureFreshMedia, searchGifs, trendingGifs } from '../gifs/service';
 import { ageContextFor, recipientOf } from './age-context';
 import { gifFilterContext, kit } from './chat-kit';
+import { isStickerId } from '../stickers/catalogue';
 import { firstQuizUrl, parseQuizUrl, quizAllowedInSpace, quizSitesFor } from './cards';
 import { afterAnswer, badShape, channelInfo, fail, failBody, filterContextFor, flagGate, guarded, idOf, isResponse, isUuid, json, needUser, onlyKeys, originGate, readObject, recordHit, screenText, warmRoom } from './chat-http';
 import { raiseAlerts } from './notify';
@@ -35,7 +36,7 @@ type Params = Promise<Record<string, string | string[] | undefined>>;
 const param = async (p: Params, k: string): Promise<string | undefined> => { const v = (await p)[k]; return Array.isArray(v) ? v[0] : v; };
 
 /** The first four steps of a write: flag, Origin, body, user. */
-async function writePrelude(req: Request, flag: 'chat' | 'gifs', maxBytes?: number, shape?: (b: Record<string, unknown>) => boolean): Promise<{ body: Record<string, unknown>; user: VerifiedUser } | NextResponse> {
+export async function writePrelude(req: Request, flag: 'chat' | 'gifs', maxBytes?: number, shape?: (b: Record<string, unknown>) => boolean): Promise<{ body: Record<string, unknown>; user: VerifiedUser } | NextResponse> {
   const off = flagGate(flag); if (off) return off;
   const bad = originGate(req); if (bad) return bad;
   const body = await readObject(req, maxBytes); if (!body) return badShape();
@@ -87,6 +88,13 @@ function parseEmbed(v: unknown): CmEmbed | null {
     return { kind: 'quiz', site: o.site, quiz_id: o.quiz_id };
   }
   return null;
+}
+
+/** CM-ST02: a sticker travels as { kind: 'sticker', id } and nothing else; the id is judged against the closed list by the caller. */
+function parseStickerEmbed(v: unknown): { kind: 'sticker'; id: string } | null {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return null;
+  const o = v as Record<string, unknown>;
+  return o.kind === 'sticker' && onlyKeys(o, ['kind', 'id']) && typeof o.id === 'string' && /^[a-z][a-z0-9-]{1,39}$/.test(o.id) ? { kind: 'sticker', id: o.id } : null;
 }
 
 async function mentionMap(user: VerifiedUser, space: Id, body: string): Promise<Map<string, { user_id: string; handle: string }>> {
@@ -146,6 +154,14 @@ export function messagesPost(req: Request, ctx: { params: Params }): Promise<Nex
       embed = parseEmbed(raw.embed); if (!embed) return badShape();
       const quiz = await (await kit().quizzes()).byId(embed.kind === 'quiz' ? embed.quiz_id : '', quizSitesFor(info?.space.site_id ?? kit().site));
       if (!quiz || (info && !quizAllowedInSpace(quiz.site, info.space.site_id)) || (embed.kind === 'quiz' && embed.site !== quiz.site)) return fail(new CmError('body_invalid'));
+    } else if (kind === 'sticker') {
+      // A sticker has no text, no GIF and no mention (nothing for the filter to read). An id outside the closed list stops here; whether this member has
+      // unlocked it is judged by cm_send (CM-ST02), which also applies the room lock, sanctions, blocks, slow mode and the sticker limits.
+      if (raw.body !== undefined && raw.body !== '') return badShape();
+      if (raw.gif !== undefined) return fail(new CmError('gif_invalid'));
+      const e = parseStickerEmbed(raw.embed); if (!e) return badShape();
+      if (!isStickerId(e.id)) return fail(new CmError('body_invalid'));
+      embed = e;
     } else if (raw.embed !== undefined) return badShape();
 
     // The GIF: strict shape, flag, alt filter, fresh media row (17.4).
