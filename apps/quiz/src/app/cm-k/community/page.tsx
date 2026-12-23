@@ -1,12 +1,11 @@
 import { siteAddress } from '@/lib/site/brand';
 import { SITE } from '@/lib/site/registry';
-import { CommunityHomePage } from '@/components/community/cm/pages/home-page';
+import { SpacesHubPage } from '@/components/community/cm/pages/spaces-hub-page';
 import { communityOn } from '@/lib/community/flags';
 import { pageMetadata } from '@/lib/community/seo/meta';
 import { UX_V1 } from '@/lib/ux-v1';
 
 import LegacyCommunityPage, { generateMetadata as legacyMetadata } from './legacy-home';
-import { TeamStrip } from './team-strip';
 
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -24,5 +23,5 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function CommunityPage(): Promise<React.ReactElement> {
   if (!communityOn()) return LegacyCommunityPage();
   if (!UX_V1) notFound();
-  return CommunityHomePage({ site: 'kpop', team: <TeamStrip /> });
+  return SpacesHubPage();
 }

@@ -1,0 +1,93 @@
+// CM-4: the model of the Spaces screen. A number that is not given is not drawn; a message that cannot be read is skipped.
+import { describe, expect, it } from 'vitest';
+
+import { dayOneOf, emptyRoomLine, hotPosts, lastLineOfMessages, lastLineOfPost, lookOf, orderSpaces, stampDate, stampTime } from './spaces-hub';
+
+import type { CmHistoryItem, CmPostCard } from './contract.types';
+
+const NOW = Date.parse('2026-12-23T12:00:00Z');
+const ago = (m: number): string => new Date(NOW - m * 60_000).toISOString();
+const msg = (seq: number, over: Record<string, unknown> = {}): CmHistoryItem => ({ id: seq, channel_id: 1, seq, kind: 'text', author: { id: 'u', handle: 'mint_stay', name: 'mint_stay', avatar: null, flair: null }, body: 'hello there', entities: null, embed: null, gif: null, reply: null, status: 'visible', reaction_counts: {}, edited_at: null, at: ago(1), mine_reactions: [], notice_id: null, rule: null, pinned: false, ...over }) as never;
+const post = (id: number, over: Partial<CmPostCard> = {}): CmPostCard => ({ id, space_id: 1, slug: `p${id}`, title: `Post ${id}`, flair: 'Meta', author: { id: 'u', handle: 'a', name: 'a', avatar: null, flair: null }, author_kind: 'fan', excerpt: '', cover: null, status: 'visible', held_for_viewer: false, locked: false, pinned: false, featured: false, heart_count: 0, comment_count: 0, spoiler_arc_ord: null, created_at: ago(60), last_activity_at: ago(60), hearted: false, ...over });
+
+describe('spaces order and look', () => {
+  it('puts the Lounge, Today, News and Announcements first, then by id', () => {
+    const o = orderSpaces([{ id: 7, slug: 'dance-covers' }, { id: 5, slug: 'bts' }, { id: 4, slug: 'today' }, { id: 2, slug: 'news' }, { id: 1, slug: 'lounge' }, { id: 3, slug: 'announcements' }]);
+    expect(o.map((s) => s.slug)).toEqual(['lounge', 'today', 'news', 'announcements', 'bts', 'dance-covers']);
+  });
+  it('gives a glyph to the seeded rooms and initials to a fandom space', () => {
+    expect(lookOf({ slug: 'today', kind: 'lounge', name: "Today's board" })).toMatchObject({ icon: 'board', tone: 'y' });
+    expect(lookOf({ slug: 'bts', kind: 'fandom', name: 'BTS' })).toEqual({ icon: null, initials: 'BTS', tone: 'k' });
+  });
+});
+
+describe('stampTime', () => {
+  it('reads Now, minutes, hours, weekday, date', () => {
+    expect(stampTime(ago(0.2), NOW)).toBe('Now');
+    expect(stampTime(ago(12), NOW)).toBe('12m');
+    expect(stampTime(ago(180), NOW)).toBe('3h');
+    expect(stampTime(ago(60 * 24 * 3), NOW)).toBe('Sun');
+    expect(stampTime(ago(60 * 24 * 20), NOW)).toBe('3 Dec');
+  });
+  it('is null without a date and never a zero', () => {
+    expect(stampTime(null, NOW)).toBeNull();
+    expect(stampTime('not a date', NOW)).toBeNull();
+    expect(stampDate(NOW)).toBe('Wed 23 Dec');
+  });
+});
+
+describe('last line of a room', () => {
+  it('takes the newest visible message', () => {
+    expect(lastLineOfMessages([msg(1, { body: 'old' }), msg(3, { body: 'newest' }), msg(2)])).toEqual({ who: 'mint_stay', text: 'newest', mode: 'said' });
+  });
+  it('skips hidden, held, deleted, system and join lines', () => {
+    const items = [msg(1, { body: 'kept' }), msg(2, { status: 'hidden' }), msg(3, { status: 'held' }), msg(4, { status: 'deleted' }), msg(5, { kind: 'system', author: null }), { kind: 'join_line', id: 'j', day: 'd', at: ago(1), after_seq: 5, handles: [], more: 0, count: 0 } as CmHistoryItem];
+    expect(lastLineOfMessages(items)?.text).toBe('kept');
+    expect(lastLineOfMessages([msg(2, { status: 'hidden' })])).toBeNull();
+    expect(lastLineOfMessages([])).toBeNull();
+  });
+  it('says what a sticker, a card or a GIF is, never its content', () => {
+    expect(lastLineOfMessages([msg(1, { kind: 'sticker', body: null })])).toEqual({ who: 'mint_stay', text: 'sent a sticker', mode: 'did' });
+    expect(lastLineOfMessages([msg(1, { kind: 'result_card', body: null })])?.text).toBe('shared a result');
+    expect(lastLineOfMessages([msg(1, { gif: { p: 'x' }, body: null })])?.text).toBe('sent a GIF');
+  });
+  it('turns a mention and a spoiler into plain text and keeps one line', () => {
+    const l = lastLineOfMessages([msg(1, { body: 'hi @bob\n||secret|| more', entities: { mentions: [{ user_id: 'b', handle: 'bob', start: 3, end: 7 }], spoilers: [{ start: 8, end: 18 }], links: [] } })]);
+    expect(l?.text).not.toContain('\n');
+    expect(l?.text).toContain('@bob');
+  });
+  it('reads a post of the site as Team and a held post as nothing', () => {
+    expect(lastLineOfPost(post(1, { author_kind: 'system', author: null }))).toEqual({ who: null, text: 'Post 1', mode: 'team' });
+    expect(lastLineOfPost(post(1, { held_for_viewer: true }))).toBeNull();
+    expect(lastLineOfPost(post(1, { status: 'hidden' }))).toBeNull();
+  });
+});
+
+describe('hot posts', () => {
+  const space = { slug: 'lounge', name: 'K-pop Lounge' };
+  it('keeps posts of the week with a reply or a heart, best first', () => {
+    const rows = hotPosts([{ space, posts: [post(1), post(2, { comment_count: 2, heart_count: 1 }), post(3, { heart_count: 9 }), post(4, { heart_count: 9, created_at: ago(60 * 24 * 9) }), post(5, { comment_count: 5, status: 'hidden' })] }], NOW);
+    expect(rows.map((r) => r.id)).toEqual([3, 2]);
+  });
+  it('is empty when nothing has a reaction: no invented ranking', () => {
+    expect(hotPosts([{ space, posts: [post(1), post(2)] }], NOW)).toEqual([]);
+  });
+  it('caps the list', () => {
+    expect(hotPosts([{ space, posts: [1, 2, 3, 4, 5].map((i) => post(i, { heart_count: i })) }], NOW)).toHaveLength(3);
+  });
+});
+
+describe('day one', () => {
+  const lounge = (opened_at: string | null, status = 'open') => ({ slug: 'lounge', kind: 'lounge' as const, status: status as 'open', opened_at });
+  it('is on for 48 hours after the Lounge opened, from the database date', () => {
+    expect(dayOneOf([lounge(ago(60 * 5))], NOW).on).toBe(true);
+    expect(dayOneOf([lounge(ago(60 * 49))], NOW).on).toBe(false);
+    expect(dayOneOf([lounge(null)], NOW).on).toBe(false);
+    expect(dayOneOf([lounge(ago(5), 'planned')], NOW).on).toBe(false);
+    expect(dayOneOf([], NOW).on).toBe(false);
+  });
+  it('words a room nobody wrote in yet', () => {
+    expect(emptyRoomLine({ slug: 'bts', kind: 'fandom', chat_channel_id: 5 })).toBe('No messages yet. Say hi first');
+    expect(emptyRoomLine({ slug: 'news', kind: 'lounge', chat_channel_id: null })).toBe('Nothing posted yet');
+  });
+});
