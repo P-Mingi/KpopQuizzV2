@@ -45,7 +45,7 @@ const CAUGHT: Array<[string, FilterCategory, FilterVerdictKind]> = [
   // sexual about idols
   ['Felix x reader smut', 'sexual_idol', 'block'], ['nsfw Hyunjin fic', 'abuse', 'block'],
   // contact
-  ['add me on insta, same name', 'contact', 'block'], ['dm me', 'contact', 'block'], ['my email is jae.new@example.com', 'contact', 'block'], ['010-1234-5678', 'contact', 'block'],
+  ['add me on insta, same name', 'contact', 'block'], ['dm me', 'contact', 'flag'], ['my email is jae.new@example.com', 'contact', 'block'], ['010-1234-5678', 'contact', 'block'],
   ['discord.gg/abcdef', 'contact', 'block'], ['insta: jae_new', 'contact', 'block'],
   // abuse
   ['whoever voted for that is a bitch', 'abuse', 'block'], ['F U C K this', 'abuse', 'block'], ['you are a b1tch', 'abuse', 'block'],

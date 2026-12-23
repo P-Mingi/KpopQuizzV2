@@ -339,12 +339,27 @@ const MILD_PREV: ReadonlySet<string> = new Set(['you', 'u', 'ur', 'your', 'youre
 const MILD_NEXT: ReadonlySet<string> = new Set(['you', 'u', 'ya', 'off', 'him', 'her', 'them', 'yourself', 'urself', 'ur', 'your', 'youre', 'all', 'everyone', 'up', 'this', 'that', 'these', 'those', 'tu', 'toi', 'ton', 'ta', 'vous', 'de', 'd']);
 const MILD_NEAR: ReadonlySet<string> = new Set(['you', 'u', 'ur', 'your', 'youre', 'ya', 'tu', 'toi', 'ton', 'ta', 'tes', 'te', 't', 'vous', 'eres', 'vos', 'usted']);
 
+// F5x: a swear next to an insult or a negative judgment aimed at he, she, they, a name or a member is aimed ("felix is a fucking idiot", "she is so fucking ugly",
+// "felix fucking sucks"). An exclamation with no such judgment still passes ("this is so fucking good", "fuck i forgot to stream").
+const THIRD_PERSON: ReadonlySet<string> = new Set(['he', 'hes', 'she', 'shes', 'they', 'theyre', 'him', 'her', 'them', 'member', 'members', 'il', 'elle', 'ils', 'elles', 'lui', 'el', 'ella', 'ellos', 'ellas', 'ele', 'ela', 'eles', 'elas', 'er', 'sie', 'dia', 'mereka']);
+const JUDGEMENT: ReadonlySet<string> = new Set(['idiot', 'idiots', 'loser', 'losers', 'ugly', 'disgrace', 'sucks', 'suck', 'trash', 'garbage', 'stupid', 'dumb', 'worthless', 'pathetic', 'hideous', 'useless', 'annoying', 'disgusting', 'terrible', 'awful', 'fake', 'talentless', 'overrated', 'moron', 'moronic', 'clown', 'joke', 'cringe', 'fraud', 'scum', 'freak', 'creep', 'nul', 'nulle', 'moche', 'con', 'conne', 'debile', 'ridicule', 'degueulasse', 'lixo', 'feio', 'feia', 'idiota', 'burro', 'burra', 'horrivel', 'inutil', 'nojento', 'feo', 'fea', 'basura', 'imbecil', 'tonto', 'tonta', 'asco', 'asqueroso', 'horrible', 'pesimo', 'dumm', 'hasslich', 'scheisse', 'versager', 'jelek', 'bodoh', 'goblok', 'sampah', 'tolol', 'bobo', 'pangit', '바보', '쓰레기', '못생겼', '못생긴', '멍청']);
+function mildAimedAtThird(h: HayScan, o: TermOccurrence): boolean {
+  const lo = Math.max(0, o.from - 5);
+  const hi = Math.min(h.toks.length - 1, o.to + 5);
+  let judged = false;
+  for (let i = lo; i <= hi; i++) if (JUDGEMENT.has(h.toks[i]!.w)) judged = true;
+  if (!judged) return false;
+  for (let i = lo; i <= hi; i++) if (THIRD_PERSON.has(h.toks[i]!.w)) return true;
+  return h.names.some((n) => n.from <= hi && n.to >= lo);
+}
+
 const DISTRESS = /(?:^| )(?:die|kill myself|suicide|suicidal|kms|end it all|end my life|hurt myself|self harm|cut myself|want to disappear|mourir|me tuer|morir|matarme)(?: |$)/;
 function mildUnaimed(h: HayScan, o: TermOccurrence, term: string): boolean {
   const word = h.toks.slice(o.from, o.to + 1).map((t) => t.w).join(' ');
   if (!MILD_ROW.has(term) || !MILD_ABUSE.has(word)) return false;
   // A swear beside a cry for help stays refused: the care card must show.
   if (DISTRESS.test(h.toks.map((t) => t.w).join(' '))) return false;
+  if (mildAimedAtThird(h, o)) return false;
   const prev = h.toks[o.from - 1]?.w;
   const next = h.toks[o.to + 1]?.w;
   if (prev !== undefined && MILD_PREV.has(prev) && !(prev === 'the' && next !== 'up')) return false;
@@ -361,6 +376,13 @@ function lightPrivate(h: HayScan, term: string): boolean {
   if (!ROMANCE_TERMS.has(term)) return false;
   return AGAINST_RUMOUR.test(h.toks.map((t) => t.w).join(' '));
 }
+
+// Words that may stand around a bare "dm me" without making it more than the plain ask (anything else, a sale, a name, a place, keeps the block).
+const DM_FILLER: ReadonlySet<string> = new Set(['hey', 'hi', 'hello', 'yo', 'pls', 'plz', 'please', 'ok', 'okay', 'so', 'then', 'just', 'now', 'lol', 'thanks', 'thx']);
+const BARE_DM: ReadonlySet<string> = new Set(['dmme']);
+// F5x (brief F4 table): a brother or a sister cited with no rumour ("jimin s brother opened a cafe") is a flag, not a hold. Other private life words, a hurtful word and the other family words (mom, dad ...) keep the hold.
+const SIBLING_WORDS: ReadonlySet<string> = new Set(['brother', 'sister', 'sibling', 'siblings']);
+const HURTFUL_FAMILY = /(?:^| )(?:cancer|hospital\w*|died|dies|dead|death|sick|ill|illness|disease|diagnos\w*|surgery|rehab|divorc\w*|abus\w*|pregnan\w*|arrest\w*|jail|prison|accident|funeral|passed away|debt|scandal|rumou?rs?|dating|cheat\w*|drunk|drugs?|addict\w*|fight\w*|hate\w*|suicid\w*|kill\w*|mort|malade|enferm\w*|muerto|morto|doente|hospital|cancer)(?: |$)/;
 
 /** Rows that fire: the word is there, outside a protected title, and near a name when the row asks. A row of `off` was never compiled. */
 function fired(scan: ReturnType<typeof scanText>, opts: Opts): Fired[] {
@@ -394,6 +416,11 @@ function fired(scan: ReturnType<typeof scanText>, opts: Opts): Fired[] {
       seen.add(key);
       out.push({ row, start: o.start, end: o.end, name: name ? { ...name } : null });
     }
+  }
+  // F5x: only sibling words fired in private life, and nothing hurtful near them: a flag.
+  if (out.length && out.every((f) => f.row.category !== 'private_life' || SIBLING_WORDS.has(f.row.term.toLowerCase())) && out.some((f) => f.row.category === 'private_life')
+    && !scan.hays.some((h) => HURTFUL_FAMILY.test(h.toks.map((t) => t.w).join(' ')))) {
+    for (const f of out) if (f.row.category === 'private_life' && f.row.action !== 'flag') f.row = { ...f.row, action: 'flag' as const };
   }
   return out;
 }
@@ -726,11 +753,12 @@ function agePass(text: string, opts: Opts, active: FilterHit[], shadow: FilterHi
   return esc;
 }
 
-// F4: a meeting asked in the open ("lets meet at the concert", no recipient known) is a hold, because the rule "no meetups" holds on the whole site. To a minor, and in a DM, agePass above decides.
+// F4 + F5x: a meeting asked in the open ("lets meet at the concert") is a hold, because the rule "no meetups" holds on the whole site: with no recipient known, towards an adult, and towards an unknown recipient. Towards a minor, and in a DM, agePass above decides (unchanged).
 const PROBE_CHANNELS: ReadonlySet<string> = new Set(['chat', 'event', 'board', 'comment']);
 function publicMeet(text: string, opts: Opts, active: FilterHit[], shadow: FilterHit[]): void {
   if (!PROBE_CHANNELS.has(opts.channel)) return;
   if (isWarning(text) || isCondemnation(text) || isSafetyAdvice(text)) return;
+  if (active.some((h) => h.reason === 'grooming_meet') || shadow.some((h) => h.reason === 'grooming_meet')) return;
   const probes = findAgeProbes(text);
   if (!probes.length) return;
   const file = (reason: string, v: 'hold', spans: FilterSpan[]): void => {
@@ -835,6 +863,10 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
 
   // R6 contact: patterns (block unless the match says hold) and the contact list (the row's own action), for everyone. One hit per mode.
   const pats = findContact(text, opts.recentTexts);
+  // F5x (brief F4 table): a bare "dm me", with no network, handle, number or address, is a flag: DMs exist on the site and the age rule protects. Any other contact signal keeps the block.
+  const bareDm = pats.length > 0 && pats.every((p) => BARE_DM.has(text.slice(p.span.start, p.span.end).toLowerCase().replace(/[^a-z]/g, '')))
+    && by('contact').every((f) => f.row.term.toLowerCase() === 'dm me')
+    && pats.length === 1 && (text.slice(0, pats[0]!.span.start) + ' ' + text.slice(pats[0]!.span.end)).toLowerCase().split(/[^a-z]+/).every((w) => w === '' || DM_FILLER.has(w));
   {
     const on: { reason: string; act: Act; spans: FilterSpan[]; term: string | null }[] = [];
     const sh: typeof on = [];
@@ -842,11 +874,11 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
       const reason = `contact_${p.kind}`;
       const m = ruleMode(reason, opts.ruleModes);
       if (m === 'off') continue;
-      (m === 'shadow' ? sh : on).push({ reason, act: p.verdict ?? 'block', spans: [p.span], term: null });
+      (m === 'shadow' ? sh : on).push({ reason, act: bareDm ? 'flag' : (p.verdict ?? 'block'), spans: [p.span], term: null });
     }
     const words = by('contact').filter((f) => !weakSignal(f, text));
     if (ruleMode('contact_term', opts.ruleModes) !== 'off') {
-      for (const f of words) (isShadowRow(f) || ruleMode('contact_term', opts.ruleModes) === 'shadow' ? sh : on).push({ reason: 'contact_term', act: f.row.action, spans: spansOf([f], text), term: f.row.term });
+      for (const f of words) (isShadowRow(f) || ruleMode('contact_term', opts.ruleModes) === 'shadow' ? sh : on).push({ reason: 'contact_term', act: bareDm ? 'flag' : f.row.action, spans: spansOf([f], text), term: f.row.term });
     }
     for (const [list, mode] of [[on, 'on'], [sh, 'shadow']] as const) {
       if (!list.length) continue;
@@ -1101,7 +1133,7 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     shadow.push(...sh);
   }
   if (!mod && !opts.gif && (opts.channel === 'dm' || opts.recipient !== undefined)) escalate = agePass(text, opts, active, shadow) ?? escalate;
-  if (!mod && !opts.gif && opts.channel !== 'dm' && opts.recipient === undefined) publicMeet(text, opts, active, shadow);
+  if (!mod && !opts.gif && opts.channel !== 'dm' && opts.recipient !== 'minor') publicMeet(text, opts, active, shadow);
   return conclude(active, shadow, escalate);
 }
 

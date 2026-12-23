@@ -43,7 +43,8 @@ describe('the strongest action wins inside a category', () => {
   it('a contact row that says hold holds, a contact pattern still blocks', () => {
     const t = only([row('zorkme', 'contact', 'hold')]);
     expect(filterText('just zorkme', ctx({ terms: t }))).toMatchObject({ verdict: 'hold', category: 'contact', priority: 'P1', message: FILTER_MESSAGES.heldMessage });
-    expect(filterText('dm me', ctx({ terms: t })).verdict).toBe('block');
+    expect(filterText('dm me', ctx({ terms: t })).verdict).toBe('flag');
+    expect(filterText('dm me on insta', ctx({ terms: t })).verdict).toBe('block');
     expect(filterText('zorkme and dm me', ctx({ terms: t })).verdict).toBe('block');
   });
 });
@@ -123,7 +124,8 @@ describe('night (MOD2): a stored flag of P0 or P1 becomes a hold (LOT-F F2: P2 n
     expect(filterText(`Maniac\n${lines}`, ctx({ night: true }))).toMatchObject({ verdict: 'flag', category: 'lyrics', priority: 'P3' });
   });
   it('does not change a block or a text that passes', () => {
-    expect(filterText('dm me', ctx({ night: true })).verdict).toBe('block');
+    expect(filterText('dm me on insta', ctx({ night: true })).verdict).toBe('block');
+    expect(filterText('dm me', ctx({ night: true })).verdict).toBe('hold'); // F5x: was a block; the bare ask is a flag by day and the night rule holds a P1 flag
     expect(filterText('hello there', ctx({ night: true })).verdict).toBe('pass');
   });
 });

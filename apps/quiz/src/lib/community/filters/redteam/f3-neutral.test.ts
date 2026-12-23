@@ -1,6 +1,8 @@
 // LOT-F F3: with no recipient, no author and a channel that is not `dm`, the engine gives the verdicts it gave before the age rules.
 // `f3-neutral-baseline.json` holds one SHA-256 per (corpus, configuration): the digest of verdict, category, reason, priority, message,
-// the reasons of hits and shadow hits and the escalation of every text of the nine corpora, captured on the engine before F3.
+// the reasons of hits and shadow hits and the escalation of every text of the nine corpora. It is a snapshot of the current engine, not of the engine before F3:
+// it is regenerated on purpose by named lots (F3 first, then F4, F5x: the swear aimed at a third person, no meetups for an adult or unknown recipient, the
+// "dm me" and brother lines of the brief's F4 table).
 // The configurations name every rule mode (the pre-launch defaults written out), so the F2 change of the defaults does not move them.
 // If a lot changes a verdict on purpose, regenerate with `F3_WRITE_BASELINE=1 npx vitest run src/lib/community/filters/redteam/f3-neutral.test.ts`
 // and say so in the commit.

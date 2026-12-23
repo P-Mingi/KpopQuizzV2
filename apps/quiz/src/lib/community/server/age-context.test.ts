@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ageContextFor, dmAgeKind, publicAgeKind, recipientOf } from './age-context';
-import { useAgeBandReader } from './ads-minor';
+import { useOtherAgeBandReader } from './age-other';
 import { chatWorld, ctx, freshNonce, patch, post } from './chat-test-support';
 import { messagePatch, messagesPost } from './chat-handlers';
 import { resetRecentTexts } from './recent-texts';
@@ -21,9 +21,9 @@ beforeEach(async () => {
   general = w.d.world.channel.stay_general;
   bands.clear();
   resetRecentTexts();
-  useAgeBandReader(async (id) => { const b = bands.get(id); if (b === 'FAIL') throw new Error('down'); return b ?? null; });
+  useOtherAgeBandReader(async (id) => { const b = bands.get(id); if (b === 'FAIL') throw new Error('down'); return b ?? null; });
 });
-afterEach(() => { w.done(); useAgeBandReader(null); vi.restoreAllMocks(); });
+afterEach(() => { w.done(); useOtherAgeBandReader(null); vi.restoreAllMocks(); });
 
 const send = async (who: string, body: Record<string, unknown>): Promise<{ status: number; json: Record<string, any> }> => {
   w.as(who);
@@ -54,7 +54,7 @@ describe('the age read', () => {
   });
   it('without a recipient nothing is read at all', async () => {
     const spy = vi.fn(async () => '18p');
-    useAgeBandReader(spy);
+    useOtherAgeBandReader(spy);
     expect(await ageContextFor('a', null)).toEqual({});
     expect(spy).not.toHaveBeenCalled();
   });
@@ -135,7 +135,7 @@ describe('the wiring in public chat', () => {
   });
   it('the age is not read for a text with no recipient', async () => {
     const spy = vi.fn(async () => '15_17');
-    useAgeBandReader(spy);
+    useOtherAgeBandReader(spy);
     await send('hanbyul', { body: 'hello everyone' });
     expect(spy).not.toHaveBeenCalled();
   });

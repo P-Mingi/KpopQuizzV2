@@ -71,7 +71,7 @@ describe('F4 drop dead', () => {
 describe('F4 site function and plain contact asks', () => {
   group(
     'add me on the site',
-    ['add me on insta', 'add me on discord', 'contact me on telegram', 'dm me', 'dm me on insta'],
+    ['add me on insta', 'add me on discord', 'contact me on telegram', 'dm me on insta'],
     ['add me on bunnyverse my code is on my passport', 'add me on kpopquiz', 'add me here', 'add me on the site', 'add me on bunnyverse'],
     (t) => v(t),
     'block',
