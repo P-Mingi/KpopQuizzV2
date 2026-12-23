@@ -21,7 +21,7 @@ const SEEDED = buildTermSet([{ term: 'kys', action: 'block' }], DEFAULT_FILTER_R
 
 const texts = CORPUS.filter((c) => !/^\[.*\]$/.test(c.text)).flatMap((c) => c.parts ?? [c.text]);
 // The two tests below run filterText over the whole corpus. Measured on #279: about 2 s on the Mac, 5.5 to 6.8 s on a GitHub runner
-// (mean 4.67 ms a call there), over the 5 s default. 30 s is the time budget only: the mean < 5 ms assertion is unchanged.
+// (mean 4.67 ms a call there), over the 5 s default. 30 s is the time budget only: the assertion is mean < 4 ms (AUTOMOD-PERF tightened it from 5).
 // AUTOMOD-PERF (before any community flag) makes filterText fast enough on CI.
 const CORPUS_TIMEOUT = 30_000;
 
@@ -68,6 +68,6 @@ describe('performance', () => {
     for (let i = 0; i < 3; i++) run();
     const mean = (performance.now() - t0) / (3 * texts.length);
     console.info(`[perf] mean filterText over the corpus: ${mean.toFixed(3)} ms (${texts.length} texts, ${DEFAULT_FILTER_ROWS.length} rows)`);
-    expect(mean).toBeLessThan(5);
+    expect(mean).toBeLessThan(4);
   }, CORPUS_TIMEOUT);
 });

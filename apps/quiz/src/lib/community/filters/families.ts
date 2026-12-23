@@ -10,6 +10,7 @@
 // Flags: `n` the match only counts with an idol's name within 40 characters (sasaeng, sexualisation: "which hotel" is a question about
 // a person); `x` the match does not count near an idol's name (the real name of an idol is public: only a fan's is doxxing).
 
+import { allMatches, SHARED_INDEX, onAnchorSwitch, pick } from './anchors';
 import { foldLookalikes } from './confusables';
 import { fold, germanTolerant, spanOf } from './normalise';
 import { squash } from './grooming';
@@ -792,23 +793,31 @@ for (const d of defs) {
   if (g) g.push(d);
   else GROUPS.set(k, [d]);
 }
+// AUTOMOD-PERF: each group regex is gated by its anchors (anchors.ts), tested on the same squashed view it reads.
+const INDEX = SHARED_INDEX;
 const COMPILED = [...GROUPS.values()].map((g) => {
   const d0 = g[0]!;
+  const re = compile(g.map((d) => `(?:${d.script === 'latin' ? germanTolerant(d.src) : d.src})`).join('|'));
   return {
+    key: `${d0.script}|${d0.reason}|${d0.action}|${d0.flags}`,
+    g: INDEX.gated(re),
     reason: d0.reason,
     category: d0.category,
     action: d0.action,
     script: d0.script,
     needsName: d0.flags.includes('n'),
     notNearName: d0.flags.includes('x'),
-    re: compile(g.map((d) => `(?:${d.script === 'latin' ? germanTolerant(d.src) : d.src})`).join('|')),
+    re,
   };
 });
+/** The anchors of each family group (null = always run), for the AUTOMOD-PERF report. */
+export const FAMILY_GATES: ReadonlyArray<{ key: string; leaves: number; anchors: readonly string[] | null; weak: readonly string[] }> = COMPILED.map((p) => ({ key: p.key, leaves: p.g.leaves, anchors: p.g.gate.anchors, weak: p.g.weakLeaves }));
 
 const WAIT_FOR_OWN = /^\W*(?:\p{L}+\s+){0,2}?(?:for|pour|para|per|fuer|untuk|para sa)\s+(?:my|our|a|mon|ma|mi|mis|mio|meu|minha|mein|meine|aku|ko)\s+(?:\p{L}+\s+)?(?:friends?|sister|brother|mom|mum|dad|cousin|family|parents?|ride|uber|taxi|girlfriend|boyfriend|bf|gf|ami|amie|amigo|amiga|hermana|hermano|soeur|frere|schwester|bruder|kakak|adik|teman)/iu;
 const OWN_BEFORE = /(?:^|\s)(?:my|our|mi|mon|ma|meu|minha|mein|meine|mio|mia|nuestro|nosso|aku|ko)\s+$/;
 const CACHE = new Map<string, FamilyMatch[]>();
 const CACHE_MAX = 128;
+onAnchorSwitch(() => CACHE.clear());
 
 /** Every family hit in the text, spans on the original. Pure; the engine applies the rule modes and the name conditions. */
 export function findFamilies(text: string): FamilyMatch[] {
@@ -820,9 +829,11 @@ export function findFamilies(text: string): FamilyMatch[] {
   if (sq.text) {
     const has: Record<Script, boolean> = { latin: false, hangul: false, cjk: false, thai: false, cyrillic: false, arabic: false };
     for (const k of Object.keys(SCRIPT_TEST) as Script[]) has[k] = SCRIPT_TEST[k].test(sq.text);
+    const open = INDEX.probe(sq.text);
     for (const p of COMPILED) {
-      if (!has[p.script]) continue;
-      for (const m of sq.text.matchAll(p.re)) {
+      const rx = has[p.script] ? pick(open, p.g) : null;
+      if (!rx) continue;
+      for (const m of allMatches(rx, sq.text)) {
         if (!m[0]) continue;
         const s = m.index ?? 0;
         // "my flight", "my hotel room": a fan's own trip is no stakeout.

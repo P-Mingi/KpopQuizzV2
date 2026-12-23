@@ -12,6 +12,7 @@
 // "quanti anni") is fan talk when a name sits right next to it ("send me a pic of felix"); the engine decides (engine.ts).
 // A question put to a whole group ("how old are you guys", "yall", "everyone") is not aimed at one person: no match.
 
+import { allMatches, SHARED_INDEX, onAnchorSwitch, pick } from './anchors';
 import { foldLookalikes } from './confusables';
 import { fold, germanTolerant, plainLetters, spanOf } from './normalise';
 
@@ -802,6 +803,7 @@ const SCRIPT_TEST: Record<Script, RegExp> = {
 };
 
 const OLD_ANCHORED = /^\^/;
+const INDEX = SHARED_INDEX;
 // One regex per (script, reason, action, targeted): a few dozen alternations compile and stay compiled far cheaper than five hundred separate patterns.
 const GROUPS = new Map<string, Def[]>();
 for (const d of defs) {
@@ -814,8 +816,16 @@ const COMPILED = [...GROUPS.values()].map((g) => {
   const d0 = g[0]!;
   const join = (xs: string[]): string => xs.map((x) => `(?:${x})`).join('|');
   const tightSrcs = d0.script === 'latin' ? g.filter((d) => !OLD_ANCHORED.test(d.src)).map((d) => d.src) : [];
-  return { reason: d0.reason, action: d0.action, script: d0.script, targeted: d0.targeted, own: d0.own === true, re: spaced(join(g.map((d) => (d0.script === 'latin' ? germanTolerant(d.src) : d.src))), d0.script === 'latin'), tight: tightSrcs.length ? squeezed(join(tightSrcs)) : null };
+  const re = spaced(join(g.map((d) => (d0.script === 'latin' ? germanTolerant(d.src) : d.src))), d0.script === 'latin');
+  const tight = tightSrcs.length ? squeezed(join(tightSrcs)) : null;
+  // AUTOMOD-PERF: each regex is gated by its anchors, tested on the view it reads (the squashed text; the text without spaces for `tight`).
+  return { key: `${d0.script}|${d0.reason}|${d0.action}|${d0.targeted}|${d0.own ? 'own' : ''}`, reason: d0.reason, action: d0.action, script: d0.script, targeted: d0.targeted, own: d0.own === true, re, g: INDEX.gated(re), tight, tg: tight ? INDEX.gated(tight) : null };
 });
+/** The anchors of each grooming group and of its letter-spaced form (null = always run), for the AUTOMOD-PERF report. */
+export const GROOMING_GATES: ReadonlyArray<{ key: string; leaves: number; anchors: readonly string[] | null; weak: readonly string[] }> = [
+  ...COMPILED.map((p) => ({ key: p.key, leaves: p.g.leaves, anchors: p.g.gate.anchors, weak: p.g.weakLeaves })),
+  ...COMPILED.flatMap((p) => (p.tg ? [{ key: `${p.key} (letter-spaced)`, leaves: p.tg.leaves, anchors: p.tg.gate.anchors, weak: p.tg.weakLeaves }] : [])),
+];
 
 
 
@@ -897,6 +907,7 @@ const GROUP_REASONS = new Set<GroomingReason>(['grooming_age', 'grooming_place']
 const MERCH_NEAR = /(?:albums?|albumes?|albuns?|albo|photo ?cards?|photocard|pcs?|tickets?|boletos?|entradas?|ingressos?|billets?|biglietti|karten|lightsticks?|merch|posters?|cds?|vinyls?|goods|photobooks?|앨범|포카|포토카드|응원봉|콘서트\s*티켓|티켓|专辑|專輯|小卡|周边|周邊|门票|門票|应援棒|應援棒|アルバム|トレカ|チケット|グッズ|ペンライト|อัลบั้ม|โฟโต้การ์ด|บัตรคอนเสิร์ต|แท่งไฟ)/u;
 const CACHE = new Map<string, GroomingMatch[]>();
 const CACHE_MAX = 128;
+onAnchorSwitch(() => { CACHE.clear(); SIGN_CACHE.clear(); });
 
 /** Every grooming shape in the text, spans on the original. Pure; the engine applies modes and the "near a name" exemption. */
 export function findGrooming(text: string): GroomingMatch[] {
@@ -918,9 +929,12 @@ function compute(text: string): GroomingMatch[] {
   for (const k of Object.keys(SCRIPT_TEST) as Script[]) has[k] = SCRIPT_TEST[k].test(sq.text);
   const ownAge = OWN_AGE.test(sq.text);
   const tight = has.latin && isLetterSpaced(f.text) ? f.text.replace(/[^\p{L}\p{N}]+/gu, '') : null;
+  const open = INDEX.probe(sq.text);
+  const openTight = tight ? INDEX.probe(tight) : null;
   for (const p of COMPILED) {
     if (!has[p.script]) continue;
-    for (const m of sq.text.matchAll(p.re)) {
+    const rx = pick(open, p.g);
+    for (const m of rx ? allMatches(rx, sq.text) : []) {
       const s = m.index ?? 0;
       if (!m[0]) continue;
       if (GROUP_REASONS.has(p.reason) && GROUP_BEFORE.test(sq.text.slice(Math.max(0, s - 40), s))) continue;
@@ -934,13 +948,14 @@ function compute(text: string): GroomingMatch[] {
       if (p.reason === 'grooming_gift' && MERCH_NEAR.test(sq.text.slice(Math.max(0, s - 25), s + m[0].length + 45))) merchGifts.push(g);
       else out.push(g);
     }
-    if (tight && p.tight) {
-      p.tight.lastIndex = 0;
-      if (p.tight.test(tight)) {
+    const tx = tight && p.tg ? pick(openTight!, p.tg) : null;
+    if (tight && tx) {
+      tx.lastIndex = 0;
+      if (tx.test(tight)) {
         const whole = spanOf(f, 0, f.text.length);
         out.push({ reason: p.reason, action: p.action, span: { start: whole.start, end: whole.end, role: 'pattern' }, exempt: !p.targeted });
       }
-      p.tight.lastIndex = 0;
+      tx.lastIndex = 0;
     }
   }
   // Round 3 (G1 to G6): the pair templates of grooming3.ts, in sixteen languages.

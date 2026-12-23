@@ -6,8 +6,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 
+import { setAnchorsForTest } from './anchors';
+import { benignChat } from './benign-chat';
 import { allOn, buildTermSet, compileNames, DEFAULT_FILTER_ROWS, filterBudgetMs, filterText } from './index';
 import { RULES } from './rules';
 
@@ -123,5 +125,31 @@ describe('AM1-08 latency bench', () => {
     expect(worstBig).toBeLessThan(500);
     expect(worstTrap).toBeLessThan(500);
     expect(worstFresh).toBeLessThan(500);
+  });
+});
+
+// AUTOMOD-PERF: the anchors (anchors.ts) must make benign chat cheap. The same distinct benign messages are judged with the anchors on and off, in
+// alternating blocks of 100 so a busy runner slows both the same: with the anchors on the time must stay under 40 % of the time with them off.
+describe('AUTOMOD-PERF: benign chat with the anchors', () => {
+  afterAll(() => setAnchorsForTest(true));
+  it('costs under 40 % of the time without them', { timeout: 120000 }, () => {
+    for (const on of [true, false]) {
+      setAnchorsForTest(on);
+      for (const t of benignChat(300, 99)) filterText(t, ctx([]));
+    }
+    const xs = benignChat(2000, 21);
+    const total = { on: 0, off: 0 };
+    for (let b = 0; b < xs.length; b += 100) {
+      for (const on of (b / 100) % 2 ? [false, true] : [true, false]) {
+        setAnchorsForTest(on);
+        const t0 = performance.now();
+        for (let i = b; i < b + 100; i++) filterText(xs[i]!, ctx([]));
+        total[on ? 'on' : 'off'] += performance.now() - t0;
+      }
+    }
+    setAnchorsForTest(true);
+    const ratio = total.on / total.off;
+    if (process.env.BENCH === '1') console.info(`[bench] benign chat, ${xs.length} messages: anchors on ${(total.on / xs.length).toFixed(3)} ms, off ${(total.off / xs.length).toFixed(3)} ms, ratio ${ratio.toFixed(2)}`);
+    expect(ratio).toBeLessThan(0.4);
   });
 });
