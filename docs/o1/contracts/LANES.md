@@ -119,7 +119,7 @@ counts for both); flags are flags-env.md 3; formats are the "written by" column 
 | CMA | none | none | none | none | none | none | none |
 | CMB | none | none | none | none | none | none | none |
 | CMC | none | 23i, 23j, 23c, 23d, 23e, 23f, 23g, 23h, 23k, H-15, H-16, H-17, H-18, H-19, H-20, H-21, H-22, H-23 | none | none | none | none | none |
-| CMD | none | CM-1, H-CM-1, CM-2, H-CM-2, CM-3, H-CM-3, CM-4, H-CM-4 | none | none | none | none | none |
+| CMD | none | CM-1, H-CM-1, CM-2, H-CM-2, CM-3, H-CM-3, CM-4, H-CM-4, CM-5, H-CM-5 | none | none | none | none | none |
 | SEO2 | none | none | none | none | none | NET_UGC_FLOOR | none |
 | BOG1 | none | none | none | none | none | none | none |
 | BOG2 | none | none | none | none | none | none | none |
@@ -238,7 +238,7 @@ section numbers, and `schema.sql` is cited by its `@file` sections.
 - **CMA**: nothing beyond the four; COMMUNITY-1 lane A (data and contract), contract `docs/community/CONTRACT.md`, brief `docs/o1/briefs/COMMUNITY-1/A.md` (owner go of 2026-11-24; the seven community flags are listed under ORCH).
 - **CMB**: nothing beyond the four; COMMUNITY-1 lane B (chat), contract `docs/community/CONTRACT.md`, brief `docs/o1/briefs/COMMUNITY-1/B.md` (owner go of 2026-11-24; the seven community flags are listed under ORCH).
 - **CMC**: `TWINS.md` 1 (the rows 23i, 23j, 23c to 23h and H-15 to H-22 are its twins); COMMUNITY-1 lane C (spaces, posts, IA, SEO), contract `docs/community/CONTRACT.md`, brief `docs/o1/briefs/COMMUNITY-1/C.md` (owner go of 2026-11-24; the seven community flags are listed under ORCH).
-- **CMD**: `TWINS.md` (rows CM-1 to CM-4 and H-CM-1 to H-CM-4, its public safety pages) and the four; COMMUNITY-1 lane D (safety and admin), contract `docs/community/CONTRACT.md`, brief `docs/o1/briefs/COMMUNITY-1/D.md` (owner go of 2026-11-24; the seven community flags are listed under ORCH).
+- **CMD**: `TWINS.md` (rows CM-1 to CM-5 and H-CM-1 to H-CM-5: its public safety pages and My challenges) and the four; COMMUNITY-1 lane D (safety and admin), contract `docs/community/CONTRACT.md`, brief `docs/o1/briefs/COMMUNITY-1/D.md` (owner go of 2026-11-24; the seven community flags are listed under ORCH).
 - **SEO2**: `flags-env.md` 3 (the flag NET_UGC_FLOOR, audit A7-06); lot SEO-2 (the SEO of kpopquiz.org and bunnyverse.org after the November 2026 Google update, PRs SEO-2A and SEO-2B), spec `Claude outputs/seo2/SEO-2-prompt.txt` and its audits A1 to A7 (owner request of 2026-11-27).
 - **BOG1**: nothing beyond the four; BRAND-OG-1 lane 1 (the hub icons, the Big mark share images, the og routes), spec `Claude outputs/brand-og/BRAND-OG.md` (owner decision D-133 of 2026-11-27).
 - **BOG2**: nothing beyond the four; BRAND-OG-1 lane 2 (the unverified picture paths A and D, the og tests 1 to 6), spec `Claude outputs/brand-og/BRAND-OG.md` (owner decision D-133 of 2026-11-27).

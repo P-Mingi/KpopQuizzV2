@@ -1799,6 +1799,27 @@
       "notes": "Moderator application, 18+ only. noindex. Flag off: 404. Lot COMMUNITY-1, lane D. One file for the anime and the hub builds (one path cannot have two files)."
     },
     {
+      "id": "CM-5",
+      "site": "anime",
+      "route": "/community/challenges",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/challenges/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/challenges/page.tsx",
+      "mustImport": [
+        "@/components/community/cm/pages/my-challenges-page"
+      ],
+      "renders": [
+        "components/community/cm/pages/my-challenges-page.tsx"
+      ],
+      "allowed": [
+        "T",
+        "B",
+        "C"
+      ],
+      "owner": "CMD",
+      "body": "shared",
+      "notes": "COMMUNITY-V2 CM-1: My challenges, private to the signed-in viewer (noindex, nofollow, never in a sitemap). Flag NET_COMMUNITY off: 404. One file for the anime and the hub builds (one path cannot have two files)."
+    },
+    {
       "id": "H-0",
       "site": "hub",
       "route": "shell: nav, tab bar, footer",
@@ -2932,6 +2953,25 @@
       "owner": "CMD",
       "body": "shared",
       "notes": "Moderator application, 18+ only. noindex. Flag off: 404. Lot COMMUNITY-1, lane D. One file for the anime and the hub builds (one path cannot have two files)."
+    },
+    {
+      "id": "H-CM-5",
+      "site": "hub",
+      "route": "/community/challenges",
+      "file": "apps/quiz/src/app/sites/[site]/cm/community/challenges/page.tsx",
+      "twin": "apps/quiz/src/app/cm-k/community/challenges/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/community/cm/pages/my-challenges-page.tsx"
+      ],
+      "allowed": [
+        "Tn",
+        "Bf",
+        "C"
+      ],
+      "owner": "CMD",
+      "body": "shared",
+      "notes": "COMMUNITY-V2 CM-1: the hub has no quizzes, so the page answers 404 there (SITE_ID is not anime). One file for the anime and the hub builds (one path cannot have two files)."
     }
   ]
 }

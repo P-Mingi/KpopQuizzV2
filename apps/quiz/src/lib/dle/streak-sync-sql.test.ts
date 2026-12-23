@@ -56,7 +56,7 @@ beforeAll(async () => {
   vi.setSystemTime(NOON);
   db = await freshDb();
   await db.exec(`insert into auth.users (id) values ('${U1}'), ('${U2}');
-    insert into public.sites values ('anime', 'otakuquiz.org', 'OtakuQuiz', 'world', 'live', 2);
+    insert into public.sites values ('anime', 'bunnyverse.org/anime', 'OtakuQuiz', 'world', 'live', 2);
     insert into public.dle_games (id, universe, entity_kind, source_view, no_repeat_days, min_pool, hint_keys, hint_after, active)
     values ('otakudle-x', 'anime', 'character', 'dle_src_anime_character', 120, 40, '{}', '{}', false);`);
   await db.exec(read(UP));
