@@ -72,7 +72,7 @@ export function MyChallengesView({ sent, results }: { sent: SentRow[]; results: 
 
 export async function MyChallengesPage(): Promise<React.ReactElement> {
   const user = await verifiedUser();
-  if (!user) redirect(`/login?next=${encodeURIComponent(MY_CHALLENGES_PATH)}`);
+  if (!user) redirect(`/login?returnTo=${encodeURIComponent(MY_CHALLENGES_PATH)}`);
   const origin = (process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') ?? SITE.url).replace(/\/$/, '');
   const data = await readMyChallenges(user.id, { origin });
   return (

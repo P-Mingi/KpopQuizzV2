@@ -1,7 +1,7 @@
 // COMMUNITY-V2 CM-1: the notice to the launcher of a played challenge, and the data of the My challenges page.
 import { describe, expect, it } from 'vitest';
 
-import { buildResults, buildSent, challengeNoticeTitle, dayLabel, launcherOf, notifyChallengeLauncher } from './challenges';
+import { buildResults, buildSent, challengeNoticeTitle, dayLabel, launcherOf, notifyChallengeLauncher, serviceStore } from './challenges';
 
 import type { NoticeSource, NoticeStore, PlayedChallenge } from './challenges';
 
@@ -64,7 +64,7 @@ describe('notifyChallengeLauncher', () => {
 describe('challengeNoticeTitle', () => {
   const s = (ref: string, score: number): NoticeSource => ({ ref, score, total: 10, at: NOW.toISOString() });
   it('groups unread plays and names the best score', () => {
-    expect(challengeNoticeTitle([s('a', 6), s('b', 9), s('c', 7)])).toBe('3 people played your challenge. Best: 9/10.');
+    expect(challengeNoticeTitle([s('a', 6), s('b', 9), s('c', 7)])).toBe('Your challenge was played 3 times. Best: 9/10.');
   });
   it('the same play twice counts once', () => {
     expect(challengeNoticeTitle([s('a', 6), s('a', 6)])).toBe('Someone played your challenge: 6/10.');
@@ -93,7 +93,7 @@ describe('My challenges data', () => {
       plays: [{ battle_id: 'b1', score: 6, user_id: PLAYER }, { battle_id: 'b1', score: 9, user_id: null }, { battle_id: 'b1', score: 10, user_id: LAUNCHER }],
       quizzes,
     });
-    expect(rows[0]).toMatchObject({ title: 'Beat my 8/10', meta: 'Stray Kids title tracks · best reply 9/10', status: { label: '2 played', tone: 'done' }, link: 'https://example.test/q/stray-kids-title-tracks?c=b1.sig-b1' });
+    expect(rows[0]).toMatchObject({ title: 'Beat my 8/10', meta: 'Stray Kids title tracks · best reply 9/10', status: { label: '2 plays', tone: 'done' }, link: 'https://example.test/q/stray-kids-title-tracks?c=b1.sig-b1' });
     expect(rows[1]).toMatchObject({ title: 'Beat my 7/10', meta: 'Stray Kids title tracks', status: { label: 'Waiting', tone: 'y' } });
   });
   it('an expired challenge with no play says so and has no link to send', () => {
@@ -117,6 +117,23 @@ describe('My challenges data', () => {
     expect(rows.map((r) => r.status)).toEqual([{ label: 'Won 7-7', tone: 'done' }, { label: 'Lost 5-7', tone: 'todo' }]);
     expect(rows[0]!.meta).toBe('Stray Kids title tracks · Yesterday');
     expect(rows[1]!.meta).toBe('Stray Kids title tracks · Fri');
+  });
+  it('results: your own challenge played signed in is not a result', () => {
+    const rows = buildResults({
+      now: NOW, quizzes, me: LAUNCHER,
+      battles: new Map([['b1', { id: 'b1', challenger_score: 7, quiz_id: 'q1', challenger_hash: `user:${LAUNCHER}` }], ['b2', { id: 'b2', challenger_score: 7, quiz_id: 'q1', challenger_hash: 'anon:x' }]]),
+      plays: [
+        { id: 'p1', battle_id: 'b1', score: 9, per_question: null, created_at: '2026-12-22T10:00:00Z' },
+        { id: 'p2', battle_id: 'b2', score: 9, per_question: null, created_at: '2026-12-22T10:00:00Z' },
+      ],
+    });
+    expect(rows.map((r) => r.id)).toEqual(['p2']);
+  });
+  it('a failed read of blocks or of the notice settings sends no notice (fails closed)', async () => {
+    const failing = { from: () => { const q: Record<string, unknown> = {}; for (const k of ['select', 'or', 'eq', 'limit']) q[k] = () => q; q.maybeSingle = async () => ({ data: null, error: { message: 'down' } }); q.then = (r: (v: unknown) => unknown) => r({ data: null, error: { message: 'down' } }); return q; } };
+    const store = serviceStore(failing as never);
+    expect(await store.blockedEitherWay(LAUNCHER, '22222222-2222-4222-8222-222222222222')).toBe(true);
+    expect(await store.socialOff(LAUNCHER)).toBe(true);
   });
   it('dayLabel', () => {
     expect(dayLabel('2026-12-23T01:00:00Z', NOW)).toBe('Today');

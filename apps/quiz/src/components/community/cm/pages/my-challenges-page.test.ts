@@ -19,11 +19,11 @@ describe('MyChallengesView', () => {
   });
   it('rows show the real status and the send again control only when there is a link', () => {
     const out = html(
-      [{ id: 'a', title: 'Beat my 8/10', meta: 'Quiz', status: { label: '2 played', tone: 'done' }, link: 'https://x.test/q/a?c=1.2' }, { id: 'b', title: 'Beat my 5/10', meta: 'Quiz', status: { label: 'Expired', tone: 'todo' }, link: null }],
+      [{ id: 'a', title: 'Beat my 8/10', meta: 'Quiz', status: { label: '2 plays', tone: 'done' }, link: 'https://x.test/q/a?c=1.2' }, { id: 'b', title: 'Beat my 5/10', meta: 'Quiz', status: { label: 'Expired', tone: 'todo' }, link: null }],
       [{ id: 'r', title: 'Challenge from a player', meta: 'Quiz · Today', status: { label: 'Won 7-5', tone: 'done' } }],
     );
     expect(out).toContain('You sent');
-    expect(out).toContain('2 played');
+    expect(out).toContain('2 plays');
     expect(out).toContain('Won 7-5');
     expect((out.match(/Send again/g) ?? []).length).toBe(1);
     expect(out).not.toContain('No challenges yet');

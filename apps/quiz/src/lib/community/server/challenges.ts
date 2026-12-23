@@ -35,13 +35,13 @@ export function launcherOf(challengerHash: string | null | undefined): string | 
 
 export interface NoticeSource { ref: string; score: number; total: number; at: string }
 
-/** "Someone played your challenge: 9/10." for one play, "3 people played your challenge. Best: 9/10." for several unread ones. */
+/** "Someone played your challenge: 9/10." for one play, "Your challenge was played 3 times. Best: 9/10." for several unread ones (plays, not people: a guest may replay). */
 export function challengeNoticeTitle(sources: readonly NoticeSource[]): string {
   const refs = new Set(sources.map((s) => s.ref));
   const best = sources.reduce<NoticeSource | null>((b, s) => (b === null || s.score / Math.max(1, s.total) > b.score / Math.max(1, b.total) ? s : b), null);
   if (!best) return 'Someone played your challenge.';
   if (refs.size <= 1) return `Someone played your challenge: ${best.score}/${best.total}.`;
-  return `${refs.size} people played your challenge. Best: ${best.score}/${best.total}.`;
+  return `Your challenge was played ${refs.size} times. Best: ${best.score}/${best.total}.`;
 }
 
 export interface PlayedChallenge {
@@ -99,13 +99,15 @@ type Svc = ReturnType<typeof createServiceRoleClient>;
 export function serviceStore(svc: Svc = createServiceRoleClient()): NoticeStore {
   return {
     async blockedEitherWay(launcher, player) {
-      const { data } = await svc.from('cm_blocks').select('user_id, other_id')
+      const { data, error } = await svc.from('cm_blocks').select('user_id, other_id')
         .or(`and(user_id.eq.${launcher},other_id.eq.${player}),and(user_id.eq.${player},other_id.eq.${launcher})`).limit(1);
-      return (data ?? []).length > 0;
+      // A failed read counts as a block: no notice is better than one the launcher refused.
+      return error ? true : (data ?? []).length > 0;
     },
     isTeam: (user) => isEditorialUser(user),
     async socialOff(user) {
-      const { data } = await svc.from('notification_prefs').select('categories').eq('user_id', user).maybeSingle();
+      const { data, error } = await svc.from('notification_prefs').select('categories').eq('user_id', user).maybeSingle();
+      if (error) return true; // unread prefs: the notice waits for a read that works
       return socialOff((data as { categories?: unknown } | null)?.categories);
     },
     async upsert(user, groupKey, source) {
@@ -157,7 +159,7 @@ export interface RawBattle { id: string; quiz_id: string | null; challenger_scor
 export interface RawPlay { battle_id: string; score: number; user_id: string | null }
 export interface RawMyPlay { id: string; battle_id: string; score: number; per_question: boolean[] | null; created_at: string }
 export interface RawQuiz { id: string; title: string; slug: string; quiz_type: QuizType | null }
-export interface RawOpponent { id: string; challenger_score: number | null; quiz_id: string | null }
+export interface RawOpponent { id: string; challenger_score: number | null; quiz_id: string | null; challenger_hash?: string | null }
 
 /** "Today", "Yesterday", a weekday within the last week, else "12 Dec" (UTC, so a server and a test agree). */
 export function dayLabel(iso: string, now: Date): string {
@@ -183,7 +185,7 @@ export function buildSent(o: { battles: readonly RawBattle[]; plays: readonly Ra
     const others = o.plays.filter((p) => p.battle_id === b.id && p.user_id !== o.me);
     const best = others.reduce<number | null>((m, p) => (m === null || p.score > m ? p.score : m), null);
     const open = !isExpired(b.created_at, o.now.getTime());
-    const status: ChallengeStatus = others.length > 0 ? { label: `${others.length} played`, tone: 'done' } : open ? { label: 'Waiting', tone: 'y' } : { label: 'Expired', tone: 'todo' };
+    const status: ChallengeStatus = others.length > 0 ? { label: `${others.length} ${others.length === 1 ? 'play' : 'plays'}`, tone: 'done' } : open ? { label: 'Waiting', tone: 'y' } : { label: 'Expired', tone: 'todo' };
     const sig = open ? sign(b.id) : null;
     rows.push({
       id: b.id,
@@ -196,11 +198,12 @@ export function buildSent(o: { battles: readonly RawBattle[]; plays: readonly Ra
   return rows;
 }
 
-export function buildResults(o: { plays: readonly RawMyPlay[]; battles: ReadonlyMap<string, RawOpponent>; quizzes: ReadonlyMap<string, RawQuiz>; now: Date }): ResultRow[] {
+export function buildResults(o: { plays: readonly RawMyPlay[]; battles: ReadonlyMap<string, RawOpponent>; quizzes: ReadonlyMap<string, RawQuiz>; now: Date; me?: string }): ResultRow[] {
   const rows: ResultRow[] = [];
   for (const p of o.plays) {
     const b = o.battles.get(p.battle_id);
     if (!b || b.challenger_score === null) continue;
+    if (o.me && b.challenger_hash === `user:${o.me}`) continue; // your own challenge is in "You sent", not a result
     const quiz = b.quiz_id ? o.quizzes.get(b.quiz_id) : undefined;
     const won = p.score >= b.challenger_score; // ties go to the player, as the attempt route says
     rows.push({
@@ -232,7 +235,7 @@ export async function readMyChallenges(me: string, o: { svc?: Svc; now?: Date; o
     const playedIds = [...new Set(myPlays.map((p) => p.battle_id))];
     const [plays, opp] = await Promise.all([
       launchedIds.length ? svc.from('battle_results').select('battle_id, score, user_id').in('battle_id', launchedIds).limit(2000) : Promise.resolve({ data: [], error: null }),
-      playedIds.length ? svc.from('battles').select('id, challenger_score, quiz_id').in('id', playedIds) : Promise.resolve({ data: [], error: null }),
+      playedIds.length ? svc.from('battles').select('id, challenger_score, quiz_id, challenger_hash').in('id', playedIds) : Promise.resolve({ data: [], error: null }),
     ]);
     if (plays.error || opp.error) return null;
     const opponents = new Map(((opp.data ?? []) as RawOpponent[]).map((b) => [b.id, b]));
@@ -242,7 +245,7 @@ export async function readMyChallenges(me: string, o: { svc?: Svc; now?: Date; o
     const quizzes = new Map(((quizRows.data ?? []) as RawQuiz[]).map((q) => [q.id, q]));
     return {
       sent: buildSent({ battles, plays: (plays.data ?? []) as RawPlay[], quizzes, me, now, origin: o.origin }),
-      results: buildResults({ plays: myPlays, battles: opponents, quizzes, now }),
+      results: buildResults({ plays: myPlays, battles: opponents, quizzes, now, me }),
     };
   } catch {
     return null;
