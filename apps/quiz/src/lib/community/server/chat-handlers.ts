@@ -179,7 +179,7 @@ export function messagesPost(req: Request, ctx: { params: Params }): Promise<Nex
       const base = await filterContextFor(info, 'chat', 'member', { userId: user.id });
       const to = await recipientOf({ authorId: user.id, ...(typeof raw.reply_to === 'number' ? { replyTo: raw.reply_to } : {}), mentions: resolved, mentionCount: mentionCandidates(text, MENTION_CAP + 1).length });
       const fctx = { ...base, ...(await ageContextFor(user.id, to)) };
-      const s = await screenText(user, text, fctx, info?.space.id ?? null, channel);
+      const s = await screenText(user, text, fctx, info?.space.id ?? null, info ? channel : undefined);
       if (s.refusal) return s.refusal;
       holdCat = s.hold; flagCat = s.flag; care = s.care; screened = s;
     }

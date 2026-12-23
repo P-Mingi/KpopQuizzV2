@@ -40,6 +40,28 @@ describe('chat: a refusal tells the database which room, and sends what comes ba
     return { status: r.status, json: await r.json() };
   };
 
+  it('a refusal in a room of a space the author is not in sends no p_channel (no lock by strangers)', async () => {
+    const seen: Array<Record<string, unknown>> = [];
+    const orig = w.store.rpc_cm_filter_hit.bind(w.store);
+    w.store.rpc_cm_filter_hit = ((a: Parameters<typeof orig>[0]) => { seen.push(a as never); return orig(a); }) as typeof orig;
+    w.as('hanbyul');
+    const channel = w.d.world.channel.anime_general;
+    const r = await messagesPost(post(`${U}/channels/${channel}/messages`, { kind: 'text', client_nonce: freshNonce(), body: 'add me on insta, same name' }), ctx({ id: String(channel) }));
+    expect(r.status).toBeGreaterThanOrEqual(400);
+    expect(seen).toHaveLength(1);
+    for (const a of seen) { expect(a).not.toHaveProperty('p_channel'); expect(a.p_space ?? null).toBeNull(); }
+  });
+  it('recordHit drops the room when no space comes with it', async () => {
+    const calls: Array<Record<string, unknown>> = [];
+    const { recordHit: chatHit } = await import('./chat-http');
+    useFakeCommunity(null);
+    const spy = vi.spyOn(await import('./rpc'), 'cmService').mockReturnValue({ call: async (_n: string, a: Record<string, unknown>) => { calls.push(a); return { hits_24h: 1, flagged: false }; } } as never);
+    await chatHit('u-1', 'contact', 'chat', null, 7);
+    await chatHit('u-1', 'contact', 'chat', 3, 7);
+    expect(calls[0]).not.toHaveProperty('p_channel');
+    expect(calls[1]).toMatchObject({ p_channel: 7, p_space: 3 });
+    spy.mockRestore();
+  });
   it('passes p_channel, and mails the raid alert and tells the room', async () => {
     const stay = w.d.world.space.stay; const channel = w.d.world.channel.stay_general;
     const seen: Array<Record<string, unknown>> = [];

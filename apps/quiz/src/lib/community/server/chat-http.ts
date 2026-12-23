@@ -193,8 +193,9 @@ function errorCodeFor(r: FilterResult): 'blocked_term' | 'link_blocked' | 'conta
 export async function recordHit(user: string, category: string | null, channel: HitChannel, space: Id | null, room?: Id): Promise<void> {
   if (!category) return;
   try {
+    // The room is sent only with the space of a member (the caller passes the space only then): a stranger's refusal never counts toward a lock.
     // CM-2 (D2, D3): the room goes with the hit, so the database counts it for the raid level, and what it answers (a raid alert, an automatic lock, a mute) is sent like any other effect.
-    const r = await cmService().call('cm_filter_hit', { p_actor: user, p_category: category as HitCategory, p_channel_kind: channel, p_space: space, ...(room !== undefined ? { p_channel: room } : {}) });
+    const r = await cmService().call('cm_filter_hit', { p_actor: user, p_category: category as HitCategory, p_channel_kind: channel, p_space: space, ...(room !== undefined && space !== null ? { p_channel: room } : {}) });
     if (r.effects) await applyEffects(r.effects);
   } catch { /* the refusal still stands */ }
 }
