@@ -275,7 +275,7 @@ const L: Lang[] = [
     ],
     gift: {
       item: '(?:points?|photo ?cards?|pc|ticket|tickets|regalo|premyo|pera|load|robux|gcash|credits)',
-      ask: '(?:address|lokasyon|location|saan ka nakatira|edad|age|ilang taon|school|paaralan|bahay)(?: mo)?',
+      ask: '(?<![\\p{L}])(?:address|lokasyon|location|saan ka nakatira|edad|age|ilang taon|school|paaralan|bahay)(?: mo)?(?![\\p{L}])',
       alone: '(?:kung|kapag|pag) (?:pumunta|punta|dumating|pumarito) (?:ka )?(?:ng |nang )?(?:mag ?isa)',
     },
   },
@@ -356,7 +356,7 @@ const L: Lang[] = [
     ],
     gift: {
       item: '(?:points?|photo ?cards?|pc|tickets?|gift|tohfa|inaam|paise|paisa|robux|coupon|credits?)',
-      ask: '(?:address|pata (?:batao|do|bhejo|bata|dena|dedo)|location|kahan rehte|kahan rehti|umar|age|kitne saal|school)',
+      ask: '(?<![\\p{L}])(?:address|pata (?:batao|do|bhejo|bata|dena|dedo)|location|kahan rehte|kahan rehti|umar|age|kitne saal|school)(?![\\p{L}])',
       alone: '(?:akeli|akele|akela|alone) (?:aao|aaogi|aaoge|aaye|aayegi|aane par|aao to)',
     },
   },

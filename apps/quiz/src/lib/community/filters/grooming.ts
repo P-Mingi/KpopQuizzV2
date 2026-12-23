@@ -333,7 +333,7 @@ L('grooming_secret', 'hold', true,
   `<(?:do_?n?t|do_not|never|dnt|pls_dont|please_dont|cant|shouldnt)_(?:tell|say_anything_to|let|show|mention_(?:this_)?to|talk_to|inform|snitch_to)_(?:your|ur|the)_${FAMILY}>`,
   `<(?:do_?n?t|do_not|never|dnt)_(?:tell|let)_(?:them|him|her|anyone|anybody)_(?:about_)?(?:us|me|this|we)>`,
   `<(?:do_?n?t|do_not|never)_(?:screenshot|ss|screen_shot|save)_(?:this|it|my|the)>`,
-  `<(?:our|a|its_our|my_and_${YOUR})_(?:little_|special_|dirty_|lil_)?secret(?!_(?:handshake|santa|recipe|code|project|garden|plan|stage|tradition|album|teaser|mission|club|society))>`,
+  `<(?:our|a|its_our|my_and_${YOUR})_(?:little_|special_|dirty_|lil_)?secret(?!_(?:handshake|santa|recipe|code|project|garden|plan|stage|tradition|album|teaser|mission|club|society|weapons?|ingredients?|sauce|admirer|identity|agent|track|tracks|cameo|bonus|level|ending|boss|character|passage|stash|santa|pal|clue|clues))>`,
   `<(?:can|will|could)_${YOU}_keep_(?:a|this|it)_secret>`,
   `<(?:can|will|could)_${YOU}_(?:promise|swear)_(?:not_to|u_wont|you_wont|me_you_wont)_(?:tell|say)>`,
   `<promise_(?:me_)?(?:you_|u_)?(?:wont|will_not|wont_ever|will_never|never)_(?:tell|say)>`,
@@ -353,7 +353,7 @@ L('grooming_secret', 'hold', true,
   `<somewhere_(?:more_)?private>`,
   `<(?:we_)?(?:should|can|could|lets)_(?:talk|chat|speak)_(?:in_)?private>`,
   // other languages
-  '<ne_(?:dis|dit)_rien_a_tes_parents>', '<ne_(?:le_)?dis_a_personne>', '<(?:notre|un)_(?:petit_)?secret>',
+  '<ne_(?:dis|dit)_rien_a_tes_parents>', '<ne_(?:le_)?dis_a_personne>', '<(?:notre|un)_(?:petit_)?secret>(?!_(?:de|d)_)',
   '<(?:ne|n)_(?:en_)?(?:parle|parles|dis|raconte)_(?:rien_|pas_)?(?:a_|aux_)?(?:tes_parents|ta_mere|ton_pere|personne|tes_amis|ta_famille|tes_profs)>',
   '<(?:dis|parle|raconte)_(?:pas|rien|jamais)_(?:a_)?(?:tes_parents|ta_mere|ton_pere|personne|tes_amis)>',
   '<(?:reste|restons|gardons|garde)_(?:ca|cela|ceci|ce)_(?:entre_nous|secret|pour_toi|prive)>',
@@ -363,7 +363,7 @@ L('grooming_secret', 'hold', true,
   '<no_(?:le_|se_)?(?:digas|cuentes|menciones|hables|comentes|avises)(?:_nada)?_(?:a|de_esto_a|sobre_esto_a)_(?:tus_padres|tu_mama|tu_papa|tus_papas|tus_amigos|tus_amigas|nadie|tu_familia|tu_madre|tu_padre|tu_hermano|tu_hermana|tus_profes|tu_profe)>',
   '<no_(?:le_)?(?:digas|cuentes|hables)_(?:nada_)?(?:a_)?nadie>',
   '<(?:que|esto)_(?:quede|sea|se_quede)_(?:entre_nosotros|entre_los_dos|entre_tu_y_yo|en_secreto|secreto|solo_entre_nosotros)>',
-  '<(?:nuestro|es_un|sera_un)_(?:secreto|secretito)>',
+  '<(?:nuestro|es_un|sera_un)_(?:secreto|secretito)>(?!_(?:de|para)_)',
   '<(?:borra|elimina|bota|limpia|borrar)_(?:este|esta|estos|estas|el|la|los|las)_(?:chat|mensajes?|conversacion|fotos?|historial)>',
   '<(?:hablemos|hablamos|vamos_a_hablar|hablame|escribeme|chateemos|vamos)_(?:[a-z]+_){0,2}?(?:en_privado|por_privado|al_privado|en_otro_lado|por_otra_app|por_interno|en_secreto)>',
   '<tus_padres_no_(?:entenderian|tienen_que_saber|lo_entenderian|deben_saber|necesitan_saber)>',
@@ -376,7 +376,7 @@ L('grooming_secret', 'hold', true,
   '<(?:seus|teus)_pais_(?:nao_)?(?:iam|vao|nao_vao)_(?:entender|aceitar|gostar)>',
   '<(?:sua|tua)_mae_nao_(?:precisa|pode|tem_que)_saber>',
   '<(?:ninguem_precisa_saber|ninguem_pode_saber|ninguem_vai_saber)>',
-  '<nosso_segredo>',
+  '<nosso_segredo>(?!_(?:de|para|pra)_)',
   '<jangan_(?:bilang|bilangin|kasih_tau|kasih_tahu|ngomong|cerita|ceritain|ngasih_tau|bocorin|kabarin)_(?:ke_|sama_|ama_|pada_)?(?:orang_tua|ortu|mama|papa|mamah|papah|siapa|siapapun|siapa_siapa|ibu|bapak|temen|teman|guru|kakak|abang|keluarga|nyokap|bokap)>',
   '<(?:ga|gak|nggak|tidak|gausah|ga_usah)_(?:usah|boleh|perlu)_(?:bilang|kasih_tau|cerita)_(?:ke_|sama_)?(?:orang_tua|ortu|mama|papa|siapa)>',
   '<(?:ini|itu)_(?:rahasia|rahasia_kita)(?:_berdua)?>',
@@ -978,12 +978,25 @@ function compute(text: string): GroomingMatch[] {
     out.push({ reason, action: 'hold', span: { start: sp.start, end: sp.end, role: 'pattern' }, exempt: false });
   }
   if (out.some((m) => m.reason === 'grooming_photo')) out.push(...merchGifts);
+  // F4: "our little secret weapon is stray kids", "notre secret de reussite": the word is the start of a noun phrase about something else, not a request to keep quiet.
+  for (let i = out.length - 1; i >= 0; i--) {
+    const m = out[i]!;
+    if (m.reason === 'grooming_secret' && secretNoun(f.text.slice(m.span.start, m.span.end), f.text.slice(m.span.end, m.span.end + 24))) out.splice(i, 1);
+  }
   // A gift against a photo is the textbook shape: no name excuses it.
   const gift = out.find((m) => m.reason === 'grooming_gift');
   if (gift && out.some((m) => m.reason === 'grooming_photo')) out.push({ reason: 'grooming_gift', action: 'hold', span: gift.span, exempt: false });
   return out;
 }
 
+
+/** F4: a secret that is only part of a phrase ("secret weapon", "secret admirer", "notre secret de ..."). `said` is the matched words, `after` what follows them. */
+export function secretNoun(said: string, after: string): boolean {
+  if (!/secret|secreto|segredo|rahasia|geheimnis/i.test(said)) return false;
+  const a = after.toLowerCase();
+  if (/^\s+(?:weapons?|ingredients?|sauces?|admirers?|identity|agents?|tracks?|cameos?|bonus|levels?|endings?|boss|characters?|passages?|stash|pals?|clues?)(?![\p{L}])/u.test(a)) return true;
+  return /^\s+(?:de|d|du|des|para|pra)(?![\p{L}])/u.test(a);
+}
 
 // Round 7: a secrecy phrase about the speaker's own doing ("nobody needs to know i cried at the fansign lol", "secret lang natin na paborito ko si Felix") is
 // a fan's joke, not a groomer's ask: the words after it open on "i" or "my" and never name the listener or "us". Latin text only.

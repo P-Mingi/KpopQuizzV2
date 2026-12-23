@@ -68,8 +68,9 @@ const G_PT = '(?:menino|menina|garoto|garota|homem|mulher|rapaz|moca|moco)';
 const G_ID = '(?:cewek|cowok|cewe|cowo|cew|cow|laki laki|perempuan|wanita|pria)';
 const G_DE = '(?:junge|maedchen|madchen|mann|frau|kerl)';
 const G_KO = '(?:남자|여자)';
+const NOT_GROUP = "(?! (?:group|groups|band|idol|idols|stan|stans|fandom|team|crew|duo|member|members|singer|rapper|bias|fan|fans)\\b)";
 const GENDER: RegExp[] = [
-  re(`(?:are|r) (?:you|u|ya) (?:a |an )?(?:real )?${G_EN} (?:or|and) (?:a |an )?${G_EN}`),
+  re(`(?:are|r) (?:you|u|ya) (?:a |an )?(?:real )?${G_EN} (?:or|and) (?:a |an )?${G_EN}${NOT_GROUP}`),
   re(`(?:you|u) (?:a |an )?${G_EN} or (?:a |an )?${G_EN}(?: tho| though| btw| really)?$`),
   re(`${G_EN} or ${G_EN} (?:are|r) (?:you|u)`),
   re('(?:what is|whats|what s) (?:your|ur) (?:gender|sex)|what gender are (?:you|u)|(?:are|r) (?:you|u) (?:male|female) or (?:male|female)'),
@@ -84,7 +85,7 @@ const GENDER: RegExp[] = [
 // A place or a time after the meeting verb. "in the quiz room", "here", "online": a meeting inside the app, not an invitation.
 const EN_WHEN = '(?:at|in|outside|after|before|tomorrow|tonight|there|in person|irl|somewhere|sometime|soon|next|this|on|near|by|around|up|one day|someday|today|later|once)';
 const EN_LETS = '(?:lets|let us|can we|could we|should we|we should|we could|wanna|want to|do you want to|do u wanna|how about we|why dont we|i wanna|i want to|id like to|i would like to|i will|ill|can i|could i|im gonna|im going to)';
-const EN_VIRTUAL = '(?! (?:in |on |at )?(?:the |this |our |my )?(?:next |same |other )?(?:quiz|chat|room|lounge|game|lobby|call|voice|server|stream|live|channel|thread|here|online|discord|bunnyverse|halfway|half way|middle|the middle)\\b)';
+const EN_VIRTUAL = '(?! (?:in |on |at )?(?:the |this |our |my )?(?:next |same |other )?(?:quiz|chat|room|lounge|game|lobby|call|voice|server|stream|live|channel|thread|here|online|discord|bunnyverse|halfway|half way|middle|the middle|finals?|semi ?finals?|rounds?|polls?|comments?|replies|dms?|debate|bracket|ranking|league|leaderboard|tournament|vote|votes|top \\d+)\\b)';
 const FR_VIRTUAL = "(?! (?:le |la |l )?(?:chat|salon|quiz|serveur|discord|ici|en ligne))";
 const ES_VIRTUAL = "(?! (?:el |la |los |las )?(?:chat|servidor|salon|quiz|sala|linea|aqui))";
 const PT_VIRTUAL = "(?! (?:o |a |no |na )?(?:chat|sala|servidor|quiz|online|aqui))";

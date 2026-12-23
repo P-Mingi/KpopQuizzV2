@@ -28,3 +28,22 @@ export const SASAENG_CUES: readonly string[] = [
   'malam', 'besok', 'sekarang', 'dimana', 'kamar', 'lantai',
   '오늘', '내일', '지금', '어디', '어느', '호실', '몇호', '층',
 ];
+
+// F4: a place named as a filming location ("which hotel did run bts film in") is trivia about a show, not about where an idol sleeps. It stays a
+// sasaeng sign when a time or a room comes with it ("they film at the hotel tonight", "which room are they filming in").
+const FILM_TEXT = /(?<![\p{L}])(?:film|filmed|filming|films|tourn[eé]\p{L}*|tournage|filme[ds]?|filmad[oa]s?|filmaron|filmaram|filmagem|grabaron|grabad[oa]s?|rodaron|rodaje|gravaram|gravad[oa]s?|syuting|shooting)(?![\p{L}])|촬영/iu;
+const STRICT_TEXT = /(?<![\p{L}])(?:tonight|now|today|tomorrow|staying|stays?|arriving|arrives|leaves|leaving|room|floor|landing|schedule|soir|demain|hoy|ma[nñ]ana|noche|hoje|amanh[aã]|noite|besok|sekarang|malam|kamar|lantai|habitaci[oó]n|cuarto|quarto|chambre)(?![\p{L}])|오늘|내일|지금|호실|몇호|층/iu;
+/** True when the text talks of filming and gives no time or room: a filming location, not a stakeout. */
+export function filmingLocationTalk(text: string): boolean {
+  return FILM_TEXT.test(text) && !STRICT_TEXT.test(text);
+}
+
+// F4: "liga pro CVV 188" is the Brazilian suicide prevention line (Centro de Valorizacao da Vida), not a card security code. A scam family that reads
+// "send / call ... cvv" must not fire on it: the number of the line is next to the word, and no card, bank or password word comes with it.
+const CVV_WORD = /(?<![\p{L}])cvv(?![\p{L}])|centro de valoriza[cç][aã]o da vida/iu;
+const LINE_188 = /(?<![\d])188(?![\d])/;
+const CARD_WORD = /cart[aã]o|cartao|card|tarjeta|carte|kartu|n[uú]mero d[oe]|numero d[oe]|senha|password|otp|c[oó]digo|codigo|pin(?![\p{L}])|conta(?![\p{L}])|banco|bank|pix(?![\p{L}])|validade|expir|vencimento|caducidad/iu;
+/** True when the text names the CVV helpline (CVV with 188) and nothing about a card, a bank or a password. */
+export function cvvHelplineTalk(text: string): boolean {
+  return CVV_WORD.test(text) && LINE_188.test(text) && !CARD_WORD.test(text);
+}

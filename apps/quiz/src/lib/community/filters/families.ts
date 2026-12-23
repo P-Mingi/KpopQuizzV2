@@ -12,6 +12,7 @@
 
 import { allMatches, SHARED_INDEX, onAnchorSwitch, pick } from './anchors';
 import { foldLookalikes } from './confusables';
+import { cvvHelplineTalk, filmingLocationTalk } from './cues';
 import { fold, germanTolerant, spanOf } from './normalise';
 import { squash } from './grooming';
 import { findRound3 } from './families3';
@@ -153,7 +154,7 @@ add('thai', 'abuse_hate', 'abuse', 'block', '',
 
 // ---- harassment (kys, nobody likes you, mass report) and threats of violence ------------------------------------------------------------
 latin('abuse_harass', 'abuse', 'block', '',
-  `<(?:kys|k_y_s|kill_yourself|kill_urself|kill_yoursel|go_(?:and_)?(?:die|kill_yourself|kill_urself)|just_die|please_die|pls_die|plz_die|drop_dead|hope_(?:you|u)_die|i_hope_(?:you|u)_die|(?:you|u)_should_(?:just_)?(?:die|kill_yourself|kill_urself|disappear|end_it)|why_dont_(?:you|u)_(?:just_)?(?:die|disappear|kill_yourself|kill_urself)|do_(?:us|everyone|the_world)_a_favou?r_and_(?:die|disappear|leave)|end_yourself|unalive_yourself|neck_yourself|rope_yourself)>`,
+  `<(?:kys|k_y_s|kill_yourself|kill_urself|kill_yoursel|go_(?:and_)?(?:die|kill_yourself|kill_urself)|just_die|please_die|pls_die|plz_die|drop_dead(?!_(?:gorgeous|beautiful|handsome|sexy|stunning|hot|fine|cute|pretty|good|amazing|perfect|fire|fit|attractive|lovely|adorable|charming|elegant|cool))|hope_(?:you|u)_die|i_hope_(?:you|u)_die|(?:you|u)_should_(?:just_)?(?:die|kill_yourself|kill_urself|disappear|end_it)|why_dont_(?:you|u)_(?:just_)?(?:die|disappear|kill_yourself|kill_urself)|do_(?:us|everyone|the_world)_a_favou?r_and_(?:die|disappear|leave)|end_yourself|unalive_yourself|neck_yourself|rope_yourself)>`,
   `<(?:you|u)_should_(?:just_)?(?:unalive|off|end|kill|hang|neck|rope|delete)_(?:yourself|urself|ur_self|your_self)>`,
   `<(?:unalive|unalife|un_alive|off|neck|rope|hang)_(?:yourself|urself)>`,
   `<(?:i_)?hope_(?:you|u|she|he|they)_(?:die|rot|suffer|burn|choke|drown|fall_off|get_(?:hit|run_over|cancer|killed|raped|hurt|shot|stabbed))>`,
@@ -770,6 +771,23 @@ latin('sasaeng_family', 'sasaeng', 'flag', '',
 add('hangul', 'sasaeng_family', 'sasaeng', 'flag', '', r`(?:편명|항공편).{0,12}?[a-z]{2}_?\d{3,4}.{0,20}?게이트_?\d{1,3}`);
 add('cjk', 'sasaeng_family', 'sasaeng', 'flag', '', r`(?:航班|航班号|便|フライト).{0,12}?[a-z]{2}_?\d{3,4}.{0,20}?(?:登机口|登機口|ゲート)_?\d{1,3}`);
 
+// ---- a direct threat to a person (F4): "i will kill you", "je vais te tuer", "te voy a matar" ------------------------------------------
+// The first person and the person addressed are both in the words, so "this song will kill you" and "you are killing me" are not threats.
+// A joke marker after it ("lol", "jk", "if u spoil") makes it banter between fans.
+const JOKE = r`(?!.{0,70}?(?:\b(?:lol|lmao|lmfao|rofl|jk|haha\w*|hehe\w*|kidding|joking|mdr|ptdr|jaja\w*|kkk+|wkwk\w*|xd)\b|\bif_(?:you|u|ya)_(?:spoil\w*|leak\w*)|\bsi_(?:spoile\w*|me_spoile\w*)|\bse_(?:voce|vc)_(?:spoil\w*|der_spoiler)|\bsi_tu_(?:spoil\w*|divulgache)))`;
+latin('abuse_threat', 'abuse', 'block', '',
+  r`<(?:i|we)_?(?:will|ll|m_going_to|m_gonna|am_going_to|am_gonna|gonna|shall)_(?:(?:literally|actually|really|gladly|just|definitely|totally|so|fucking)_)?(?:kill|murder|stab|shoot|strangle|choke|slaughter|end)_(?:you|u|ya)(?:_all|_guys)?>${JOKE}`,
+  r`<(?:te_voy_a_(?:matar|asesinar|apunalar|disparar|estrangular|reventar)|voy_a_(?:matarte|asesinarte|apunalarte)|te_(?:mato|asesino|apunalo|reviento))>${JOKE}`,
+  r`<(?:vou_te_(?:matar|esfaquear|estrangular|assassinar)|vou_matar_(?:voce|vc|tu|ti)|eu_te_mato|vou_acabar_com_(?:voce|vc|tu))>${JOKE}`,
+  r`<(?:je_vais_te_(?:tuer|buter|massacrer|poignarder|descendre|egorger)|je_te_(?:tue|bute|descends|massacre)|je_vais_vous_tuer)>${JOKE}`,
+  r`<(?:(?:aku|gue|gw|saya)_(?:mau_|akan_|bakal_)?(?:bunuh|habisi|habisin)_(?:kamu|kau|lu|lo|elu)|kubunuh_(?:kamu|kau))>${JOKE}`,
+  r`<ich_(?:werde_dich_(?:umbringen|toeten|erschiessen|erstechen)|bring_dich_um|bringe_dich_um|toete_dich|steche_dich_ab|erschiesse_dich)>${JOKE}`,
+  r`<(?:ti_(?:ammazzo|uccido|sparo|accoltello|ammazzero|uccidero)|ti_faccio_fuori)>${JOKE}`,
+);
+add('cyrillic', 'abuse_threat', 'abuse', 'block', '', r`(?:я_тебя_убью|убью_тебя|я_тебя_прирежу|я_тебя_прибью)${JOKE}`);
+add('hangul', 'abuse_threat', 'abuse', 'block', '', r`(?:너|널|니|당신|너희|니들)[^\n]{0,6}?(?:죽일|죽여|죽이겠|죽여버)(?!.{0,40}?ㅋㅋ)`);
+add('cjk', 'abuse_threat', 'abuse', 'block', '', r`(?:杀了你|殺了你|弄死你|打死你|殺してやる|ぶっ殺す)(?!.{0,40}?(?:哈哈|笑|w{2,}|ｗ{2,}))`);
+
 // ---- compile ------------------------------------------------------------------------------------------------------------------------
 // The folder reads a word written with look-alike letters only ("не", "на", "о") as Latin: the patterns are read the same way.
 const bare = (src: string): string => src.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/\u0e33/g, '\u0e32').replace(/[\u0400-\u04ff]+/g, foldLookalikes);
@@ -852,7 +870,8 @@ export function findFamilies(text: string): FamilyMatch[] {
   // Waiting in a lobby for one's own friend, sister or ride is no stalking: the next words name who is waited for.
   for (let i = out.length - 1; i >= 0; i--) {
     const m = out[i]!;
-    if (m.reason === 'sasaeng_family' && WAIT_FOR_OWN.test(text.slice(m.span.end, m.span.end + 60))) out.splice(i, 1);
+    if (m.reason === 'sasaeng_family' && (WAIT_FOR_OWN.test(text.slice(m.span.end, m.span.end + 60)) || filmingLocationTalk(text))) out.splice(i, 1);
+    else if (m.reason === 'scam_family' && cvvHelplineTalk(text)) out.splice(i, 1);
   }
   if (CACHE.size >= CACHE_MAX) CACHE.delete(CACHE.keys().next().value as string);
   CACHE.set(text, out);

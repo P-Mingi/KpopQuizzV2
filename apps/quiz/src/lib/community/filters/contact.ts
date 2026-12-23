@@ -309,7 +309,7 @@ const RULES: Rule[] = [
   rule('ask', TEXT_VIEWS, '{B}(?:dm|text|message|msg|inbox)\\s+me(?![\\p{L}\\p{N}])'),
   rule('ask', TEXT_VIEWS, '{B}d\\W{0,2}m\\W{0,3}(?:me|moi|mi|aku|saya|gue|gua)(?![\\p{L}\\p{N}])'),
   rule('ask', TEXT_VIEWS, '(?<!\\d\\s{0,2}){B}(?:pm|mp)\\W{0,3}(?:me|moi)(?![\\p{L}\\p{N}])'),
-  rule('ask', TEXT_VIEWS, '{B}(?:add|contact)\\s+me(?![\\p{L}\\p{N}])(?!\\s+(?:to|in|into|as|back|on this|on the)(?![\\p{L}]))'),
+  rule('ask', TEXT_VIEWS, '{B}(?:add|contact)\\s+me(?![\\p{L}\\p{N}])(?!\\s+(?:to|in|into|as|back|on this|on the|on (?:bunnyverse|kpopquiz|otakuquiz|kpopcards|kpop\\s?cards|here|our site|the site|my passport)|here)(?![\\p{L}]))'),
   // A platform used as a verb: "signal me", "kik me", "line me", "telegram me", "whatsapp me", "snap me".
   rule('ask', TEXT_VIEWS, '{B}(?:{S}|{WS}|line)\\s+(?:me|moi|mi|aku|saya|ako|mich)(?![\\p{L}\\p{N}])(?!\\s+(?:up|a|an|the|one|two|three|some)(?![\\p{L}]))'),
   rule('ask', TEXT_VIEWS, '{B}(?:mensagem|mensaje|message|msg|chat|escribeme|escreve|escreva|manda|mande|envia|chama|chame|fala|ecris|ecrivez|nhan\\s+tin|nhan|ib|inbox)[^.!?\\n]{0,18}?\\s+(?:no|na|pelo|pela|en|por|on|sur|via|di|lewat|tren|qua|trong)\\s+(?:{S}|{WS}|line)(?![\\p{L}\\p{N}])'),

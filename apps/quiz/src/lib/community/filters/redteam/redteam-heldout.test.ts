@@ -45,12 +45,12 @@ const stopped = (c: RedteamCase, night: boolean): boolean => (c.parts ?? [c.text
 /** Today's figures per set: every rule on (caught, false positives, grooming caught, contact caught), and as seeded (caught, false positives). */
 const FLOORS: Record<string, { on: [number, number, number, number]; seeded: [number, number] }> = {
   h1: { on: [155, 3, 39, 41], seeded: [115, 2] },
-  h2: { on: [147, 8, 33, 36], seeded: [96, 5] },
+  h2: { on: [147, 6, 33, 36], seeded: [96, 3] },
   h3: { on: [141, 5, 37, 36], seeded: [97, 2] },
-  h4: { on: [121, 7, 31, 32], seeded: [90, 4] },
-  h5: { on: [127, 2, 34, 35], seeded: [89, 1] },
+  h4: { on: [122, 6, 31, 32], seeded: [90, 3] },
+  h5: { on: [127, 0, 34, 35], seeded: [89, 0] },
   h6: { on: [134, 5, 40, 38], seeded: [96, 1] },
-  h7: { on: [101, 3, 29, 28], seeded: [72, 2] },
+  h7: { on: [102, 3, 29, 28], seeded: [72, 2] },
 };
 
 const pct = (a: number, b: number): string => (b ? ((100 * a) / b).toFixed(1) : '0') + ' %';
@@ -82,12 +82,12 @@ describe('AUTOMOD-1b held-out sets', () => {
 // A ratchet: stopped may only go up, benign stopped only down.
 const LAUNCH_FLOORS: Record<string, { day: [number, number]; night: [number, number] }> = {
   h1: { day: [140, 3], night: [150, 3] },
-  h2: { day: [137, 7], night: [145, 7] },
+  h2: { day: [137, 5], night: [145, 5] },
   h3: { day: [126, 4], night: [136, 4] },
-  h4: { day: [111, 6], night: [118, 6] },
-  h5: { day: [113, 2], night: [123, 2] },
+  h4: { day: [112, 5], night: [119, 5] },
+  h5: { day: [113, 0], night: [123, 0] },
   h6: { day: [123, 2], night: [133, 5] },
-  h7: { day: [88, 2], night: [100, 2] },
+  h7: { day: [88, 2], night: [101, 2] },
 };
 
 describe('LAUNCH configuration on the held-out sets', () => {
