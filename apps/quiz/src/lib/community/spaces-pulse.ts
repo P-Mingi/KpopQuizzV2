@@ -30,14 +30,19 @@ function storeFor(site: string): PulseStore {
   return s;
 }
 
-export function useSpacesPulse(site: string): PulseResult | null {
+const OFF_SUBSCRIBE = (): (() => void) => () => {};
+const OFF_GET = (): PulseResult | null => null;
+
+/** `enabled` false (a guest): no fetch at all, null. */
+export function useSpacesPulse(site: string, enabled = true): PulseResult | null {
   const store = storeFor(site);
-  const value = useSyncExternalStore(store.subscribe, store.get, () => null);
+  const value = useSyncExternalStore(enabled ? store.subscribe : OFF_SUBSCRIBE, enabled ? store.get : OFF_GET, OFF_GET);
   useEffect(() => {
+    if (!enabled) return;
     const tick = (): void => { void store.refresh(); };
     const id = window.setInterval(tick, PULSE_MIN_MS);
     document.addEventListener('visibilitychange', tick);
     return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', tick); };
-  }, [store]);
-  return value;
+  }, [store, enabled]);
+  return enabled ? value : null;
 }

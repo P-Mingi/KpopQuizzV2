@@ -2,7 +2,7 @@
 
 // CM-4: the Spaces screen of the community (prototype V2, variant A). The page hands over what is public (the open spaces, the newest line of
 // each board, the hot posts); the viewer decides the rest: the joined spaces, the unread dot, the last message of each room (one read of
-// the room per joined space, only with chat on). Online counts, unread counts and mentions have no read yet: they are drawn only when given.
+// the room per joined space, only with chat on). Online counts, unread counts, mentions and the circle come from cm_spaces_pulse (useSpacesPulse): drawn only when the read answered.
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
@@ -12,6 +12,7 @@ import { JoinButton } from '../home/join-button';
 import { useSignIn } from '@/components/ux-v1/sign-in-sheet';
 import { UxButton } from '@/components/ux-v1/button';
 import { appHref, call } from '@/lib/community/client';
+import { useSpacesPulse } from '@/lib/community/spaces-pulse';
 import { activityOf, circleOf, emptyRoomLine, fansOnline, lastLineOfMessages, lookOf, stampTime } from '@/lib/community/spaces-hub';
 import { spaceLabel } from '@/lib/community/space-label';
 
@@ -37,7 +38,7 @@ export interface HubSpace {
 export interface HubProps {
   spaces: HubSpace[]; hot: HotPost[]; hotFailed: boolean; nowMs: number; dateLabel: string;
   dayOne: { on: boolean; openedLabel: string | null };
-  /** cm_spaces_pulse: unread counts, mentions, active counts per space and the circle (friends and Team). The page passes null until the read is wired: the rows then draw today's honest state (a dot), never a number. */
+  /** cm_spaces_pulse: unread counts, mentions, active counts per space and the circle (friends and Team). The page passes null and the island reads it itself; while it is null the rows draw today's honest state (a dot), never a number. */
   pulse: PulseResult | null;
   /** The last lines already read (a test starts from them). */
   seed?: Lines;
@@ -51,6 +52,9 @@ export function HubIsland(p: HubProps): React.ReactElement {
   const [lines, setLines] = useState<Lines>(p.seed ?? {});
   const joined = useMemo(() => new Map(v.status === 'in' ? v.me.spaces.map((s) => [s.space_id, s]) : []), [v]);
   const chatOn = v.status === 'in' && v.chatOn;
+  // CM-SP01: the real counts, signed-in only (one read per load, then at most one a minute). A test hands its own pulse.
+  const live = useSpacesPulse('kpop', v.status === 'in' && p.pulse === null);
+  const pulse = p.pulse ?? live;
 
   // The last message of each joined room: one read per room, the same route the room itself uses.
   const roomIds = useMemo(() => p.spaces.filter((s) => joined.has(s.id) && s.chat_channel_id !== null).map((s) => [s.id, s.chat_channel_id!] as const), [p.spaces, joined]);
@@ -68,7 +72,7 @@ export function HubIsland(p: HubProps): React.ReactElement {
     const look = lookOf(s);
     const href = `/community/${s.slug}`;
     const dot = joined.get(s.id)?.unread_dot === true;
-    const a = activityOf(p.pulse, s.id);
+    const a = activityOf(pulse, s.id);
     const base = { id: s.id, name: s.name, href, look, unread: member && (dot || (a?.unreadCount ?? 0) > 0), ...(member && a ? { unreadCount: a.unreadCount, mention: a.mention, online: a.online } : {}) };
     if (!member) return { ...base, last: null, lastState: 'ok', empty: s.tagline ?? s.label, time: stampTime(s.last_message_at, p.nowMs) };
     if (s.chat_channel_id === null || !chatOn) {
@@ -85,8 +89,8 @@ export function HubIsland(p: HubProps): React.ReactElement {
   const others = p.spaces.filter((s) => !joined.has(s.id));
   const liveRows = mine.filter((s) => s.talking >= 2);
   const noneYet = p.spaces.length === 0;
-  const circle = circleOf(p.pulse);
-  const fans = fansOnline(p.pulse);
+  const circle = circleOf(pulse);
+  const fans = fansOnline(pulse);
 
   return (
     <div className="cms-root has-right" data-testid="spaces-hub" data-state={v.status}>
