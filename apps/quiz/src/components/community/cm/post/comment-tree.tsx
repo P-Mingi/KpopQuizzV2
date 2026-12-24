@@ -20,6 +20,7 @@ import { CARE_CARD } from '@/lib/community/filters/messages';
 import { agoShort } from '@/lib/community/floors';
 import { SIZES } from '@/lib/community/limits';
 
+import { avatarTone } from '../avatar-tone';
 import { ProfileCard } from '../people/profile-card';
 import { ReportButton } from '../people/report-button';
 import { Banner, EmptyState } from '../ui';
@@ -155,7 +156,7 @@ export function CommentRow({ c, locked, returnTo, nowMs, onReply, spaceName }: {
   const a = c.author;
   return (
     <div className="cm-comment" data-depth={c.depth} id={`c-${c.id}`} data-testid="comment-row">
-      <UxAvatar name={a?.name ?? a?.handle ?? '?'} src={a?.avatar ?? null} size={c.depth === 0 ? 32 : 26} />
+      <UxAvatar name={a?.name ?? a?.handle ?? '?'} src={a?.avatar ?? null} size={c.depth === 0 ? 32 : 26} className={avatarTone(a?.handle)} />
       <div className="cm-comment-body">
         <div className="cm-meta">
           {a ? <ProfileCard author={a}>@{a.handle}</ProfileCard> : <span>Fan</span>}
@@ -170,7 +171,7 @@ export function CommentRow({ c, locked, returnTo, nowMs, onReply, spaceName }: {
         <div className="cm-row-wrap cm-ca">
           <HeartButton type="comment" id={c.id} count={c.heart_count} hearted={c.hearted} returnTo={returnTo} compact />
           {locked ? null : <button type="button" className="cm-link-btn" onClick={onReply}>Reply</button>}
-          <ReportButton targetType="comment" targetId={c.id} {...(a ? { context: { name: a.name || a.handle, handle: a.handle, ...(spaceName ? { where: `in ${spaceName}` } : {}) } } : {})} />
+          <ReportButton iconOnly targetType="comment" targetId={c.id} {...(a ? { context: { name: a.name || a.handle, handle: a.handle, ...(spaceName ? { where: `in ${spaceName}` } : {}) } } : {})} />
         </div>
       </div>
     </div>

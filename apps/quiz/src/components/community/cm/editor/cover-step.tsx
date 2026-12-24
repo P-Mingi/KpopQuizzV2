@@ -48,7 +48,7 @@ export function CoverStep({ value, onChange, photos, groupName, reviewing = null
   const line = hasPhoto ? 'Photo added. It is checked before it shows.' : reviewLine(reviewing);
   return (
     <section className="cm-stack cm-cover-step" style={{ gap: 8 }} aria-labelledby="cm-cover-h">
-      <h2 id="cm-cover-h" className="cm-h3">Cover photo <span className="cm-muted">optional</span></h2>
+      <h2 id="cm-cover-h" className="cm-h3">Cover photo <span className="cm-muted">(optional)</span></h2>
       <div className="cm-cover-pick">
         <button type="button" aria-pressed={value?.kind === 'generated' || value === null || value === undefined} onClick={remove}>Generated cover</button>
         {photos.map((p) => <button key={p.id} type="button" aria-pressed={value?.kind === 'library' && value.photo_id === p.id} onClick={() => onChange({ kind: 'library', photo_id: p.id })}>Licensed photo of {groupName} {'·'} {p.credit}</button>)}

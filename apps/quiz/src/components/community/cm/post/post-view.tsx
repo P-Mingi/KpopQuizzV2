@@ -12,6 +12,7 @@ import { commentsLabel } from '@/lib/community/floors';
 import { postPath } from '@/lib/community/slugs';
 import { spaceLabel } from '@/lib/community/space-label';
 
+import { avatarTone } from '../avatar-tone';
 import { CoverTile } from '../board/post-card';
 import { ProfileCard } from '../people/profile-card';
 import { ReportButton } from '../people/report-button';
@@ -77,7 +78,7 @@ export function PostView({ post, space, comments, commentsFailed, nowMs, moveTar
       </div>
       <h1>{post.title}</h1>
       <div className="cm-byline">
-        {a ? <UxAvatar name={a.name || a.handle} src={a.avatar} size={40} /> : null}
+        {a ? <UxAvatar name={a.name || a.handle} src={a.avatar} size={40} className={avatarTone(a.handle)} /> : null}
         <div>
           {a ? <ProfileCard author={a} spaceSlug={space.slug} spaceId={space.id}>@{a.handle}</ProfileCard> : <span className="cm-h3">{post.author_kind === 'system' ? 'Daily thread · Automatic' : 'Fan'}</span>}
           {a?.flair ? <> <span className="cm-flair cm-flair-staff">{a.flair}</span></> : null}
@@ -95,9 +96,9 @@ export function PostView({ post, space, comments, commentsFailed, nowMs, moveTar
       <div className="cm-actions cm-pacts">
         <HeartButton type="post" id={post.id} count={post.heart_count} hearted={post.hearted} returnTo={here} compact />
         <span className="cm-pc-pill" aria-label={commentsLabel(post.comment_count) ?? 'Comments'}><Icon name="msg" />{post.comment_count >= 1 ? post.comment_count.toLocaleString('en-GB') : null}</span>
-        <span className="cm-spacer" />
         <ShareButton url={url} title={post.title} />
-        <ReportButton targetType="post" targetId={post.id} spaceId={space.id} {...(a ? { context: { name: a.name || a.handle, handle: a.handle, where: `in ${spaceLabel(space)} \u00b7 ${fmtDay(post.created_at)}` } } : {})} />
+        <span className="cm-spacer" />
+        <ReportButton iconOnly targetType="post" targetId={post.id} spaceId={space.id} {...(a ? { context: { name: a.name || a.handle, handle: a.handle, where: `in ${spaceLabel(space)} \u00b7 ${fmtDay(post.created_at)}` } } : {})} />
       </div>
       <CommentTree spaceId={space.id} gifProvider={gifProvider()} postId={post.id} initial={comments} locked={post.locked} returnTo={here} nowMs={nowMs} loadFailed={commentsFailed} spaceName={spaceLabel(space)} />
     </article>

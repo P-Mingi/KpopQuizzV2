@@ -81,6 +81,8 @@ export function Board({ base, query, page, flairs, spaceSlug, spaceName = 'this 
           {(["hot", "new", "top"] as const).filter((s) => (SORTS as readonly string[]).includes(s)).map((s) => <Link key={s} className="ux-chip" aria-current={query.sort === s ? 'true' : undefined} href={href(base, { ...query, sort: s, cursor: null })}>{s === 'new' ? 'New' : s === 'hot' ? 'Hot' : 'Top'}</Link>)}
         </div>
       </div>
+      <details className="cm-filters" {...(filtered || query.sort === 'top' ? { open: true } : {})}>
+        <summary>Search and filter</summary>
       <div className="cm-controls">
         {query.sort === 'top' ? (
           <div className="cm-row-wrap" role="group" aria-label="Top period">
@@ -99,6 +101,7 @@ export function Board({ base, query, page, flairs, spaceSlug, spaceName = 'this 
         <Link className="ux-chip" aria-current={!query.flair ? 'true' : undefined} href={href(base, { ...query, flair: null, cursor: null })}>All</Link>
         {flairs.map((f) => <Link key={f} className="ux-chip" aria-current={query.flair === f ? 'true' : undefined} href={href(base, { ...query, flair: f, cursor: null })}>{f}</Link>)}
       </div>
+      </details>
       {page === null ? (
         <LoadError message="We could not load this. Try again." href={here} />
       ) : page.posts.length === 0 ? (

@@ -15,6 +15,7 @@ import { crossHref } from '@/lib/community/site';
 import { ReportButton } from '../people/report-button';
 import { HeartButton } from '../post/heart-button';
 import { ShareButton } from '../post/post-menu';
+import { avatarTone } from '../avatar-tone';
 import { seriesFor } from '../post/series-of';
 import { SpoilerGate } from '../post/spoiler-gate';
 
@@ -47,7 +48,7 @@ export function PostCardView({ post, spaceSlug, nowMs, series: spaceSeries, seri
     <li>
       <article className={['cm-pc', post.held_for_viewer ? 'cm-card-held' : ''].filter(Boolean).join(' ')} data-testid="post-card" data-held={post.held_for_viewer}>
         <div className="cm-pc-hd">
-          {a ? <UxAvatar name={a.name || a.handle} src={a.avatar} size={28} /> : null}
+          {a ? <UxAvatar name={a.name || a.handle} src={a.avatar} size={28} className={avatarTone(a.handle)} /> : null}
           {a ? <b>@{a.handle}</b> : null}
           <span suppressHydrationWarning>{spaceName ? `in ${spaceName} \u00b7 ` : ''}{agoShort(Date.parse(post.created_at), nowMs)}</span>
         </div>
@@ -70,7 +71,7 @@ export function PostCardView({ post, spaceSlug, nowMs, series: spaceSeries, seri
           <Link className="cm-pc-pill" href={href} aria-label={comments ?? 'Comments'}><Icon name="msg" />{post.comment_count >= 1 ? post.comment_count.toLocaleString('en-GB') : null}</Link>
           <ShareButton url={href} title={post.title} />
           <span className="cm-spacer" />
-          <ReportButton targetType="post" targetId={post.id} spaceId={post.space_id} {...(a ? { context: { name: a.name || a.handle, handle: a.handle, ...(spaceName ? { where: `in ${spaceName}` } : {}) } } : {})} />
+          <ReportButton iconOnly targetType="post" targetId={post.id} spaceId={post.space_id} {...(a ? { context: { name: a.name || a.handle, handle: a.handle, ...(spaceName ? { where: `in ${spaceName}` } : {}) } } : {})} />
         </div>
       </article>
     </li>

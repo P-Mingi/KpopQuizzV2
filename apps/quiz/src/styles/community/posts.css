@@ -91,3 +91,25 @@
 .cm-comment .cm-meta .cm-link-btn, .cm-byline .cm-link-btn, .cm-pc-hd .cm-link-btn { color: var(--ux-ink); font-weight: 700; text-decoration: none; }
 .cm-callout .ux-ico, .cm-pc-rev .ux-ico { flex: none; width: 18px; height: 18px; }
 .cm-callout .ux-ico { margin-top: 1px; }
+
+/* tinted initial circles (prototype .avs, .avs.b, .avs.g, .avs.y) */
+.ux-ava.cm-av-k { background: var(--ux-pink-soft); color: var(--ux-pink-soft-ink); font-weight: 800; }
+.ux-ava.cm-av-b { background: #e4e9f7; color: #2e3f7a; font-weight: 800; }
+.ux-ava.cm-av-g { background: var(--ux-ok-soft); color: var(--ux-ok); font-weight: 800; }
+.ux-ava.cm-av-y { background: #fbf1d0; color: var(--ux-warn); font-weight: 800; }
+html.ux-v1.dark .ux-ava.cm-av-b { background: #25304d; color: #afc0f5; }
+html.ux-v1.dark .ux-ava.cm-av-y { background: #2f2713; }
+
+/* search and flair filters sit behind one quiet row: the prototype board has only the sort row above the cards */
+.cm-filters { margin: 0 0 8px; }
+.cm-filters > summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; font-size: 14px; font-weight: 600; color: var(--ux-muted); cursor: pointer; list-style: none; }
+.cm-filters > summary::-webkit-details-marker { display: none; }
+.cm-filters[open] > summary { color: var(--ux-ink); }
+.cm-filters .cm-controls { margin-top: 4px; }
+
+/* the pills of a card spread evenly, the flag stays at the end (prototype .pacts) */
+.cm-pc-acts.cm-pacts { display: flex; align-items: center; gap: 6px; }
+.cm-pc-acts .cm-spacer { flex: 1; }
+.cm-pacts .ux-btn[aria-label='Report'] { width: 34px; padding: 0; justify-content: center; background: transparent; }
+.cm-callout .ux-ico { color: var(--ux-ink); }
+.cm-callout .ux-ico path { stroke: currentColor; fill: none; }
