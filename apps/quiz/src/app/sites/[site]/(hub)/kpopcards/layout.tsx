@@ -42,7 +42,7 @@ export default async function KpopCardsLayout({ children }: { children: React.Re
       <CardsSprite />
       {design3On() ? <Design3Defs /> : null}
       {cat ? (
-        <CardsProvider catalog={buildSlim(cat)} fixture={cardsFixtureOn()} demo={cardsFixtureOn() || demoOn()} socialHidden={cardsSocialHidden()} upgrade={upgradeFlags()} design3={design3On()}>
+        <CardsProvider catalog={buildSlim(cat)} fixture={cardsFixtureOn()} demo={cardsFixtureOn() || demoOn()} socialHidden={cardsSocialHidden()} upgrade={upgradeFlags()} {...(design3On() ? { design3: true } : {})}>
           <KcStateHint />
           <KcShell switcher={siteSwitchCards()}>{children}</KcShell>
         </CardsProvider>
