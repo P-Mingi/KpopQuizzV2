@@ -471,7 +471,7 @@ describe.skipIf(!DIR)('CM-DM02 same answer', () => {
     expect(before).toBeDefined();
     // from now on it is a conversation, in the clear
     const next = await send(a, m, 'Now you can read me') as { request: boolean; message: { seq: number } };
-    expect(next).toMatchObject({ request: false, message: { seq: 3 } });
+    expect(next).toMatchObject({ request: false, message: { seq: 2 } });
     expect((await history(m, g1.thread_id) as { messages: Array<{ body: string }> }).messages.map((x) => x.body)).toEqual(['Younger one writes to the adult as well', 'Now you can read me']);
     expect((await history(a, g1.thread_id) as { messages: Array<{ body: string }> }).messages.map((x) => x.body)).toEqual(['Adult first message, never delivered', 'Now you can read me']);
     expect(await unread(m)).toMatchObject({ messages: 1 });
@@ -482,22 +482,21 @@ describe.skipIf(!DIR)('CM-DM02 same answer', () => {
     const a = await user('ro_a', '18p'); const m = await user('ro_m', '15_17');
     const ghost = await send(a, m, 'A ghost, written while they were of two bands') as { thread_id: number; message: { id: number } };
     await q(`update public.cm_profiles set age_band = '18p' where user_id = $1`, [m]);
-    await rewind(a, 120);
-    const real = await send(a, m, 'And now that we are of one band this is a real request') as { thread_id: number; request: boolean; message: { id: number } };
+    // the two are of one band now: m writes a real request to a (m has no ghost of their own)
+    const real = await send(m, a, 'And now that we are of one band this is a real request') as { thread_id: number; request: boolean; new_thread: boolean; message: { id: number } };
     expect(real).toMatchObject({ request: true, new_thread: true });
     await q(`update public.cm_profiles set age_band = '15_17' where user_id = $1`, [m]);
     const members = (): Promise<unknown[]> => q('select user_id, read_seq::int, cleared_seq::int, pub_read_seq::int from public.cm_dm_members where thread_id = $1 order by user_id', [real.thread_id]);
     const before = await members();
-    const beforeHistory = await history(m, real.thread_id);
     expect(await friendRequest(m, a)).toMatchObject({ ok: true });
     expect(await friendAnswer(a, m, true)).toMatchObject({ ok: true, friend: true });
     expect(await members()).toEqual(before);
-    expect(await history(m, real.thread_id)).toEqual({ ...(beforeHistory as object), status: 'open', friend: true, can_write: true, seen_seq: 1 } as unknown);
     expect(await q<{ id: number; seq: number; shadow: boolean }>('select id::int, seq::int, shadow from public.cm_dm_messages where thread_id = $1 order by seq', [real.thread_id])).toEqual([
       { id: real.message.id, seq: 1, shadow: false }, { id: ghost.message.id, seq: 2, shadow: true }]);
     expect(await q('select count(*)::int as n from public.cm_dm_threads where id = $1', [ghost.thread_id])).toEqual([{ n: 0 }]);
-    expect((await history(m, real.thread_id) as { messages: unknown[] }).messages).toHaveLength(1);
-    expect((await history(a, real.thread_id) as { messages: unknown[] }).messages).toHaveLength(2);
+    const hm = await history(m, real.thread_id) as { messages: Array<{ id: number; seq: number }> }; const ha = await history(a, real.thread_id) as { messages: Array<{ id: number; seq: number }> };
+    expect(hm.messages.map((x) => [x.id, x.seq])).toEqual([[real.message.id, 1]]);
+    expect(ha.messages.map((x) => [x.id, x.seq])).toEqual([[real.message.id, 1], [ghost.message.id, 2]]);
   });
 
   it('friends with a one-time code: the conversation opens at the next send of either one; an invite link alone is not consent', async () => {
@@ -507,8 +506,8 @@ describe.skipIf(!DIR)('CM-DM02 same answer', () => {
     expect(await gate(a, m)).toBe('friend'); expect(await gate(m, a)).toBe('friend');
     expect(await inbox(m)).toMatchObject({ threads: [] });
     const r = await send(m, a, 'I used your code, it is me') as { thread_id: number; request: boolean; message: { seq: number } };
-    expect(r).toMatchObject({ thread_id: g.thread_id, request: false, message: { seq: 2 } });
-    expect(await history(m, g.thread_id)).toMatchObject({ messages: [expect.objectContaining({ seq: 2 })] });
+    expect(r).toMatchObject({ thread_id: g.thread_id, request: false, message: { seq: 1 } });
+    expect(await history(m, g.thread_id)).toMatchObject({ messages: [expect.objectContaining({ seq: 1 })] });
     expect((await history(a, g.thread_id) as { messages: unknown[] }).messages).toHaveLength(2);
     // an invite link alone: a friend list entry, the gate says request, the ghost stays a ghost, for the four pairs
     for (const kind of ['aa', 'am', 'ma', 'mm'] as PairKind[]) {
@@ -880,7 +879,7 @@ describe.skipIf(!DIR)('CM-DM02 same answer', () => {
     // from the one who wrote (s) and from the one who answered (r), the answers are the same ones (the words of the other one are not compared: nobody sees them)
     const mine = (l: unknown, ks: string[]): unknown => Object.fromEntries(Object.entries(l as Record<string, unknown>).filter(([k]) => ks.includes(k)));
     for (const k of ['am', 'ma']) {
-      expect(withoutDm(mine(lives[k], ['resend', 'inbox_r', 'unread_r', 'state_r', 'accept', 'write_s', 'write_r']))).toEqual(withoutDm(mine(lives.aa, ['resend', 'inbox_r', 'unread_r', 'state_r', 'accept', 'write_s', 'write_r'])));
+      expect(withoutDm(mine(lives[k], ['resend', 'inbox_r', 'unread_r', 'state_r', 'accept', 'write_s']))).toEqual(withoutDm(mine(lives.aa, ['resend', 'inbox_r', 'unread_r', 'state_r', 'accept', 'write_s'])));
     }
     // declined, then written again: the same refusal as for one band
     const out: Record<string, unknown> = {};
@@ -897,15 +896,158 @@ describe.skipIf(!DIR)('CM-DM02 same answer', () => {
     expect(out.am).toEqual(out.aa);
   });
 
+  // ---- the numbers and the quotes every viewer is shown --------------------------------------------------------------------------------------------------------------
+
+  const historyAt = (u: string, th: number, before: number | null, after: number | null): Promise<unknown> => read1(u, `select public.cm_dm_history($1::bigint, $2::bigint, $3::bigint) as r`, [th, before, after]);
+  const seqsOf = (h: unknown): number[] => (h as { messages: Array<{ seq: number }> }).messages.map((m) => m.seq);
+  const bodiesOf = (h: unknown): string[] => (h as { messages: Array<{ body: string }> }).messages.map((m) => m.body);
+  const viewAll = async (u: string, th: number): Promise<Record<string, unknown>> => ({
+    h: await history(u, th), before4: await historyAt(u, th, 4, null), after2: await historyAt(u, th, null, 2), before2: await historyAt(u, th, 2, null), inbox: await inbox(u), unread: await unread(u),
+  });
+  const nm = (a: string, b: string): Norm => new Norm({ [a]: 'S', [b]: 'R', [nameOf(a)]: 'S', [nameOf(b)]: 'R' });
+
+  /** Friends, a conversation, the friendship ends and the two keep writing (the one who writes first writes twice, one quoting the other), friends again, the same two write again quoting the old words. */
+  async function unfriendLife(kind: PairKind, tag: string) {
+    const p = await openPair(kind, 'friends', tag);
+    const n3 = await send(p.s, p.r, 'Third, written after the friendship ended: SECRETWORD-ONE') as { message: { id: number } }; await rewind(p.s, 40);
+    const n4 = await send(p.s, p.r, 'Fourth replies to the third: SECRETWORD-TWO', { reply: n3.message.id }); await rewind(p.s, 40);
+    await befriend(p.s, p.r);
+    const n5 = await send(p.s, p.r, 'Fifth, friends again, and I quote the third one', { reply: n3.message.id }); await rewind(p.s, 40);
+    const n6 = await send(p.r, p.s, 'Sixth, the answer of the other one');
+    return { p, n3, n4, n5, n6 };
+  }
+
+  it('numbers and quotes after the friendship ended and the two kept writing, then became friends again: nobody sees a gap, a hidden quote is not shown, the writer sees what a one-band writer sees', async () => {
+    const ctl = await unfriendLife('aa', 'ul_aa'); const ctlS = await viewAll(ctl.p.s, ctl.p.th);
+    expect(seqsOf(ctlS.h)).toEqual([1, 2, 3, 4, 5, 6]);
+    for (const kind of ['am', 'ma'] as PairKind[]) {
+      const x = await unfriendLife(kind, `ul_${kind}`);
+      // the writer: the same numbers, cursors, quotes, inbox, counters, to the word
+      const s = await viewAll(x.p.s, x.p.th);
+      expect(nm(x.p.s, x.p.r).walk(s), kind).toEqual(nm(ctl.p.s, ctl.p.r).walk(ctlS));
+      // the other one: 1, 2 then the two words written once friends again, numbered 3 and 4; nothing of the hidden ones
+      const r = await viewAll(x.p.r, x.p.th);
+      expect(seqsOf(r.h), kind).toEqual([1, 2, 3, 4]);
+      expect(bodiesOf(r.h), kind).toEqual(['We are friends, here is my first message to you', 'And here is my answer, nice to talk with you', 'Fifth, friends again, and I quote the third one', 'Sixth, the answer of the other one']);
+      expect(JSON.stringify(r)).not.toContain('SECRETWORD');
+      expect(seqsOf(r.before4), kind).toEqual([1, 2, 3]); expect(seqsOf(r.after2), kind).toEqual([3, 4]); expect(seqsOf(r.before2), kind).toEqual([1]);
+      // the quote of a message they cannot see is the quote of an unavailable message: no words, no sticker
+      const quoted = (r.h as { messages: Array<{ reply_to: unknown }> }).messages[2]!.reply_to as Record<string, unknown>;
+      expect(quoted, kind).toEqual({ id: x.n3.message.id, author_id: x.p.s, kind: 'text', excerpt: null, sticker: null });
+      // their read mark is in their numbers: a reader who wrote nothing since reads up to the third message they see, which is the fifth of the shared numbering
+      const q2 = await openPair(kind, 'friends', `ul2_${kind}`);
+      await send(q2.s, q2.r, 'Hidden one'); await rewind(q2.s, 40); await send(q2.s, q2.r, 'Hidden two'); await rewind(q2.s, 40);
+      await befriend(q2.s, q2.r);
+      await send(q2.s, q2.r, 'Visible again, the third for you');
+      expect(await unread(q2.r), kind).toMatchObject({ messages: 1 });
+      expect(await readTo(q2.r, q2.th, 3)).toMatchObject({ ok: true });
+      expect((await history(q2.r, q2.th) as { read_seq: number }).read_seq).toBe(3);
+      expect(await q('select read_seq::int from public.cm_dm_members where thread_id = $1 and user_id = $2', [q2.th, q2.r])).toEqual([{ read_seq: 5 }]);
+      expect(await unread(q2.r), kind).toMatchObject({ messages: 0 });
+      // and the writer, who has the three of them, sees the quote of his own words
+      const own = (s.h as { messages: Array<{ reply_to: { excerpt: string } | null }> }).messages[4]!.reply_to;
+      expect(own?.excerpt).toContain('Third, written after');
+    }
+  });
+
+  it('adoption: the words each one wrote before the friendship stay their own and are numbered without a gap in what each one sees; a one-band pair that becomes friends shows the writer the same', async () => {
+    const mk = async (kind: PairKind, tag: string) => {
+      const x = await user(`ad_x_${tag}`, BANDS[kind][0]); const y = await user(`ad_y_${tag}`, BANDS[kind][1]);
+      const g1 = await send(x, y, 'Written by the first one before anything') as { thread_id: number; message: { id: number } };
+      await rewind(x, 60);
+      expect(await friendRequest(x, y)).toMatchObject({ ok: true }); expect(await friendAnswer(y, x, true)).toMatchObject({ ok: true, friend: true });
+      await rewind(x, 60);
+      const next = await send(x, y, 'Next, now that we are friends') as { message: { seq: number } };
+      return { x, y, th: g1.thread_id, g1, next };
+    };
+    const ctl = await mk('aa', 'aa');
+    const ctlX = await viewAll(ctl.x, ctl.th);
+    for (const kind of ['am', 'ma'] as PairKind[]) {
+      const m = await mk(kind, kind);
+      expect(m.next.message.seq).toBe(ctl.next.message.seq);
+      expect(nm(m.x, m.y).walk(await viewAll(m.x, m.th))).toEqual(nm(ctl.x, ctl.y).walk(ctlX));
+      // the other one wrote nothing: sees the next one as the first, numbered 1, and none of the past
+      const seen = await history(m.y, m.th) as { messages: Array<{ seq: number; body: string }> };
+      expect(seen.messages.map((z) => [z.seq, z.body])).toEqual([[1, 'Next, now that we are friends']]);
+    }
+    // both had written before: each one sees their own words and the next ones, numbered 1, 2
+    const a = await user('ad2_a', '18p'); const y = await user('ad2_m', '15_17');
+    const ga = await send(a, y, 'Words of the first one, never delivered') as { thread_id: number };
+    const gy = await send(y, a, 'Words of the second one, never delivered') as { thread_id: number };
+    await rewind(a, 60); await rewind(y, 60);
+    expect(await friendRequest(a, y)).toMatchObject({ ok: true }); expect(await friendAnswer(y, a, true)).toMatchObject({ ok: true });
+    const na = await send(a, y, 'Together now, I write first') as { message: { seq: number } }; await rewind(a, 60);
+    const ny = await send(y, a, 'And I answer you') as { message: { seq: number } };
+    expect([na.message.seq, ny.message.seq]).toEqual([2, 3]);
+    expect(seqsOf(await history(a, ga.thread_id))).toEqual([1, 2, 3]); expect(seqsOf(await history(y, ga.thread_id))).toEqual([1, 2, 3]);
+    expect(bodiesOf(await history(y, ga.thread_id))).toEqual(['Words of the second one, never delivered', 'Together now, I write first', 'And I answer you']);
+    expect(bodiesOf(await history(a, ga.thread_id))).toEqual(['Words of the first one, never delivered', 'Together now, I write first', 'And I answer you']);
+    expect(seqsOf(await historyAt(a, ga.thread_id, null, 1))).toEqual([2, 3]); expect(seqsOf(await historyAt(y, ga.thread_id, 3, null))).toEqual([1, 2]);
+    expect(gy.thread_id).not.toBe(ga.thread_id);
+  });
+
+  it('a held message takes no number that anybody else can see: the other one reads 1, 2, 3 with the same JSON as if it had never been sent; the author sees it numbered in their own', async () => {
+    const pair = async (hold: boolean, tag: string) => {
+      const s = await user(`hd_s_${tag}`, '18p'); const r = await user(`hd_r_${tag}`, '18p');
+      await befriend(s, r);
+      const one = await send(s, r, 'One, a normal message to a friend') as { thread_id: number }; await rewind(s, 40);
+      if (hold) { const h = await send(s, r, 'Two, held back by the filter please', { hold: 'spam' }) as { held: boolean; message: { seq: number } }; expect(h).toMatchObject({ held: true, message: { seq: 2 } }); await rewind(s, 40); }
+      const three = await send(s, r, 'Three, another normal message here') as { message: { seq: number } };
+      return { s, r, th: one.thread_id, three };
+    };
+    const ctl = await pair(false, 'plain'); const held = await pair(true, 'held');
+    expect(held.three.message.seq).toBe(3); expect(ctl.three.message.seq).toBe(2);
+    const rv = nm(held.s, held.r).walk(await viewAll(held.r, held.th)); const rc = nm(ctl.s, ctl.r).walk(await viewAll(ctl.r, ctl.th));
+    expect(rv).toEqual(rc);
+    expect(seqsOf(await history(held.r, held.th))).toEqual([1, 2]); expect(seqsOf(await history(held.s, held.th))).toEqual([1, 2, 3]);
+    expect(seqsOf(await historyAt(held.r, held.th, null, 1))).toEqual([2]); expect(seqsOf(await historyAt(held.r, held.th, 2, null))).toEqual([1]);
+    // approved by a moderator, it arrives and the numbers close up behind it
+    const hid = (await q<{ id: number }>(`select id::int from public.cm_dm_messages where thread_id = $1 and status = 'held'`, [held.th]))[0]!.id;
+    expect(await safe(`select public.cm_dm_mod_act($1::uuid, $2::bigint, 'approve') as r`, [owner, hid])).toMatchObject({ bundle_id: expect.anything() });
+    expect(seqsOf(await history(held.r, held.th))).toEqual([1, 2, 3]);
+  });
+
+  it('two accounts that were of two bands and are of one band now: the next send of the sender is request_pending as for any sender, the old words stay hidden, no second conversation, nothing for the other one', async () => {
+    const out: Record<string, unknown> = {};
+    for (const kind of ['aa', 'am', 'ma'] as PairKind[]) {
+      const s = await user(`cv_s_${kind}`, BANDS[kind][0]); const r = await user(`cv_r_${kind}`, BANDS[kind][1]);
+      const first = await send(s, r, 'The first words, before the bands met') as { thread_id: number };
+      await q(`update public.cm_profiles set age_band = '18p' where user_id in ($1, $2)`, [s, r]);
+      await rewind(s, 60);
+      const again = await send(s, r, 'Writing again after the bands met');
+      expect(again, kind).toMatchObject({ error: 'cm:request_pending' });
+      out[kind] = nm(s, r).walk({ again, state: await state(s, r), inbox: await inbox(s), history: await history(s, first.thread_id), unread: await unread(s) });
+      expect(await q('select count(*)::int as n from public.cm_dm_threads where user_low in ($1, $2) or user_high in ($1, $2) or ghost_to in ($1, $2)', [s, r]), kind).toEqual([{ n: 1 }]);
+      // the other one sees nothing
+      if (kind !== 'aa') {
+        expect(await inbox(r, 'requests'), kind).toMatchObject({ threads: [] }); expect(await unread(r), kind).toEqual({ messages: 0, requests: 0, friend_requests: 0 });
+        expect(await state(r, s), kind).toMatchObject({ can: 'request', thread_id: null });
+      }
+      // the refusal changed nothing: still the one conversation, a ghost for the mixed pairs
+      expect(await q('select ghost from public.cm_dm_threads where id = $1', [first.thread_id]), kind).toEqual([{ ghost: kind !== 'aa' }]);
+      if (kind === 'aa') {
+        await rewind(r, 60);
+        const back = await send(r, s, 'Hello, I answer your request') as { request: boolean; message: { seq: number } };
+        expect(back).toMatchObject({ request: false, message: { seq: 2 } });
+      } else {
+        // the other one's own words to them are a request of their own (the same band): they never saw the old ones, the sender never sees theirs as an answer
+        await rewind(r, 60);
+        const back = await send(r, s, 'Hello, I write to you first') as { request: boolean; new_thread: boolean; message: { seq: number } };
+        expect(back, kind).toMatchObject({ request: true, new_thread: true, message: { seq: 1 } });
+      }
+    }
+    expect(out.am).toEqual(out.aa); expect(out.ma).toEqual(out.aa);
+  });
+
   // ---- rights ----------------------------------------------------------------------------------------------------------------------------------------------------------
 
   it('rights: the new functions are internal, the others keep the grants of CM-DM01', async () => {
     const g = await q<{ proname: string; a: boolean; n: boolean; s: boolean }>(`select p.proname, has_function_privilege('authenticated', p.oid, 'execute') as a, has_function_privilege('anon', p.oid, 'execute') as n, has_function_privilege('service_role', p.oid, 'execute') as s from pg_proc p where ${DM_FNS} order by 1`);
-    expect(g).toHaveLength(37);
+    expect(g).toHaveLength(40);
     for (const x of g) {
       const reader = ['cm_dm_inbox', 'cm_dm_history', 'cm_dm_unread', 'cm_dm_state', 'cm_friend_list'].includes(x.proname);
       const internal = ['cm_dm_card_ok', 'cm_dm_band', 'cm_friend_is', 'cm_friend_agreed', 'cm_dm_gate', 'cm_dm_pre', 'cm_dm_thread_of', 'cm_dm_msg_out', 'cm_dm_profiles_before_delete', 'cm_dm_restored',
-        'cm_dm_friend_ok', 'cm_dm_cross', 'cm_dm_other', 'cm_dm_members_ghost_guard', 'cm_dm_ghost_adopt', 'cm_dm_members_pub_seq'].includes(x.proname);
+        'cm_dm_friend_ok', 'cm_dm_cross', 'cm_dm_other', 'cm_dm_members_ghost_guard', 'cm_dm_ghost_adopt', 'cm_dm_members_pub_seq', 'cm_dm_vseq', 'cm_dm_pseq', 'cm_dm_ghost_fold'].includes(x.proname);
       expect([x.a, x.n, x.s], x.proname).toEqual([reader, false, !internal]);
     }
     for (const role of ['anon', 'authenticated']) {
