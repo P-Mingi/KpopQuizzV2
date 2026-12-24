@@ -1,5 +1,6 @@
 // FINAL-VERIFY: the one read-only check of the community functions of production, proved on PGlite. The live chain (C01 to C07, then the private files 2 to 9 and 11 of RUN-ORDER:
-// AM01, AM01v, AM02c, LC01-v2, CM-ST01, CM-DM01, CM-ST02, AM04, AM03, CM-ST03-alt) and then the pending files 12 to 16 (AM06, CM-SP01, CM-ST04, CM-DM02, CM-PC01), in this order.
+// AM01, AM01v, AM02c, LC01-v2, CM-ST01, CM-DM01, CM-ST02, AM04, AM03, CM-ST03-alt) and then the pending files 12 to 19 (AM06, CM-SP01, CM-ST04, CM-DM02, CM-PC01, then
+// CM-9: AM05-covers, CM-07-space-proposal, LC03-open-gate), in this order.
 // After the last one, the query of FINAL-VERIFY.sql gives expected_functions = matching and wrong = null, and its "-- Verify:" lines give what they say.
 // The SQL files are private (docs/community/sql, never in git): the suite reads them by a repo-relative path (set CM_FV_SQL_DIR to override) and skips when they are absent.
 import { existsSync, readFileSync } from 'node:fs';
@@ -17,7 +18,7 @@ vi.setConfig({ testTimeout: 180_000, hookTimeout: 300_000 });
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const NEEDED = ['FINAL-VERIFY.sql', 'CM-DM01.sql', 'CM-DM02-same-answer.sql', 'CM-PC01-card.sql', 'CM-ST04.sql', 'CM-SP01-pulse.sql', 'AM06-brigade.sql', 'AM04-raid.sql', 'AM03-terms-launch.sql', 'CM-ST03-alt.sql',
-  'CM-ST01.sql', 'CM-ST02.sql', '2-AM01-automod.txt', '3-AM01v-validate.txt', '4-AM02c-terms.txt', '5-LC01-v2.txt'];
+  'CM-ST01.sql', 'CM-ST02.sql', 'AM05-covers.sql', 'CM-07-space-proposal.sql', 'LC03-open-gate.sql', '2-AM01-automod.txt', '3-AM01v-validate.txt', '4-AM02c-terms.txt', '5-LC01-v2.txt'];
 function findDir(): string | null {
   const cands = [process.env.CM_FV_SQL_DIR ?? ''];
   for (let d = HERE, i = 0; i < 12; i++, d = path.dirname(d)) cands.push(path.join(d, 'docs/community/sql'));
@@ -48,6 +49,7 @@ create table public.battles (id uuid primary key default gen_random_uuid(), chal
 create table public.battle_results (battle_id uuid, user_id uuid, player_hash text, created_at timestamptz not null default now());
 create table public.bt_runs (player_id uuid, completed boolean not null default false, rounds int not null default 0, created_at timestamptz not null default now());
 create table public.dle_plays (id uuid primary key default gen_random_uuid(), user_id uuid, game_id text, play_date date, status text);
+create schema storage; create table storage.buckets (id text primary key, name text, public boolean not null default false);
 `;
 const PROD = { run: '6f3228ecfef0fbd97a8c9444494d5d82', purge: '476523d31dd35babb915b880dead29e9', admin: 'b166900ee8a1172bc9269135e9d83873' };
 const PASSPORT_STAND_IN = `
@@ -63,7 +65,7 @@ async function c07(d: PGlite): Promise<string> {
 }
 
 const LIVE = ['2-AM01-automod.txt', '3-AM01v-validate.txt', '4-AM02c-terms.txt', '5-LC01-v2.txt', 'CM-ST01.sql', 'CM-DM01.sql', 'CM-ST02.sql', 'AM04-raid.sql', 'AM03-terms-launch.sql', 'CM-ST03-alt.sql'] as const;
-const PENDING = ['AM06-brigade.sql', 'CM-SP01-pulse.sql', 'CM-ST04.sql', 'CM-DM02-same-answer.sql', 'CM-PC01-card.sql'] as const;
+const PENDING = ['AM06-brigade.sql', 'CM-SP01-pulse.sql', 'CM-ST04.sql', 'CM-DM02-same-answer.sql', 'CM-PC01-card.sql', 'AM05-covers.sql', 'CM-07-space-proposal.sql', 'LC03-open-gate.sql'] as const;
 
 interface Fn { f: string; m: string; g: string; d: boolean; c: string }
 /** The same columns as the query of FINAL-VERIFY.sql, for every function of the public schema. */
@@ -74,7 +76,7 @@ async function functions(db: PGlite): Promise<Map<string, Fn>> {
   return new Map(r.map((x) => [x.f, x]));
 }
 
-describe.skipIf(!DIR)('FINAL-VERIFY after the live chain and the pending files 12 to 16', () => {
+describe.skipIf(!DIR)('FINAL-VERIFY after the live chain and the pending files 12 to 19', () => {
   let db: PGlite;
   let live: Map<string, Fn>;
   const FV = read('FINAL-VERIFY.sql');
@@ -120,5 +122,19 @@ describe.skipIf(!DIR)('FINAL-VERIFY after the live chain and the pending files 1
     const lines = verifyLines(FV);
     expect(lines.length).toBeGreaterThan(0);
     for (const v of lines) expect(await evalVerify(db, v), v.sql).toBe(v.expect);
+  });
+
+  // Last on purpose: it breaks the database, so nothing may run after it.
+  it('it bites: a changed AM05 body, a widened grant on a CM-07 function and a changed LC03 gate are each named in wrong', async () => {
+    await db.exec(`create or replace function public.cm_cover_purged(p_ids bigint[]) returns integer language plpgsql security definer set search_path = public as $$ begin return 0; end $$`);
+    await db.exec(`grant execute on function public.cm_space_proposal_purge() to anon`);
+    await db.exec(`create or replace function public.cm_space_owner_min() returns integer language sql immutable security definer set search_path = public as $$ select 1 $$`);
+    const r = await rows<{ matching: string; expected_functions: string; wrong: string | null }>(db, QUERY);
+    expect(r[0]!.wrong).toContain('cm_cover_purged(p_ids bigint[])');
+    expect(r[0]!.wrong).toContain('cm_space_proposal_purge()');
+    expect(r[0]!.wrong).toContain('cm_space_owner_min()');
+    expect(Number(r[0]!.matching)).toBe(Number(r[0]!.expected_functions) - 3);
+    const verify = await Promise.all(verifyLines(FV).filter((v) => /cm_space_owner_min|has_function_privilege\('anon', p.oid/.test(v.sql)).map(async (v) => (await evalVerify(db, v)) === v.expect));
+    expect(verify.every((x) => !x)).toBe(true);
   });
 });
