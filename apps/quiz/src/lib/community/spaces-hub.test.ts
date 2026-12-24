@@ -113,7 +113,7 @@ describe('pulse helpers', () => {
   });
   it('drops a circle entry with no id or no name', () => {
     const c = [{ user_id: '', name: 'x', avatar_url: null, team: false }, { user_id: 'a', name: ' ', avatar_url: null, team: false }, { user_id: 'b', name: 'Bo', avatar_url: null, team: false }];
-    expect(circleOf({ spaces: [], circle: c }).map((x) => x.user_id)).toEqual(['b']);
+    expect(circleOf({ online: null, spaces: [], circle: c }).map((x) => x.user_id)).toEqual(['b']);
   });
 });
 
