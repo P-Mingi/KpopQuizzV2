@@ -1547,12 +1547,12 @@ export const CASES: ContractCase[] = [
     ],
   },
   {
-    id: 'profile.card-redacts-and-spaces-row', title: 'the profile card never returns a bio for a 15 to 17 year old; the spaces row shows public staff and the viewer\'s own rows only',
+    id: 'profile.card-redacts-and-spaces-row', title: 'the profile card never returns a bio, for anybody; the spaces row shows public staff and the viewer\'s own rows only',
     steps: [
       st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_target_type: 'member', p_target_id: c.u('yuna'), p_actions: [{ action: 'warn' }], p_rule: 'R5', p_reason: 'Fan wars.' }), {}),
       setup(async (c) => { await c.driver.setProfile('hanbyul', { bio: 'ARMY and STAY', xp: 1200, bias: 'Stray Kids' }); await c.driver.setProfile('emi', { xp: 300, site: 'anime' }); await c.driver.setProfile('kai', { bio: 'Hello there' }); await c.driver.addBadge('hanbyul', 'first_steps', 'First steps'); }),
       st('anon', 'cm_profile_card', (c) => ({ p_user: c.u('hanbyul'), p_space: c.w.space.stay }), { check: ((r: { author: { handle: string }; level: { xp: number } | null; since: string | null; bias: string | null; badges: unknown[]; bio: string | null }) => {
-        expect([r.author.handle, r.level, r.bias, r.badges, r.bio]).toEqual(['hanbyul_skz', { xp: 1200, site_id: 'kpop' }, 'Stray Kids', [{ id: 'first_steps', name: 'First steps' }], 'ARMY and STAY']);
+        expect([r.author.handle, r.level, r.bias, r.badges, r.bio]).toEqual(['hanbyul_skz', { xp: 1200, site_id: 'kpop' }, 'Stray Kids', [{ id: 'first_steps', name: 'First steps' }], null]);
         expect(typeof r.since).toBe('string');
       }) as never }),
       st('anon', 'cm_profile_card', (c) => ({ p_user: c.u('emi'), p_space: c.w.space.anime }), { check: ((r: { level: unknown }) => expect(r.level).toEqual({ xp: 300, site_id: 'anime' })) as never }),

@@ -1,5 +1,5 @@
 // GET /api/community/people/[id]/card?space=: the public profile card of a member (S18) from `cm_profile_card` (R-C-3). Anyone; the read redacts
-// (no bio under 18, nothing for a banned, Team or unknown account: 404). Request R-C-19 asks lane A to print this row in CONTRACT.md section 6.
+// (the bio key is always null, whatever the age; nothing for a banned, Team or unknown account: 404). Request R-C-19 asks lane A to print this row in CONTRACT.md section 6.
 import { fail, route } from '@/lib/community/server/route';
 
 export const dynamic = 'force-dynamic';

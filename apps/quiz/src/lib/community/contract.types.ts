@@ -316,7 +316,7 @@ export interface CmRequestRow {
   /** Plays of the group in the last 90 days (gate T), null for a row without a group (the Bunnyverse Lounge). */ plays90?: number | null;
 }
 
-/** The public card of a member (S18). Redacting: `bio` is null unless the account is 18+ and has one; a banned, Team or unknown account is no card (null). */
+/** The public card of a member (S18). `bio` is always null (CM-PC01: the same card at every age; the key stays so the shape is unchanged); a banned, Team or unknown account is no card (null). */
 export interface CmProfileCard {
   author: CmAuthor; /** The XP of the member on the site of the space asked for (kpop: `profiles.xp`, another site: `world_memberships.xp`); the screen turns it into the level and title with `getLevelInfo(xp, site_id)`. Null without a space or without a row. */ level: { xp: number; site_id: SiteId } | null;
   /** When the member joined the space asked for, else null. */ since: Iso | null; bias: string | null; /** Up to three badges: the pinned one (`profiles.pinned_badge_id`) first, then the newest earned. */ badges: Array<{ id: string; name: string }>; bio: string | null;
