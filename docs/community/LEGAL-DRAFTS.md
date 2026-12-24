@@ -37,7 +37,7 @@ _Remplace la phrase d'âge de la section "Your account". Avant : "at least 15" (
 
 > You must be at least 13 years old to use {site}. If you are 13 or 14, you may use it only with the agreement of a parent or legal guardian, and the community is locked for you.
 
-_Bunnyverse seulement : remplace les trois premières phrases de la section "Minors". Le reste du paragraphe (rien ne s'achète, pas de publicité personnalisée sous 18 ans) reste._
+_Bunnyverse seulement : remplace les trois premières phrases de la section "Minors". Le reste du paragraphe (rien ne s'achète) reste, et la phrase sur la publicité d'un mineur connu s'y ajoute (article 28 du DSA, lue de la tranche d'âge de la communauté ; voir la phrase dans la section Publicité de la confidentialité, qui est la même)._
 
 > The sites are not for children under 13. If you are under 13, please do not create an account, and if you are a parent who finds one, write to us and we delete it. People aged 13 or 14 may use the sites only with the agreement of a parent or guardian, and the community is locked for them. Players between 15 and 17 need the agreement of a parent or guardian.
 
@@ -113,9 +113,13 @@ _Remplace le paragraphe "Children" (KpopQuiz : "not directed at children under 1
 
 > Children under 13 may not use {site}. People aged 13 or 14 need the agreement of a parent or legal guardian, and the community is locked for them. If you are under 13, please do not create an account. If we learn that we hold data from a child under 13, we delete it. A parent or legal guardian can write to {email} about the account of a child.
 
-_Remplace la dernière phrase de la section Publicité ("We do not ask your age."), devenue fausse quand la communauté demande l'âge. Le brouillon ne promet plus de pub non personnalisée à un mineur connu, ni ici ni dans les CGU du hub : le code ne lit pas encore la tranche d'âge (CMB2, lot E). L'article 28 du DSA l'exige pourtant dès que la communauté connaît l'âge : à brancher avant l'activation (code prêt au commit 637f24a)._
+_Remplace la dernière phrase de la section Publicité ("We do not ask your age. We never ask for personalised ads for a player we know to be under 18."), devenue fausse quand la communauté demande l'âge. Le brouillon reprend la promesse de l'article 28 du DSA : le code la tient (lib/community/server/ads-minor.ts lit la tranche d'âge du profil de la communauté quand NET_COMMUNITY est allumé ; une lecture en échec compte comme un mineur). Drapeaux éteints, la phrase d'aujourd'hui reste, octet pour octet._
 
-> We ask for your age only if you join the community, as the section on the community explains.
+> We ask for your age only if you join the community, as the section on the community explains. When we know you are under 18, from the age range you gave when you joined the community, we only show you ads that are not personalised.
+
+_La phrase de la promesse seule, reprise dans la section "Minors" des CGU de Bunnyverse (après "rien ne s'achète")._
+
+> When we know you are under 18, from the age range you gave when you joined the community, we only show you ads that are not personalised.
 
 _Remplace le paragraphe "Data retention" de la page KpopQuiz seulement ("We delete accounts by hand [...] within 30 days"). Un seul délai : 7 jours, celui que le code applique (lib/passport/deletion/policy.ts ligne 11). Les quiz publiés sont gardés sous le nom "deleted user" sauf demande contraire (KEEP_QUIZZES_DEFAULT, même fichier)._
 

@@ -52,6 +52,56 @@ describe('the privacy policy and advertising', () => {
     ]) expect(text, s).toContain(s);
   });
 
+  // LOT-F F1 (owner, 2026-12-24): the published sentence on age and ads and its guard change together, and nowhere else. The community flags off: today's sentence,
+  // byte for byte. NET_COMMUNITY and NET_COMMUNITY_LEGAL on: the promise of DSA article 28, kept by lib/community/server/ads-minor.ts (the age band of the community profile).
+  describe('the sentence on age and ads, in both states of the community flags', () => {
+    const OFF = 'We do not ask your age. We never ask for personalised ads for a player we know to be under 18.';
+    const ON = 'When we know you are under 18, from the age range you gave when you joined the community, we only show you ads that are not personalised.';
+
+    async function withFlags(on: boolean, render: () => Promise<React.ReactElement>): Promise<string> {
+      vi.resetModules();
+      vi.unstubAllEnvs();
+      vi.stubEnv('NET_COMMUNITY', on ? '1' : '');
+      vi.stubEnv('NEXT_PUBLIC_NET_COMMUNITY', on ? '1' : '');
+      vi.stubEnv('NET_COMMUNITY_LEGAL', on ? '1' : '');
+      const html = renderToStaticMarkup(await render());
+      return html.replace(/<!-- -->/g, '').replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+    }
+    const renders: Array<[string, () => Promise<React.ReactElement>]> = [
+      ['hub', async () => { vi.stubEnv('NEXT_PUBLIC_SITE_ID', 'hub'); return (await import('@/app/sites/[site]/privacy/page')).default(); }],
+      ['anime', async () => { vi.stubEnv('NEXT_PUBLIC_SITE_ID', 'anime'); return (await import('@/app/sites/[site]/privacy/page')).default(); }],
+      ['kpop', async () => (await import('@/app/(site)/privacy/page')).default()],
+    ];
+
+    for (const [site, render] of renders) {
+      it(`${site}: flags off, today's sentence exactly and not the new one`, async () => {
+        const plain = await withFlags(false, render);
+        expect(plain).toContain(OFF);
+        expect(plain).not.toContain(ON);
+      });
+
+      it(`${site}: both community flags on, the new sentence exactly and not today's`, async () => {
+        const plain = await withFlags(true, render);
+        expect(plain).toContain(ON);
+        expect(plain).not.toContain(OFF);
+        expect(plain).not.toContain('We never ask for personalised ads for a player we know to be under 18.');
+      });
+
+      it(`${site}: NET_COMMUNITY alone (no NET_COMMUNITY_LEGAL) is still today's sentence`, async () => {
+        const plain = await withFlags(true, async () => { vi.stubEnv('NET_COMMUNITY_LEGAL', ''); return render(); });
+        expect(plain).toContain(OFF);
+        expect(plain).not.toContain(ON);
+      });
+    }
+
+    it('the promise is kept by code: the age band read sits behind NET_COMMUNITY, a failed read is a minor, and the cards ads delegate to it', () => {
+      const minor = read('lib/community/server/ads-minor.ts');
+      expect(minor).toMatch(/communityOn|NET_COMMUNITY/);
+      expect(minor).toMatch(/age_band|ageBand|band/);
+      expect(read('lib/cards/ads-server.ts')).toContain('ads-minor');
+    });
+  });
+
   it('cards: wallet, friend codes, nicknames, push, the demo claim (device and IP hashes), the report form', async () => {
     const { text } = await page();
     for (const s of [
@@ -86,7 +136,7 @@ describe('each claim is true of the code', () => {
   });
 
   // Owner, 2026-11-20 (lot LAUNCH-POLISH): no general teen tagging. No country is marked child directed; only a player the site knows to be under 18
-  // is tagged under the age of consent (and the site holds no age today).
+  // is tagged under the age of consent (the site holds no age until the community asks one: lib/community/server/ads-minor.ts, behind NET_COMMUNITY).
   it('no country is marked child directed; only a player known to be under 18 is tagged under the age of consent', () => {
     expect(ads).not.toContain("country === 'US'");
     expect(ads).not.toContain('ATTR_CHILD_DIRECTED');

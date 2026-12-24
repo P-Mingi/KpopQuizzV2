@@ -11,9 +11,17 @@ import type { LegalSection } from './names';
 export const PRIVACY_CHILDREN =
   'Children under 13 may not use {site}. People aged 13 or 14 need the agreement of a parent or legal guardian, and the community is locked for them. If you are under 13, please do not create an account. If we learn that we hold data from a child under 13, we delete it. A parent or legal guardian can write to {email} about the account of a child.';
 
-/** Replaces the last paragraph of the Advertising section ("We do not ask your age. ..."). */
+/**
+ * The promise of DSA article 28 (LOT-F F1): a player the community knows to be under 18 gets only ads that are not personalised. The code that keeps it:
+ * lib/community/server/ads-minor.ts (the age band of the community profile, read when NET_COMMUNITY is on; a failed read counts as a minor).
+ * Shown only with NET_COMMUNITY_LEGAL (legalDraftsOn): the privacy page, and the Minors section of the Bunnyverse terms.
+ */
+export const ADS_KNOWN_MINOR =
+  'When we know you are under 18, from the age range you gave when you joined the community, we only show you ads that are not personalised.';
+
+/** Replaces the last paragraph of the Advertising section ("We do not ask your age. We never ask for personalised ads for a player we know to be under 18."). */
 export const PRIVACY_ADS_AGE =
-  'We ask for your age only if you join the community, as the section on the community explains.';
+  'We ask for your age only if you join the community, as the section on the community explains. When we know you are under 18, from the age range you gave when you joined the community, we only show you ads that are not personalised.';
 
 /** Replaces the whole "Data retention" paragraph of the kpopquiz.org page (today: deleted by hand within 30 days). One delay, the one the code applies: lib/passport/deletion/policy.ts DELETION_GRACE_DAYS. Quizzes: KEEP_QUIZZES_DEFAULT. */
 export const PRIVACY_KPOP_RETENTION =
@@ -73,6 +81,7 @@ export const COMMUNITY_PRIVACY_SECTIONS: readonly LegalSection[] = [
 export const PRIVACY_TEMPLATES: readonly string[] = [
   PRIVACY_CHILDREN,
   PRIVACY_ADS_AGE,
+  ADS_KNOWN_MINOR,
   PRIVACY_KPOP_RETENTION,
   ...COMMUNITY_PRIVACY_SECTIONS.flatMap((s) => [s.heading, ...s.paragraphs]),
 ];
