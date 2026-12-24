@@ -160,7 +160,11 @@ describe.skipIf(!DIR)('AM06 rule a: the author must be an established, clean mem
         const w = await logRow('yuna', 'warn', 'moderator', false, 6);
         await db.query(`insert into public.cm_appeals (bundle_id, action_id, user_id, body, status, due_at) values ($1, $2, $3, 'not fair', 'reversed', now())`, [w.bundle, w.id, U('yuna')]);
       }],
-      ['mute, sanction lifted early', async () => { const m = await logRow('yuna', 'mute', 'moderator', false, 4); await liftedSanction('yuna', 'mute', m.id); }],
+      ['mute lifted by a won appeal', async () => {
+        const m = await logRow('yuna', 'mute', 'moderator', false, 4);
+        await liftedSanction('yuna', 'mute', m.id);
+        await db.query(`insert into public.cm_appeals (bundle_id, action_id, user_id, body, status, due_at) values ($1, $2, $3, 'unfair', 'reversed', now())`, [m.bundle, m.id, U('yuna')]);
+      }],
       ['automatic mute, lifted on appeal', async () => {
         const m = await logRow('yuna', 'mute', 'system', true, 3);
         await liftedSanction('yuna', 'mute', m.id);
@@ -189,6 +193,9 @@ describe.skipIf(!DIR)('AM06 rule a: the author must be an established, clean mem
       }],
       ['automatic mute, never lifted (no lifted_at, no appeal)', () => logRow('yuna', 'mute', 'system', true, 3)],
       ['human ban, never lifted', () => logRow('yuna', 'ban', 'moderator', false, 3)],
+      ['mute lifted early by a moderator, no appeal', async () => { const m = await logRow('yuna', 'mute', 'moderator', false, 4); await liftedSanction('yuna', 'mute', m.id); await logRow('yuna', 'unmute', 'moderator', false, 3); }],
+      ['ban lifted early (unban), no appeal', async () => { const m = await logRow('yuna', 'ban', 'moderator', false, 4); await liftedSanction('yuna', 'ban', m.id); await logRow('yuna', 'unban', 'moderator', false, 3); }],
+      ['mute undone within its bundle, no appeal', async () => { const m = await logRow('yuna', 'mute', 'moderator', false, 4); await logRow('yuna', 'unmute', 'moderator', false, 4, { detail: { undo_of: m.bundle } }); }],
       ['automatic warn, no appeal', () => logRow('yuna', 'warn', 'system', true, 2)],
     ];
     for (const [name, before] of cases) {
