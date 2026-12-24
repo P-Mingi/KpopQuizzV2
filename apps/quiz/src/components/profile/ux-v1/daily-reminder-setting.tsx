@@ -39,7 +39,7 @@ export function DailyReminderSetting(): React.ReactElement | null {
     try {
       const res = await fetch(`${BASE_PATH}/api/reminders`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hour: localToUtc(hour), age15 }) });
       if (res.ok) { setSt({ available: true, pending: true, confirmed: false, hour: localToUtc(hour) }); setNote('Check your inbox: the reminder starts when you open the link in the email.'); }
-      else setNote(res.status === 403 ? 'Reminders are for players aged 15 or older.' : 'We could not save the reminder. Try again later.');
+      else setNote(res.status === 403 ? 'This reminder is not available for your account.' : 'We could not save the reminder. Try again later.');
     } finally { setBusy(false); }
   };
   const stop = async (): Promise<void> => {
@@ -64,7 +64,7 @@ export function DailyReminderSetting(): React.ReactElement | null {
                 {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{pad(h)}:00</option>)}
               </select>
             </label>
-            <label className="p10-srow-l"><input type="checkbox" checked={age15} onChange={(e) => setAge15(e.target.checked)} /> I am 15 or older</label>
+            <label className="p10-srow-l"><input type="checkbox" checked={age15} onChange={(e) => setAge15(e.target.checked)} /> I agree to get this reminder by email</label>
           </>
         ) : null}
         {note ? <small role="status">{note}</small> : null}

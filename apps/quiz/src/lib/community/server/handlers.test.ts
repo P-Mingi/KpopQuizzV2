@@ -226,6 +226,11 @@ describe('report, queue, act, notice, appeal (flow-moderation)', () => {
     const nope = await postRole(req('POST', '/api/community/mod/roles', { space: d.world.space.stay, target: d.world.user.sol, role: 'moderator' }));
     expect(nope.status).toBe(403);
   });
+  it('an appointment that is refused for the age of the fan reads exactly like any other refusal: same code, no reason', async () => {
+    as('dawoon');
+    const refused = await postRole(req('POST', '/api/community/mod/roles', { space: d.world.space.stay, target: d.world.user.kai, role: 'moderator' }));
+    expect([refused.status, await j(refused)]).toEqual([403, { error: 'not_eligible' }]);
+  });
 });
 
 describe('Block this GIF everywhere', () => {

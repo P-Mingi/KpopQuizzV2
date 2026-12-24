@@ -10,6 +10,7 @@ import { QUIET } from './quiet';
 import { UNLOCK, capacityLimit, hubLoungeReady, reopenGoal } from './unlock';
 
 import { RULES } from './filters/rules';
+import { LIMITS } from './types';
 
 import type { AutomodMode, AutomodOverview, CmFilterProposalView, CmAdminSpace, CmApplicationView, CmFilterTermRow, CmQueueItem, CmSiteFacts, CmStaffRowView } from './contract.types';
 import type { FilterAction, FilterCategory, ReportReason, SiteId, SpaceStatus } from './types';
@@ -642,3 +643,12 @@ export function automodRows(o: AutomodOverview | null | undefined): AutomodRuleR
 export const modeLabel = (m: AutomodMode): string => AUTOMOD_MODES.find((x) => x.id === m)?.label ?? m;
 export const AUTOMOD_OFF_WARNING = 'Off means this rule stops acting and stops logging. Use Shadow to watch it first.';
 export const AUTOMOD_COUNT_TEXT = (n: number): string => (n === 1 ? '1 hit in 7 days' : `${n.toLocaleString('en-US')} hits in 7 days`);
+
+/**
+ * "Eligible for staff: yes" on an application card. Only the criteria that do not depend on anyone's age: account seniority, quiz plays and a clean
+ * record over 90 days. A count the answer does not carry yet is not held against the applicant. The refusal that rests on age stays in the RPC, at the
+ * appointment, and reaches the console as the same plain "not eligible" as every other refusal.
+ */
+export function applicantEligible(a: Pick<CmApplicationView, 'account_age_days' | 'plays' | 'clean_90d'>): boolean {
+  return a.account_age_days >= LIMITS.applicantAccountDays && (a.plays === undefined || a.plays >= LIMITS.applicantPlays) && a.clean_90d !== false;
+}

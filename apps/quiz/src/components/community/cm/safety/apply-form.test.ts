@@ -30,7 +30,7 @@ describe('S24 application: state 1, the form', () => {
     const t = textOf(m);
     expect(t).toContain('A post says a member is dating someone. What do you do?');
     expect(t).toContain("A fan posts an idol's flight number. What do you do?");
-    expect(t).toContain('A fan shares their Instagram with a 15-year-old. What do you do?');
+    expect(t).toContain('A fan shares their Instagram with someone who asks for it. What do you do?');
   });
   it('the Moderator Code is a details element with the seven promises, both boxes start unticked, Submit waits for both', () => {
     const m = form();

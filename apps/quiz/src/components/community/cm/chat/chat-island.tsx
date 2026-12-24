@@ -63,7 +63,7 @@ export function ChatIsland({ space, room, rooms, mods, window: win, gifProvider,
   );
   if (v.status === 'guest') return wall('guest');
   const mine = v.me.spaces.find((s) => s.space_id === space.id);
-  if (v.me.age_lock !== 'none') return <Banner icon="shield"><p>The community is for fans 15 and over.</p></Banner>;
+  if (v.me.age_lock !== 'none') return <Banner icon="shield"><p>This part of the site is not open to your account yet.</p></Banner>;
   if (!mine) return wall(inviteOnly ? 'invite' : 'not_joined');
   if (!v.chatOn) return <Banner icon="msg"><p>Chat is not open yet.</p></Banner>;
   return <MemberRoom space={space} room={room} rooms={rooms} mods={mods} win={win} gifProvider={gifProvider} me={v.me} mine={mine} gifsOn={v.gifsOn} />;

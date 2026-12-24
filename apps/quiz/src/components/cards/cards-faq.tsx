@@ -71,7 +71,7 @@ export function faqFor(flags: UpgradeFlags): readonly FaqItem[] {
     { id: 'half', q: 'What is a half card?', a: <>Group photos are split into two cards, 1/2 and 2/2, so the faces stay big. When you own one half, the same edition gives you the other half.</> },
     {
       id: 'photos', q: 'Where do the photos come from?',
-      a: <>Only photos under a free licence, mostly from Wikimedia Commons, with everyone in them 18 or older on the day. The author and licence are on every card and on the credits page. <b>Report a photo</b> and it leaves the game within 48 hours. {REMOVAL_PROMISE}</>,
+      a: <>Only photos under a free licence, mostly from Wikimedia Commons, with every photo checked against our photo rules. The author and licence are on every card and on the credits page. <b>Report a photo</b> and it leaves the game within 48 hours. {REMOVAL_PROMISE}</>,
     },
     { id: 'ads', q: 'Why are there ads?', a: <AdRewardAnswer /> },
     {
