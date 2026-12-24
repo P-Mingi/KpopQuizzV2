@@ -160,7 +160,7 @@ export interface FilterSpan {
   role: 'term' | 'name' | 'pattern';
 }
 
-/** "3 hits in 24 h raise a P1 flag" (contact), "repeat: P2" (spam). The RPC counts. */
+/** "repeat: P1" (contact), "repeat: P2" (spam). The RPC counts. */
 export interface FilterRepeat {
   hits: number;
   hours: number;
