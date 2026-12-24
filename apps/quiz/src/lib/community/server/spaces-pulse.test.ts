@@ -14,7 +14,7 @@ const URL0 = 'https://kpopquiz.org/api/community/spaces/pulse';
 const user = (id: string): VerifiedUser => ({ id, aal: 'aal1' } as VerifiedUser);
 const make = (u: VerifiedUser | null) => route({ auth: 'user', site: 'kpop', env: {} as never, getUser: async () => u }, pulseHandler);
 const req = (url = URL0, init: RequestInit = {}): NextRequest => new Request(url, { method: 'GET', ...init }) as unknown as NextRequest;
-const GOOD = { spaces: [{ space_id: 3, unread: 7, mention: true, active: 5 }], circle: [{ user_id: OTHER, name: 'Mira', avatar_url: 'https://img.example/m.png', team: false }] };
+const GOOD = { online: 6, spaces: [{ space_id: 3, unread: 7, mention: true, active: 5 }], circle: [{ user_id: OTHER, name: 'Mira', avatar_url: 'https://img.example/m.png', team: false }] };
 
 beforeEach(() => { process.env.NET_COMMUNITY = '1'; });
 afterEach(() => { delete process.env.NET_COMMUNITY; usePulseRpc(null); vi.restoreAllMocks(); });
@@ -64,6 +64,7 @@ describe('GET /api/community/spaces/pulse', () => {
 
   it('validates and clamps what the database says', async () => {
     usePulseRpc(async () => ({
+      online: 2,
       spaces: [
         { space_id: 1, unread: 4000, mention: 'yes', active: 2 },
         { space_id: 2, unread: -5, mention: true, active: 3.9 },
@@ -79,9 +80,20 @@ describe('GET /api/community/spaces/pulse', () => {
     }));
     const body = await (await make(user(ME))(req())).json();
     expect(body.spaces).toEqual([{ space_id: 1, unread: 100, mention: false, active: null }, { space_id: 2, unread: 0, mention: true, active: 3 }]);
+    expect(body.online).toBeNull();
     expect(body.circle).toHaveLength(12);
     expect(body.circle[0]).toEqual({ user_id: OTHER, name: 'Mira', avatar_url: null, team: false });
     expect(JSON.stringify(body)).not.toContain('leak@example.com');
+  });
+
+  it('online: an integer of 3 or more passes; under 3, a float, a string, a missing field are null', async () => {
+    const online = async (v: unknown): Promise<unknown> => {
+      usePulseRpc(async () => ({ ...(v === undefined ? {} : { online: v }), spaces: [], circle: [] }));
+      return (await (await make(user(ME))(req())).json()).online;
+    };
+    expect(await online(3)).toBe(3);
+    expect(await online(250)).toBe(250);
+    for (const bad of [2, 0, -4, 3.5, '9', true, {}, [], undefined, null, Number.MAX_SAFE_INTEGER + 2]) expect(await online(bad), String(bad)).toBeNull();
   });
 
   it('a shape that is not a result is a 500 internal, never invented data; a failing database is an error answer', async () => {

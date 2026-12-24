@@ -145,12 +145,9 @@ export function activityOf(pulse: PulseResult | null, spaceId: number): RowActiv
   return s ? { unreadCount: s.unread > 0 ? s.unread : null, mention: s.mention === true, online: shownActive(s.active) } : null;
 }
 
-/** "N fans online": the busiest space, never a sum (one fan in 3 spaces is one fan). Null under the minimum or without a pulse. */
+/** "N fans online": the distinct people active across all the spaces of the viewer (pulse.online, counted once each by the database). Null under the minimum or without a pulse. */
 export function fansOnline(pulse: PulseResult | null): number | null {
-  if (!pulse) return null;
-  let best: number | null = null;
-  for (const s of pulse.spaces) { const n = shownActive(s.active); if (n !== null && (best === null || n > best)) best = n; }
-  return best;
+  return pulse ? shownActive(pulse.online) : null;
 }
 
 /** The circle of the viewer: accepted friends and the Team, and nobody else. The pulse is the only source; a malformed entry is dropped. */

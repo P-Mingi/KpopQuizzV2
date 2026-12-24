@@ -28,6 +28,11 @@ function parsePerson(v: unknown): CirclePerson | null {
   return { user_id: id.toLowerCase(), name, avatar_url: avatar, team: v.team === true };
 }
 
+/** The number of people online across all spaces: an integer of 3 or more, else null (an absent field, a count under the minimum, a float, a string). */
+function parseOnline(v: unknown): number | null {
+  return typeof v === 'number' && Number.isSafeInteger(v) && v >= ACTIVE_MIN ? v : null;
+}
+
 /** The clamped result, or null when the answer is not an object with a `spaces` array and a `circle` array. */
 export function parsePulse(raw: unknown): PulseResult | null {
   if (!isObj(raw) || !Array.isArray(raw.spaces) || !Array.isArray(raw.circle)) return null;
@@ -40,5 +45,5 @@ export function parsePulse(raw: unknown): PulseResult | null {
     const p = parsePerson(x);
     if (p && !ids.has(p.user_id) && circle.length < CIRCLE_MAX) { ids.add(p.user_id); circle.push(p); }
   }
-  return { spaces, circle };
+  return { online: parseOnline(raw.online), spaces, circle };
 }

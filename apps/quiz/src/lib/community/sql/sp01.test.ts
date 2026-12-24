@@ -243,6 +243,82 @@ describe.skipIf(!DIR)('CM-SP01 cm_spaces_pulse', () => {
     await q('update public.cm_members set last_seen_at = $1 where user_id = $2', [seenAgo(60), t]);
   });
 
+  describe('online (distinct people across all the spaces of the person)', () => {
+    const onlineOf = async (who: string, site = 'kpop'): Promise<number | null> => (await pulse(who, site)).online;
+    const seen = (name: string, slug: string, min = 1): Promise<unknown> => join(name, slug, { seen: seenAgo(min) });
+    const names = ['ola', 'olb', 'olc', 'old', 'ole', 'olf'];
+    beforeAll(async () => {
+      await q('delete from public.cm_blocks where true');
+      for (const u of ['olme', ...names]) await user(u);
+      for (const sl of ['ol1', 'ol2', 'ol3', 'ol-left', 'ol-closed', 'ol-notmine']) await space(sl, 'kpop', sl === 'ol-closed' ? 'closed' : 'open');
+      await space('ol-anime', 'anime');
+      for (const sl of ['ol1', 'ol2', 'ol3', 'ol-closed', 'ol-anime']) await join('olme', sl);
+      await join('olme', 'ol-left', { status: 'left' });
+    });
+
+    it('is a bare number or null at the top level, next to spaces and circle', async () => {
+      const r = await pulse('olme');
+      expect(Object.keys(r).sort()).toEqual(['circle', 'online', 'spaces']);
+      expect(r.online).toBeNull();
+      expect(await onlineOf('solo')).toBeNull();
+    });
+
+    it('is null under 3 distinct people and the number from 3', async () => {
+      await seen('ola', 'ol1'); await seen('olb', 'ol2');
+      expect(await onlineOf('olme')).toBeNull();
+      await seen('olc', 'ol3');
+      expect(await onlineOf('olme')).toBe(3);
+    });
+
+    it('counts one person active in 3 spaces once, and counts people whom no single space reaches 3 for', async () => {
+      // each space has exactly 1 active person: every per-space number is null, the total is 3
+      const r1 = await pulse('olme');
+      for (const sl of ['ol1', 'ol2', 'ol3']) expect(spaceOf(r1, sl)!.active).toBeNull();
+      expect(r1.online).toBe(3);
+      // ola is now active in the three spaces: still 3 people
+      await seen('ola', 'ol2'); await seen('ola', 'ol3');
+      expect(await onlineOf('olme')).toBe(3);
+      // a fourth person seen by a read marker of a room of ol1 and a last_seen in ol2: one person, counted once
+      await seen('old', 'ol2', 2);
+      await q(`insert into public.cm_reads (user_id, channel_id, last_read_seq, updated_at) values ($1, $2, 0, $3)`, [users.get('old'), spaces.get('ol1')!.chat, seenAgo(1)]);
+      await join('old', 'ol1');
+      expect(await onlineOf('olme')).toBe(4);
+    });
+
+    it('does not count 5 minutes ago or more, a space the person is not an active member of, a closed or other-site space, or a read marker of a non-member', async () => {
+      await seen('ole', 'ol-notmine'); await seen('ole', 'ol-left'); await seen('ole', 'ol-closed'); await seen('ole', 'ol-anime');
+      await q(`insert into public.cm_reads (user_id, channel_id, last_read_seq, updated_at) values ($1, $2, 0, $3)`, [users.get('ole'), spaces.get('ol2')!.chat, seenAgo(1)]);
+      expect(await onlineOf('olme')).toBe(4);
+      await seen('olf', 'ol1', 6);
+      await q(`insert into public.cm_reads (user_id, channel_id, last_read_seq, updated_at) values ($1, $2, 0, $3)`, [users.get('olf'), spaces.get('ol2')!.chat2, seenAgo(9)]);
+      expect(await onlineOf('olme')).toBe(4);
+      // the other site shows up only for 'hub': ole is a member of the anime room, olme too
+      expect(await onlineOf('olme', 'hub')).toBe(5);
+      // anime site asked: only the anime space counts (ole alone), under 3
+      expect(await onlineOf('olme', 'anime')).toBeNull();
+    });
+
+    it('leaves out the person, Team accounts, and blocked or muted people in both directions', async () => {
+      await q(`insert into public.cm_members (space_id, user_id, status, last_seen_at) values ($1, $2, 'active', now()) on conflict (space_id, user_id) do update set last_seen_at = now()`, [spaces.get('ol1')!.id, users.get('olme')]);
+      expect(await onlineOf('olme')).toBe(4);   // the person herself is not counted
+      const t = await user('olteam', { team: true });
+      await q(`insert into public.cm_members (space_id, user_id, status, last_seen_at) values ($1, $2, 'active', now())`, [spaces.get('ol2')!.id, t]);
+      expect(await onlineOf('olme')).toBe(4);
+      await q(`insert into public.cm_blocks (user_id, other_id, kind) values ($1, $2, 'block')`, [users.get('olme'), users.get('olc')]);   // I blocked olc
+      expect(await onlineOf('olme')).toBe(3);
+      await q(`insert into public.cm_blocks (user_id, other_id, kind) values ($1, $2, 'mute')`, [users.get('olme'), users.get('old')]);    // I muted old
+      expect(await onlineOf('olme')).toBeNull();                                                                                        // ola and olb remain: 2
+      await q('delete from public.cm_blocks where true');
+      await q(`insert into public.cm_blocks (user_id, other_id, kind) values ($1, $2, 'block')`, [users.get('ola'), users.get('olme')]);   // ola blocked me
+      expect(await onlineOf('olme')).toBe(3);
+      await q(`insert into public.cm_blocks (user_id, other_id, kind) values ($1, $2, 'mute')`, [users.get('olb'), users.get('olme')]);    // a mute by olb does not hide olb from me
+      expect(await onlineOf('olme')).toBe(3);
+      await q('delete from public.cm_blocks where true');
+      expect(await onlineOf('olme')).toBe(4);
+      await q('update public.cm_members set last_seen_at = $1 where user_id = $2', [seenAgo(60), t]);   // keep the Team account out of the circle tests below
+    });
+  });
+
   it('active is a bare number: no id or name in the spaces part', async () => {
     const r = await pulse('me');
     for (const s of r.spaces) expect(Object.keys(s).sort()).toEqual(['active', 'mention', 'space_id', 'unread']);
@@ -333,10 +409,18 @@ describe.skipIf(!DIR)('CM-SP01 cm_spaces_pulse', () => {
       .replace(/\bp_user\b/g, `'${a}'::uuid`).replace(/\bp_site\b/g, `'kpop'::text`).replace(/\bv_since\b/g, `(now() - interval '5 minutes')`);
     const cplan = (await d.query<Record<string, string>>(`explain (analyze, costs off, timing off, summary off, buffers off) ${csel}`)).rows.map((r) => r['QUERY PLAN']!).join('\n');
     if (process.env.CM_SP01_PLAN_OUT) writeFileSync(process.env.CM_SP01_PLAN_OUT, 'SPACES\n' + plan + '\n\nCIRCLE\n' + cplan + '\n');
+    const osel = src.slice(src.indexOf('-- pulse-online-begin') + 21, src.indexOf('-- pulse-online-end')).replace(/into v_online/, '')
+      .replace(/\bp_user\b/g, `'${a}'::uuid`).replace(/\bp_site\b/g, `'kpop'::text`).replace(/\bv_since\b/g, `(now() - interval '5 minutes')`);
+    const oplan = (await d.query<Record<string, string>>(`explain (analyze, costs off, timing off, summary off, buffers off) ${osel}`)).rows.map((r) => r['QUERY PLAN']!).join('\n');
+    if (process.env.CM_SP01_ONLINE_PLAN_OUT) writeFileSync(process.env.CM_SP01_ONLINE_PLAN_OUT, 'ONLINE (20000 active-flagged members and 20000 read markers in 1 space, 5 minute window)\n' + oplan + '\n');
+    expect(oplan).toMatch(/cm_members_seen_idx/);
+    expect(oplan).toMatch(/cm_reads_channel_updated_idx/);
+    expect(oplan).not.toMatch(/Seq Scan on (public\.)?(cm_members|cm_reads|cm_messages)/);
     expect(plan).toMatch(/cm_messages_channel_seq_idx|cm_messages_channel_seq_uq/);
     expect(plan).not.toMatch(/Seq Scan on (public\.)?cm_messages/);
     expect(plan).toMatch(/cm_members_seen_idx|cm_reads_channel_updated_idx|cm_members_space_user_key|cm_members_user_status_idx/);
     const res = (await d.query<{ r: PulseResult }>('select public.cm_spaces_pulse($1, $2) r', [a, 'kpop'])).rows[0]!.r;
     expect(res.spaces[0]!.unread).toBe(50);
+    expect(res.online).toBe(4);   // members seen 1..4 minutes ago and read markers 1..4 minutes ago are the same 4 people, counted once
   });
 });

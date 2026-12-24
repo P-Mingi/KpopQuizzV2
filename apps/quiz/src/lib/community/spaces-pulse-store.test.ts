@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createPulseStore, PULSE_MIN_MS } from './spaces-pulse-store';
 
-const GOOD = { spaces: [{ space_id: 1, unread: 3, mention: false, active: null }], circle: [] };
+const GOOD = { online: null, spaces: [{ space_id: 1, unread: 3, mention: false, active: null }], circle: [] };
 function rig(answer: () => unknown = () => GOOD) {
   const t = { now: 1_000_000, visible: true, calls: 0, fail: false };
   const store = createPulseStore({
@@ -59,10 +59,10 @@ describe('createPulseStore', () => {
   });
 
   it('a bad answer is null; a good one is clamped; subscribers are told', async () => {
-    const { t, store } = rig(() => ({ spaces: [{ space_id: 1, unread: 900, mention: true, active: 1 }], circle: [] }));
+    const { t, store } = rig(() => ({ online: 7, spaces: [{ space_id: 1, unread: 900, mention: true, active: 1 }], circle: [] }));
     let told = 0; store.subscribe(() => { told += 1; });
     await flush();
-    expect(store.get()).toEqual({ spaces: [{ space_id: 1, unread: 100, mention: true, active: null }], circle: [] });
+    expect(store.get()).toEqual({ online: 7, spaces: [{ space_id: 1, unread: 100, mention: true, active: null }], circle: [] });
     expect(told).toBe(1);
     const bad = rig(() => ({ nope: true }));
     await bad.store.refresh(); expect(bad.store.get()).toBeNull();

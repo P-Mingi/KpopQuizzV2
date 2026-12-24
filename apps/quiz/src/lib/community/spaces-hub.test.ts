@@ -97,14 +97,17 @@ describe('pulse helpers', () => {
     expect([null, 0, 1, 2].map((n) => shownActive(n))).toEqual([null, null, null, null]);
     expect(shownActive(3)).toBe(3); expect(shownActive(40)).toBe(40);
   });
-  it('takes the busiest space for fans online, never a sum', () => {
-    const p = { circle: [], spaces: [{ space_id: 1, unread: 0, mention: false, active: 9 }, { space_id: 2, unread: 0, mention: false, active: 4 }, { space_id: 3, unread: 0, mention: false, active: 2 }] };
-    expect(fansOnline(p)).toBe(9);
-    expect(fansOnline({ circle: [], spaces: [{ space_id: 3, unread: 0, mention: false, active: 2 }] })).toBeNull();
+  it('takes fans online from pulse.online (distinct people across spaces), never from one space or a sum', () => {
+    const p = { online: 11, circle: [], spaces: [{ space_id: 1, unread: 0, mention: false, active: 9 }, { space_id: 2, unread: 0, mention: false, active: 4 }, { space_id: 3, unread: 0, mention: false, active: 2 }] };
+    expect(fansOnline(p)).toBe(11);
+    expect(fansOnline({ ...p, online: 3 })).toBe(3);
+    expect(fansOnline({ ...p, online: 2 })).toBeNull();
+    expect(fansOnline({ ...p, online: null })).toBeNull();
+    expect(fansOnline({ online: null, circle: [], spaces: [{ space_id: 3, unread: 0, mention: false, active: 2 }] })).toBeNull();
     expect(fansOnline(null)).toBeNull();
   });
   it('finds the row of a space and nothing for a missing one', () => {
-    const p = { circle: [], spaces: [{ space_id: 1, unread: 0, mention: true, active: 5 }] };
+    const p = { online: null, circle: [], spaces: [{ space_id: 1, unread: 0, mention: true, active: 5 }] };
     expect(activityOf(p, 1)).toEqual({ unreadCount: null, mention: true, online: 5 });
     expect(activityOf(p, 2)).toBeNull(); expect(activityOf(null, 1)).toBeNull();
   });

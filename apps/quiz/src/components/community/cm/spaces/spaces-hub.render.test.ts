@@ -26,7 +26,7 @@ const SPACES = [sp(1, 'lounge', 'K-pop Lounge', { last_message_at: ago(2), talki
 const base: HubProps = { pulse: null, spaces: SPACES, hot: [], hotFailed: false, nowMs: NOW, dateLabel: 'Wed 23 Dec', dayOne: { on: false, openedLabel: null } };
 const member = (dots: number[]): unknown => ({ status: 'in', gifsOn: false, chatOn: true, me: { onboarded: true, age_lock: 'none', unread_notifications: 0, spaces: SPACES.map((s) => ({ space_id: s.id, slug: s.slug, name: s.name, site_id: 'kpop', role: 'member', probation: false, tier: 'member', unread_dot: dots.includes(s.id), notif: 'mentions', gif_can: false, chat_channel_id: s.chat_channel_id })) } });
 const sp1 = (space_id: number, unread: number, mention: boolean, active: number | null): PulseResult['spaces'][number] => ({ space_id, unread, mention, active });
-const pulse = (spaces: PulseResult['spaces'], circle: CirclePerson[]): PulseResult => ({ spaces, circle });
+const pulse = (spaces: PulseResult['spaces'], circle: CirclePerson[], online: number | null = null): PulseResult => ({ online, spaces, circle });
 const html = (p: Partial<HubProps>, v: unknown): string => { VIEWER = v; return renderToStaticMarkup(h(HubIsland, { ...base, ...p })); };
 const seed = { 1: { line: { who: 'mint_stay', text: 'hello', mode: 'said' as const }, failed: false }, 3: { line: null, failed: false } };
 
@@ -82,9 +82,20 @@ describe('Spaces screen', () => {
       expect(out, String(active)).not.toMatch(/\d+ online|fans online/);
       expect(out, String(active)).not.toContain('fans-band');
     }
-    const out = html({ seed, pulse: pulse([sp1(1, 0, false, 3)], []) }, member([1]));
+    const out = html({ seed, pulse: pulse([sp1(1, 0, false, 3)], [], 3) }, member([1]));
     expect(out).toContain('3 online');
     expect(out).toContain('3 fans online now');
+  });
+
+  it('draws "N fans online" from pulse.online (distinct across spaces), not from the busiest space', () => {
+    const out = html({ seed, pulse: pulse([sp1(1, 0, false, 3), sp1(3, 0, false, 4)], [], 6) }, member([1]));
+    expect(out).toContain('6 fans online now');
+    expect(out).not.toMatch(/\b(3|4) fans online/);
+    for (const online of [null, 2, 0]) {
+      const none = html({ seed, pulse: pulse([sp1(1, 0, false, 14)], [], online) }, member([1]));
+      expect(none, String(online)).not.toMatch(/fans online/);
+      expect(none, String(online)).not.toContain('fans-band');
+    }
   });
 
   it('with no pulse draws today\'s honest state: a dot, no number, no band', () => {
@@ -108,7 +119,7 @@ describe('Spaces screen', () => {
   describe('the circle', () => {
     const circle = [{ user_id: 'u1', name: 'Mina', avatar_url: null, team: false }, { user_id: 'u2', name: 'Jun', avatar_url: 'https://example.test/a.png', team: false }, { user_id: 't1', name: 'Team', avatar_url: null, team: true }];
     it('lists only the circle in the Online now panel, with the Team marked', () => {
-      const out = html({ seed, pulse: pulse([sp1(1, 0, false, 14)], circle) }, member([1]));
+      const out = html({ seed, pulse: pulse([sp1(1, 0, false, 14)], circle, 14) }, member([1]));
       expect(out.match(/data-testid="circle-person"/g)).toHaveLength(3);
       expect(out).toContain('Online now · 3');
       expect(out).toContain('<small>Team</small>');
@@ -117,7 +128,7 @@ describe('Spaces screen', () => {
       expect(out).toContain('2 of your friends · 1 from the Team');
     });
     it('draws no avatar and no name that is not in the circle', () => {
-      const out = html({ seed, pulse: pulse([sp1(1, 0, false, 14)], []) }, member([1]));
+      const out = html({ seed, pulse: pulse([sp1(1, 0, false, 14)], [], 14) }, member([1]));
       expect(out).not.toContain('cms-avs');
       expect(out).not.toContain('circle-person');
       expect(out).toContain('None of your friends or the Team are online right now.');
