@@ -1,7 +1,7 @@
 // S20 report sheet: the pure part. Phases, titles, the body sent to `fanApi.report`, and what each answer of the API turns into.
 
 import { errorText } from '@/lib/community/mod-errors';
-import { REPORT_REASONS, REPORT_REASON_TEXT } from '@/lib/community/types';
+import { REPORT_REASONS, REPORT_REASON_HINT, REPORT_REASON_TEXT } from '@/lib/community/types';
 
 import type { ApiResult } from '@/lib/community/mod-client';
 import type { ReportBody } from '@/lib/community/contract.types';
@@ -29,7 +29,10 @@ export interface ReportState {
 export const INITIAL_REPORT: ReportState = { phase: 'pick', reason: null, details: '', message: null };
 
 /** The 13 reasons in the order of plan 9.3 / board S20, with their words. */
-export const REPORT_REASON_LIST: ReadonlyArray<{ code: ReportReason; text: string }> = REPORT_REASONS.map((code) => ({ code, text: REPORT_REASON_TEXT[code] }));
+export const REPORT_REASON_LIST: ReadonlyArray<{ code: ReportReason; text: string; hint?: string }> = REPORT_REASONS.map((code) => {
+  const hint = REPORT_REASON_HINT[code];
+  return hint ? { code, text: REPORT_REASON_TEXT[code], hint } : { code, text: REPORT_REASON_TEXT[code] };
+});
 
 const TARGET_TITLE: Record<ReportTarget, string> = {
   message: 'Report this message',

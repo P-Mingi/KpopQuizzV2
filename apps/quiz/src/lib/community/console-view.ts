@@ -251,7 +251,7 @@ export function gateCards(row: UnlockGateRow, playsKnown: boolean): GateCard[] {
       sub = `of ${formatCount(g.needed)} in 90 days`;
     } else if (g.id === 'S') {
       value = `Mods: ${g.value} of ${g.needed}`;
-      sub = '18+, trained, two-step';
+      sub = 'trained, two-step';
     } else {
       value = `${g.ok ? 'Room' : 'No room'}: ${g.value} of ${g.needed}`;
       sub = 'open fandom spaces';

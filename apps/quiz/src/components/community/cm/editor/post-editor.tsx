@@ -302,7 +302,7 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
         <textarea className="cm-textarea" value={summary} maxLength={SIZES.postTitleMax * 5} onChange={(e) => setSummary(e.target.value)} />
         <span className="cm-hint">Needed if you want the post featured. {summaryWords} words {'·'} {SUMMARY_FEATURE.min} to {SUMMARY_FEATURE.max} to be featured</span>
       </label>
-      <label className="cm-check"><input type="checkbox" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} /> Let search engines show this post if it is featured (adults only)</label>
+      <label className="cm-check"><input type="checkbox" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} /> Let search engines show this post if it is featured</label>
       <p className="cm-hint">Before you publish: talk about the work, not the private life. No lyrics. Links only from the allowed list. <Link href="/community/rules">Rules</Link></p>
       </aside>
       </div>

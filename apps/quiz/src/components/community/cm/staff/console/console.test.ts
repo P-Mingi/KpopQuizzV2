@@ -194,7 +194,7 @@ describe('S30 roles', () => {
     expect(t).toContain('Away');
     expect(t).toContain('Make space admin');
     expect(t).toContain('Global admins');
-    expect(t).toContain('None yet. A global admin is a trusted adult volunteer who acts in every space of every site.');
+    expect(t).toContain('None yet. A global admin is a trusted volunteer who acts in every space of every site.');
     expect(t).toContain('Appoint a global admin');
     expect(t).not.toMatch(/age band/i.test(t) ? /^$/ : /\bband\b\s*:/);
   });
@@ -315,7 +315,7 @@ describe('S31 unlock queue', () => {
     expect(t).toContain('Votes: 21 of 30');
     expect(t).toContain('2 gates to go');
     expect(html).toContain('aria-label="Demand met: Votes: 31 of 30, Active 14 d: 12 of 10"');
-    expect(html).toContain('aria-label="Supply not yet: Mods: 1 of 2, 18+, trained, two-step"');
+    expect(html).toContain('aria-label="Supply not yet: Mods: 1 of 2, trained, two-step"');
     expect(html).toContain('>Open</button>');
     expect(t).toContain('Rest proposals');
     expect(t).toContain('Two quiet 28-day windows in a row. Lounges never rest.');

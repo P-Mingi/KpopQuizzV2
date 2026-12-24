@@ -156,7 +156,7 @@ describe('unlock gate cards (S31)', () => {
     const c = gateCards(twice, true);
     expect(c[0]).toMatchObject({ id: 'D', met: true, value: 'Votes: 31 of 30', sub: 'Active 14 d: 12 of 10' });
     expect(c[1]).toMatchObject({ id: 'T', met: true, value: 'Plays: 4,920', sub: 'of 1,000 in 90 days' });
-    expect(c[2]).toMatchObject({ id: 'S', met: true, value: 'Mods: 2 of 2', sub: '18+, trained, two-step' });
+    expect(c[2]).toMatchObject({ id: 'S', met: true, value: 'Mods: 2 of 2', sub: 'trained, two-step' });
     expect(c[3]).toMatchObject({ id: 'C', met: true, value: 'Room: 2 of 3', sub: 'open fandom spaces' });
     expect(c[0]!.aria).toBe('Demand met: Votes: 31 of 30, Active 14 d: 12 of 10');
   });

@@ -27,7 +27,7 @@ export interface RulesBodyProps {
 export const RULES_INTRO = `The community rules are ten short rules that apply in every space on ${KPOP_DOMAIN}, ${ANIME_NAME} and ${HUB_DOMAIN}. They keep chat and posts friendly and safe for every fan. Each rule has a code, such as R2, that we quote in notices. When we act, you get a notice and one appeal within six months.`;
 export const SPACE_RULES_INTRO = "Each space can add up to 3 rules of its own (S1 to S3), approved by the owner. They show on the space's About tab.";
 export const NOTICE_PAGE_LINE = 'When we act, you get a notice page: what we did, why, the facts, how we decided, and your options.';
-export const MODERATORS_TEXT = 'Volunteer fans, 18 or older, trained, with two-step sign-in. They act only under these rules, never in their own dispute, and never reveal who reported. Mingi, the owner, reads their actions every week and decides the hardest cases.';
+export const MODERATORS_TEXT = 'Volunteer fans, trained, with two-step sign-in. They act only under these rules, never in their own dispute, and never reveal who reported. Mingi, the owner, reads their actions every week and decides the hardest cases.';
 export const TRANSPARENCY_INTRO = 'Real numbers per site, from our daily stats. Complete months only.';
 
 /** "A first minor slip ... space ban." then "Serious harm ... 6 months." */

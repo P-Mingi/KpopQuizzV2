@@ -217,7 +217,7 @@ export function RolesTab({ initial, ask: askIn = null, selected, nowMs }: RolesT
             <section aria-labelledby="cm-glob">
               <h3 id="cm-glob" className="mb-2 text-base font-bold text-primary">Global admins</h3>
               {globals.length === 0 ? (
-                <p className="text-sm text-secondary">None yet. A global admin is a trusted adult volunteer who acts in every space of every site.</p>
+                <p className="text-sm text-secondary">None yet. A global admin is a trusted volunteer who acts in every space of every site.</p>
               ) : (
                 <ul className="mb-3 flex flex-col gap-2">
                   {globals.map((g) => (

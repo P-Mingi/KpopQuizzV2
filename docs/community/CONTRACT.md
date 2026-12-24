@@ -1270,7 +1270,7 @@ Rows go to `creator_notifications` (C06) with `group_key` and `sources`; the ids
 | `insult` | Insult or harassment | P1 | 12 hours | R1 | no |
 | `hate` | Hate | P1 | 12 hours | R1 | no |
 | `sexual` | Sexual content | P1 | 12 hours | R4 | no |
-| `minor_risk` | A minor may be at risk | P0 | 1 hour | R4 | yes |
+| `minor_risk` | Someone may be in danger | P0 | 1 hour | R4 | yes |
 | `private_life` | Private life or rumours about an idol | P2 | 24 hours | R2 | no |
 | `sasaeng` | Location, schedule or private info (sasaeng) | P0 | 1 hour | R3 | yes |
 | `spam` | Spam | P2 | 24 hours | R9 | no |

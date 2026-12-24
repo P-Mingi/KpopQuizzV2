@@ -121,7 +121,7 @@ export const REPORT_REASON_TEXT: Readonly<Record<ReportReason, string>> = {
   insult: 'Insult or harassment',
   hate: 'Hate',
   sexual: 'Sexual content',
-  minor_risk: 'A minor may be at risk',
+  minor_risk: 'Someone may be in danger',
   private_life: 'Private life or rumours about an idol',
   sasaeng: 'Location, schedule or private info (sasaeng)',
   spam: 'Spam',
@@ -131,6 +131,11 @@ export const REPORT_REASON_TEXT: Readonly<Record<ReportReason, string>> = {
   illegal: 'Illegal content',
   impersonation: 'Pretending to be someone',
   other: 'Something else',
+};
+
+/** A line under a reason when the label alone is not enough (only the "in danger" choice has one). */
+export const REPORT_REASON_HINT: Readonly<Partial<Record<ReportReason, string>>> = {
+  minor_risk: 'Someone at risk, self-harm, a threat',
 };
 
 export const REPORT_PRIORITY: Readonly<Record<ReportReason, 0 | 1 | 2 | 3>> = {
