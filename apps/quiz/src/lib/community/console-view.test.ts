@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CATEGORIES, QUIET_RULE_TEXT, SITE_NAME, canMakeSpaceAdmin, capacityText, checklistMissing, checklistReady, formatAge, formatCount, formatLeft, formatWhen, gateCards, groupTerms,
   hubLoungeCard, initials, isLegalMove, legalMoves, liftAction, maskTerm, nothingReadyText, outcomesFor, parseTab, probationDue, quietLabel, quietWindowsText, restProposals,
-  reversalCounts, reversalSummaryText, reversalTotals, reversalView, slaText, slugFromName, slugProblem, sortEscalations, sortUnlockRows, spaceActions, spaceConfirm, spaceForTarget,
+  reversalCounts, reversalSummaryText, reversalTotals, reversalView, slaText, slugFromName, slugProblem, sortEscalations, sortUnlockRows, spaceActions, staffCell, moderatorFailText, spaceConfirm, spaceForTarget,
   threatToLife, unlockRow, unlockSummary, visibleTabs, wizardChecklist, fillMember, removeTermBody, testHead, answerRows,
 } from './console-view';
 
@@ -84,6 +84,29 @@ describe('legal status moves (cm_space_set_status)', () => {
     expect(open(sp({ status: 'planned', site_id: 'hub', kind: 'lounge', staff: 2 }))).toMatchObject({ disabled: true, why: 'Unlock rule not met' });
     expect(open(sp({ status: 'planned', site_id: 'hub', kind: 'lounge', staff: 2 }), true).disabled).toBe(false);
     expect(open(sp({ status: 'planned', kind: 'lounge', site_id: 'kpop', staff: 1 })).disabled).toBe(false);
+  });
+  it('CM-9: with ownerOpensFree the moderator count never holds Open back, the hub Lounge rule still does, the default is unchanged', () => {
+    const open = (s: CmAdminSpace, hub = false, free = true) => spaceActions(s, hub, free).find((a) => a.id === 'open')!;
+    expect(open(sp({ status: 'planned', staff: 0 }))).toMatchObject({ disabled: false, why: null });
+    expect(open(sp({ status: 'planned', staff: 1 }))).toMatchObject({ disabled: false, why: null });
+    expect(open(sp({ status: 'planned', kind: 'lounge', site_id: 'kpop', staff: 0 })).disabled).toBe(false);
+    expect(open(sp({ status: 'planned', site_id: 'hub', kind: 'lounge', staff: 0 }))).toMatchObject({ disabled: true, why: 'Unlock rule not met' });
+    expect(open(sp({ status: 'planned', site_id: 'hub', kind: 'lounge', staff: 0 }), true).disabled).toBe(false);
+    expect(open(sp({ status: 'planned', staff: 1 }), false, false)).toMatchObject({ disabled: true, why: 'Needs 2 moderators and a welcome line' });
+  });
+  it('CM-9: the Staff cell reads No moderator yet for 0, the count otherwise; a closed space takes no new moderator', () => {
+    expect(staffCell({ staff: 0, status: 'planned' })).toEqual({ text: 'No moderator yet', none: true, canAdd: true });
+    expect(staffCell({ staff: 3, status: 'open' })).toEqual({ text: '3', none: false, canAdd: true });
+    expect(staffCell({ staff: 0, status: 'closed' })).toEqual({ text: 'No moderator yet', none: true, canAdd: false });
+  });
+  it('CM-9: the moderator failures are plain sentences, with no age, no dash, and an unknown code falls back', () => {
+    for (const c of ['not_found', 'not_onboarded', 'no_stamp', 'team_account', 'not_eligible', 'forbidden']) {
+      const s = moderatorFailText(c)!;
+      expect(s).toMatch(/^[A-Z].*\.$/);
+      expect(s).not.toMatch(/\b(age|aged|years|adult|minor)\b/i);
+      expect(s).not.toMatch(/[\u2013\u2014\u2026]/);
+    }
+    expect(moderatorFailText('internal')).toBeNull();
   });
   it('an invite-only live space offers the invite code', () => {
     expect(spaceActions(sp({ status: 'open', access: 'invite' })).map((a) => a.id)).toContain('invite');

@@ -4,6 +4,7 @@
 //
 //   GET    spaces                      cm_admin_spaces          POST spaces                   cm_space_create (+ invite codes: POST invites)
 //   PATCH  spaces/{id}                 cm_space_set_status      POST spaces/{id}/rules        cm_rules_extra_approve
+//                                                               POST spaces/{id}/moderator   cm_user_by_handle + cm_grant_role (CM-9, name a moderator by handle)
 //   GET    site-facts?site=            cm_site_facts + the unlock gates (unlock.ts)
 //   GET    staff?space=                cm_staff_list            POST staff                    cm_staff_set (global admins)
 //   GET    applications?status=        cm_application_list      PATCH applications/{id}       cm_application_decide
@@ -28,7 +29,7 @@ import { SITE } from '@/lib/site/registry';
 import { filterBudgetMs, filterText } from '../filters';
 import { ruleDef } from '../filters/rules';
 import { dropFilterCache, loadFilterData, loadSpaceNames } from '../filters/load';
-import { FILTER_ACTIONS, FILTER_CATEGORIES } from '../types';
+import { CmError, FILTER_ACTIONS, FILTER_CATEGORIES } from '../types';
 import { unlockGates } from '../unlock';
 
 import { applyEffects } from './notify';
@@ -62,6 +63,7 @@ const spaceCreate = obj({
 const statusBody = obj({ status: lit('planned', 'open', 'resting', 'closed'), access: opt(nullable(lit('invite', 'open'))) });
 const rulesBody = obj({ approve: bool });
 const restBody = obj({ on: bool });
+const moderatorBody = obj({ handle: str(2, 41) });
 const staffBody = obj({ user: opt(str(8, 64)), handle: opt(str(2, 40)), role: nullable(lit('global_admin')), note: opt(nullable(str(0, 200))) });
 const probationBody = obj({ space: int(1), user: str(8, 64), action: lit('confirm', 'extend', 'remind') });
 const appBody = obj({ status: lit('interview', 'accepted', 'declined'), note: opt(nullable(str(0, 500))) });
@@ -130,6 +132,23 @@ export async function adminDispatch(method: string, req: NextRequest, segs: stri
         const x = await body(req, rulesBody);
         if (!id || !x) return bad();
         return json(await svc.call('cm_rules_extra_approve', { p_actor: actor, p_space: id, p_approve: x.approve }));
+      }
+      case 'POST spaces/:/moderator': {
+        // CM-9: the owner names a moderator of one space by handle, in two clicks of the Spaces tab. Two existing RPCs: cm_user_by_handle (global admin and up) then
+        // cm_grant_role (the owner may appoint before the space opens). The answer carries no member row: nothing about the fan leaves the server but "ok".
+        const id = toInt(b);
+        const x = await body(req, moderatorBody);
+        if (!id || !x) return bad();
+        const uid = (await svc.call('cm_user_by_handle', { p_actor: actor, p_handle: x.handle.replace(/^@/, '') })).user.id;
+        try {
+          const r = await svc.call('cm_grant_role', { p_actor: actor, p_space: id, p_target: uid, p_role: 'moderator' });
+          await applyEffects(r.effects);
+        } catch (e) {
+          // not_eligible carries a reason field (max_spaces, or the age rule): the console never reads it, so it never leaves the server.
+          if (e instanceof CmError && e.code === 'not_eligible') return fail(new CmError('not_eligible'));
+          throw e;
+        }
+        return json({ ok: true });
       }
       case 'POST spaces/:/rest-dismiss': {
         // U3 #8: the owner hides the "rest this space" proposal until the next quiet window.

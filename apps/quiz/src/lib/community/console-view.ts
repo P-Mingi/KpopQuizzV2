@@ -127,8 +127,12 @@ export interface SpaceActionView { id: SpaceActionId; label: string; disabled: b
 /** Moderators a space needs besides the owner before it opens: 2 for a fandom space and the hub Lounge, 1 for a site Lounge. */
 export const moderatorsNeeded = (s: Pick<CmAdminSpace, 'kind' | 'site_id'>): number => (s.kind === 'lounge' && s.site_id !== 'hub' ? UNLOCK.moderatorsLounge : UNLOCK.moderatorsFandom);
 
-/** Row actions follow the status (callout b): planned (Open, Set access), open (Rest, Close, Set access), resting (Reopen, Close). A Lounge never rests. */
-export function spaceActions(s: CmAdminSpace, hubReady = false): SpaceActionView[] {
+/**
+ * Row actions follow the status (callout b): planned (Open, Set access), open (Rest, Close, Set access), resting (Reopen, Close). A Lounge never rests.
+ * `ownerOpensFree` (CM-9, LC03-open-gate): the owner opens every space by hand with or without volunteers, so Open is no longer held back by the moderator count.
+ * The hub Lounge still waits for its own rule (`hubReady`).
+ */
+export function spaceActions(s: CmAdminSpace, hubReady = false, ownerOpensFree = false): SpaceActionView[] {
   const out: SpaceActionView[] = [];
   const act = (id: SpaceActionId, label: string, move: SpaceStatus | null, why: string | null = null): void => {
     out.push({ id, label, disabled: why !== null, why, move });
@@ -136,7 +140,7 @@ export function spaceActions(s: CmAdminSpace, hubReady = false): SpaceActionView
   if (s.status === 'planned') {
     let why: string | null = null;
     if (s.kind === 'lounge' && s.site_id === 'hub' && !hubReady) why = 'Unlock rule not met';
-    else if (s.staff < moderatorsNeeded(s)) why = s.kind === 'fandom' || s.site_id === 'hub' ? 'Needs 2 moderators and a welcome line' : 'Needs 1 moderator and a welcome line';
+    else if (!ownerOpensFree && s.staff < moderatorsNeeded(s)) why = s.kind === 'fandom' || s.site_id === 'hub' ? 'Needs 2 moderators and a welcome line' : 'Needs 1 moderator and a welcome line';
     act('open', 'Open', 'open', why);
   }
   if (s.status === 'open' && s.kind !== 'lounge') act('rest', 'Rest', 'resting');
@@ -328,7 +332,26 @@ export function restUnlockConfirm(space: Pick<CmAdminSpace, 'name' | 'site_id'>)
   };
 }
 
+/** The Staff column (CM-9): the count, or "No moderator yet" for a space nobody moderates. A closed space takes no new moderator. */
+export function staffCell(s: Pick<CmAdminSpace, 'staff' | 'status'>): { text: string; none: boolean; canAdd: boolean } {
+  return { text: s.staff > 0 ? String(s.staff) : 'No moderator yet', none: s.staff <= 0, canAdd: s.status !== 'closed' };
+}
+
+/** What the owner reads when naming a moderator fails. No age and no reason that could reveal one: eligibility is one plain sentence. */
+export function moderatorFailText(code: string): string | null {
+  switch (code) {
+    case 'not_found': return 'No fan has that handle.';
+    case 'not_onboarded': return 'This fan has not set up the community yet.';
+    case 'no_stamp': return 'This fan has not joined this site yet.';
+    case 'team_account': return 'A Team account cannot be a moderator.';
+    case 'not_eligible': return 'This fan cannot be a moderator of this space.';
+    case 'forbidden': return 'You cannot do this.';
+    default: return null;
+  }
+}
+
 export const toastText = {
+  moderator: (handle: string, name: string): string => `@${handle} is now a moderator of ${name}. Their 30 days of probation start now.`,
   opened: (name: string, voters: number): string => `${name} space is open. The ${voters} fans who asked get a notification.`,
   rested: (name: string): string => `${name} space is resting. Nothing was deleted.`,
   dismissed: 'Proposal dismissed. We ask again after the next quiet window.',

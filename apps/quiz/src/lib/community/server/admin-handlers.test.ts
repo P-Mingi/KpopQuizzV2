@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useFilterReader } from '../filters/load';
-import { fakeDriver, nonce, seedWorld, uniqueText } from '../contract-cases';
+import { CAST, fakeDriver, nonce, seedWorld, uniqueText } from '../contract-cases';
 
 import { adminDispatch, useGroupsReader } from './admin-handlers';
 import { adminGifs, adminGifStill } from './admin-gifs';
@@ -199,6 +199,49 @@ describe('round D8: proposals and rest dismissal', () => {
     expect(list.rest_dismissed_until).toBe(r.body.until);
     expect((await go('POST', `spaces/${d.world.space.stay}/rest-dismiss`, { on: false })).body.until).toBeNull();
     expect((await go('POST', `spaces/${d.world.space.stay}/rest-dismiss`, { on: true }, 'sol')).status).toBe(403);
+  });
+});
+
+describe('CM-9: the owner names a moderator by handle', () => {
+  const handleOf = (k: string): string => CAST[k]!.handle;
+  const plannedSpace = async (slug: string): Promise<number> => {
+    const grp = d.store.addGroup({ slug, name: slug, site_id: 'kpop' });
+    return ((await go('POST', 'spaces', { site: 'kpop', kind: 'fandom', slug, name: slug, group_id: grp })).body.space.id as number);
+  };
+
+  it('appoints a moderator of a planned space with no volunteer yet; the staff count moves from 0 to 1 and the answer is just ok', async () => {
+    const id = await plannedSpace('ateez');
+    expect((await go('GET', 'spaces')).body.spaces.find((s: { id: number }) => s.id === id).staff).toBe(0);
+    const r = await go('POST', `spaces/${id}/moderator`, { handle: `@${handleOf('mira')}` });
+    expect([r.status, r.body]).toEqual([200, { ok: true }]);
+    expect((await go('GET', 'spaces')).body.spaces.find((s: { id: number }) => s.id === id).staff).toBe(1);
+    const row = (await go('GET', `staff?space=${id}`)).body.staff.find((x: { user: { handle: string } }) => x.user.handle === handleOf('mira'));
+    expect(row.role).toBe('probation'); // a new moderator starts on a 30 day probation
+    expect(row.probation_until).not.toBeNull();
+  });
+
+  it('refuses: a fan or a global admin who is not the owner, an unknown handle, a Team account, a bad shape, a foreign origin, the flag off', async () => {
+    const id = await plannedSpace('txt');
+    expect((await go('POST', `spaces/${id}/moderator`, { handle: handleOf('mira') }, 'sol')).status).toBe(403);
+    const nobody = await go('POST', `spaces/${id}/moderator`, { handle: 'nobody_here_xx' });
+    expect([nobody.status, nobody.body.error]).toEqual([404, 'not_found']);
+    expect((await go('POST', `spaces/${id}/moderator`, { handle: handleOf('mira') }, 'mingi', { origin: 'https://evil.example' })).status).toBe(403);
+    expect((await go('POST', `spaces/${id}/moderator`, { handle: 'x' })).status).toBe(400);
+    expect((await go('POST', `spaces/${id}/moderator`, {})).status).toBe(400);
+    expect((await go('POST', 'spaces/moderator', { handle: handleOf('mira') })).status).toBe(404);
+    expect((await go('GET', `spaces/${id}/moderator`)).status).toBe(404);
+    expect((await go('GET', 'spaces')).body.spaces.find((s: { id: number }) => s.id === id).staff).toBe(0);
+    vi.stubEnv('NET_COMMUNITY', '');
+    expect((await go('POST', `spaces/${id}/moderator`, { handle: handleOf('mira') })).status).toBe(404);
+  });
+
+  it('a fan who cannot hold the role gets a plain refusal that carries no reason field (no age leaves the server); a Team account is refused too', async () => {
+    const id = await plannedSpace('seventeen');
+    const kai = await go('POST', `spaces/${id}/moderator`, { handle: handleOf('kai') }); // under 18 in the cast: the age rule, answered as a bare not_eligible
+    expect([kai.status, kai.body]).toEqual([403, { error: 'not_eligible' }]);
+    const team = await go('POST', `spaces/${id}/moderator`, { handle: handleOf('team') });
+    expect([team.status, team.body.error]).toEqual([403, 'team_account']);
+    expect((await go('GET', 'spaces')).body.spaces.find((s: { id: number }) => s.id === id).staff).toBe(0);
   });
 });
 

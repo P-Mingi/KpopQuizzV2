@@ -8,6 +8,7 @@ import type { CmAdminSpace, CmApplicationView, CmFilterTermRow, CmLinkAllowRow, 
 import type { StatsData } from './stats-tab';
 import type { UnlockGateRow } from '@/lib/community/mod-client';
 
+import { AddModerator } from './add-moderator';
 import { AppealsTab } from './appeals-tab';
 import { ConsoleShell } from './shell';
 import { CreateSpaceWizard, WIZARD_START } from './create-wizard';
@@ -55,7 +56,9 @@ describe('S29 spaces', () => {
     expect(t).toContain('Never rests');
     expect(t).toContain('Quiet twice');
     expect(html).toContain('aria-label="Rest BTS space"');
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Open BLACKPINK space: Needs 2 moderators and a welcome line"/);
+    // CM-9 (LC03-open-gate): the owner opens every space by hand, so Open is no longer disabled by the moderator count (this line asserted the old disabled state).
+    expect(html).toContain('aria-label="Open BLACKPINK space"');
+    expect(html).not.toMatch(/aria-label="Open BLACKPINK space: Needs/);
     expect(t).toContain('Unlock rule not met');
     expect(html).toContain('>Create space</button>');
     expect(html).toContain('<caption class="sr-only">Spaces on every site</caption>');
@@ -588,5 +591,39 @@ describe('sanctions, GIFs, shell', () => {
   });
   it('wizard start state is step 1 on kpopquiz', () => {
     expect(WIZARD_START).toMatchObject({ step: 1, site: 'kpop', kind: 'fandom', access: 'invite' });
+  });
+});
+
+describe('CM-9 naming a moderator in two clicks', () => {
+  it('a space nobody moderates reads No moderator yet, a staffed one keeps its count, each live space has Add moderator', () => {
+    const html = R(h(SpacesTab, { initial: { spaces: [...SPACES, sp({ id: 7, slug: 'old', name: 'Old', status: 'closed', staff: 0 })], pending: [], hubReady: false }, nowMs: NOW }));
+    clean(html);
+    const t = text(html);
+    expect(t.match(/No moderator yet/g)?.length).toBe(2); // the hub Lounge and the closed space
+    expect(html).toContain('aria-label="Add moderator Bunnyverse Lounge"');
+    expect(html).toContain('aria-label="Add moderator BTS space"');
+    expect(html).not.toContain('aria-label="Add moderator Old space"');
+    expect(html.match(/>Add moderator<\/button>/g)?.length).toBe(6);
+    expect(t).not.toMatch(/\b(age|aged|years old|18\+|15\+)\b/i);
+  });
+
+  it('click 1 opens the dialog: one field, the Appoint button waits for a handle', () => {
+    const html = R(h(SpacesTab, { initial: { spaces: SPACES, pending: [] }, ask: { kind: 'moderator', id: 6 }, nowMs: NOW }));
+    clean(html);
+    expect(html).toContain('role="dialog"');
+    const t = text(html);
+    expect(t).toContain('Add a moderator to Bunnyverse Lounge');
+    expect(t).toContain('Handle of the fan');
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Appoint<\/button>/);
+  });
+
+  it('click 2 names the fan: the button carries the handle, an error line says one plain sentence, nothing about an age', () => {
+    const html = R(h(AddModerator, { space: { id: 6, name: 'Bunnyverse Lounge', kind: 'lounge' }, onClose: noop, onDone: noop, initialHandle: ' @mira ', initialError: 'This fan cannot be a moderator of this space.' }));
+    clean(html);
+    expect(html).toContain('>Appoint @mira</button>');
+    expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*>Appoint @mira/);
+    expect(html).toContain('role="alert"');
+    expect(text(html)).toContain('This fan cannot be a moderator of this space.');
+    expect(text(html)).not.toMatch(/\b(age|aged|years)\b/i);
   });
 });

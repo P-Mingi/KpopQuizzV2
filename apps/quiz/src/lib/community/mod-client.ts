@@ -137,6 +137,8 @@ export const adminApi = {
   createSpace: (b: { site: SiteId; kind: 'fandom' | 'lounge'; slug: string; name: string; group_id?: number | null; fandom_name?: string | null; tagline?: string | null; welcome?: string | null; color?: string | null; text_color?: string | null; access?: 'invite' | 'open' }) =>
     call<{ space: CmSpaceRow; channels: CmChannelRow[] }>('POST', `${A}/spaces`, b),
   setStatus: (space: Id, status: CmSpaceRow['status'], access?: 'invite' | 'open' | null) => call<{ space: CmSpaceRow }>('PATCH', `${A}/spaces/${space}`, { status, access: access ?? null }),
+  /** CM-9: the owner names a moderator of one space by handle (cm_user_by_handle then cm_grant_role on the server). */
+  addModerator: (space: Id, handle: string) => call<{ ok: true }>('POST', `${A}/spaces/${space}/moderator`, { handle }),
   approveRules: (space: Id, approve: boolean) => call<{ space: CmSpaceRow }>('POST', `${A}/spaces/${space}/rules`, { approve }),
   siteFacts: (site: SiteId, plays: Record<string, number> = {}) =>
     call<{ facts: CmSiteFacts; spaces: CmAdminSpace[]; gates: UnlockGateRow[] }>('GET', `${A}/site-facts${qs({ site, ...Object.fromEntries(Object.entries(plays).map(([k, v]) => [`plays_${k}`, v])) })}`),
