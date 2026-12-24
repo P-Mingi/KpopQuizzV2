@@ -69,8 +69,10 @@ export function communityOn(ctx?: CommunityFlagCtx): boolean {
  * The community legal drafts (terms, privacy, hub legal pages, lib/community/legal) replace today's texts only when this is on: NET_COMMUNITY and the
  * dedicated NET_COMMUNITY_LEGAL, set by the owner after counsel (CM-1b CMB5). NET_COMMUNITY alone keeps the texts of today.
  */
+// kq-security L3 (24/12): the drafts promise non personalised ads to a known minor, which the side rail keeps only with the public twin on
+// (lib/ads/quiz-side-minor.ts). So the drafts also need NEXT_PUBLIC_NET_COMMUNITY: a server flag alone never publishes a promise the page cannot keep.
 export function legalDraftsOn(ctx?: CommunityFlagCtx): boolean {
-  return communityOn(ctx) && flagOn(envOf(ctx).NET_COMMUNITY_LEGAL);
+  return communityOn(ctx) && communityPublicOn(ctx) && flagOn(envOf(ctx).NET_COMMUNITY_LEGAL);
 }
 
 /** The public twin: client islands, the nav mention dot, the entry points. Inlined at build, so it needs a redeploy. */

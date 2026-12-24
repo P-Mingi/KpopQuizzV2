@@ -212,7 +212,9 @@ export async function screenText(user: VerifiedUser, text: string, ctx: FilterCo
     case 'block': {
       await recordHit(user.id, r.category, ctx.channel === 'mod' ? 'mod' : ctx.channel === 'event' ? 'event' : 'chat', spaceId, room);
       // A grooming attempt with contact is refused but must still reach a human: the text is kept as evidence (piece 4). A failure changes nothing for the fan.
-      if (surface) await escalateBlock(r, { site: ctx.site, spaceId, authorId: user.id, surface, text, ...(ctx.recentTexts ? { recentTexts: ctx.recentTexts } : {}) });
+      // kq-security L1 (24/12): the P0 report runs after the answer. Awaited here, a refusal aimed at a minor or unknown target answered one call later
+      // than the same refusal aimed at an adult: a timing hint of the age band. Outside a request (unit tests) afterAnswer runs it at once.
+      if (surface) { const o = { site: ctx.site, spaceId, authorId: user.id, surface, text, ...(ctx.recentTexts ? { recentTexts: ctx.recentTexts } : {}) }; await afterAnswer(() => escalateBlock(r, o)); }
       await journal();
       const body: CmErrorBody & Record<string, unknown> = { error: errorCodeFor(r), message: r.message, spans: r.spans.map((s) => ({ start: s.start, end: s.end })) };
       // The engine's structural spam checks that have their own contract code: too many mentions and a repeated text.
