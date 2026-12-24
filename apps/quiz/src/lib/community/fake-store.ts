@@ -2596,15 +2596,14 @@ export class FakeCommunity {
     return xp === undefined ? null : { xp, site_id: site };
   }
 
-  /** R-C-3: redacting; the bio is for an 18+ account only. */
+  /** R-C-3: the card never returns the bio, for anybody (CM-PC01); the key stays so the shape is unchanged. */
   rpc_cm_profile_card(a: RpcArgs<'cm_profile_card'>): RpcResult<'cm_profile_card'> {
     const p = this.profiles.get(a.p_user);
     if (!p || p.banned || p.team) return null;
     const m = a.p_space != null ? this.activeMember(a.p_space, a.p_user) : undefined;
-    const adult = this.cmProfiles.get(a.p_user)?.age_band === '18p';
     return {
       author: this.author(p.id, a.p_space ?? null)!, level: this.siteXpOf(p, a.p_space), since: m?.joined_at ?? null, bias: p.bias ?? null,
-      badges: [...(p.badges ?? [])].reverse().sort((x, y) => Number(y.id === p.pinnedBadge) - Number(x.id === p.pinnedBadge)).slice(0, 3), bio: adult && p.bio ? p.bio : null,
+      badges: [...(p.badges ?? [])].reverse().sort((x, y) => Number(y.id === p.pinnedBadge) - Number(x.id === p.pinnedBadge)).slice(0, 3), bio: null,
     };
   }
 

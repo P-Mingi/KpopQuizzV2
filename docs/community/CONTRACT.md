@@ -1045,7 +1045,7 @@ SQL: `cm_profile_card(p_user uuid, p_space bigint = null)`
 Grant: anon, authenticated  
 Checks, in order: none.  
 Effect: none.  
-Returns: `CmProfileCard` or null (unknown, banned or Team account): author, `level` (`xp` and `site_id`: the XP of the site of the space asked for, `profiles.xp` for kpop and `world_memberships.xp` for the others; null without a space), `since` (join date in the space asked for), bias, up to 3 badges (the pinned one, `profiles.pinned_badge_id`, first, then the newest) and `bio` only for an 18+ account that wrote one (R-C-3).
+Returns: `CmProfileCard` or null (unknown, banned or Team account): author, `level` (`xp` and `site_id`: the XP of the site of the space asked for, `profiles.xp` for kpop and `world_memberships.xp` for the others; null without a space), `since` (join date in the space asked for), bias, up to 3 badges (the pinned one, `profiles.pinned_badge_id`, first, then the newest) and `bio`, always null (R-C-3, CM-PC01: the key stays, the card is the same at every age).
 
 #### `cm_user_spaces`
 
