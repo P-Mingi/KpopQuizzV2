@@ -98,6 +98,37 @@ describe('the catalogue and the sync', () => {
   });
 });
 
+describe('CM-ST04: the sync is limited to 6 a minute per member', () => {
+  const sync = async (): Promise<{ status: number; json: Record<string, any>; headers: Headers }> => { const r = await stickersSyncPost(post(`${U}/stickers/sync`, {})); return { status: r.status, json: await r.json(), headers: r.headers }; };
+  it('6 calls pass, the 7th in the same minute is 429 rate_limited with retry_after and limit, the next minute passes', async () => {
+    for (let i = 0; i < 6; i++) expect((await sync()).status, `call ${i + 1}`).toBe(200);
+    const r = await sync();
+    expect([r.status, r.json.error, r.json.limit]).toEqual([429, 'rate_limited', 6]);
+    expect(r.json.retry_after).toBeGreaterThanOrEqual(1);
+    expect(r.json.retry_after).toBeLessThanOrEqual(60);
+    expect((await sync()).status).toBe(429);
+    w.store.advance(61_000);
+    expect((await sync()).status).toBe(200);
+  });
+  it('the limit is per member: another member is not slowed by it', async () => {
+    for (let i = 0; i < 7; i++) await sync();
+    w.as('mira');
+    expect((await sync()).status).toBe(200);
+  });
+  it('a refused call writes nothing: the unlock waits for the next minute', async () => {
+    for (let i = 0; i < 6; i++) await sync();
+    w.d.store.setStickerCount(w.uid('hanbyul'), 'daily_puzzles_solved', 1);
+    expect((await sync()).json.error).toBe('rate_limited');
+    w.store.advance(61_000);
+    expect((await sync()).json.unlocked).toContain('shocked');
+  });
+  it('the refusals before the limit (Origin, shape) do not take a slot', async () => {
+    for (let i = 0; i < 10; i++) await stickersSyncPost(post(`${U}/stickers/sync`, { x: 1 }));
+    for (let i = 0; i < 10; i++) await stickersSyncPost(post(`${U}/stickers/sync`, {}, { origin: 'https://evil.example' }));
+    for (let i = 0; i < 6; i++) expect((await sync()).status).toBe(200);
+  });
+});
+
 describe('sending a sticker goes through the same path as a message', () => {
   it('a free sticker is stored, answered and broadcast as a message of kind sticker', async () => {
     const r = await sendSticker('hanbyul', {});
@@ -167,7 +198,7 @@ describe('direct messages', () => {
   // (CM-DM01, lot CM-6) has no route yet, so stickers are rooms only for now. When CM-6 adds the DM send, the 1-message limit before acceptance applies to a sticker.
   it('no route of the contract is a DM route yet, and every sticker route is a chat route', () => {
     expect(CM_ROUTES.filter((r) => /\/dm/.test(r.path))).toEqual([]);
-    for (const r of CM_ROUTES.filter((x) => x.path.startsWith('/api/community/stickers'))) expect([r.flag, r.rpcs.every((n) => n.startsWith('cm_sticker_'))]).toEqual(['chat', true]);
+    for (const r of CM_ROUTES.filter((x) => x.path.startsWith('/api/community/stickers'))) expect([r.flag, r.rpcs.every((n) => n.startsWith('cm_sticker_') || n === 'cm_rate_take')]).toEqual(['chat', true]);
   });
   it('the kind exists in the closed list of message kinds', () => {
     expect([...MESSAGE_KINDS]).toContain('sticker');

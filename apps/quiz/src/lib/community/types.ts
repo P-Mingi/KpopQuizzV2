@@ -424,8 +424,8 @@ export const GIF_MEDIA_HOSTS: Readonly<Record<GifProvider, readonly string[]>> =
   fixture: ['media.fixture.test'],
 };
 export const GIF_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
-/** `export` is the limiter of `GET /api/community/me/export` (R-C-7). */
-export const GIF_BUCKETS = ['gif_search', 'gif_search_day', 'gif_trending', 'export'] as const;
+/** `export` is the limiter of `GET /api/community/me/export` (R-C-7); `sticker_sync` is the one of `POST /api/community/stickers/sync` (CM-ST04). */
+export const GIF_BUCKETS = ['gif_search', 'gif_search_day', 'gif_trending', 'export', 'sticker_sync'] as const;
 export type GifBucket = (typeof GIF_BUCKETS)[number];
 /** Route buckets of 17.4: `[window seconds, max]`. */
 export const GIF_BUCKET_LIMITS: Readonly<Record<GifBucket, LimitWindow>> = {
@@ -433,6 +433,7 @@ export const GIF_BUCKET_LIMITS: Readonly<Record<GifBucket, LimitWindow>> = {
   gif_search_day: { seconds: 86400, max: 300 },
   gif_trending: { seconds: 60, max: 20 },
   export: { seconds: 3600, max: 3 },
+  sticker_sync: { seconds: 60, max: 6 },
 };
 export const GIF_GATE_REASONS = ['new_member', 'not_member', 'muted', 'banned', 'not_onboarded', 'mod_room'] as const;
 export type GifGateReason = (typeof GIF_GATE_REASONS)[number];
