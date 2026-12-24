@@ -318,7 +318,7 @@ These are drafts for the owner to confirm. Nothing is measured: the plan models 
 
 | # | Risk | Likelihood | Severity | Residual | Main residual driver |
 |---|---|---|---|---|---|
-| 1 | CSEA content | Low | High | Medium | known gaps (internal notes); provider GIF; staff hours |
+| 1 | CSEA content | Low | High | Medium | known gaps (internal notes); provider GIF; staff cover (internal notes) |
 | 2 | Grooming and contact | Medium | High | Medium | known gaps (internal notes); declared ages (Low before direct messages) |
 | 3 | Suicide and self-harm | Medium | High | Medium | known gaps (internal notes) |
 | 4 | Hate, abuse, bullying | Medium | Medium | Low to Medium | volunteers' time; known gaps (internal notes) |
