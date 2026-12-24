@@ -134,6 +134,83 @@ describe.skipIf(!DIR)('AM06 rule a: the author must be an established, clean mem
     }
   });
 
+  /** Like logAction, but returns the id and the bundle of the row, and takes a detail (undo_of) and a target. */
+  const logRow = async (author: string, action: string, role: string, automated: boolean, daysAgo: number, opts: { target?: string; detail?: Record<string, unknown>; bundle?: number } = {}): Promise<{ id: number; bundle: number }> => {
+    const onMember = ['mute', 'warn', 'ban', 'unmute', 'unban'].includes(action);
+    const r = await db.query<{ id: number; bundle_id: number }>(
+      `insert into public.cm_mod_actions (at, site_id, space_id, actor_id, actor_role, action, target_type, target_id, target_user, automated, bundle_id, detail)
+       values (now() - make_interval(days => $1::int), 'kpop', $2, $3, $4, $5, $6, $7, $8, $9, coalesce($10::bigint, nextval('public.cm_bundle_seq')), $11::jsonb) returning id, bundle_id`,
+      [daysAgo, d.world.space.stay, role === 'system' ? null : U('lucie'), role, action, onMember ? 'member' : 'message', onMember ? U(author) : (opts.target ?? '1'), U(author), automated, opts.bundle ?? null, JSON.stringify(opts.detail ?? {})],
+    );
+    return { id: Number(r.rows[0]!.id), bundle: Number(r.rows[0]!.bundle_id) };
+  };
+  const liftedSanction = (author: string, kind: 'mute' | 'ban', actionId: number): Promise<unknown> =>
+    db.query(`insert into public.cm_sanctions (site_id, scope, space_id, user_id, kind, action_id, lifted_at) values ('kpop', 'space', $1, $2, $3, $4, now())`, [d.world.space.stay, U(author), kind, actionId]);
+
+  it('4. a human hide or sanction that was REVERSED does not count against the author: the hold and ONE alert stay (restore, undo, appeal won, sanction lifted, unmute)', async () => {
+    await d.advance(40 * DAY); // the rows of the cases above are out of the 30 days
+    const cases: Array<[string, () => Promise<unknown>]> = [
+      ['human hide then restore of the same message', async () => { await logRow('yuna', 'hide', 'moderator', false, 10); await logRow('yuna', 'restore', 'moderator', false, 9); }],
+      ['human hide undone within its bundle', async () => { const h = await logRow('yuna', 'hide', 'moderator', false, 10); await logRow('yuna', 'restore', 'moderator', false, 10, { detail: { undo_of: h.bundle } }); }],
+      ['human delete, appeal reversed', async () => {
+        const h = await logRow('yuna', 'delete', 'space_admin', false, 12);
+        await db.query(`insert into public.cm_appeals (bundle_id, action_id, user_id, body, status, due_at) values ($1, $2, $3, 'it was fine', 'reversed', now())`, [h.bundle, h.id, U('yuna')]);
+      }],
+      ['warn, appeal reversed', async () => {
+        const w = await logRow('yuna', 'warn', 'moderator', false, 6);
+        await db.query(`insert into public.cm_appeals (bundle_id, action_id, user_id, body, status, due_at) values ($1, $2, $3, 'not fair', 'reversed', now())`, [w.bundle, w.id, U('yuna')]);
+      }],
+      ['mute, sanction lifted early', async () => { const m = await logRow('yuna', 'mute', 'moderator', false, 4); await liftedSanction('yuna', 'mute', m.id); }],
+      ['automatic mute, lifted on appeal', async () => {
+        const m = await logRow('yuna', 'mute', 'system', true, 3);
+        await liftedSanction('yuna', 'mute', m.id);
+        await db.query(`insert into public.cm_appeals (bundle_id, action_id, user_id, body, status, due_at) values ($1, $2, $3, 'bot error', 'reversed', now())`, [m.bundle, m.id, U('yuna')]);
+      }],
+    ];
+    for (const [name, before] of cases) {
+      const { last, ids, all } = await pileOn('yuna', 60, before);
+      expect(last.hidden, name).toBe(false);
+      expect(await status(ids[2]!), name).toBe('visible');
+      expect(brigadeAlerts(all), name).toBe(1);
+    }
+  });
+
+  it('5. controls: an appeal that was upheld, a restore of ANOTHER message, an unlifted sanction (human or automatic) and a human hide still count: hidden normally, no brigade hold', async () => {
+    await d.advance(40 * DAY);
+    const cases: Array<[string, () => Promise<unknown>]> = [
+      ['human hide, appeal upheld (decision stands)', async () => {
+        const h = await logRow('yuna', 'hide', 'moderator', false, 10);
+        await db.query(`insert into public.cm_appeals (bundle_id, action_id, user_id, body, status, due_at) values ($1, $2, $3, 'please', 'upheld', now())`, [h.bundle, h.id, U('yuna')]);
+      }],
+      ['human hide of message 1, restore of message 2', async () => { await logRow('yuna', 'hide', 'moderator', false, 10); await logRow('yuna', 'restore', 'moderator', false, 9, { target: '2' }); }],
+      ['human hide, an open appeal only', async () => {
+        const h = await logRow('yuna', 'hide', 'moderator', false, 10);
+        await db.query(`insert into public.cm_appeals (bundle_id, action_id, user_id, body, status, due_at) values ($1, $2, $3, 'please', 'open', now() + interval '3 days')`, [h.bundle, h.id, U('yuna')]);
+      }],
+      ['automatic mute, never lifted (no lifted_at, no appeal)', () => logRow('yuna', 'mute', 'system', true, 3)],
+      ['human ban, never lifted', () => logRow('yuna', 'ban', 'moderator', false, 3)],
+      ['automatic warn, no appeal', () => logRow('yuna', 'warn', 'system', true, 2)],
+    ];
+    for (const [name, before] of cases) {
+      await d.advance(40 * DAY); // each case alone: the rows of the one before are out of the 30 days
+      const { last, ids, all } = await pileOn('yuna', 90, before);
+      expect(last.hidden, name).toBe(true);
+      expect(await status(ids[2]!), name).toBe('hidden');
+      expect(brigadeAlerts(all), name).toBe(0);
+    }
+  });
+
+  it('6. a reversed row next to a live one: the live one still counts', async () => {
+    await d.advance(40 * DAY);
+    const { last, all } = await pileOn('yuna', 90, async () => {
+      await logRow('yuna', 'hide', 'moderator', false, 10);
+      await logRow('yuna', 'restore', 'moderator', false, 9);
+      await logRow('yuna', 'mute', 'moderator', false, 4, {});
+    });
+    expect(last.hidden).toBe(true);
+    expect(brigadeAlerts(all)).toBe(0);
+  });
+
   it('a value of 0 turns a condition off', async () => {
     await d.advance(40 * DAY); // the sanctions of the cases above are out of the 30 days
     const keep = await one<unknown>(db, `select value from public.cm_automod_settings where key = 'brigade'`);
