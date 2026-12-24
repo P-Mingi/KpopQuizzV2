@@ -478,7 +478,7 @@ describe.skipIf(!DIR)('CM-DM02 same answer', () => {
     expect(await q('select count(*)::int as n from public.cm_dm_threads where ghost and (user_low in ($1, $2) or ghost_to in ($1, $2))', [a, m])).toEqual([{ n: 0 }]);
   });
 
-  it('friends with consent while a real conversation and a ghost of the pair both exist: the ghost words join it as shadow messages; no read position, no cleared mark, no earlier message is touched', async () => {
+  it('the other one writes first once the bands met: their ghost becomes the conversation, a new one to the writer, the ghost words stay hidden, nothing else is touched', async () => {
     const a = await user('ro_a', '18p'); const m = await user('ro_m', '15_17');
     const ghost = await send(a, m, 'A ghost, written while they were of two bands') as { thread_id: number; message: { id: number } };
     await q(`update public.cm_profiles set age_band = '18p' where user_id = $1`, [m]);
@@ -492,11 +492,11 @@ describe.skipIf(!DIR)('CM-DM02 same answer', () => {
     expect(await friendAnswer(a, m, true)).toMatchObject({ ok: true, friend: true });
     expect(await members()).toEqual(before);
     expect(await q<{ id: number; seq: number; shadow: boolean }>('select id::int, seq::int, shadow from public.cm_dm_messages where thread_id = $1 order by seq', [real.thread_id])).toEqual([
-      { id: real.message.id, seq: 1, shadow: false }, { id: ghost.message.id, seq: 2, shadow: true }]);
-    expect(await q('select count(*)::int as n from public.cm_dm_threads where id = $1', [ghost.thread_id])).toEqual([{ n: 0 }]);
+      { id: ghost.message.id, seq: 1, shadow: true }, { id: real.message.id, seq: 2, shadow: false }]);
+    expect(real.thread_id).toBe(ghost.thread_id);
     const hm = await history(m, real.thread_id) as { messages: Array<{ id: number; seq: number }> }; const ha = await history(a, real.thread_id) as { messages: Array<{ id: number; seq: number }> };
     expect(hm.messages.map((x) => [x.id, x.seq])).toEqual([[real.message.id, 1]]);
-    expect(ha.messages.map((x) => [x.id, x.seq])).toEqual([[real.message.id, 1], [ghost.message.id, 2]]);
+    expect(ha.messages.map((x) => [x.id, x.seq])).toEqual([[ghost.message.id, 1], [real.message.id, 2]]);
   });
 
   it('friends with a one-time code: the conversation opens at the next send of either one; an invite link alone is not consent', async () => {
@@ -932,8 +932,9 @@ describe.skipIf(!DIR)('CM-DM02 same answer', () => {
       expect(JSON.stringify(r)).not.toContain('SECRETWORD');
       expect(seqsOf(r.before4), kind).toEqual([1, 2, 3]); expect(seqsOf(r.after2), kind).toEqual([3, 4]); expect(seqsOf(r.before2), kind).toEqual([1]);
       // the quote of a message they cannot see is the quote of an unavailable message: no words, no sticker
-      const quoted = (r.h as { messages: Array<{ reply_to: unknown }> }).messages[2]!.reply_to as Record<string, unknown>;
-      expect(quoted, kind).toEqual({ id: x.n3.message.id, author_id: x.p.s, kind: 'text', excerpt: null, sticker: null });
+      const quoted = (r.h as { messages: Array<{ reply_to: unknown }> }).messages[2]!.reply_to;
+      expect(quoted, kind).toBeNull();
+      expect(JSON.stringify(r)).not.toContain(`"id":${x.n3.message.id},`);
       // their read mark is in their numbers: a reader who wrote nothing since reads up to the third message they see, which is the fifth of the shared numbering
       const q2 = await openPair(kind, 'friends', `ul2_${kind}`);
       await send(q2.s, q2.r, 'Hidden one'); await rewind(q2.s, 40); await send(q2.s, q2.r, 'Hidden two'); await rewind(q2.s, 40);
@@ -1037,6 +1038,49 @@ describe.skipIf(!DIR)('CM-DM02 same answer', () => {
       }
     }
     expect(out.am).toEqual(out.aa); expect(out.ma).toEqual(out.aa);
+  });
+
+  it('the one who never saw a request writes first after the friendship: a new conversation to them, the answer and every view the same as for a pair where nothing was written, both bands', async () => {
+    const run = async (kind: PairKind, tag: string, wrote: boolean) => {
+      const s = await user(`fw_s_${tag}`, BANDS[kind][0]); const r = await user(`fw_r_${tag}`, BANDS[kind][1]);
+      const first = wrote ? await send(s, r, 'A request the other one never saw') as { thread_id: number } : null;
+      await rewind(s, 60); await befriend(s, r); await rewind(s, 60);
+      const answer = await send(r, s, 'I write first, we are friends');
+      const th = (answer as { thread_id: number }).thread_id;
+      if (first) expect(th, kind).toBe(first.thread_id);
+      return { s, r, th, answer, views: await viewAll(r, th) };
+    };
+    const ctl = await run('aa', 'ctl', false);
+    expect(ctl.answer).toMatchObject({ new_thread: true, request: false });
+    for (const kind of ['am', 'ma', 'mm'] as PairKind[]) {
+      const x = await run(kind, kind, kind !== 'mm');
+      expect(x.answer, kind).toMatchObject({ new_thread: true });
+      expect(nm(x.s, x.r).walk({ a: x.answer, v: x.views }), kind).toEqual(nm(ctl.s, ctl.r).walk({ a: ctl.answer, v: ctl.views }));
+    }
+  });
+
+  it('a request sent while the bands differed, the bands meet: the sender writes again (request_pending), then the other one writes first: one conversation, the same answers as for a pair that never wrote, in both orders', async () => {
+    for (const order of ['sender-first', 'other-first'] as const) {
+      const ctlS = await user(`ob_cs_${order}`, '18p'); const ctlR = await user(`ob_cr_${order}`, '18p');
+      const ctlAns = await send(ctlR, ctlS, 'The other one writes first, nothing before');
+      const ctlViews = await viewAll(ctlR, (ctlAns as { thread_id: number }).thread_id);
+      for (const kind of ['am', 'ma'] as PairKind[]) {
+        const s = await user(`ob_s_${order}_${kind}`, BANDS[kind][0]); const r = await user(`ob_r_${order}_${kind}`, BANDS[kind][1]);
+        const g = await send(s, r, 'A request, written while the bands differed') as { thread_id: number };
+        await q(`update public.cm_profiles set age_band = '18p' where user_id in ($1, $2)`, [s, r]);
+        await rewind(s, 60);
+        if (order === 'sender-first') expect(await send(s, r, 'Writing again'), kind).toMatchObject({ error: 'cm:request_pending' });
+        await rewind(r, 60);
+        const ans = await send(r, s, 'The other one writes first, nothing before');
+        expect(ans, kind).toMatchObject({ new_thread: true, request: true });
+        expect(nm(s, r).walk({ ans, views: await viewAll(r, (ans as { thread_id: number }).thread_id) }), `${order} ${kind}`).toEqual(nm(ctlS, ctlR).walk({ ans: ctlAns, views: ctlViews }));
+        expect(await q('select count(*)::int as n from public.cm_dm_threads where user_low in ($1, $2) or user_high in ($1, $2) or ghost_to in ($1, $2)', [s, r]), `${order} ${kind}`).toEqual([{ n: 1 }]);
+        expect((ans as { thread_id: number }).thread_id).toBe(g.thread_id);
+        // the first one is asked: writing is the answer, which opens it, as for any pair
+        await rewind(s, 60);
+        expect(await send(s, r, 'I answer your request'), `${order} ${kind}`).toMatchObject({ request: false, new_thread: false });
+      }
+    }
   });
 
   // ---- rights ----------------------------------------------------------------------------------------------------------------------------------------------------------
