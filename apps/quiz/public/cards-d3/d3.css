@@ -1,0 +1,73 @@
+/* CARDS-DESIGN-3 (D1): the stylesheet of the six cards of the prototype (docs/cards-design3). A plain file, linked by a card drawn in this face only
+   (components/cards/card-design3.tsx), so a page that does not draw one never loads it. Fonts: see fonts/OFL-*.txt (Kumar One, Genos, Saira Semi Condensed,
+   all SIL OFL 1.1; Bunnyverse Pixel is our own drawing). Frames: three sizes of each edition (360, 170, 95 px cards at 2x). */
+@font-face{font-family:"KD3 Name";src:url("fonts/KumarOne-Regular.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"KD3 Tech";src:url("fonts/Genos-ExtraBold.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"KD3 Pixel";src:url("fonts/BunnyversePixel.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"KD3 Text";src:url("fonts/SairaSemiCondensed-SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}
+
+.card.kd3 .kb-face.kd3-face{background:var(--dk,#0D0B12)}
+.kd3 .kd3-win{background:var(--dk,#1a1720)}
+.kd3 .kd3-dim{filter:brightness(.72) saturate(.6)}
+.kd3 .kd3-frame{position:absolute;inset:0;pointer-events:none;background:no-repeat center/100% 100%}
+.kd3-C .kd3-frame{background-image:url("frames/C-360.webp")}
+.kd3-U .kd3-frame{background-image:url("frames/U-360.webp")}
+.kd3-R .kd3-frame{background-image:url("frames/R-360.webp")}
+.kd3-SR .kd3-frame{background-image:url("frames/SR-360.webp")}
+.kd3-UR .kd3-frame{background-image:url("frames/UR-360.webp")}
+.kd3-L .kd3-frame{background-image:url("frames/L-360.webp")}
+@container kbc (max-width:260px){
+  .kd3-C .kd3-frame{background-image:url("frames/C-170.webp")}
+  .kd3-U .kd3-frame{background-image:url("frames/U-170.webp")}
+  .kd3-R .kd3-frame{background-image:url("frames/R-170.webp")}
+  .kd3-SR .kd3-frame{background-image:url("frames/SR-170.webp")}
+  .kd3-UR .kd3-frame{background-image:url("frames/UR-170.webp")}
+  .kd3-L .kd3-frame{background-image:url("frames/L-170.webp")}
+}
+@container kbc (max-width:130px){
+  .kd3-C .kd3-frame{background-image:url("frames/C-95.webp")}
+  .kd3-U .kd3-frame{background-image:url("frames/U-95.webp")}
+  .kd3-R .kd3-frame{background-image:url("frames/R-95.webp")}
+  .kd3-SR .kd3-frame{background-image:url("frames/SR-95.webp")}
+  .kd3-UR .kd3-frame{background-image:url("frames/UR-95.webp")}
+  .kd3-L .kd3-frame{background-image:url("frames/L-95.webp")}
+}
+
+/* the words */
+.kd3 .kd3-type{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
+.kd3 .kd3-type text{white-space:pre;-webkit-user-select:none;user-select:none}
+.kd3 .kd3-lt{fill:var(--lt)}
+.kd3 .kd3-ac{fill:var(--ac)}
+.kd3 .kd3-on{fill:var(--on)}
+.kd3 .kd3-lab{font-family:"KD3 Text",system-ui,sans-serif;font-weight:600;letter-spacing:.09em}
+.kd3 .kd3-px{font-family:"KD3 Pixel",monospace}
+.kd3 .kd3-tt{font-family:"KD3 Tech",system-ui,sans-serif;letter-spacing:.035em;fill:var(--lt)}
+.kd3 .kd3-nu{font-family:"KD3 Text",system-ui,sans-serif;font-weight:600;letter-spacing:.05em;font-variant-numeric:tabular-nums;fill:var(--lt)}
+.kd3 .kd3-od{font-family:"KD3 Tech",system-ui,sans-serif;fill:var(--od)}
+.kd3 .kd3-spk{fill:#fff}
+.kd3 .kd3-sparks{filter:drop-shadow(0 0 6px var(--gl))}
+
+/* the name and the Era year: outline, rim band, metal face (the three layers of the cut metal of the prototype, drawn as SVG) */
+.kd3 .kd3-name text{font-family:"KD3 Name",Georgia,serif}
+.kd3 .kd3-key{fill:var(--kc);stroke:var(--kc);stroke-width:calc(var(--ks) * 1px);stroke-linejoin:round}
+.kd3 .kd3-rim{stroke-width:calc(var(--rs) * 1px);stroke-linejoin:round}
+.kd3-C{--kc:#20242c;--kf:#262c36}
+.kd3-U{--kc:#06131a;--kf:#ffffff}
+.kd3-R{--kc:#071026;--kf:#ffffff}
+.kd3-SR{--kc:#150733;--kf:#ffffff}
+.kd3-UR{--kc:#2a1300;--kf:#fff3c0}
+.kd3-L{--kc:#0b0620;--kf:#ffffff}
+.kd3-C .kd3-nm{fill:url(#kd3-n-C) var(--kf)}
+.kd3-U .kd3-nm{fill:url(#kd3-n-U) var(--kf)}.kd3-U .kd3-rim{fill:url(#kd3-r-U) #47a898;stroke:url(#kd3-r-U) #47a898}
+.kd3-R .kd3-nm{fill:url(#kd3-n-R) var(--kf)}.kd3-R .kd3-rim{fill:url(#kd3-r-R) #6aa9f5;stroke:url(#kd3-r-R) #6aa9f5}
+.kd3-SR .kd3-nm{fill:url(#kd3-n-SR) var(--kf)}.kd3-SR .kd3-rim{fill:url(#kd3-r-SR) #a77af0;stroke:url(#kd3-r-SR) #a77af0}
+.kd3-UR .kd3-nm{fill:url(#kd3-n-UR) var(--kf)}.kd3-UR .kd3-rim{fill:url(#kd3-r-UR) #d8952a;stroke:url(#kd3-r-UR) #d8952a}
+.kd3-L .kd3-nm{fill:url(#kd3-n-L) var(--kf)}.kd3-L .kd3-rim{fill:url(#kd3-r-L) #ff9fe0;stroke:url(#kd3-r-L) #ff9fe0}
+
+/* a small card: the micro print goes first (tab, group, number, sparkles); the name grows a little and keeps one clean outline */
+@container kbc (max-width:120px){
+  .kd3 .kd3-full{display:none}
+  .kd3 .kd3-nmg text{font-size:calc(var(--s95) * 1px)}
+  .kd3 .kd3-nmg{transform:translateY(5px)}
+  .kd3 .kd3-rim{display:none}
+}

@@ -23,9 +23,11 @@ import { paletteFor } from '@/lib/cards/ui-palette';
 import { withBasePath } from '@/lib/site/base-path';
 import { UPGRADE_COPY } from '@/lib/kpopcards/upgrade-contract';
 
+import { useDesign3 } from './card-design3-ctx';
 import { useCards } from './cards-provider';
 import { PanoReveal, panoLine } from './pano-reveal';
 import { useUpgrade } from './use-upgrade';
+import { setCardHtmlDesign3 } from './v7-cards';
 import { Engine } from './v7-engine';
 
 import '@/styles/cards/cards-opening-v7.css';
@@ -60,6 +62,7 @@ const styleOf = (s: string): React.CSSProperties => Object.fromEntries(s.split('
 export function PackOpeningV7({ cards, source, look, packs = 1, golden: goldenProp, goldenPacks: _gp = 0, finished = [], kept = false, fullArtOdds = null, onClose, demo, cardHref, bonusLeft = 0 }: OpeningPropsV7): React.ReactElement {
   const ctx = useCards();
   const flags = useUpgrade();
+  setCardHtmlDesign3(useDesign3());
   const [prefs, setPrefs] = useKcPrefs();
   const root = useRef<HTMLDivElement>(null);
   const engine = useRef<Engine | null>(null);

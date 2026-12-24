@@ -11,10 +11,12 @@ import { notFound } from 'next/navigation';
 
 import { CardsProvider } from '@/components/cards/cards-provider';
 import { CardsSprite } from '@/components/cards/card-art';
+import { Design3Defs } from '@/components/cards/card-design3';
 import { KcStateHint } from '@/components/cards/cards-landing';
 import { cardsFace, cardsMono, cardsUi } from '@/components/cards/cards-font';
 import { KcShell } from '@/components/cards/kc-shell';
 import { demoOn } from '@/lib/cards/demo';
+import { design3On } from '@/lib/cards/design3-flag';
 import { loadCatalog } from '@/lib/cards/ui-catalog';
 import { cardsSocialHidden } from '@/lib/cards/social-flag';
 import { cardsFixtureOn, cardsOn } from '@/lib/cards/ui-flag';
@@ -38,8 +40,9 @@ export default async function KpopCardsLayout({ children }: { children: React.Re
   return (
     <UxPage width="full" padded={false} shell="focus" className={`bvc ${cardsFace.variable} ${cardsMono.variable} ${cardsUi.variable}`}>
       <CardsSprite />
+      {design3On() ? <Design3Defs /> : null}
       {cat ? (
-        <CardsProvider catalog={buildSlim(cat)} fixture={cardsFixtureOn()} demo={cardsFixtureOn() || demoOn()} socialHidden={cardsSocialHidden()} upgrade={upgradeFlags()}>
+        <CardsProvider catalog={buildSlim(cat)} fixture={cardsFixtureOn()} demo={cardsFixtureOn() || demoOn()} socialHidden={cardsSocialHidden()} upgrade={upgradeFlags()} design3={design3On()}>
           <KcStateHint />
           <KcShell switcher={siteSwitchCards()}>{children}</KcShell>
         </CardsProvider>

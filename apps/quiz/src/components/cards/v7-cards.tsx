@@ -6,17 +6,25 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { UPGRADE_COPY } from '@/lib/kpopcards/upgrade-contract';
 
 import { CardBack, CardFront } from './card-art';
+import { Design3Provider } from './card-design3-ctx';
 
 import type { SlimCard } from '@/lib/cards/ui-types';
 
 const cache = new Map<number, string>();
 let back = '';
+// CARDS-DESIGN-3: a static render has no provider above it, so the opening says once whether the cards are drawn in the new face (NET_CARDS_DESIGN3). Off: nothing changes.
+let design3 = false;
+export function setCardHtmlDesign3(on: boolean): void {
+  if (on === design3) return;
+  design3 = on;
+  cache.clear();
+}
 /** The real card, with the light layers the opening plays over it (the sweep, the Stage beams) and a Wished ribbon slot. */
 export function cardHTML(card: SlimCard, wished = false): string {
   const key = card.n;
   let html = cache.get(key);
   if (!html) {
-    html = renderToStaticMarkup(<CardFront card={card} />);
+    html = renderToStaticMarkup(design3 ? <Design3Provider value><CardFront card={card} /></Design3Provider> : <CardFront card={card} />);
     const over = '<div class="v7-over"><i class="v7-beams"></i><i class="v7-sweep rich"></i></div>';
     const at = html.lastIndexOf('</div>');
     html = html.slice(0, at) + over + html.slice(at);

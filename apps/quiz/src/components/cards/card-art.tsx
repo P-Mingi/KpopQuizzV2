@@ -8,6 +8,8 @@ import '@/styles/cards/cards-face.css';
 
 import { withBasePath } from '@/lib/site/base-path';
 import { MASCOT_PATH } from '@/lib/cards/ui-logo';
+import { Design3Face, design3Class, design3Vars, soloistLine } from './card-design3';
+import { useDesign3 } from './card-design3-ctx';
 import { faceOf } from './card-face-ext';
 import { EditionFace, eraYear, faceVars, longClass, plateMeta } from './card-face';
 import { eventShort, monogram, paletteFor } from '@/lib/cards/ui-palette';
@@ -142,6 +144,13 @@ export function artOf(card: SlimCard): FaceArt {
   return { photo: (z, cls) => <><i className="c-bg" /><Photo card={card} img={img} z={z} cls={cls} /></>, inkSrc: img.src };
 }
 
+/** The line under the name on the new face: the group of an idol ("Soloist" for none), "Group" (with the half of a pair), or the type of an event. */
+function groupLine(card: SlimCard): string {
+  if (card.kind === 'idol') return soloistLine(card.group);
+  if (card.kind === 'group') return kindTag(card) ?? 'Group';
+  return card.sub ?? 'Event';
+}
+
 export function metaLine(card: SlimCard): string {
   return plateMeta(card);
 }
@@ -174,20 +183,32 @@ export interface CardFrontExt {
 /** The front of a card, in the edition's own face (card-face.tsx). `live` marks the one foreground card that moves: it gets the will-change hints, the Holo blend and the Full Art rim spin. */
 export function CardFront({ card, className = '', numberLine, missing, live }: { card: SlimCard; className?: string; live?: boolean } & CardFrontExt): React.ReactElement {
   // CARDS-UPGRADE-1 seam (lane E, wave 2): a card of a new type draws the face registered for its variant; no entry, no variant: today's face.
+  const d3 = useDesign3();
   const ext = faceOf(card);
   if (ext) return ext({ card, className, numberLine, missing });
   const p = paletteFor(card.entity);
   const half = card.part === 1 || card.part === 2 || card.part === 3;
-  return (
-    <div
-      className={`card kb-card${longClass(card.name)} r-${card.rarity} ed-${card.edition} k-${card.kind}${half ? ` h${card.part} half half-${card.part}${card.parts === 3 ? ' p3' : ''}` : ''}${missing ? ' kc-missing' : ''}${live ? ' kb-live kb-lit' : ''}${live && card.rarity === 'R' ? ' kb-blend' : ''} ${className}`.trim()}
-      style={faceVars(p, card.fx, card.fy, card.name)} data-fx={card.fx} data-fy={card.fy}
-    >
+  // CARDS-DESIGN-3: with NET_CARDS_DESIGN3 on the face is the prototype's (card-design3.tsx); off, the markup below is the one of before the lot.
+  const face = d3
+    ? (
+      <Design3Face
+        rarity={card.rarity} art={artOf(card)} chip={<KindChip card={card} />} missing={missing === true}
+        name={card.name} group={groupLine(card)} num={numberLine ?? card.num} year={card.rarity === 'SR' ? eraYear(card) : null}
+      />
+    )
+    : (
       <EditionFace
         rarity={card.rarity} fx={card.fx} fy={card.fy} art={artOf(card)} chip={<KindChip card={card} />} missing={missing === true}
         year={card.rarity === 'SR' ? eraYear(card) : null}
         text={{ name: card.name, meta: plateMeta(card), numLong: numberLine ?? card.num, numShort: numberLine ?? card.num.slice(4), rate: card.rarity === 'L' ? card.rate : undefined }}
       />
+    );
+  return (
+    <div
+      className={`card kb-card${longClass(card.name)} r-${card.rarity} ed-${card.edition} k-${card.kind}${half ? ` h${card.part} half half-${card.part}${card.parts === 3 ? ' p3' : ''}` : ''}${missing ? ' kc-missing' : ''}${live ? ' kb-live kb-lit' : ''}${live && card.rarity === 'R' ? ' kb-blend' : ''}${d3 ? design3Class(card.rarity) : ''} ${className}`.trim()}
+      style={d3 ? { ...faceVars(p, card.fx, card.fy, card.name), ...design3Vars(card.rarity) } : faceVars(p, card.fx, card.fy, card.name)} data-fx={card.fx} data-fy={card.fy}
+    >
+      {face}
       <i className="c-sheen" />
     </div>
   );
