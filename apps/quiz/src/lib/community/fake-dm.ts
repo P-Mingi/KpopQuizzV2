@@ -332,7 +332,7 @@ export class FakeDm {
     }
 
     th.last_seq += 1;
-    if (a.p_hold == null && !shadow) th.last_message_at = this.s.iso();
+    if (a.p_hold == null && shadow === false) th.last_message_at = this.s.iso();
     const m: DmMessageRow = {
       id: this.s.next('dm_messages'), thread_id: th.id, seq: th.last_seq, author_id: actor, kind, body, sticker_id: a.p_sticker ?? null, card: a.p_card ?? null, reply_to_id: a.p_reply_to ?? null,
       status: a.p_hold == null ? 'visible' : 'held', client_nonce: a.p_nonce, created_at: this.s.iso(), wipe_at: null, moderation: null,
