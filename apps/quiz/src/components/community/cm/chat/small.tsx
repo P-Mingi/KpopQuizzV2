@@ -3,6 +3,7 @@
 // COMMUNITY-1 lane B: the small parts of the room: SystemLine, UnreadDivider, JumpToLatest, LiveBadge, ConnectionState, PinnedBar,
 // HeldMessageNote, SlowModeNotice's text, and the care card. Boards S06 and S08.
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 import { CARE_CARD } from '@/lib/community/filters/messages';
@@ -15,6 +16,15 @@ import type { CmJoinLine, CmMessageView } from '@/lib/community/contract.types';
 
 export function SystemLine({ text }: { text: string }): React.ReactElement { return <p className="cmc-sys" role="status">{text}</p>; }
 export function JoinLine({ line }: { line: CmJoinLine }): React.ReactElement { return <SystemLine text={CHAT.joinLine(line.handles, line.more)} />; }
+/** CM-3d: the rules strip that opens the room (prototype `.sysl`: a shield, the rules in one line, a link to the full page). The text is the community rules text; no close button, as in the prototype. */
+export function RulesBanner({ space, href }: { space: string; href: string }): React.ReactElement {
+  return (
+    <aside className="cmc-rules" aria-label={CHAT.rulesAria}>
+      <IcShield size={16} />
+      <span><b>{CHAT.rulesLead(space)}</b> {CHAT.rulesLine()} <Link href={href}>{CHAT.readRules}</Link></span>
+    </aside>
+  );
+}
 export function UnreadDivider(): React.ReactElement { return <div className="cmc-div" role="separator" aria-label={CHAT.newMessages}><span>{CHAT.newMessages}</span></div>; }
 
 export function JumpToLatest({ show, count, onJump }: { show: boolean; count: number; onJump: () => void }): React.ReactElement | null {

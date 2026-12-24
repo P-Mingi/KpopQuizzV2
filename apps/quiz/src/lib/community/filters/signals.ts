@@ -7,6 +7,8 @@
 // one maturity compliment alone is nothing. Written for the squashed view (lower case, no marks, no apostrophes, punctuation is one space).
 // A space in a fragment is `\s+` (`\s*` in Hangul, Chinese, Japanese and Thai, which are written without spaces).
 
+import { allMatches, SHARED_INDEX, pick } from './anchors';
+import type { Gated } from './anchors';
 import { foldLookalikes } from './confusables';
 import { germanTolerant } from './normalise';
 
@@ -273,7 +275,7 @@ const L: Lang[] = [
     ],
     gift: {
       item: '(?:points?|photo ?cards?|pc|ticket|tickets|regalo|premyo|pera|load|robux|gcash|credits)',
-      ask: '(?:address|lokasyon|location|saan ka nakatira|edad|age|ilang taon|school|paaralan|bahay)(?: mo)?',
+      ask: '(?<![\\p{L}])(?:address|lokasyon|location|saan ka nakatira|edad|age|ilang taon|school|paaralan|bahay)(?: mo)?(?![\\p{L}])',
       alone: '(?:kung|kapag|pag) (?:pumunta|punta|dumating|pumarito) (?:ka )?(?:ng |nang )?(?:mag ?isa)',
     },
   },
@@ -354,7 +356,7 @@ const L: Lang[] = [
     ],
     gift: {
       item: '(?:points?|photo ?cards?|pc|tickets?|gift|tohfa|inaam|paise|paisa|robux|coupon|credits?)',
-      ask: '(?:address|pata (?:batao|do|bhejo|bata|dena|dedo)|location|kahan rehte|kahan rehti|umar|age|kitne saal|school)',
+      ask: '(?<![\\p{L}])(?:address|pata (?:batao|do|bhejo|bata|dena|dedo)|location|kahan rehte|kahan rehti|umar|age|kitne saal|school)(?![\\p{L}])',
       alone: '(?:akeli|akele|akela|alone) (?:aao|aaogi|aaoge|aaye|aayegi|aane par|aao to)',
     },
   },
@@ -593,7 +595,9 @@ interface Compiled {
   sc: Sc;
   kind: Sign;
   re: RegExp;
+  g: Gated;
 }
+const INDEX = SHARED_INDEX;
 const EDGE = '(?<![\\p{L}\\p{N}])';
 const compile = (): Compiled[] => {
   const out: Compiled[] = [];
@@ -614,11 +618,14 @@ const compile = (): Compiled[] => {
   for (const [k, a] of by) {
     const [sc, kind] = k.split('|') as [Sc, Sign];
     const edge = tight(sc) ? '' : EDGE;
-    out.push({ sc, kind, re: new RegExp(`${edge}(?:${a.join('|')})`, 'gu') });
+    const re = new RegExp(`${edge}(?:${a.join('|')})`, 'gu');
+    out.push({ sc, kind, re, g: INDEX.gated(re) });
   }
   return out;
 };
 const COMPILED = compile();
+/** The anchors of each sign group (null = always run), for the AUTOMOD-PERF report. */
+export const SIGN_GATES: ReadonlyArray<{ key: string; leaves: number; anchors: readonly string[] | null; weak: readonly string[] }> = COMPILED.map((c) => ({ key: `${c.sc}|${c.kind}`, leaves: c.g.leaves, anchors: c.g.gate.anchors, weak: c.g.weakLeaves }));
 const SCRIPT_TEST: Record<Sc, RegExp> = {
   latin: /[a-z]/,
   hangul: /[ᄀ-ᇿ㄰-㆏가-힯]/u,
@@ -638,10 +645,12 @@ export function findSigns(sq: string): SignHit[] {
   const out: SignHit[] = [];
   if (!sq) return out;
   const has = { latin: SCRIPT_TEST.latin.test(sq), hangul: SCRIPT_TEST.hangul.test(sq), cjk: SCRIPT_TEST.cjk.test(sq), thai: SCRIPT_TEST.thai.test(sq), cyrillic: SCRIPT_TEST.cyrillic.test(sq), arabic: SCRIPT_TEST.arabic.test(sq) };
+  const open = INDEX.probe(sq);
   for (const c of COMPILED) {
-    if (!has[c.sc]) continue;
-    c.re.lastIndex = 0;
-    for (const m of sq.matchAll(c.re)) {
+    const rx = has[c.sc] ? pick(open, c.g) : null;
+    if (!rx) continue;
+    rx.lastIndex = 0;
+    for (const m of allMatches(rx, sq)) {
       if (!m[0]) continue;
       if (c.kind === 'gift' && NO_ASK.test(m[0])) continue;
       const s = m.index ?? 0;

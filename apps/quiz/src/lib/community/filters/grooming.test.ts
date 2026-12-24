@@ -122,8 +122,13 @@ describe('grooming with a contact signal is a block that reaches a human', () =>
     expect(r).toMatchObject({ verdict: 'block', escalate });
   });
   it('a contact attempt alone is a plain block, with no escalation', () => {
-    const r = run('dm me', { recentTexts: ['hello'] });
+    const r = run('dm me on insta', { recentTexts: ['hello'] });
     expect(r.verdict).toBe('block');
+    expect(r.escalate).toBeUndefined();
+  });
+  it('a bare "dm me" alone is a flag, with no escalation (F5x, brief F4 table: was a block)', () => {
+    const r = run('dm me', { recentTexts: ['hello'] });
+    expect(r.verdict).toBe('flag');
     expect(r.escalate).toBeUndefined();
   });
   it('in shadow the rule does not escalate and does not block by itself', () => {

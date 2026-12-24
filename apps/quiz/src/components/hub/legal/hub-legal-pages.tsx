@@ -9,6 +9,7 @@ import { AD_SHARDS } from '@/lib/cards/rules';
 import { cardsOn } from '@/lib/cards/ui-flag';
 import { legalDraftsOn } from '@/lib/community/flags';
 import { fill, fillSections, legalNamesFor } from '@/lib/community/legal/names';
+import { ADS_KNOWN_MINOR } from '@/lib/community/legal/privacy';
 import { COMMUNITY_TERMS_SECTIONS, TERMS_ACCOUNT_AGE, TERMS_HUB_MINORS } from '@/lib/community/legal/terms';
 import { upgradeFlags } from '@/lib/cards/upgrade-flags';
 import { siteAddress } from '@/lib/site/brand';
@@ -154,7 +155,7 @@ export function HubTerms(): React.ReactElement {
       <h2 className={H2}>7. Minors</h2>
       {community ? (
         <p className={P}>
-          {`${TERMS_HUB_MINORS} Nothing in the game can be bought, so no one can spend money there.`}
+          {`${TERMS_HUB_MINORS} Nothing in the game can be bought, so no one can spend money there. ${ADS_KNOWN_MINOR}`}
         </p>
       ) : (
         <p className={P}>

@@ -2,9 +2,9 @@
 
 // COMMUNITY-1, lane C (CMC). ProfileCard (board S18, plan 8.7): opened from any name or avatar; a popover on desktop, a sheet on a phone (the ux-v1
 // popover and sheet). Avatar, display name, @handle, the staff flair (Owner, Admin, Mod). Actions: View passport, Follow (the existing follow
-// route), Mute, Block (confirm first, network-wide, the fan is not told), Report. A 15 to 17 year old's card has no bio and no links, and
-// nothing on the card shows an age band (it is not in the data this component receives). Staff viewers see "Mod tools" (lane D's console).
-// The level chip, "since" line, bias, badges and bio (never for a 15 to 17 year old) come from `cm_profile_card` through GET /api/community/people/{id}/card (R-C-3).
+// route), Message (CM-6, the same button for every fan), Mute, Block (confirm first, network-wide, the fan is not told), Report. The card is the same for every fan: the same buttons, no bio, and
+// nothing on it shows an age band (it is not in the data this component receives). Staff viewers see "Mod tools" (lane D's console).
+// The level chip, "since" line, bias and badges (the bio is never on the card, CM-PC01) come from `cm_profile_card` through GET /api/community/people/{id}/card (R-C-3).
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -18,6 +18,7 @@ import { useUxToast } from '@/components/ux-v1/toast';
 import { appHref, call, errorText } from '@/lib/community/client';
 import { getLevelInfo } from '@/lib/constants';
 
+import { MessageButton } from '../dm/message-button';
 import { useCmViewer } from '../viewer';
 
 import { ReportButton } from './report-button';
@@ -47,19 +48,12 @@ function useProfileCard(authorId: string, spaceId?: number): CmProfileCard | nul
   return card;
 }
 
-/** The passport page shows the bio of a fan to everyone, so the link is offered only when the card proves the fan is 18 or over: a bio (never returned under 18)
- *  or `adult: true` (requested from lane A, R-C-20). A fan aged 15 to 17 never gets the link from the card. */
-export function showsPassportLink(card: (CmProfileCard & { adult?: boolean }) | null): boolean {
-  return card !== null && (card.adult === true || (card.bio !== null && card.bio !== undefined));
-}
-
-function PassportLink({ author, spaceId }: { author: CmAuthor; spaceId?: number }): React.ReactElement | null {
-  const card = useProfileCard(author.id, spaceId);
-  if (!showsPassportLink(card)) return null;
+/** "View passport" is on every card, for every fan: it does not wait for the card read and does not depend on what it holds. */
+function PassportLink({ author }: { author: CmAuthor }): React.ReactElement {
   return <Link className="ux-btn ux-btn-primary ux-btn-sm" href={`/u/${encodeURIComponent(author.handle)}`}>View passport</Link>;
 }
 
-/** The rest of the card (R-C-3): level chip, "since", bias, up to 3 badges, bio. Read when the card opens; a failed read leaves the basic card. */
+/** The rest of the card (R-C-3): level chip, "since", bias, up to 3 badges. Read when the card opens; a failed read leaves the basic card. */
 function CardExtras({ authorId, spaceId }: { authorId: string; spaceId?: number }): React.ReactElement | null {
   const card = useProfileCard(authorId, spaceId);
   if (!card) return null;
@@ -72,7 +66,6 @@ function CardExtras({ authorId, spaceId }: { authorId: string; spaceId?: number 
         {card.bias ? <span className="cm-meta">Bias: {card.bias}</span> : null}
       </div>
       {card.badges.length > 0 ? <div className="cm-row-wrap">{card.badges.map((b) => <span key={b.id} className="cm-pill">{b.name}</span>)}</div> : null}
-      {card.bio ? <p className="cm-small" style={{ margin: 0 }}>{card.bio}</p> : null}
     </div>
   );
 }
@@ -126,10 +119,11 @@ export function ProfileCard({ author, spaceSlug, spaceId, children }: Props): Re
             {blocked ? <p className="cm-small cm-muted" style={{ margin: 0 }}>You blocked this fan. <button type="button" className="cm-link-btn" onClick={() => void setBlock('block', false)}>Unblock</button></p> : null}
             {muted && !blocked ? <p className="cm-small cm-muted" style={{ margin: 0 }}>You muted this fan. Their messages collapse for you. <button type="button" className="cm-link-btn" onClick={() => void setBlock('mute', false)}>Unmute</button></p> : null}
             <div className="cm-profile-actions">
-              <PassportLink author={author} {...(spaceId !== undefined ? { spaceId } : {})} />
+              <PassportLink author={author} />
               {signedIn && !self ? (
                 <>
                   <UxButton size="sm" variant="ghost" aria-pressed={Boolean(following)} onClick={() => void follow()}>{following ? 'Following' : 'Follow'}</UxButton>
+                  <MessageButton user={author} className="ux-btn ux-btn-ghost ux-btn-sm" />
                   <UxButton size="sm" variant="ghost" icon="mute" onClick={() => void setBlock('mute', !muted)}>{muted ? 'Unmute' : 'Mute'}</UxButton>
                   <UxButton size="sm" variant="ghost" onClick={() => (blocked ? void setBlock('block', false) : setConfirm(true))}>{blocked ? 'Unblock' : 'Block'}</UxButton>
                   <ReportButton targetType="member" targetId={author.id} {...(spaceId !== undefined ? { spaceId } : {})} context={{ name: author.name || author.handle, handle: author.handle }} />

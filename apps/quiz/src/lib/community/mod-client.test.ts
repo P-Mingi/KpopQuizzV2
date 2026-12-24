@@ -34,3 +34,37 @@ describe('mod-client addresses', () => {
     expect(urls).toEqual(['/api/community/reports', '/api/community/mod/gifs/block', '/api/community/mod/actions', '/api/community/notices/684']);
   });
 });
+
+describe('CM-9 addModerator', () => {
+  it('posts the handle to the owner route of the space, under the build base path', async () => {
+    const seen: Array<{ url: string; method: string | undefined; body: unknown }> = [];
+    for (const base of ['/anime', undefined]) {
+      vi.resetModules();
+      vi.unstubAllEnvs();
+      if (base !== undefined) vi.stubEnv('__NEXT_ROUTER_BASEPATH', base);
+      vi.stubGlobal('fetch', async (u: string, init?: RequestInit) => { seen.push({ url: u, method: init?.method, body: JSON.parse(String(init?.body ?? 'null')) }); return new Response(JSON.stringify({ ok: true }), { status: 200 }); });
+      const api = await import('./mod-client');
+      expect((await api.adminApi.addModerator(7, 'mira_reads')).ok).toBe(true);
+    }
+    expect(seen).toEqual([
+      { url: '/anime/api/admin/community/spaces/7/moderator', method: 'POST', body: { handle: 'mira_reads' } },
+      { url: '/api/admin/community/spaces/7/moderator', method: 'POST', body: { handle: 'mira_reads' } },
+    ]);
+  });
+});
+
+describe('AM08 me', () => {
+  it('asks the owner route whether the viewer is the owner, under the build base path', async () => {
+    const seen: Array<{ url: string; method: string | undefined }> = [];
+    for (const base of ['/anime', undefined]) {
+      vi.resetModules();
+      vi.unstubAllEnvs();
+      if (base !== undefined) vi.stubEnv('__NEXT_ROUTER_BASEPATH', base);
+      vi.stubGlobal('fetch', async (u: string, init?: RequestInit) => { seen.push({ url: u, method: init?.method }); return new Response(JSON.stringify({ owner: false }), { status: 200 }); });
+      const api = await import('./mod-client');
+      const r = await api.adminApi.me();
+      expect(r.ok && r.data.owner).toBe(false);
+    }
+    expect(seen).toEqual([{ url: '/anime/api/admin/community/me', method: 'GET' }, { url: '/api/admin/community/me', method: 'GET' }]);
+  });
+});

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { CmLink } from '@/components/community/cm/doc-link';
 
 import { discordInviteWithUtm } from '@kpopquiz/shared/social-links';
 import { UxBrand } from '@/components/ux-v1/brand';
@@ -126,7 +127,7 @@ export function UxFooter({ showFandoms, year }: { showFandoms: boolean; year: nu
               <p className="ux-fcol-h">{c.title}</p>
               {c.links.map((l) => l.external
                 ? <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>
-                : <Link key={l.label} href={l.href}>{l.label}</Link>)}
+                : <CmLink key={l.label} href={l.href}>{l.label}</CmLink>)}
               {/* CR-021: drawn by the browser only, when the site has an image that needs a credit (nothing on the server). */}
               {c.title === 'Support' ? <UxCreditsLink /> : null}
             </div>

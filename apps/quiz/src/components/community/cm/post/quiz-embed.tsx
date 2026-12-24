@@ -14,7 +14,7 @@ export async function QuizEmbed({ quizId }: { quizId: string }): Promise<React.R
   try { card = (await getQuizCardsByIds([quizId]))[0]; } catch { card = undefined; }
   if (!card) return <p className="cm-small"><Link href={`/q/${encodeURIComponent(quizId)}`}>Play this quiz</Link></p>;
   return (
-    <div className="cm-card" style={{ flexDirection: 'row', alignItems: 'center', margin: '1em 0' }} data-testid="quiz-card">
+    <div className="cm-card cm-qz" style={{ flexDirection: 'row', alignItems: 'center', margin: '1em 0' }} data-testid="quiz-card">
       <span className="cm-initials" style={{ width: 44, height: 44, background: card.display_color, color: card.text_color }} aria-hidden="true">{initialsOf(card.group_name)}</span>
       <div style={{ minWidth: 0, flex: 1 }}>
         <div className="cm-h3">{card.title}</div>

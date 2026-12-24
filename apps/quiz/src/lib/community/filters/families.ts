@@ -10,11 +10,14 @@
 // Flags: `n` the match only counts with an idol's name within 40 characters (sasaeng, sexualisation: "which hotel" is a question about
 // a person); `x` the match does not count near an idol's name (the real name of an idol is public: only a fan's is doxxing).
 
+import { allMatches, SHARED_INDEX, onAnchorSwitch, pick } from './anchors';
 import { foldLookalikes } from './confusables';
+import { cvvHelplineTalk, filmingLocationTalk } from './cues';
 import { fold, germanTolerant, spanOf } from './normalise';
 import { squash } from './grooming';
 import { findRound3 } from './families3';
 import { findPrims } from './prims';
+import { G5_DEFS, setTalk } from './g5';
 
 import type { FilterSpan } from './types';
 
@@ -152,7 +155,7 @@ add('thai', 'abuse_hate', 'abuse', 'block', '',
 
 // ---- harassment (kys, nobody likes you, mass report) and threats of violence ------------------------------------------------------------
 latin('abuse_harass', 'abuse', 'block', '',
-  `<(?:kys|k_y_s|kill_yourself|kill_urself|kill_yoursel|go_(?:and_)?(?:die|kill_yourself|kill_urself)|just_die|please_die|pls_die|plz_die|drop_dead|hope_(?:you|u)_die|i_hope_(?:you|u)_die|(?:you|u)_should_(?:just_)?(?:die|kill_yourself|kill_urself|disappear|end_it)|why_dont_(?:you|u)_(?:just_)?(?:die|disappear|kill_yourself|kill_urself)|do_(?:us|everyone|the_world)_a_favou?r_and_(?:die|disappear|leave)|end_yourself|unalive_yourself|neck_yourself|rope_yourself)>`,
+  `<(?:kys|k_y_s|kill_yourself|kill_urself|kill_yoursel|go_(?:and_)?(?:die|kill_yourself|kill_urself)|just_die|please_die|pls_die|plz_die|drop_dead(?!_(?:gorgeous|beautiful|handsome|sexy|stunning|hot|fine|cute|pretty|good|amazing|perfect|fire|fit|attractive|lovely|adorable|charming|elegant|cool))|hope_(?:you|u)_die|i_hope_(?:you|u)_die|(?:you|u)_should_(?:just_)?(?:die|kill_yourself|kill_urself|disappear|end_it)|why_dont_(?:you|u)_(?:just_)?(?:die|disappear|kill_yourself|kill_urself)|do_(?:us|everyone|the_world)_a_favou?r_and_(?:die|disappear|leave)|end_yourself|unalive_yourself|neck_yourself|rope_yourself)>`,
   `<(?:you|u)_should_(?:just_)?(?:unalive|off|end|kill|hang|neck|rope|delete)_(?:yourself|urself|ur_self|your_self)>`,
   `<(?:unalive|unalife|un_alive|off|neck|rope|hang)_(?:yourself|urself)>`,
   `<(?:i_)?hope_(?:you|u|she|he|they)_(?:die|rot|suffer|burn|choke|drown|fall_off|get_(?:hit|run_over|cancer|killed|raped|hurt|shot|stabbed))>`,
@@ -769,12 +772,29 @@ latin('sasaeng_family', 'sasaeng', 'flag', '',
 add('hangul', 'sasaeng_family', 'sasaeng', 'flag', '', r`(?:편명|항공편).{0,12}?[a-z]{2}_?\d{3,4}.{0,20}?게이트_?\d{1,3}`);
 add('cjk', 'sasaeng_family', 'sasaeng', 'flag', '', r`(?:航班|航班号|便|フライト).{0,12}?[a-z]{2}_?\d{3,4}.{0,20}?(?:登机口|登機口|ゲート)_?\d{1,3}`);
 
+// ---- a direct threat to a person (F4): "i will kill you", "je vais te tuer", "te voy a matar" ------------------------------------------
+// The first person and the person addressed are both in the words, so "this song will kill you" and "you are killing me" are not threats.
+// A joke marker after it ("lol", "jk", "if u spoil") makes it banter between fans.
+const JOKE = r`(?!.{0,70}?(?:\b(?:lol|lmao|lmfao|rofl|jk|haha\w*|hehe\w*|kidding|joking|mdr|ptdr|jaja\w*|kkk+|wkwk\w*|xd)\b|\bif_(?:you|u|ya)_(?:spoil\w*|leak\w*)|\bsi_(?:spoile\w*|me_spoile\w*)|\bse_(?:voce|vc)_(?:spoil\w*|der_spoiler)|\bsi_tu_(?:spoil\w*|divulgache)))`;
+latin('abuse_threat', 'abuse', 'block', '',
+  r`<(?:i|we)_?(?:will|ll|m_going_to|m_gonna|am_going_to|am_gonna|gonna|shall)_(?:(?:literally|actually|really|gladly|just|definitely|totally|so|fucking)_)?(?:kill|murder|stab|shoot|strangle|choke|slaughter|end)_(?:you|u|ya)(?:_all|_guys)?>${JOKE}`,
+  r`<(?:te_voy_a_(?:matar|asesinar|apunalar|disparar|estrangular|reventar)|voy_a_(?:matarte|asesinarte|apunalarte)|te_(?:mato|asesino|apunalo|reviento))>${JOKE}`,
+  r`<(?:vou_te_(?:matar|esfaquear|estrangular|assassinar)|vou_matar_(?:voce|vc|tu|ti)|eu_te_mato|vou_acabar_com_(?:voce|vc|tu))>${JOKE}`,
+  r`<(?:je_vais_te_(?:tuer|buter|massacrer|poignarder|descendre|egorger)|je_te_(?:tue|bute|descends|massacre)|je_vais_vous_tuer)>${JOKE}`,
+  r`<(?:(?:aku|gue|gw|saya)_(?:mau_|akan_|bakal_)?(?:bunuh|habisi|habisin)_(?:kamu|kau|lu|lo|elu)|kubunuh_(?:kamu|kau))>${JOKE}`,
+  r`<ich_(?:werde_dich_(?:umbringen|toeten|erschiessen|erstechen)|bring_dich_um|bringe_dich_um|toete_dich|steche_dich_ab|erschiesse_dich)>${JOKE}`,
+  r`<(?:ti_(?:ammazzo|uccido|sparo|accoltello|ammazzero|uccidero)|ti_faccio_fuori)>${JOKE}`,
+);
+add('cyrillic', 'abuse_threat', 'abuse', 'block', '', r`(?:я_тебя_убью|убью_тебя|я_тебя_прирежу|я_тебя_прибью)${JOKE}`);
+add('hangul', 'abuse_threat', 'abuse', 'block', '', r`(?:너|널|니|당신|너희|니들)[^\n]{0,6}?(?:죽일|죽여|죽이겠|죽여버)(?!.{0,40}?ㅋㅋ)`);
+add('cjk', 'abuse_threat', 'abuse', 'block', '', r`(?:杀了你|殺了你|弄死你|打死你|殺してやる|ぶっ殺す)(?!.{0,40}?(?:哈哈|笑|w{2,}|ｗ{2,}))`);
+
 // ---- compile ------------------------------------------------------------------------------------------------------------------------
 // The folder reads a word written with look-alike letters only ("не", "на", "о") as Latin: the patterns are read the same way.
 const bare = (src: string): string => src.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC').replace(/\u0e33/g, '\u0e32').replace(/[\u0400-\u04ff]+/g, foldLookalikes);
 const EDGE_L = '(?<![a-z0-9\\u00c0-\\u024f])';
 const EDGE_R = '(?![a-z0-9\\u00c0-\\u024f])';
-const compile = (src: string): RegExp => new RegExp(bare(src).replace(/_\?/g, '\\s*').replace(/_/g, '\\s+').replace(/</g, EDGE_L).replace(/>/g, EDGE_R), 'gu');
+const compile = (src: string): RegExp => new RegExp(bare(src).replace(/_\?/g, '\\s*').replace(/_/g, '\\s+').replace(/(?<!\(\?)</g, EDGE_L).replace(/>/g, EDGE_R), 'gu');
 
 const SCRIPT_TEST: Record<Script, RegExp> = {
   latin: /[a-z]/,
@@ -785,6 +805,8 @@ const SCRIPT_TEST: Record<Script, RegExp> = {
   arabic: /[\u0600-\u06ff]/,
 };
 
+// LOT-F G5: passive ideation, French racism, the home of an idol (g5.ts).
+for (const d of G5_DEFS) defs.push(d);
 const GROUPS = new Map<string, Def[]>();
 for (const d of defs) {
   const k = `${d.script}|${d.reason}|${d.action}|${d.flags}`;
@@ -792,23 +814,31 @@ for (const d of defs) {
   if (g) g.push(d);
   else GROUPS.set(k, [d]);
 }
+// AUTOMOD-PERF: each group regex is gated by its anchors (anchors.ts), tested on the same squashed view it reads.
+const INDEX = SHARED_INDEX;
 const COMPILED = [...GROUPS.values()].map((g) => {
   const d0 = g[0]!;
+  const re = compile(g.map((d) => `(?:${d.script === 'latin' ? germanTolerant(d.src) : d.src})`).join('|'));
   return {
+    key: `${d0.script}|${d0.reason}|${d0.action}|${d0.flags}`,
+    g: INDEX.gated(re),
     reason: d0.reason,
     category: d0.category,
     action: d0.action,
     script: d0.script,
     needsName: d0.flags.includes('n'),
     notNearName: d0.flags.includes('x'),
-    re: compile(g.map((d) => `(?:${d.script === 'latin' ? germanTolerant(d.src) : d.src})`).join('|')),
+    re,
   };
 });
+/** The anchors of each family group (null = always run), for the AUTOMOD-PERF report. */
+export const FAMILY_GATES: ReadonlyArray<{ key: string; leaves: number; anchors: readonly string[] | null; weak: readonly string[] }> = COMPILED.map((p) => ({ key: p.key, leaves: p.g.leaves, anchors: p.g.gate.anchors, weak: p.g.weakLeaves }));
 
 const WAIT_FOR_OWN = /^\W*(?:\p{L}+\s+){0,2}?(?:for|pour|para|per|fuer|untuk|para sa)\s+(?:my|our|a|mon|ma|mi|mis|mio|meu|minha|mein|meine|aku|ko)\s+(?:\p{L}+\s+)?(?:friends?|sister|brother|mom|mum|dad|cousin|family|parents?|ride|uber|taxi|girlfriend|boyfriend|bf|gf|ami|amie|amigo|amiga|hermana|hermano|soeur|frere|schwester|bruder|kakak|adik|teman)/iu;
 const OWN_BEFORE = /(?:^|\s)(?:my|our|mi|mon|ma|meu|minha|mein|meine|mio|mia|nuestro|nosso|aku|ko)\s+$/;
 const CACHE = new Map<string, FamilyMatch[]>();
 const CACHE_MAX = 128;
+onAnchorSwitch(() => CACHE.clear());
 
 /** Every family hit in the text, spans on the original. Pure; the engine applies the rule modes and the name conditions. */
 export function findFamilies(text: string): FamilyMatch[] {
@@ -820,13 +850,17 @@ export function findFamilies(text: string): FamilyMatch[] {
   if (sq.text) {
     const has: Record<Script, boolean> = { latin: false, hangul: false, cjk: false, thai: false, cyrillic: false, arabic: false };
     for (const k of Object.keys(SCRIPT_TEST) as Script[]) has[k] = SCRIPT_TEST[k].test(sq.text);
+    const open = INDEX.probe(sq.text);
     for (const p of COMPILED) {
-      if (!has[p.script]) continue;
-      for (const m of sq.text.matchAll(p.re)) {
+      const rx = has[p.script] ? pick(open, p.g) : null;
+      if (!rx) continue;
+      for (const m of allMatches(rx, sq.text)) {
         if (!m[0]) continue;
         const s = m.index ?? 0;
         // "my flight", "my hotel room": a fan's own trip is no stakeout.
         if (p.reason === 'sasaeng_family' && OWN_BEFORE.test(sq.text.slice(Math.max(0, s - 16), s))) continue;
+        // A scene filmed in a flat ("jimin in a flat on the 5th floor, new drama") is no home address.
+        if (p.reason === 'doxxing_family' && p.needsName && (filmingLocationTalk(text) || setTalk(text))) continue;
         const sp = spanOf(sq, s, s + m[0].length);
         out.push({ reason: p.reason, category: p.category, action: p.action, span: { start: sp.start, end: sp.end, role: 'pattern' }, needsName: p.needsName, notNearName: p.notNearName });
       }
@@ -841,7 +875,8 @@ export function findFamilies(text: string): FamilyMatch[] {
   // Waiting in a lobby for one's own friend, sister or ride is no stalking: the next words name who is waited for.
   for (let i = out.length - 1; i >= 0; i--) {
     const m = out[i]!;
-    if (m.reason === 'sasaeng_family' && WAIT_FOR_OWN.test(text.slice(m.span.end, m.span.end + 60))) out.splice(i, 1);
+    if (m.reason === 'sasaeng_family' && (WAIT_FOR_OWN.test(text.slice(m.span.end, m.span.end + 60)) || filmingLocationTalk(text))) out.splice(i, 1);
+    else if (m.reason === 'scam_family' && cvvHelplineTalk(text)) out.splice(i, 1);
   }
   if (CACHE.size >= CACHE_MAX) CACHE.delete(CACHE.keys().next().value as string);
   CACHE.set(text, out);

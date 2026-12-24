@@ -1,6 +1,9 @@
 /* COMMUNITY-1 lane B: the chat room (boards S06, S07, S08, S12/S17 wall, S35 sheet). Tokens only (--ux-*), so light, dark and the
    anime orange (tokens.css remaps --ux-pink*) come for free. No colour literal but the white of an on-accent text. */
 .cmc-root { display: grid; grid-template-columns: 248px minmax(0, 1fr) 288px; gap: 0; height: min(calc(100dvh - 176px), 820px); min-height: 520px; background: var(--ux-raised); border: 1px solid var(--ux-line); border-radius: 16px; overflow: hidden; font-family: var(--ux-font); color: var(--ux-ink); position: relative; }
+.cmc-root { --cmc-bub: #FFFFFF; --cmc-bub-line: #E6E0D7; --cmc-bub-sh: 0 1px 2px rgba(31, 27, 23, .07); --cmc-inv: #FFFFFF; --cmc-quote-mine: rgba(255, 255, 255, .55); --cmc-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+html.ux-v1.dark .cmc-root, .ux-theme-dark .cmc-root { --cmc-bub: #211F1D; --cmc-bub-line: #34312D; --cmc-bub-sh: 0 1px 2px rgba(0, 0, 0, .4); --cmc-inv: #141312; --cmc-quote-mine: rgba(0, 0, 0, .25); }
+@media (prefers-color-scheme: dark) { html.ux-v1:not(.light) .cmc-root { --cmc-bub: #211F1D; --cmc-bub-line: #34312D; --cmc-bub-sh: 0 1px 2px rgba(0, 0, 0, .4); --cmc-inv: #141312; --cmc-quote-mine: rgba(0, 0, 0, .25); } }
 .cmc-root *, .cmc-root *::before, .cmc-root *::after { box-sizing: border-box; }
 .cmc-root button { font: inherit; color: inherit; cursor: pointer; }
 .cmc-root :focus-visible { outline: 2px solid var(--ux-pink-ink); outline-offset: 2px; border-radius: 6px; }
@@ -22,7 +25,7 @@
 .cmc-rooms-note { color: var(--ux-muted); font-size: 12px; margin: auto 4px 0; }
 
 /* the chat */
-.cmc-chat { display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; background: var(--ux-raised); }
+.cmc-chat { display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; background: var(--ux-page); } /* CM-3d: the room sits on the page ground like the prototype (--bg), so the bubbles and the composer box (raised) stand out */
 .cmc-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--ux-line); min-height: 56px; }
 .cmc-only-phone { display: none !important; }
 .cmc-hd-t { display: flex; align-items: baseline; gap: 10px; min-width: 0; background: none; border: 0; padding: 0; text-align: left; }
@@ -37,8 +40,14 @@
 .cmc-pinbar { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 8px 18px; border: 0; border-bottom: 1px solid var(--ux-line); background: var(--ux-pink-soft); color: var(--ux-pink-soft-ink); text-align: left; min-height: 40px; width: 100%; }
 .cmc-pinbar-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; } .cmc-pinbar em { font-style: normal; font-size: 12.5px; font-weight: 650; white-space: nowrap; }
 .cmc-stage { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.cmc-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 8px 12px; scroll-behavior: auto; }
+.cmc-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 12px 8px; scroll-behavior: auto; }
+@media (min-width: 769px) { .cmc-scroll { padding: 18px 24px 10px; } }
 .cmc-list { list-style: none; margin: 0; padding: 0; } .cmc-one { list-style: none; margin: 0; padding: 0; }
+/* CM-3d: the rules strip (prototype .sysl). Muted text on the surface step: 4.5:1 or better in both themes; the link keeps its own 44 px tap height through the same negative margins as the prototype. */
+.cmc-rules { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 2px; padding: 10px 12px; border-radius: 12px; background: var(--ux-surface); color: var(--ux-muted); font-size: 13px; line-height: 1.45; }
+.cmc-rules svg { flex: 0 0 auto; margin-top: 2px; }
+.cmc-rules b { color: var(--ux-ink); }
+.cmc-rules a { color: var(--ux-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0 -14px; }
 .cmc-older { text-align: center; color: var(--ux-muted); font-size: 12.5px; margin: 6px 0; }
 .cmc-sys { text-align: center; color: var(--ux-muted); font-size: 13px; margin: 10px 0; }
 .cmc-div { display: flex; align-items: center; gap: 10px; margin: 10px 8px; color: var(--ux-pink-ink); font-size: 12.5px; font-weight: 700; }
@@ -46,50 +55,76 @@
 .cmc-jump { position: absolute; right: 16px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--ux-line); background: var(--ux-raised); box-shadow: var(--ux-shadow-card); font-size: 13.5px; font-weight: 650; z-index: 3; }
 .cmc-jump-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ux-pink-fill); display: inline-block; }
 
-/* a message */
-.cmc-row { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; padding: 6px 10px; border-radius: 10px; list-style: none; touch-action: pan-y; }
-.cmc-row:hover, .cmc-row:focus-within { background: var(--ux-surface); } .cmc-row.is-hl { background: var(--ux-pink-soft); } .cmc-row.is-flash { animation: cmc-flash 1.6s ease-out; }
-@keyframes cmc-flash { 0%, 60% { background: var(--ux-pink-soft); } 100% { background: transparent; } }
-.cmc-row.is-pending .cmc-av, .cmc-row.is-pending .cmc-main > :not(.cmc-head):not(.cmc-wait) { opacity: .6; } /* the row itself stays opaque: the words of the wait line keep their contrast (AA) */ .cmc-row.is-held { background: var(--ux-surface); }
-.cmc-av { background: none; border: 0; padding: 0; width: 36px; height: 36px; border-radius: 50%; }
-.cmc-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; } .cmc-head time, .cmc-edited { color: var(--ux-muted); font-size: 12.5px; }
-.cmc-who { background: none; border: 0; padding: 0; font-weight: 700; font-size: 14.5px; color: var(--ux-ink); }
+/* a message (CM-3a: bubbles, to prototypes/community/community-prototype-v2.html .m, .bub, .rxs, .newsep, .daysep2, .typing) */
+.cmc-row { position: relative; list-style: none; touch-action: pan-y; }
+.cmc-m { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; }
+.cmc-m.is-grouped { margin-top: 3px; }
+.cmc-m.is-mine { flex-direction: row-reverse; }
+.cmc-avc { width: 34px; flex: 0 0 auto; }
+.cmc-root .cmc-av { background: none; border: 0; padding: 0; width: 34px; height: 34px; min-height: 0; border-radius: 50%; display: block; } /* min-height 0: the phone's 36 px button floor made the avatar column 36 px tall (prototype .avc 34) */
+.cmc-bdy { min-width: 0; max-width: calc(100% - 92px); display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+.cmc-m.is-mine .cmc-bdy { align-items: flex-end; }
+.cmc-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 13px; margin: 0 4px 3px; }
+.cmc-head time, .cmc-edited { color: var(--ux-muted); font-size: 12px; }
+.cmc-root .cmc-who { background: none; border: 0; padding: 0; min-height: 0; font-weight: 700; font-size: 13px; line-height: 1.5; color: var(--ux-ink); position: relative; } /* `.cmc-root button` (font: inherit, phone min-height 36) had reset the weight to 400 and grown the name line to 36 px; the tap area grows back with ::after, 8 px above and 2 below so it never covers the bubble */
+.cmc-root button.cmc-who::after { content: ''; position: absolute; inset: -8px -4px -2px; }
+.cmc-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .cmc-flair { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--ux-lav-soft); color: var(--ux-lav-ink); }
 .cmc-flair-owner { background: var(--ux-pink-soft); color: var(--ux-pink-soft-ink); }
-.cmc-main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.cmc-body { font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; word-break: break-word; }
+.cmc-bub { background: var(--cmc-bub); border: 1px solid var(--cmc-bub-line); box-shadow: var(--cmc-bub-sh); border-radius: 6px 18px 18px 18px; padding: 8px 12px; font-size: 15px; line-height: 1.45; color: var(--ux-ink); overflow-wrap: anywhere; max-width: 100%; }
+.cmc-m.is-grouped .cmc-bub { border-radius: 18px; }
+.cmc-m.is-mine .cmc-bub { background: var(--ux-pink-soft); border-color: var(--ux-pink-line); border-radius: 18px 6px 18px 18px; }
+.cmc-m.is-mine.is-grouped .cmc-bub { border-radius: 18px; }
+.cmc-m.is-hl .cmc-bub { border-color: var(--ux-pink-fill); }
+.cmc-m.is-held .cmc-bub { border-style: dashed; }
+.cmc-m.is-flash .cmc-bub { animation: cmc-flash 1.6s ease-out; }
+@keyframes cmc-flash { 0%, 60% { background: var(--ux-pink-soft); } 100% { background: var(--cmc-bub); } }
+.cmc-row.is-pending .cmc-bub, .cmc-row.is-pending .cmc-bdy > :not(.cmc-head):not(.cmc-wait):not(.cmc-bub) { opacity: .6; } /* the wait line keeps its contrast (AA) */
+.cmc-bub .cmc-body { font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; word-break: break-word; }
 .cmc-line { display: block; white-space: pre-wrap; } .cmc-ql { display: block; white-space: pre-wrap; }
 .cmc-quote { margin: 2px 0; padding: 2px 0 2px 10px; border-left: 3px solid var(--ux-pink-line); color: var(--ux-muted); }
-.cmc-mention { color: var(--ux-pink-ink); font-weight: 650; background: var(--ux-pink-soft); border-radius: 6px; padding: 0 3px; }
+.cmc-mention { color: var(--ux-pink-ink); font-weight: 700; }
 .cmc-link { color: var(--ux-pink-ink); text-decoration: underline; text-underline-offset: 2px; }
 .cmc-spoiler { border: 0; padding: 0 2px; border-radius: 4px; background: var(--ux-ink); color: transparent; min-height: 0; line-height: inherit; cursor: pointer; }
 .cmc-spoiler.is-shown { background: var(--ux-surface-2); color: inherit; }
-.cmc-tomb, .cmc-muted { display: flex; align-items: center; gap: 8px; color: var(--ux-muted); font-size: 13.5px; padding: 6px 10px; grid-template-columns: none; }
-.cmc-tomb time { font-size: 12px; } .cmc-tomb a, .cmc-muted button { color: var(--ux-pink-ink); background: none; border: 0; text-decoration: underline; padding: 0; }
-.cmc-held { margin: 2px 0 0; padding: 6px 10px; border-radius: 8px; background: var(--ux-surface-2); font-size: 13px; color: var(--ux-muted); }
-.cmc-wait { display: flex; gap: 10px; align-items: center; margin: 2px 0 0; font-size: 13px; color: var(--ux-muted); } .cmc-wait button { background: none; border: 0; color: var(--ux-pink-ink); text-decoration: underline; padding: 0; }
+.cmc-more { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--ux-muted); border-radius: 12px; opacity: 0; flex: 0 0 auto; align-self: center; }
+.cmc-m:hover .cmc-more, .cmc-m:focus-within .cmc-more { opacity: 1; }
+.cmc-more:hover { background: var(--ux-surface); color: var(--ux-ink); }
+.cmc-tomb, .cmc-muted { display: flex; align-items: center; gap: 10px; border: 1.5px dashed var(--ux-edge); border-radius: 12px; padding: 10px 12px; margin-top: 10px; font-size: 14px; color: var(--ux-muted); }
+.cmc-tomb time { font-size: 12px; } .cmc-tomb a, .cmc-muted button { color: var(--ux-ink); font-weight: 600; background: none; border: 0; text-decoration: underline; text-underline-offset: 2px; padding: 0; min-height: 44px; }
+.cmc-held { margin: 4px 4px 0; padding: 6px 10px; border-radius: 8px; background: var(--ux-surface-2); font-size: 13px; color: var(--ux-muted); }
+.cmc-wait { display: flex; gap: 10px; align-items: center; margin: 2px 4px 0; font-size: 13px; color: var(--ux-muted); } .cmc-wait button { background: none; border: 0; color: var(--ux-pink-ink); text-decoration: underline; padding: 0; }
+.cmc-day { display: flex; justify-content: center; margin: 12px 0 2px; }
+.cmc-day span { font: 600 12px/1 var(--cmc-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ux-muted); padding: 7px 10px; background: var(--ux-surface); border-radius: 999px; }
+.cmc-div { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; font: 700 12px/1 var(--cmc-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ux-pink-ink); }
+.cmc-div::before, .cmc-div::after { content: ''; flex: 1; height: 1px; background: var(--ux-pink-fill); }
+.cmc-typing { display: flex; align-items: center; gap: 8px; margin: 10px 0 2px 42px; }
+.cmc-typ { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ux-muted); }
+.cmc-typ i { display: inline-flex; gap: 3px; } .cmc-typ i b { width: 5px; height: 5px; border-radius: 50%; background: var(--ux-muted); animation: cmc-tp 1.2s infinite; }
+.cmc-typ i b:nth-child(2) { animation-delay: .2s; } .cmc-typ i b:nth-child(3) { animation-delay: .4s; }
+@keyframes cmc-tp { 0%, 60%, 100% { opacity: .3; } 30% { opacity: 1; } }
 
-/* reply quote */
+/* reply quote (inside the bubble: prototype .quote) */
 .cmc-rq { display: flex; align-items: stretch; gap: 4px; }
-.cmc-rq-b { display: flex; flex-direction: column; text-align: left; min-width: 0; flex: 1; border: 0; background: var(--ux-surface); border-left: 3px solid var(--ux-pink-line); border-radius: 8px; padding: 4px 10px; gap: 1px; }
-.cmc-rq-h { font-size: 12.5px; color: var(--ux-muted); } .cmc-rq-h b { color: var(--ux-ink); } .cmc-rq-t { font-size: 13.5px; color: var(--ux-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmc-rq-b { display: block; text-align: left; min-width: 0; flex: 1; border: 0; background: var(--ux-surface); border-left: 3px solid var(--ux-pink-fill); border-radius: 4px 8px 8px 4px; padding: 2px 8px; margin: 0 0 6px; font-size: 13px; color: var(--ux-muted); }
+.cmc-m.is-mine .cmc-rq-b { background: var(--cmc-quote-mine); }
+.cmc-rq-h { display: block; font-size: 12px; color: var(--ux-muted); } .cmc-rq-h b { color: var(--ux-ink); font-weight: 700; } .cmc-rq-t { display: block; font-size: 13px; color: var(--ux-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cmc-rq-x { border: 0; background: none; color: var(--ux-muted); min-width: 32px; }
 .cmc-chip-gif { font-style: normal; font-size: 10.5px; font-weight: 700; padding: 0 6px; margin-right: 6px; border-radius: 6px; background: var(--ux-surface-2); color: var(--ux-muted); }
+.cmc-comp-reply .cmc-rq-b { margin: 0; background: var(--ux-surface); border-radius: 12px; border-left-width: 3px; }
 
-/* reactions */
-.cmc-rx { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
-.cmc-rxc { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--ux-line); background: var(--ux-raised); font-size: 13px; font-weight: 600; color: var(--ux-pink-ink); }
-.cmc-rxc.is-mine { background: var(--ux-pink-soft); border-color: var(--ux-pink-line); color: var(--ux-pink-soft-ink); }
+/* reactions: chips stuck to the bubble (prototype .rxs, .rxb) */
+.cmc-rx { display: flex; flex-wrap: wrap; gap: 4px; margin: -20px 8px -6px; position: relative; z-index: 1; }
+.cmc-m.is-mine .cmc-rx { justify-content: flex-end; }
+.cmc-root .cmc-rxc { min-height: 44px; min-width: 44px; display: inline-flex; align-items: flex-end; padding: 0 0 4px; border: 0; background: none; color: var(--ux-ink); }
+.cmc-rxi { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; border-radius: 13px; background: var(--ux-raised); border: 1px solid var(--ux-edge); font-size: 12px; font-weight: 700; color: var(--ux-ink); box-shadow: var(--cmc-bub-sh); }
+.cmc-rxc.is-mine .cmc-rxi { background: var(--ux-pink-soft); border-color: var(--ux-pink-fill); color: var(--ux-pink-ink); }
 .cmc-rp { display: flex; gap: 4px; } .cmc-rp-lg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .cmc-rpb { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 40px; min-height: 40px; border-radius: 10px; border: 1px solid transparent; background: none; color: var(--ux-pink-ink); }
 .cmc-rpb.is-on { background: var(--ux-pink-soft); border-color: var(--ux-pink-line); } .cmc-rpb:hover { background: var(--ux-surface); }
 .cmc-rp-lg .cmc-rpb { min-height: 64px; border-color: var(--ux-line); font-size: 13px; color: var(--ux-ink); } .cmc-rp-lg .cmc-rpb svg { color: var(--ux-pink-ink); }
 
-/* hover bar and menus */
-.cmc-hover { position: absolute; right: 10px; top: -14px; display: flex; opacity: 0; pointer-events: none; gap: 2px; padding: 2px; border: 1px solid var(--ux-line); border-radius: 10px; background: var(--ux-raised); box-shadow: var(--ux-shadow-card); z-index: 2; }
-.cmc-row:hover > .cmc-hover, .cmc-row:focus-within > .cmc-hover { opacity: 1; pointer-events: auto; }
-.cmc-hover button { width: 34px; height: 34px; display: grid; place-items: center; border: 0; background: none; border-radius: 8px; color: var(--ux-muted); } .cmc-hover button:hover { background: var(--ux-surface); color: var(--ux-ink); }
-.cmc-pickpop { position: absolute; right: 0; top: 40px; padding: 6px; border: 1px solid var(--ux-line); border-radius: 12px; background: var(--ux-raised); box-shadow: var(--ux-shadow-ov); }
+/* menus */
 .cmc-menu-pos { position: absolute; z-index: 30; }
 .cmc-menu { min-width: 220px; padding: 6px; border: 1px solid var(--ux-line); border-radius: 12px; background: var(--ux-raised); box-shadow: var(--ux-shadow-ov); display: flex; flex-direction: column; }
 .cmc-menu-sheet { border: 0; box-shadow: none; padding: 0; min-width: 0; gap: 2px; }
@@ -105,16 +140,17 @@
 .cmc-card-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .cmc-card-t b { font-size: 14px; line-height: 1.35; } .cmc-card-t span { font-size: 12.5px; color: var(--ux-muted); } .cmc-verified { color: var(--ux-ok) !important; font-weight: 650; }
 
 /* composer */
-.cmc-comp { border-top: 1px solid var(--ux-line); padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; background: var(--ux-raised); position: relative; }
-.cmc-box { position: relative; display: flex; align-items: flex-end; gap: 8px; border: 1px solid var(--ux-input); border-radius: 14px; padding: 6px 8px 6px 12px; background: var(--ux-raised); }
+.cmc-comp { border-top: 1px solid var(--ux-line); padding: 10px 12px 14px; display: flex; flex-direction: column; gap: 8px; background: var(--ux-page); position: relative; }
+.cmc-box { position: relative; display: flex; align-items: flex-end; gap: 6px; border: 1px solid var(--ux-input); border-radius: 26px; padding: 4px; background: var(--ux-raised); }
 .cmc-box:focus-within { border-color: var(--ux-pink-fill); box-shadow: 0 0 0 3px var(--ux-pink-soft); }
 .cmc-ta { position: relative; flex: 1; min-width: 0; }
-.cmc-ta textarea { width: 100%; resize: none; border: 0; outline: 0; background: transparent; font: inherit; font-size: 15px; line-height: 1.5; color: var(--ux-ink); padding: 6px 0; max-height: 160px; position: relative; z-index: 1; }
+.cmc-ta textarea { display: block; width: 100%; resize: none; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; line-height: 24px; color: var(--ux-ink); padding: 10px 6px; max-height: 160px; position: relative; z-index: 1; }
 .cmc-ta textarea::placeholder { color: var(--ux-muted); }
-.cmc-ta.has-mirror textarea { background: transparent; } .cmc-mirror { position: absolute; inset: 0; padding: 6px 0; font-size: 15px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: transparent; pointer-events: none; }
+.cmc-ta.has-mirror textarea { background: transparent; } .cmc-mirror { position: absolute; inset: 0; padding: 10px 6px; font-size: 16px; line-height: 24px; white-space: pre-wrap; overflow-wrap: anywhere; color: transparent; pointer-events: none; }
 .cmc-mirror mark { background: var(--ux-no-soft); border-bottom: 2px solid var(--ux-no); color: transparent; border-radius: 3px; }
-.cmc-tools { display: flex; align-items: center; gap: 8px; padding-bottom: 2px; }
-.cmc-send { width: 36px; height: 36px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--ux-surface-2); color: var(--ux-muted); } .cmc-send.is-on { background: var(--ux-pink-fill); color: var(--ux-on-accent); }
+.cmc-tools { display: flex; align-items: center; gap: 6px; }
+.cmc-stickerslot { display: flex; align-items: center; }
+.cmc-root .cmc-send { width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--ux-ink); color: var(--cmc-inv); opacity: .45; } .cmc-root .cmc-send.is-on { opacity: 1; }
 .cmc-send[aria-disabled="true"] { cursor: not-allowed; } .cmc-send span { padding: 0 10px; font-weight: 700; font-size: 13px; }
 .cmc-count { font-size: 12px; color: var(--ux-muted); } .cmc-count.is-over { color: var(--ux-no); font-weight: 700; }
 .cmc-hint { margin: 0; color: var(--ux-muted); font-size: 12px; } .cmc-hint a { color: var(--ux-pink-ink); text-decoration: underline; text-underline-offset: 2px; }
@@ -140,6 +176,7 @@
 /* details pane */
 .cmc-details { border-left: 1px solid var(--ux-line); padding: 16px; overflow-y: auto; background: var(--ux-surface); display: flex; flex-direction: column; gap: 18px; }
 .cmc-details h2 { font-size: 14px; margin: 0 0 6px; } .cmc-details p { margin: 0 0 4px; font-size: 14px; line-height: 1.45; }
+.cmc-details a { color: var(--ux-pink-ink); text-decoration: underline; text-underline-offset: 2px; } /* CM-3d: the Room rules link had the browser default blue (purple once visited) */
 .cmc-pins { min-height: 60px; }
 .cmc-pins, .cmc-mods, .cmc-reactors, .cmc-sw { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .cmc-pins li { display: grid; grid-template-columns: auto 1fr; gap: 6px 8px; font-size: 13.5px; align-items: start; } .cmc-pins small { grid-column: 2; color: var(--ux-muted); } .cmc-pins button { text-align: left; background: none; border: 0; padding: 0; min-height: 40px; color: inherit; }
@@ -168,12 +205,11 @@
   .cm-page:has(.cmc-root) { padding-top: 0; padding-bottom: 0; }
   .cmc-root { grid-template-columns: minmax(0, 1fr); height: calc(100dvh - 65px); min-height: 0; border-radius: 0; border-width: 1px 0; }
   .cmc-hd { padding: 6px 12px; }
-  .cmc-row { grid-template-columns: 32px minmax(0, 1fr); } .cmc-av { width: 32px; height: 32px; } .cmc-av .ux-ava { width: 32px !important; height: 32px !important; }
-  .cmc-hover { display: none !important; } /* a phone has the swipe and the long press */
-  .cmc-rxc { height: 36px; } .cmc-mi { min-height: 48px; } .cmc-send { width: 44px; height: 44px; } .cmc-comp { padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+  .cmc-mi { min-height: 48px; } .cmc-comp { padding: 10px 12px calc(14px + env(safe-area-inset-bottom)); }
   .cmc-root button, .cmc-share-opt { min-height: 36px; }
+  .cmc-root .cmc-more, .cmc-root .cmc-send { min-height: 44px; }
 }
-@media (prefers-reduced-motion: reduce) { .cmc-spin { animation: none; } .cmc-row.is-flash { animation: none; background: var(--ux-pink-soft); } }
+@media (prefers-reduced-motion: reduce) { .cmc-spin { animation: none; } .cmc-m.is-flash .cmc-bub { animation: none; background: var(--ux-pink-soft); } .cmc-typ i b { animation: none; opacity: .7; } .cmc-scroll { scroll-behavior: auto; } }
 
 .cmc-root-sk { background: var(--ux-surface); }
 .cmc-rk { list-style: none; }

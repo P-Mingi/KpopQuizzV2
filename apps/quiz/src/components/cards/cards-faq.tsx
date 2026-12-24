@@ -54,7 +54,7 @@ function RewardAnswer(): React.ReactElement {
 export function faqFor(flags: UpgradeFlags): readonly FaqItem[] {
   return [
     { id: 'free', q: 'Is it free?', a: <>Yes. Packs are never sold, and cards can&apos;t be sold or turned into money. The game pays for itself with a few ads on bunnyverse.org.</> },
-    { id: 'account', q: 'Do I need an account?', a: <>Not to try it: anyone can open one free pack. To keep cards and get a pack every {KC.PERIOD_MIN} minutes, sign in. {ACCOUNT_LINE.slice(0, -1)}: Google, Discord or an email link. KpopCards is for players aged 15 and up.</> },
+    { id: 'account', q: 'Do I need an account?', a: <>Not to try it: anyone can open one free pack. To keep cards and get a pack every {KC.PERIOD_MIN} minutes, sign in. {ACCOUNT_LINE.slice(0, -1)}: Google, Discord or an email link.</> },
     { id: 'crypto', q: 'Is there crypto, NFTs or a marketplace?', a: <>No. Cards have no money value, there is no market and no auction, and no card is ever numbered to look scarce.</> },
     {
       id: 'odds', q: 'How do the odds work?',
@@ -71,7 +71,7 @@ export function faqFor(flags: UpgradeFlags): readonly FaqItem[] {
     { id: 'half', q: 'What is a half card?', a: <>Group photos are split into two cards, 1/2 and 2/2, so the faces stay big. When you own one half, the same edition gives you the other half.</> },
     {
       id: 'photos', q: 'Where do the photos come from?',
-      a: <>Only photos under a free licence, mostly from Wikimedia Commons, with everyone in them 18 or older on the day. The author and licence are on every card and on the credits page. <b>Report a photo</b> and it leaves the game within 48 hours. {REMOVAL_PROMISE}</>,
+      a: <>Only photos under a free licence, mostly from Wikimedia Commons, with every photo checked against our photo rules. The author and licence are on every card and on the credits page. <b>Report a photo</b> and it leaves the game within 48 hours. {REMOVAL_PROMISE}</>,
     },
     { id: 'ads', q: 'Why are there ads?', a: <AdRewardAnswer /> },
     {

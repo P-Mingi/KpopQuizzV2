@@ -81,6 +81,26 @@ describe('GET /api/community/me/export', () => {
     const limited = await exportGET(req('GET', '/api/community/me/export'));
     expect(limited.status).toBe(429);
   });
+
+  it('kq-security L-1: chat flag off, the export is the old body and never calls the DM SQL; chat flag on, it adds the direct messages', async () => {
+    as('mira');
+    const spy = vi.spyOn(d.store.dm, 'rpc_cm_dm_export');
+    const offRes = await exportGET(req('GET', '/api/community/me/export'));
+    expect(offRes.status).toBe(200);
+    const off = await json(offRes);
+    expect(Object.keys(off)).toContain('posts');
+    expect(spy).not.toHaveBeenCalled();
+    expect(Object.keys(off)).not.toContain('direct_messages');
+    expect(Object.keys(off)).not.toContain('friend_requests');
+    process.env.NET_COMMUNITY_CHAT = '1';
+    try {
+      const onRes = await exportGET(req('GET', '/api/community/me/export'));
+      expect(onRes.status).toBe(200);
+      const on = await json(onRes);
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(Object.keys(on)).toEqual(expect.arrayContaining(['direct_messages', 'friend_requests', 'message_preferences']));
+    } finally { delete process.env.NET_COMMUNITY_CHAT; }
+  });
 });
 
 describe('GET /api/community/people/[id]/card', () => {

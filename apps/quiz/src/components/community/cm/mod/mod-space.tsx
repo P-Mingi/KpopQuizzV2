@@ -13,11 +13,13 @@ import { AuditLog } from '../staff/audit-log';
 import { MembersTab } from '../staff/members-tab';
 import { SpaceSettings } from '../staff/space-settings';
 import type { RoomThreshold } from '../staff/staff-view';
+import { CoversPanel } from './covers-panel';
 import { ModQueue, READ_ONLY_BANNER } from './mod-queue';
 import { EventsTab } from './events-tab';
 import { StatsTab } from './stats-tab';
 import { MOD_TABS, isModTab } from './mod-tabs';
-import { CARD, cx, FOCUS, Initials, MUTED, TOUCH } from './mod-ui';
+import { CARD, cx, defaultApi, FOCUS, Initials, MUTED, TOUCH } from './mod-ui';
+import { DutyToggle } from './duty-toggle';
 
 import type { ModTab } from './mod-tabs';
 
@@ -81,6 +83,7 @@ export function ModSpace({ space, channels, viewer, aal, tab: tab0 = 'queue', ba
           <h1 className="text-[20px] font-semibold">{title} · Staff</h1>
           <p className={cx('text-[14px]', MUTED)}>{tab === 'events' && !readOnly ? 'Signed in with two-step sign-in' : `@${viewer.handle} · ${roleBadge(viewer.role)} · ${readOnly ? 'two-step sign-in off' : 'two-step sign-in on'}`}</p>
         </div>
+        {readOnly ? null : <div className="ml-auto"><DutyToggle api={{ duty: api?.duty ?? defaultApi.duty, setDuty: api?.setDuty ?? defaultApi.setDuty }} /></div>}
       </header>
 
       {readOnly ? <TwoStepBanner href={mfaHref} /> : null}
@@ -103,6 +106,7 @@ export function ModSpace({ space, channels, viewer, aal, tab: tab0 = 'queue', ba
         {tab === 'queue' ? (
           <ModQueue space={facts} viewer={viewer} spaceRules={rules} channels={slugs} readOnly={readOnly} {...(initialQueue ? { initial: initialQueue } : {})} {...common} />
         ) : null}
+        {tab === 'queue' && !readOnly ? <CoversPanel /> : null}
         {tab === 'members' ? <MembersTab space={space} viewer={viewer} readOnly={readOnly} basePath={basePath} {...common} /> : null}
         {tab === 'log' ? <AuditLog space={space} viewer={viewer} readOnly={readOnly} basePath={basePath} {...common} /> : null}
         {tab === 'settings' ? <SpaceSettings space={space} channels={channels} viewer={viewer} readOnly={readOnly} roomThreshold={roomThreshold} {...common} /> : null}

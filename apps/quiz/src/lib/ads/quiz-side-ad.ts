@@ -299,18 +299,22 @@ export function isSecondQuizDone(visit: Visit | null, quizId: string): boolean {
 
 // ---- the ad request -----------------------------------------------------------------------
 
+/** What the browser knows about the visitor's age for the ad request (lib/ads/quiz-side-minor.ts): `guest` no session (or the community off), `loading` a
+ *  session whose answer has not come yet, `minor` the site knows the account is under 18 (or could not tell), `other` an adult or no community profile. */
+export type SideAdMinorState = 'guest' | 'loading' | 'minor' | 'other';
+
 /**
- * Does the site KNOW this visitor is under 18? The same answer as the hub (lib/cards/ads-server.ts playerKnownMinor): kpopquiz.org holds no age of any
- * visitor (no age question, nothing of the kind is read or stored here), so nobody is a known minor today and this answers false. When the community lot adds an
- * age one day, read it here and return isKnownMinor(age) (lib/cards/ads.ts): the age tags and the non personalised mode already follow from this value.
+ * Does the site KNOW this visitor is under 18? LOT-F F1: a function of the state above. `minor` AND `loading` give true: the request is never made as an
+ * adult's while the answer is unknown. The hub reads the same fact on the server (lib/community/server/ads-minor.ts); here pages are cached, so the browser asks
+ * once per session. No state given: `guest`, false (the community off, a guest: today's request).
  */
-export function sideAdKnownMinor(): boolean {
-  return false;
+export function sideAdKnownMinor(state: SideAdMinorState = 'guest'): boolean {
+  return state === 'minor' || state === 'loading';
 }
 
 /** The Google context of the rail: a consent region waits for Google's consent message (TCF, carried by the AdSense code), the others never do. A consent
  *  region reaches the rail only when NET_QUIZ_SIDE_AD_CONSENT_REGIONS is on (decideSideEligibility), so its context has limitedAds, the flag's rule. */
-export function sideAdContext(cfg: SideAdConfig, region: SideAdRegion, knownMinor: boolean = sideAdKnownMinor()): AdsContext {
+export function sideAdContext(cfg: SideAdConfig, region: SideAdRegion, knownMinor: boolean = sideAdKnownMinor('guest')): AdsContext {
   const consent = region === 'consent';
   return { enabled: cfg.active, client: cfg.client, bannerSlot: cfg.slot, country: null, knownMinor, consentRequired: consent, test: cfg.test, ...(consent ? { limitedAds: true } : {}) };
 }

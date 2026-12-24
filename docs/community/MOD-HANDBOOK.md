@@ -153,13 +153,13 @@ Goes:
 - A private photo of a member, or "I saw {member} at the cafe near ..." with a place.
 
 Filter: `sasaeng` hold, queue P0, near a name. Flight-number and plate patterns near a name also fire. Reports "Location,
-schedule or private info (sasaeng)" are P0 and hide the item fast (1 trusted reporter or 2 members).
+schedule or private info (sasaeng)" are P0 and hide the item fast (fewer reporters are needed).
 First action: hide, ban 30 days, escalate. This is serious harm: removal and a ban at once, and the owner is told (section 3).
 Never repeat the detail anywhere, not even to explain it.
 
 ### R4 Nothing sexual about real people, nothing sexual involving minors, ever.
 
-> Keep everything fine for a 15-year-old to read.
+> Nothing sexual, ever.
 
 Stays:
 - "That concept photo set is gorgeous, the styling team did great."
@@ -194,8 +194,7 @@ First action: warn. In a live fight: temporary slow mode, a 1-hour mute for the 
 
 ### R6 Keep it here.
 
-> Do not share or ask for contact details, socials or private chats, and do not plan offline meetups. This protects the
-> younger fans among us.
+> Do not share or ask for contact details, socials or private chats, and do not plan offline meetups.
 
 Stays:
 - "Join the quiz night in the space on Friday."
@@ -209,7 +208,7 @@ Goes:
 
 Filter: `contact` block for everyone: email and phone patterns, discord.gg, t.me, wa.me, and "my insta", "add me", "dm me",
 kakao and similar in EN, FR, ES, ID, PT and KO. The fan reads "Sharing contact details is not allowed here. Keep the chat on
-Bunnyverse." Three blocked tries in 24 hours raise a P1 flag for you.
+Bunnyverse." Repeated blocked tries in a short time raise a P1 flag for you.
 First action: for a one-off: warn. When it targets someone who may be young: this is serious harm (scenario 3).
 
 ### R7 Only share what is yours to share.
@@ -260,7 +259,7 @@ Goes:
 - The same message again and again; three links or more; 70 percent capitals over 20 characters; a run of 10 or more identical
   characters (Korean laughter like ㅋㅋㅋ is fine); a flood of mentions.
 
-Filter: `spam` block. A second block in 24 hours becomes a P2 item.
+Filter: `spam` block. Repeated blocks in a short time become a P2 item.
 First action: warn. A raid of spam accounts: temporary slow mode, then lockdown (section 6.4).
 
 ### R10 Respect the moderators' calls.
@@ -347,7 +346,7 @@ characters. The tool builds the rest. The action sheet shows a preview of exactl
    illegal."
 3. The facts. Your reason. "Your message said that a member was dating someone."
 4. How we decided. One of: "A moderator decided." / "Our filter held it, then a moderator decided." / "Hidden automatically
-   after 3 reports, waiting for a moderator."
+   after several reports, waiting for a moderator."
 5. Your message (visible only to you). The content, kept 6 months for the appeal, then wiped. A GIF shows as "GIF removed" and its
    alt text.
 6. Your options. "Appeal within 6 months", the line "Another moderator reviews it within 7 days", and "You can also go to
@@ -391,7 +390,7 @@ Edit them to fit. Each is under 500 characters.
 | S1 to S3 | "Your message broke the space rule: {short quote of the space rule}." |
 | LAW | "This content broke the law ({short plain description}). We removed it." Never copy the content. |
 
-Reading a notice out loud is a good test. Would a 15-year-old understand it and know what to do? If not, rewrite.
+Reading a notice out loud is a good test. Would any fan understand it at first read and know what to do? If not, rewrite.
 
 ### 4.4 Check the preview
 
@@ -441,11 +440,11 @@ hates K-pop" pass and "is {member} dating" does not.
 | `sexual_idol` | R4 | block, near a name | nothing; a count |
 | `private_life` | R2 | hold | item in queue, P2 |
 | `sasaeng` | R3 | hold | item in queue, P0 |
-| `contact` | R6 | block for everyone | nothing; 3 hits in 24 hours make a P1 flag |
+| `contact` | R6 | block for everyone | nothing; repeated hits in a short time make a P1 flag |
 | `self_harm` | none | publish, private help card for the author | item in queue, P0 |
 | `lyrics` | R7 | flag, published | item in queue, P3 |
 | `link` | R7 | block, link not on the list | nothing |
-| `spam` | R9 | block; the second in 24 hours is a P2 item | nothing, then P2 |
+| `spam` | R9 | block; repeats in a short time become a P2 item | nothing, then P2 |
 | `gif_term` | none | block a blocked GIF search word | nothing |
 
 A block stores no text. The log keeps the fan, the category and the time, never the words, and drops them after 30 days.
@@ -456,7 +455,7 @@ A held item is a text the filter was not sure about. It is saved but only its au
 "Waiting for a moderator. Only you can see this message." (a chat message) or "Waiting for a moderator. Only you can see it."
 (a post or comment). No delay is promised. Nobody else sees it until you decide.
 
-Two other holds exist: a board post by an account under 24 hours old or with no quiz play is held for a moderator (target:
+Two other holds exist: a board post by a very new account or one with no quiz play is held for a moderator (target:
 reviewed within 12 hours), and a message that trips `private_life` or `sasaeng`.
 
 Your decision on a held item:
@@ -523,8 +522,8 @@ authorities. The community has no image uploads, so only text can reach you. Do 
 
 ### 6.4 Raids and floods
 
-A raid is many new accounts or many messages at once. The room protects itself: 10 or more joins in 10 minutes, or 30
-messages in 30 seconds, turns on slow mode (30 seconds for new members, for 30 minutes) and alerts staff. Then: any staff can
+A raid is many new accounts or many messages at once. The room protects itself: a burst of joins or of messages
+turns on a temporary slow mode for new members and alerts staff. Then: any staff can
 set temporary slow mode (up to 1 hour). A moderator can lock a room for 15 minutes, a space admin for 24 hours. The owner can
 close sign-ups to the space. Lockdown always notifies the owner.
 
@@ -555,7 +554,7 @@ Steps:
 5. Read the preview. Confirm. You have 10 seconds to Undo.
 6. If the same fan did this before, move up the ladder: Hide plus Mute 24 hours.
 
-If it was reported by 3 fans it is already hidden by the system. Your decision still stands: uphold it by hiding it with the
+If enough fans reported it, it is already hidden by the system. Your decision still stands: uphold it by hiding it with the
 rule, or Restore if it was fine. If it is only a joke or a title ("The dating sim quiz"), Approve.
 
 ### Scenario 2: an idol's flight number
@@ -575,14 +574,14 @@ Steps:
 
 If the message was an official announcement ("The label announced the fan signing on Saturday"), it is not sasaeng: Approve.
 
-### Scenario 3: a fan shares their Instagram with a 15-year-old
+### Scenario 3: a fan shares their Instagram with someone who asks for it
 
 Two cases. In both, remember: you cannot see anyone's age. Staff never see the band. Treat any contact attempt toward a
 fan who seems young as a risk to a minor.
 
 Case A. An unknown adult-sounding fan writes to a young-sounding fan: "add me on insta @..., I can help you with your
 quiz". The filter blocks the contact detail, so the message is refused and not stored. It shows only as a hit count. If the
-fan tries again and again, or hides it ("i n s t a"), the third blocked try in 24 hours becomes a P1 flag. Or a fan reports it
+fan tries again and again, or hides it ("i n s t a"), repeated blocked tries in a short time become a P1 flag. Or a fan reports it
 as "A minor may be at risk" (P0).
 
 Right decision: serious harm. Hide anything that got through, ban at once, escalate.
@@ -680,9 +679,9 @@ Staff can see who reported (so they can judge how reliable the report is). The r
 ### 8.3 How reports count
 
 - One report per fan per item. Reasons in plain words, 13 of them.
-- Auto-hide while waiting: 3 distinct reporters with accounts at least 7 days old within 24 hours; a trusted reporter counts for 2.
-  "A minor may be at risk" and "sasaeng": 1 trusted reporter or 2 members.
-- A fan whose last 10 reports were all dismissed is paused for 7 days and their reports stop counting.
+- Auto-hide while waiting: enough distinct reporters with established accounts, within a recent window; a trusted reporter counts for more.
+  "A minor may be at risk" and "sasaeng" need fewer reporters.
+- A fan whose recent reports were all dismissed is paused for 7 days and their reports stop counting.
 - So dismiss with care: a fair Dismiss on a report in good faith is fine, but do not use it to punish a reporter.
 
 ### 8.4 Other privacy rules

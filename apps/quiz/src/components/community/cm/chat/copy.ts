@@ -3,6 +3,7 @@
 // `copy/hub` wrap the site vocabulary (Space, Lounge, the fandom name); the components take those words as props.
 
 import { FILTER_MESSAGES } from '@/lib/community/filters/messages';
+import { ruleText } from '@/lib/community/rules-text';
 
 import type { ChatError } from '@/lib/community/chat-store';
 
@@ -89,6 +90,7 @@ export const CHAT = {
   moreActions: 'More actions',
   yourMessage: (t: string): string => `Your message · ${t}`,
   copied: 'Copied',
+  stickerLabel: 'Sticker',
   quizPlay: 'Play',
   quizQuestions: (n: number): string => `${n} questions`,
   verified: 'Verified score',
@@ -97,6 +99,11 @@ export const CHAT = {
   aboutRoom: (room: string): string => `About #${room}`,
   moderators: 'Moderators',
   roomRules: 'Room rules',
+  /** CM-3d: the rules strip at the top of the room (prototype .sysl). Dismissible: no, the prototype has no close button. */
+  rulesLead: (space: string): string => `${space} rules:`,
+  rulesLine: (): string => `${ruleText('R1')!.title} ${ruleText('R2')!.title} ${ruleText('R6')!.title} No contact details, no meetups.`,
+  readRules: 'Read the rules',
+  rulesAria: 'Room rules',
   notifications: 'Notifications',
   mentionsAndReplies: 'Mentions and replies',
   rooms: 'Chat rooms',

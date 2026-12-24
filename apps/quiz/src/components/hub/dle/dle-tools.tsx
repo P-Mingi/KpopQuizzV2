@@ -14,7 +14,7 @@ import {
 import { withBasePath } from '@/lib/site/base-path';
 import { createBrowserClient } from '@/lib/supabase/client';
 
-import { deviceStore } from './dle-hooks';
+import { deviceStore, useAccountSync } from './dle-hooks';
 import { D, Flame, Ic } from './dle-icons';
 
 import type { DleGameId } from '@/lib/dle/games';
@@ -179,6 +179,7 @@ function HowDialog({ locale, game, open, onClose }: { locale: DleLocale; game: D
 function StatsDialog({ locale, enPath, open, onClose }: { locale: DleLocale; enPath: string; open: boolean; onClose: () => void }): React.ReactElement {
   const t = dleCopy(locale);
   const history = useHistory();
+  const synced = useAccountSync();
   const games = builtGames();
   const [tab, setTab] = useState(games[0]!.id);
   const game = games.find((g) => g.id === tab) ?? games[0]!;
@@ -219,7 +220,7 @@ function StatsDialog({ locale, enPath, open, onClose }: { locale: DleLocale; enP
         </div>
       </div>
       <div><button type="button" className="hub-dle-btn hub-dle-btn-solid" disabled={s.plays === 0} onClick={() => void share()}>{shared ? t.copied : t.sShare}</button></div>
-      <p className="hub-dle-note">{t.sNote}</p>
+      <p className="hub-dle-note">{synced === 'synced' ? t.sSynced : t.sNote}</p>
     </Dialog>
   );
 }
@@ -293,6 +294,8 @@ export function DleGameTools({ locale, enPath, game, universeGames }: { locale: 
   const [open, setOpen] = useState<Open>(null);
   const close = useCallback(() => setOpen(null), []);
   const history = useHistory();
+  // STREAK-SYNC: the bar of every game page starts the sync of the account (once per page load).
+  useAccountSync();
   const streak = universeStreak(history, universeGames, utcDate(new Date()));
   const buttons: readonly [Exclude<Open, null>, string, string][] = [['how', t.help, D.help], ['stats', t.stats, D.stats], ['settings', t.settings, D.sliders]];
   return (

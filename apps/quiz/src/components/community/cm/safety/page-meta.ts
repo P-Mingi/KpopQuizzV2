@@ -36,5 +36,5 @@ export function noticeMetadata(brand: string): Metadata {
 }
 
 export function applyMetadata(brand: string): Metadata {
-  return { title: 'Apply to moderate', description: `Apply to help moderate a fan space on ${brand}. Volunteer fans, 18 or older, about two hours a week, trained first.`, robots: { index: false, follow: false } };
+  return { title: 'Apply to moderate', description: `Apply to help moderate a fan space on ${brand}. Volunteer fans, about two hours a week, trained first.`, robots: { index: false, follow: false } };
 }

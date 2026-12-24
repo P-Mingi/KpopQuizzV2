@@ -75,10 +75,15 @@ export function Board({ base, query, page, flairs, spaceSlug, spaceName = 'this 
   return (
     <div className={readOnly ? undefined : "cm-cols"} data-testid="board">
       <div>
-      <div className="cm-controls">
+      <div className="cm-sorts">
+        {readOnly ? null : <div className="cm-sorts-write"><WriteButton spaceSlug={spaceSlug} spaceName={spaceName} size="md" /></div>}
         <div className="cm-row-wrap" role="group" aria-label="Sort posts">
-          {SORTS.map((s) => <Link key={s} className="ux-chip" aria-current={query.sort === s ? 'true' : undefined} href={href(base, { ...query, sort: s, cursor: null })}>{s === 'new' ? 'New' : s === 'hot' ? 'Hot' : 'Top'}</Link>)}
+          {(["hot", "new", "top"] as const).filter((s) => (SORTS as readonly string[]).includes(s)).map((s) => <Link key={s} className="ux-chip" aria-current={query.sort === s ? 'true' : undefined} href={href(base, { ...query, sort: s, cursor: null })}>{s === 'new' ? 'New' : s === 'hot' ? 'Hot' : 'Top'}</Link>)}
         </div>
+      </div>
+      <details className="cm-filters" {...(filtered || query.sort === 'top' ? { open: true } : {})}>
+        <summary>Search and filter</summary>
+      <div className="cm-controls">
         {query.sort === 'top' ? (
           <div className="cm-row-wrap" role="group" aria-label="Top period">
             {TOP_WINDOWS.map((w) => <Link key={w} className="ux-chip" aria-current={query.window === w ? 'true' : undefined} href={href(base, { ...query, window: w, cursor: null })}>{WINDOW_LABEL[w]}</Link>)}
@@ -91,12 +96,12 @@ export function Board({ base, query, page, flairs, spaceSlug, spaceName = 'this 
           {query.flair ? <input type="hidden" name="flair" value={query.flair} /> : null}
           <UxButton type="submit" variant="ghost" size="sm" icon="search">Search</UxButton>
         </form>
-        {readOnly ? null : <WriteButton spaceSlug={spaceSlug} spaceName={spaceName} />}
       </div>
       <div className="cm-row-wrap" role="group" aria-label="Flair">
         <Link className="ux-chip" aria-current={!query.flair ? 'true' : undefined} href={href(base, { ...query, flair: null, cursor: null })}>All</Link>
         {flairs.map((f) => <Link key={f} className="ux-chip" aria-current={query.flair === f ? 'true' : undefined} href={href(base, { ...query, flair: f, cursor: null })}>{f}</Link>)}
       </div>
+      </details>
       {page === null ? (
         <LoadError message="We could not load this. Try again." href={here} />
       ) : page.posts.length === 0 ? (
@@ -115,8 +120,8 @@ export function Board({ base, query, page, flairs, spaceSlug, spaceName = 'this 
         )
       ) : (
         <>
-          <ul className="cm-list" aria-label="Posts">
-            {page.posts.map((p) => <PostCardView key={p.id} post={p} spaceSlug={spaceSlug} nowMs={nowMs} series={series} {...(seriesMap ? { seriesMap } : {})} />)}
+          <ul className="cm-list cm-plist" aria-label="Posts">
+            {page.posts.map((p) => <PostCardView key={p.id} post={p} spaceSlug={spaceSlug} nowMs={nowMs} series={series} spaceName={spaceName} {...(seriesMap ? { seriesMap } : {})} />)}
           </ul>
           {page.next_cursor ? <div style={{ textAlign: 'center', marginTop: 24 }}><Link className="ux-btn ux-btn-ghost" href={href(base, { ...query, cursor: page.next_cursor })}>Show more posts</Link></div> : null}
         </>

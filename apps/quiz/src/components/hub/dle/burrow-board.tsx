@@ -16,7 +16,7 @@ import { withBasePath } from '@/lib/site/base-path';
 import { PageStickers } from '../page-stickers';
 
 import { Avatar, firstValue, parentName } from './dle-avatar';
-import { clock, deviceStore, useDleClient, useResetCountdown } from './dle-hooks';
+import { clock, deviceStore, useAccountSync, useDleClient, useResetCountdown } from './dle-hooks';
 import { D, Flame, Ic, libraryIcon } from './dle-icons';
 
 import type { DleImages } from '@/lib/dle/read';
@@ -63,6 +63,8 @@ export function BurrowBoard({ locale, dateLabel, answer, facts, images, icons, q
   const [plays, setPlays] = useState<Readonly<Record<string, ModeState>>>({});
   const [streaks, setStreaks] = useState<Readonly<Record<string, number>>>({});
   const [shown, setShown] = useState<ReadonlySet<string>>(new Set());
+  // STREAK-SYNC: the account's days join the streaks once read (the 'dle:history' event below).
+  useAccountSync();
 
   useEffect(() => {
     let alive = true;
@@ -72,6 +74,7 @@ export function BurrowBoard({ locale, dateLabel, answer, facts, images, icons, q
       setStreaks(Object.fromEntries(DLE_WORLDS.map((w) => [w.id, universeStreak(h, w.modes.flatMap((m) => (m.game ? [m.game] : [])), today)])));
     };
     readStreaks();
+    window.addEventListener('dle:history', readStreaks);
     for (const g of builtGames()) {
       client.day(g.id).then((d) => {
         if (!alive) return;
@@ -87,7 +90,7 @@ export function BurrowBoard({ locale, dateLabel, answer, facts, images, icons, q
         setPlays((x) => ({ ...x, [g.id]: { kind: 'done', won: p.status === 'won', guesses: p.guesses.length } }));
       }).catch(() => { /* the page stays as drawn: every game to play */ });
     }
-    return () => { alive = false; };
+    return () => { alive = false; window.removeEventListener('dle:history', readStreaks); };
     // One read per visit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

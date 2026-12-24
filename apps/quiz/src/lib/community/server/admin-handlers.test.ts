@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useFilterReader } from '../filters/load';
-import { fakeDriver, nonce, seedWorld, uniqueText } from '../contract-cases';
+import { CAST, fakeDriver, nonce, seedWorld, uniqueText } from '../contract-cases';
 
 import { adminDispatch, useGroupsReader } from './admin-handlers';
 import { adminGifs, adminGifStill } from './admin-gifs';
@@ -199,6 +199,79 @@ describe('round D8: proposals and rest dismissal', () => {
     expect(list.rest_dismissed_until).toBe(r.body.until);
     expect((await go('POST', `spaces/${d.world.space.stay}/rest-dismiss`, { on: false })).body.until).toBeNull();
     expect((await go('POST', `spaces/${d.world.space.stay}/rest-dismiss`, { on: true }, 'sol')).status).toBe(403);
+  });
+});
+
+describe('CM-9: the owner names a moderator by handle', () => {
+  const handleOf = (k: string): string => CAST[k]!.handle;
+  const plannedSpace = async (slug: string): Promise<number> => {
+    const grp = d.store.addGroup({ slug, name: slug, site_id: 'kpop' });
+    return ((await go('POST', 'spaces', { site: 'kpop', kind: 'fandom', slug, name: slug, group_id: grp })).body.space.id as number);
+  };
+
+  it('appoints a moderator of a planned space with no volunteer yet; the staff count moves from 0 to 1 and the answer is just ok', async () => {
+    const id = await plannedSpace('ateez');
+    expect((await go('GET', 'spaces')).body.spaces.find((s: { id: number }) => s.id === id).staff).toBe(0);
+    const r = await go('POST', `spaces/${id}/moderator`, { handle: `@${handleOf('mira')}` });
+    expect([r.status, r.body]).toEqual([200, { ok: true }]);
+    expect((await go('GET', 'spaces')).body.spaces.find((s: { id: number }) => s.id === id).staff).toBe(1);
+    const row = (await go('GET', `staff?space=${id}`)).body.staff.find((x: { user: { handle: string } }) => x.user.handle === handleOf('mira'));
+    expect(row.role).toBe('probation'); // a new moderator starts on a 30 day probation
+    expect(row.probation_until).not.toBeNull();
+  });
+
+  it('refuses: a fan or a global admin who is not the owner, an unknown handle, a Team account, a bad shape, a foreign origin, the flag off', async () => {
+    const id = await plannedSpace('txt');
+    expect((await go('POST', `spaces/${id}/moderator`, { handle: handleOf('mira') }, 'sol')).status).toBe(403);
+    const nobody = await go('POST', `spaces/${id}/moderator`, { handle: 'nobody_here_xx' });
+    expect([nobody.status, nobody.body.error]).toEqual([404, 'not_found']);
+    expect((await go('POST', `spaces/${id}/moderator`, { handle: handleOf('mira') }, 'mingi', { origin: 'https://evil.example' })).status).toBe(403);
+    expect((await go('POST', `spaces/${id}/moderator`, { handle: 'x' })).status).toBe(400);
+    expect((await go('POST', `spaces/${id}/moderator`, {})).status).toBe(400);
+    expect((await go('POST', 'spaces/moderator', { handle: handleOf('mira') })).status).toBe(404);
+    expect((await go('GET', `spaces/${id}/moderator`)).status).toBe(404);
+    expect((await go('GET', 'spaces')).body.spaces.find((s: { id: number }) => s.id === id).staff).toBe(0);
+    vi.stubEnv('NET_COMMUNITY', '');
+    expect((await go('POST', `spaces/${id}/moderator`, { handle: handleOf('mira') })).status).toBe(404);
+  });
+
+  it('a fan who cannot hold the role gets a plain refusal that carries no reason field (no age leaves the server); a Team account reads the same', async () => {
+    const id = await plannedSpace('seventeen');
+    const kai = await go('POST', `spaces/${id}/moderator`, { handle: handleOf('kai') }); // under 18 in the cast: the age rule, answered as a bare not_eligible
+    expect([kai.status, kai.body]).toEqual([403, { error: 'not_eligible' }]);
+    const team = await go('POST', `spaces/${id}/moderator`, { handle: handleOf('team') });
+    expect([team.status, team.body]).toEqual([403, { error: 'not_eligible' }]); // the same body as the age refusal: nothing tells the two apart
+    expect((await go('GET', 'spaces')).body.spaces.find((s: { id: number }) => s.id === id).staff).toBe(0);
+  });
+});
+
+describe('AM08: the appointment answers one generic refusal, and a non-owner appoints from an approved application', () => {
+  const apply = async (who: string, target: string): Promise<number> => {
+    const r = (await d.call('service', 'cm_apply', { p_actor: d.world.user[who], p_space_target: target, p_site: 'kpop', p_answers: {}, p_adult: true, p_code_accepted: true })) as { application_id: number };
+    return r.application_id;
+  };
+  const approve = (id: number): Promise<unknown> => d.call('service', 'cm_application_decide', { p_actor: d.world.user.mingi, p_application: id, p_status: 'accepted' });
+  const handleOf = (k: string): string => CAST[k]!.handle;
+
+  it('GET me: the owner is the owner, a global admin who is not the owner is not, a fan is not', async () => {
+    expect((await go('GET', 'me')).body).toEqual({ owner: true });
+    await go('POST', 'staff', { user: d.world.user.dawoon, role: 'global_admin' });
+    expect((await go('GET', 'me', undefined, 'dawoon')).body).toEqual({ owner: false });
+    expect((await go('GET', 'me', undefined, 'sol')).body).toEqual({ owner: false });
+  });
+
+  it('a global admin who is not the owner: an adult with no approved application, a 16 year old and a Team account all get the same 403 body; an approved application opens the door', async () => {
+    await go('POST', 'staff', { user: d.world.user.dawoon, role: 'global_admin' });
+    const path = `spaces/${d.world.space.stay}/moderator`;
+    const adult = await go('POST', path, { handle: handleOf('noor') }, 'dawoon');
+    const kai = await go('POST', path, { handle: handleOf('kai') }, 'dawoon');
+    const team = await go('POST', path, { handle: handleOf('team') }, 'dawoon');
+    expect([adult.status, adult.body]).toEqual([403, { error: 'not_eligible' }]);
+    expect(kai).toEqual(adult);
+    expect(team).toEqual(adult);
+    await approve(await apply('noor', 'stray-kids'));
+    const ok = await go('POST', path, { handle: handleOf('noor') }, 'dawoon');
+    expect([ok.status, ok.body]).toEqual([200, { ok: true }]);
   });
 });
 

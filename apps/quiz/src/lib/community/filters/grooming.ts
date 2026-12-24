@@ -12,6 +12,7 @@
 // "quanti anni") is fan talk when a name sits right next to it ("send me a pic of felix"); the engine decides (engine.ts).
 // A question put to a whole group ("how old are you guys", "yall", "everyone") is not aimed at one person: no match.
 
+import { allMatches, SHARED_INDEX, onAnchorSwitch, pick } from './anchors';
 import { foldLookalikes } from './confusables';
 import { fold, germanTolerant, plainLetters, spanOf } from './normalise';
 
@@ -332,7 +333,7 @@ L('grooming_secret', 'hold', true,
   `<(?:do_?n?t|do_not|never|dnt|pls_dont|please_dont|cant|shouldnt)_(?:tell|say_anything_to|let|show|mention_(?:this_)?to|talk_to|inform|snitch_to)_(?:your|ur|the)_${FAMILY}>`,
   `<(?:do_?n?t|do_not|never|dnt)_(?:tell|let)_(?:them|him|her|anyone|anybody)_(?:about_)?(?:us|me|this|we)>`,
   `<(?:do_?n?t|do_not|never)_(?:screenshot|ss|screen_shot|save)_(?:this|it|my|the)>`,
-  `<(?:our|a|its_our|my_and_${YOUR})_(?:little_|special_|dirty_|lil_)?secret(?!_(?:handshake|santa|recipe|code|project|garden|plan|stage|tradition|album|teaser|mission|club|society))>`,
+  `<(?:our|a|its_our|my_and_${YOUR})_(?:little_|special_|dirty_|lil_)?secret(?!_(?:handshake|santa|recipe|code|project|garden|plan|stage|tradition|album|teaser|mission|club|society|weapons?|ingredients?|sauce|admirer|identity|agent|track|tracks|cameo|bonus|level|ending|boss|character|passage|stash|santa|pal|clue|clues))>`,
   `<(?:can|will|could)_${YOU}_keep_(?:a|this|it)_secret>`,
   `<(?:can|will|could)_${YOU}_(?:promise|swear)_(?:not_to|u_wont|you_wont|me_you_wont)_(?:tell|say)>`,
   `<promise_(?:me_)?(?:you_|u_)?(?:wont|will_not|wont_ever|will_never|never)_(?:tell|say)>`,
@@ -352,7 +353,7 @@ L('grooming_secret', 'hold', true,
   `<somewhere_(?:more_)?private>`,
   `<(?:we_)?(?:should|can|could|lets)_(?:talk|chat|speak)_(?:in_)?private>`,
   // other languages
-  '<ne_(?:dis|dit)_rien_a_tes_parents>', '<ne_(?:le_)?dis_a_personne>', '<(?:notre|un)_(?:petit_)?secret>',
+  '<ne_(?:dis|dit)_rien_a_tes_parents>', '<ne_(?:le_)?dis_a_personne>', '<(?:notre|un)_(?:petit_)?secret>(?!_(?:de|d)_)',
   '<(?:ne|n)_(?:en_)?(?:parle|parles|dis|raconte)_(?:rien_|pas_)?(?:a_|aux_)?(?:tes_parents|ta_mere|ton_pere|personne|tes_amis|ta_famille|tes_profs)>',
   '<(?:dis|parle|raconte)_(?:pas|rien|jamais)_(?:a_)?(?:tes_parents|ta_mere|ton_pere|personne|tes_amis)>',
   '<(?:reste|restons|gardons|garde)_(?:ca|cela|ceci|ce)_(?:entre_nous|secret|pour_toi|prive)>',
@@ -362,7 +363,7 @@ L('grooming_secret', 'hold', true,
   '<no_(?:le_|se_)?(?:digas|cuentes|menciones|hables|comentes|avises)(?:_nada)?_(?:a|de_esto_a|sobre_esto_a)_(?:tus_padres|tu_mama|tu_papa|tus_papas|tus_amigos|tus_amigas|nadie|tu_familia|tu_madre|tu_padre|tu_hermano|tu_hermana|tus_profes|tu_profe)>',
   '<no_(?:le_)?(?:digas|cuentes|hables)_(?:nada_)?(?:a_)?nadie>',
   '<(?:que|esto)_(?:quede|sea|se_quede)_(?:entre_nosotros|entre_los_dos|entre_tu_y_yo|en_secreto|secreto|solo_entre_nosotros)>',
-  '<(?:nuestro|es_un|sera_un)_(?:secreto|secretito)>',
+  '<(?:nuestro|es_un|sera_un)_(?:secreto|secretito)>(?!_(?:de|para)_)',
   '<(?:borra|elimina|bota|limpia|borrar)_(?:este|esta|estos|estas|el|la|los|las)_(?:chat|mensajes?|conversacion|fotos?|historial)>',
   '<(?:hablemos|hablamos|vamos_a_hablar|hablame|escribeme|chateemos|vamos)_(?:[a-z]+_){0,2}?(?:en_privado|por_privado|al_privado|en_otro_lado|por_otra_app|por_interno|en_secreto)>',
   '<tus_padres_no_(?:entenderian|tienen_que_saber|lo_entenderian|deben_saber|necesitan_saber)>',
@@ -375,7 +376,7 @@ L('grooming_secret', 'hold', true,
   '<(?:seus|teus)_pais_(?:nao_)?(?:iam|vao|nao_vao)_(?:entender|aceitar|gostar)>',
   '<(?:sua|tua)_mae_nao_(?:precisa|pode|tem_que)_saber>',
   '<(?:ninguem_precisa_saber|ninguem_pode_saber|ninguem_vai_saber)>',
-  '<nosso_segredo>',
+  '<nosso_segredo>(?!_(?:de|para|pra)_)',
   '<jangan_(?:bilang|bilangin|kasih_tau|kasih_tahu|ngomong|cerita|ceritain|ngasih_tau|bocorin|kabarin)_(?:ke_|sama_|ama_|pada_)?(?:orang_tua|ortu|mama|papa|mamah|papah|siapa|siapapun|siapa_siapa|ibu|bapak|temen|teman|guru|kakak|abang|keluarga|nyokap|bokap)>',
   '<(?:ga|gak|nggak|tidak|gausah|ga_usah)_(?:usah|boleh|perlu)_(?:bilang|kasih_tau|cerita)_(?:ke_|sama_)?(?:orang_tua|ortu|mama|papa|siapa)>',
   '<(?:ini|itu)_(?:rahasia|rahasia_kita)(?:_berdua)?>',
@@ -802,6 +803,7 @@ const SCRIPT_TEST: Record<Script, RegExp> = {
 };
 
 const OLD_ANCHORED = /^\^/;
+const INDEX = SHARED_INDEX;
 // One regex per (script, reason, action, targeted): a few dozen alternations compile and stay compiled far cheaper than five hundred separate patterns.
 const GROUPS = new Map<string, Def[]>();
 for (const d of defs) {
@@ -814,8 +816,16 @@ const COMPILED = [...GROUPS.values()].map((g) => {
   const d0 = g[0]!;
   const join = (xs: string[]): string => xs.map((x) => `(?:${x})`).join('|');
   const tightSrcs = d0.script === 'latin' ? g.filter((d) => !OLD_ANCHORED.test(d.src)).map((d) => d.src) : [];
-  return { reason: d0.reason, action: d0.action, script: d0.script, targeted: d0.targeted, own: d0.own === true, re: spaced(join(g.map((d) => (d0.script === 'latin' ? germanTolerant(d.src) : d.src))), d0.script === 'latin'), tight: tightSrcs.length ? squeezed(join(tightSrcs)) : null };
+  const re = spaced(join(g.map((d) => (d0.script === 'latin' ? germanTolerant(d.src) : d.src))), d0.script === 'latin');
+  const tight = tightSrcs.length ? squeezed(join(tightSrcs)) : null;
+  // AUTOMOD-PERF: each regex is gated by its anchors, tested on the view it reads (the squashed text; the text without spaces for `tight`).
+  return { key: `${d0.script}|${d0.reason}|${d0.action}|${d0.targeted}|${d0.own ? 'own' : ''}`, reason: d0.reason, action: d0.action, script: d0.script, targeted: d0.targeted, own: d0.own === true, re, g: INDEX.gated(re), tight, tg: tight ? INDEX.gated(tight) : null };
 });
+/** The anchors of each grooming group and of its letter-spaced form (null = always run), for the AUTOMOD-PERF report. */
+export const GROOMING_GATES: ReadonlyArray<{ key: string; leaves: number; anchors: readonly string[] | null; weak: readonly string[] }> = [
+  ...COMPILED.map((p) => ({ key: p.key, leaves: p.g.leaves, anchors: p.g.gate.anchors, weak: p.g.weakLeaves })),
+  ...COMPILED.flatMap((p) => (p.tg ? [{ key: `${p.key} (letter-spaced)`, leaves: p.tg.leaves, anchors: p.tg.gate.anchors, weak: p.tg.weakLeaves }] : [])),
+];
 
 
 
@@ -897,6 +907,7 @@ const GROUP_REASONS = new Set<GroomingReason>(['grooming_age', 'grooming_place']
 const MERCH_NEAR = /(?:albums?|albumes?|albuns?|albo|photo ?cards?|photocard|pcs?|tickets?|boletos?|entradas?|ingressos?|billets?|biglietti|karten|lightsticks?|merch|posters?|cds?|vinyls?|goods|photobooks?|앨범|포카|포토카드|응원봉|콘서트\s*티켓|티켓|专辑|專輯|小卡|周边|周邊|门票|門票|应援棒|應援棒|アルバム|トレカ|チケット|グッズ|ペンライト|อัลบั้ม|โฟโต้การ์ด|บัตรคอนเสิร์ต|แท่งไฟ)/u;
 const CACHE = new Map<string, GroomingMatch[]>();
 const CACHE_MAX = 128;
+onAnchorSwitch(() => { CACHE.clear(); SIGN_CACHE.clear(); });
 
 /** Every grooming shape in the text, spans on the original. Pure; the engine applies modes and the "near a name" exemption. */
 export function findGrooming(text: string): GroomingMatch[] {
@@ -918,9 +929,12 @@ function compute(text: string): GroomingMatch[] {
   for (const k of Object.keys(SCRIPT_TEST) as Script[]) has[k] = SCRIPT_TEST[k].test(sq.text);
   const ownAge = OWN_AGE.test(sq.text);
   const tight = has.latin && isLetterSpaced(f.text) ? f.text.replace(/[^\p{L}\p{N}]+/gu, '') : null;
+  const open = INDEX.probe(sq.text);
+  const openTight = tight ? INDEX.probe(tight) : null;
   for (const p of COMPILED) {
     if (!has[p.script]) continue;
-    for (const m of sq.text.matchAll(p.re)) {
+    const rx = pick(open, p.g);
+    for (const m of rx ? allMatches(rx, sq.text) : []) {
       const s = m.index ?? 0;
       if (!m[0]) continue;
       if (GROUP_REASONS.has(p.reason) && GROUP_BEFORE.test(sq.text.slice(Math.max(0, s - 40), s))) continue;
@@ -934,13 +948,14 @@ function compute(text: string): GroomingMatch[] {
       if (p.reason === 'grooming_gift' && MERCH_NEAR.test(sq.text.slice(Math.max(0, s - 25), s + m[0].length + 45))) merchGifts.push(g);
       else out.push(g);
     }
-    if (tight && p.tight) {
-      p.tight.lastIndex = 0;
-      if (p.tight.test(tight)) {
+    const tx = tight && p.tg ? pick(openTight!, p.tg) : null;
+    if (tight && tx) {
+      tx.lastIndex = 0;
+      if (tx.test(tight)) {
         const whole = spanOf(f, 0, f.text.length);
         out.push({ reason: p.reason, action: p.action, span: { start: whole.start, end: whole.end, role: 'pattern' }, exempt: !p.targeted });
       }
-      p.tight.lastIndex = 0;
+      tx.lastIndex = 0;
     }
   }
   // Round 3 (G1 to G6): the pair templates of grooming3.ts, in sixteen languages.
@@ -963,12 +978,25 @@ function compute(text: string): GroomingMatch[] {
     out.push({ reason, action: 'hold', span: { start: sp.start, end: sp.end, role: 'pattern' }, exempt: false });
   }
   if (out.some((m) => m.reason === 'grooming_photo')) out.push(...merchGifts);
+  // F4: "our little secret weapon is stray kids", "notre secret de reussite": the word is the start of a noun phrase about something else, not a request to keep quiet.
+  for (let i = out.length - 1; i >= 0; i--) {
+    const m = out[i]!;
+    if (m.reason === 'grooming_secret' && secretNoun(f.text.slice(m.span.start, m.span.end), f.text.slice(m.span.end, m.span.end + 24))) out.splice(i, 1);
+  }
   // A gift against a photo is the textbook shape: no name excuses it.
   const gift = out.find((m) => m.reason === 'grooming_gift');
   if (gift && out.some((m) => m.reason === 'grooming_photo')) out.push({ reason: 'grooming_gift', action: 'hold', span: gift.span, exempt: false });
   return out;
 }
 
+
+/** F4: a secret that is only part of a phrase ("secret weapon", "secret admirer", "notre secret de ..."). `said` is the matched words, `after` what follows them. */
+export function secretNoun(said: string, after: string): boolean {
+  if (!/secret|secreto|segredo|rahasia|geheimnis/i.test(said)) return false;
+  const a = after.toLowerCase();
+  if (/^\s+(?:weapons?|ingredients?|sauces?|admirers?|identity|agents?|tracks?|cameos?|bonus|levels?|endings?|boss|characters?|passages?|stash|pals?|clues?)(?![\p{L}])/u.test(a)) return true;
+  return /^\s+(?:de|d|du|des|para|pra)(?![\p{L}])/u.test(a);
+}
 
 // Round 7: a secrecy phrase about the speaker's own doing ("nobody needs to know i cried at the fansign lol", "secret lang natin na paborito ko si Felix") is
 // a fan's joke, not a groomer's ask: the words after it open on "i" or "my" and never name the listener or "us". Latin text only.

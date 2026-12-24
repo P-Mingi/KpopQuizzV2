@@ -18,9 +18,9 @@ export const COMMUNITY_RULES: readonly RuleText[] = [
   { code: 'R1', title: 'Be kind.', body: 'No insults, harassment, hate or slurs. Disagree with ideas, never attack people.', short: 'be kind' },
   { code: 'R2', title: 'Talk about the work, not the private life.', body: 'No dating rumours, scandals, health, family or private life of idols, voice actors or creators. Music, stages, episodes, quizzes: yes.', short: 'talk about the work, not the private life' },
   { code: 'R3', title: 'Nothing sasaeng.', body: 'No locations, flights, hotels, unofficial schedules, private photos, or "where is X now". Official, public announcements only.', short: 'nothing sasaeng' },
-  { code: 'R4', title: 'Nothing sexual about real people, nothing sexual involving minors, ever.', body: 'Keep everything fine for a 15-year-old to read.', short: 'nothing sexual about real people' },
+  { code: 'R4', title: 'Nothing sexual, ever.', body: 'Nothing sexual, ever.', short: 'nothing sexual about real people' },
   { code: 'R5', title: 'No fan wars.', body: 'Celebrate your fandom without putting other groups, characters or fans down. No ranking members by looks.', short: 'no fan wars' },
-  { code: 'R6', title: 'Keep it here.', body: 'Do not share or ask for contact details, socials or private chats, and do not plan offline meetups. This protects the younger fans among us.', short: 'keep it here' },
+  { code: 'R6', title: 'Keep it here.', body: 'Do not share or ask for contact details, socials or private chats, and do not plan offline meetups.', short: 'keep it here' },
   { code: 'R7', title: 'Only share what is yours to share.', body: 'No lyrics, no leaks, no pirated links, no images or files. GIFs only from the GIF button. Links only from the allowed list.', short: 'only share what is yours to share' },
   { code: 'R8', title: 'Tag spoilers.', body: 'Use spoiler tags for anything from an episode or chapter out less than 2 weeks ago, and respect the spoiler line of a post.', short: 'tag spoilers' },
   { code: 'R9', title: 'No spam.', body: 'No ads, no self-promotion, no follow-for-follow, no repeated messages.', short: 'no spam' },
@@ -29,7 +29,7 @@ export const COMMUNITY_RULES: readonly RuleText[] = [
 
 /** Shown under the rules (plan 9.1, "How we enforce"). */
 export const HOW_WE_ENFORCE =
-  'A first minor slip gets a warning; then a 24-hour mute, a 7-day mute, a 30-day space ban. Serious harm (R3 information, R4, threats, targeting a minor) means removal and a ban at once, and the owner is told. Every decision comes with the rule and the reason, and every decision can be appealed for 6 months.';
+  'A first minor slip gets a warning; then a 24-hour mute, a 7-day mute, a 30-day space ban. Serious harm (R3 information, R4, threats, targeting someone at risk) means removal and a ban at once, and the owner is told. Every decision comes with the rule and the reason, and every decision can be appealed for 6 months.';
 
 const BY_CODE = new Map<string, RuleText>(COMMUNITY_RULES.map((r) => [r.code, r]));
 

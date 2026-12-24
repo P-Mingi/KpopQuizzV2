@@ -460,7 +460,7 @@ export class ChatStore {
 
   private async post(row: PendingRow): Promise<SendOutcome> {
     const body: SendBody = {
-      kind: row.embed ? 'quiz_card' : 'text', client_nonce: row.nonce,
+      kind: row.embed ? (row.embed.kind === 'sticker' ? 'sticker' : 'quiz_card') : 'text', client_nonce: row.nonce,
       ...(row.body ? { body: row.body } : {}), ...(row.reply_to ? { reply_to: row.reply_to } : {}), ...(row.embed ? { embed: row.embed } : {}),
       ...(row.gif ? { gif: { p: row.gif.p, id: row.gif.id, ...(row.gif.alt ? { alt: row.gif.alt } : {}), ...(row.gif.spoiler ? { spoiler: true } : {}) } } : {}),
     };

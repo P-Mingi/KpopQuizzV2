@@ -106,7 +106,7 @@ export function ReportPanel({ state, context, shareUrl, idPrefix = 'rp', onReaso
                 className={`flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl px-3 text-[15px] ${on ? 'bg-[var(--ux-pink-soft)] font-semibold' : 'font-medium'}`}
               >
                 <input type="radio" name={`${idPrefix}-reason`} value={r.code} checked={on} onChange={() => onReason(r.code)} className="h-4 w-4 accent-[var(--ux-pink)]" />
-                <span>{r.text}</span>
+                <span>{r.text}{r.hint ? <span className="block text-[13px] font-normal text-secondary">{r.hint}</span> : null}</span>
               </label>
             );
           })}

@@ -12,9 +12,12 @@ import { isRendition, MEDIA_CONTENT_TYPES, MEDIA_MAX_BYTES, MEDIA_TIMEOUT_MS } f
 import { parseGifInput } from '../gifs/schema';
 import { mediaUrlAllowed } from '../gifs/providers/klipy';
 import { ensureFreshMedia, searchGifs, trendingGifs } from '../gifs/service';
+import { ageContextFor, recipientOf } from './age-context';
 import { gifFilterContext, kit } from './chat-kit';
+import { isStickerId } from '../stickers/catalogue';
 import { firstQuizUrl, parseQuizUrl, quizAllowedInSpace, quizSitesFor } from './cards';
 import { afterAnswer, badShape, channelInfo, fail, failBody, filterContextFor, flagGate, guarded, idOf, isResponse, isUuid, json, needUser, onlyKeys, originGate, readObject, recordHit, screenText, warmRoom } from './chat-http';
+import { raiseAlerts } from './notify';
 import { cmAnon, cmService, cmUser } from './rpc';
 import { dispatch, msgEdit, msgNew, msgPins, msgReactions, sendAll } from './send';
 import { startTimer, timingOn, withTiming } from './timing';
@@ -33,7 +36,7 @@ type Params = Promise<Record<string, string | string[] | undefined>>;
 const param = async (p: Params, k: string): Promise<string | undefined> => { const v = (await p)[k]; return Array.isArray(v) ? v[0] : v; };
 
 /** The first four steps of a write: flag, Origin, body, user. */
-async function writePrelude(req: Request, flag: 'chat' | 'gifs', maxBytes?: number, shape?: (b: Record<string, unknown>) => boolean): Promise<{ body: Record<string, unknown>; user: VerifiedUser } | NextResponse> {
+export async function writePrelude(req: Request, flag: 'chat' | 'gifs', maxBytes?: number, shape?: (b: Record<string, unknown>) => boolean): Promise<{ body: Record<string, unknown>; user: VerifiedUser } | NextResponse> {
   const off = flagGate(flag); if (off) return off;
   const bad = originGate(req); if (bad) return bad;
   const body = await readObject(req, maxBytes); if (!body) return badShape();
@@ -85,6 +88,13 @@ function parseEmbed(v: unknown): CmEmbed | null {
     return { kind: 'quiz', site: o.site, quiz_id: o.quiz_id };
   }
   return null;
+}
+
+/** CM-ST02: a sticker travels as { kind: 'sticker', id } and nothing else; the id is judged against the closed list by the caller. */
+function parseStickerEmbed(v: unknown): { kind: 'sticker'; id: string } | null {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return null;
+  const o = v as Record<string, unknown>;
+  return o.kind === 'sticker' && onlyKeys(o, ['kind', 'id']) && typeof o.id === 'string' && /^[a-z][a-z0-9-]{1,39}$/.test(o.id) ? { kind: 'sticker', id: o.id } : null;
 }
 
 async function mentionMap(user: VerifiedUser, space: Id, body: string): Promise<Map<string, { user_id: string; handle: string }>> {
@@ -144,6 +154,14 @@ export function messagesPost(req: Request, ctx: { params: Params }): Promise<Nex
       embed = parseEmbed(raw.embed); if (!embed) return badShape();
       const quiz = await (await kit().quizzes()).byId(embed.kind === 'quiz' ? embed.quiz_id : '', quizSitesFor(info?.space.site_id ?? kit().site));
       if (!quiz || (info && !quizAllowedInSpace(quiz.site, info.space.site_id)) || (embed.kind === 'quiz' && embed.site !== quiz.site)) return fail(new CmError('body_invalid'));
+    } else if (kind === 'sticker') {
+      // A sticker has no text, no GIF and no mention (nothing for the filter to read). An id outside the closed list stops here; whether this member has
+      // unlocked it is judged by cm_send (CM-ST02), which also applies the room lock, sanctions, blocks, slow mode and the sticker limits.
+      if (raw.body !== undefined && raw.body !== '') return badShape();
+      if (raw.gif !== undefined) return fail(new CmError('gif_invalid'));
+      const e = parseStickerEmbed(raw.embed); if (!e) return badShape();
+      if (!isStickerId(e.id)) return fail(new CmError('body_invalid'));
+      embed = e;
     } else if (raw.embed !== undefined) return badShape();
 
     // The GIF: strict shape, flag, alt filter, fresh media row (17.4).
@@ -171,9 +189,13 @@ export function messagesPost(req: Request, ctx: { params: Params }): Promise<Nex
     let care = false;
     let screened: Awaited<ReturnType<typeof screenText>> | null = null;
     let holdCat: Awaited<ReturnType<typeof screenText>>['hold'] = null; let flagCat: Awaited<ReturnType<typeof screenText>>['flag'] = null;
+    // F3: the mentions are resolved before the filter, so the engine knows who the text is written to (the replied-to person, or the only person mentioned).
+    const resolved: Awaited<ReturnType<typeof mentionMap>> = text !== undefined && text !== '' && info ? await mentionMap(user, info.space.id, text) : new Map();
     if (text !== undefined && text.trim() !== '') {
-      const fctx = await filterContextFor(info, 'chat', 'member', { userId: user.id });
-      const s = await screenText(user, text, fctx, info?.space.id ?? null, channel);
+      const base = await filterContextFor(info, 'chat', 'member', { userId: user.id });
+      const to = await recipientOf({ authorId: user.id, ...(typeof raw.reply_to === 'number' ? { replyTo: raw.reply_to } : {}), mentions: resolved, mentionCount: mentionCandidates(text, MENTION_CAP + 1).length });
+      const fctx = { ...base, ...(await ageContextFor(user.id, to)) };
+      const s = await screenText(user, text, fctx, info?.space.id ?? null, info ? channel : undefined);
       if (s.refusal) return s.refusal;
       holdCat = s.hold; flagCat = s.flag; care = s.care; screened = s;
     }
@@ -181,7 +203,6 @@ export function messagesPost(req: Request, ctx: { params: Params }): Promise<Nex
     T.mark('filter');
     let entities: CmEntities | null = null;
     if (text !== undefined && text !== '') {
-      const resolved = info ? await mentionMap(user, info.space.id, text) : new Map();
       entities = buildEntities(text, resolved, () => true, MENTION_CAP + 1);
     }
 
@@ -198,7 +219,7 @@ export function messagesPost(req: Request, ctx: { params: Params }): Promise<Nex
     // the sender does not wait for the broadcast (it runs after the answer and never fails the write).
     const loaders = kit().loaders;
     const send = r.created && !r.held && r.message.status === 'visible' ? dispatch(r.effects, [msgNew(r.message)], loaders) : dispatch(r.effects, [], loaders);
-    await afterAnswer(async () => { const t0 = performance.now(); await send; if (timingOn()) console.info(`community-timing bcast;dur=${Math.round(performance.now() - t0)}`); });
+    await afterAnswer(async () => { const t0 = performance.now(); await send; await raiseAlerts(r.effects, info?.space.name ?? null); if (timingOn()) console.info(`community-timing bcast;dur=${Math.round(performance.now() - t0)}`); });
     return withTiming(json(200, { message: r.message, created: r.created, held: r.held, ...(care ? { care: true } : {}) }), T);
   });
 }
@@ -216,11 +237,17 @@ export function messagePatch(req: Request, ctx: { params: Params }): Promise<Nex
     // The room of the message (R1): its own names and the fan's tier there.
     const mctx = await cmService().call('cm_message_ctx', { p_message: id });
     const info = await channelInfo(user, mctx.channel_id);
-    const fctx = await filterContextFor(info, 'chat');
+    const base = await filterContextFor(info, 'chat');
+    const mentions = await mentionMap(user, mctx.space_id, raw.body);
+    // F3: an edit is judged towards the same person as the send (the message's reply, else the only mention).
+    let replyTo: number | undefined;
+    try { replyTo = (await cmService().call('cm_message_out', { p_message: id }))?.reply?.id; } catch { /* no reply known */ }
+    const to = await recipientOf({ authorId: user.id, ...(replyTo !== undefined ? { replyTo } : {}), mentions, mentionCount: mentionCandidates(raw.body, MENTION_CAP + 1).length });
+    const fctx = { ...base, ...(await ageContextFor(user.id, to)) };
     const s = await screenText(user, raw.body, fctx, info?.space.id ?? mctx.space_id);
     if (s.refusal) return s.refusal;
     if (s.hold) { await s.journal({ type: 'message', id }); return failBody(422, { error: 'blocked_term' }); } // an edit is never held: nothing to hold it with
-    const entities = buildEntities(raw.body, await mentionMap(user, mctx.space_id, raw.body), () => true, MENTION_CAP + 1);
+    const entities = buildEntities(raw.body, mentions, () => true, MENTION_CAP + 1);
     const r = await cmService().call('cm_edit_message', { p_actor: user.id, p_message: id, p_body: raw.body, ...(entities ? { p_entities: entities } : {}), ...(raw.remove_gif === true ? { p_remove_gif: true } : {}) });
     await s.journal({ type: 'message', id });
     if (r.message.status === 'visible') await dispatch(r.effects, [msgEdit(r.message)], kit().loaders);
@@ -357,6 +384,7 @@ export function shareResultPost(req: Request): Promise<NextResponse> {
     });
     if (r.created && !r.held && r.message.status === 'visible') await dispatch(r.effects, [msgNew(r.message)], k.loaders);
     else await dispatch(r.effects, [], k.loaders);
+    await raiseAlerts(r.effects, null);
     return json(200, { message: r.message, created: r.created, held: r.held, channel_id: vs.chat_channel_id, space: vs.space_id, ...(care ? { care: true } : {}) });
   });
 }

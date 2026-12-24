@@ -9,9 +9,9 @@
 // A test, or local development with COMMUNITY_FAKE=1, runs the same calls against the fake store (never in a production build).
 // The Supabase modules are imported lazily so unit tests import this file without Next.
 
-import { CM_ERRORS, CmError, isCmErrorCode } from '../types';
+import { CmError, ERROR_SPECS, isCmErrorCode } from '../types';
 
-import type { CmClient, CmErrorBody, CmIdentity, RpcArgs, RpcName, RpcResult } from '../contract.types';
+import type { AnyRpcArgs, AnyRpcName, AnyRpcResult, CmClient, CmErrorBody, CmIdentity } from '../contract.types';
 import type { CmErrorCode, CmErrorField } from '../types';
 import type { FakeCommunity } from '../fake-store';
 
@@ -48,7 +48,7 @@ export function mapCmError(e: PgLikeError | null | undefined): CmError {
 /** The HTTP answer of an error: status and the JSON body of CONTRACT.md section 5. Unknown errors are 500 `internal`, with no detail. */
 export function errorAnswer(err: unknown): { status: number; body: CmErrorBody } {
   const e = err instanceof CmError ? err : new CmError('internal');
-  const spec = CM_ERRORS[e.code];
+  const spec = ERROR_SPECS[e.code];
   const body: CmErrorBody = { error: e.code };
   for (const k of spec.fields) {
     const v = e.fields[k];
@@ -84,6 +84,11 @@ export async function sharedFakeCommunity(): Promise<FakeCommunity> {
   return shared;
 }
 
+/** The fake store when a test injected one (or local development asked for it), else null: for the few server reads that are not an RPC (ads-minor.ts). */
+export async function fakeCommunityIfWanted(): Promise<FakeCommunity | null> {
+  return fakeWanted() ? sharedFakeCommunity() : null;
+}
+
 async function supabaseFor(identity: CmIdentity): Promise<{ rpc: (name: string, args: unknown) => PromiseLike<{ data: unknown; error: PgLikeError | null }> }> {
   const mod = await import('@/lib/supabase/server');
   if (identity.kind === 'service') return mod.createServiceRoleClient() as never;
@@ -97,12 +102,12 @@ async function supabaseFor(identity: CmIdentity): Promise<{ rpc: (name: string, 
  */
 export function cmRpc(identity: CmIdentity): CmClient {
   return {
-    async call<N extends RpcName>(name: N, args: RpcArgs<N>): Promise<RpcResult<N>> {
+    async call<N extends AnyRpcName>(name: N, args: AnyRpcArgs<N>): Promise<AnyRpcResult<N>> {
       if (fakeWanted()) return (await sharedFakeCommunity()).client(identity).call(name, args);
       const db = await supabaseFor(identity);
       const { data, error } = await db.rpc(name, args as unknown);
       if (error) throw mapCmError(error);
-      return data as RpcResult<N>;
+      return data as AnyRpcResult<N>;
     },
   };
 }
@@ -110,3 +115,15 @@ export function cmRpc(identity: CmIdentity): CmClient {
 export const cmService = (): CmClient => cmRpc({ kind: 'service' });
 export const cmUser = (id: string): CmClient => cmRpc({ kind: 'user', id });
 export const cmAnon = (): CmClient => cmRpc({ kind: 'anon' });
+
+/** The refusals of an appointment that depend on the person who would be appointed. */
+const ABOUT_THE_PERSON: ReadonlySet<string> = new Set(['not_eligible', 'not_member', 'not_onboarded', 'no_stamp', 'not_found', 'team_account']);
+
+/**
+ * A refusal to appoint someone to the staff, as the staff screens may know it. The appointment answers one generic refusal: whatever depends on the person (an approved
+ * application, the checks on the account, the number of spaces) reads the same, for every role: the same code, the same body, no field. The detail stays in the database.
+ * Any other error (the space, the role asked, the rank of the actor) passes through unchanged.
+ */
+export function plainRefusal(e: unknown): unknown {
+  return e instanceof CmError && ABOUT_THE_PERSON.has(e.code) ? new CmError('not_eligible') : e;
+}

@@ -9,13 +9,14 @@ import { SITE, siteConfig } from '@/lib/site/registry';
 
 import { chatOn, safetyMailOn } from '../flags';
 import { MODERATION } from '../limits';
-import { FILTER_ACTIONS, FILTER_CATEGORIES, REPORT_REASONS, RULE_CODES } from '../types';
+import { CmError, FILTER_ACTIONS, FILTER_CATEGORIES, REPORT_REASONS, RULE_CODES } from '../types';
 
 import { ackMail, sendToAddress } from './email';
 import { applyEffects, defer, sendNoticeEmailAfterUndo } from './notify';
 import { mailDecision, notifierOfReport } from './notifier';
 import { buildStatement } from './notices';
-import { cmAnon, cmService, cmUser } from './rpc';
+import { dutySet, readCoverage } from './presence';
+import { cmAnon, cmService, cmUser, plainRefusal } from './rpc';
 import { fail, flagOff, json, notFound, query, run, sameSiteOrigin, toInt } from './route-kit';
 import { any, arr, bool, int, lit, nullable, obj, opt, str } from './shape';
 
@@ -272,7 +273,7 @@ const modActBody = (raw: unknown): ({ undo: number } | ModActBody) | null => {
   if (undo) return undo;
   const b = obj({
     space: opt(int(1)),
-    target_type: lit('message', 'post', 'comment', 'member', 'channel', 'space', 'gif', 'report', 'appeal', 'filter', 'link'),
+    target_type: lit('message', 'post', 'comment', 'member', 'channel', 'space', 'gif', 'report', 'appeal', 'filter', 'link', 'dm_message'),
     target_id: str(1, 64),
     actions: arr(any, 1, 4),
     rule: opt(ruleCode),
@@ -294,6 +295,15 @@ export function postAction(req: NextRequest): Promise<NextResponse> {
       return { ok: true, bundle_id: r.bundle_id };
     }
     const b = body as ModActBody;
+    // CM-6: a direct message has its own decision (cm_dm_mod_act, global staff only): one content action, a rule and a reason to hide or delete it.
+    if ((b.target_type as string) === 'dm_message') {
+      const one = b.actions.length === 1 ? b.actions[0]!.action : null;
+      const id = /^[0-9]{1,15}$/.test(b.target_id) ? Number(b.target_id) : null;
+      if (id === null || (one !== 'hide' && one !== 'delete' && one !== 'restore' && one !== 'approve')) throw new CmError('action_invalid');
+      const r = await cmService().call('cm_dm_mod_act', { p_actor: userId, p_message: id, p_action: one, p_rule: b.rule ?? null, p_reason: b.reason ?? null });
+      await applyEffects(r.effects);
+      return { ok: true, bundle_id: r.bundle_id, notice_id: r.notice_id, actions: [one], undo_seconds: 0 };
+    }
     // D4: the notifier of a public notice (art. 16) gets the decision by email. Read the address before the report leaves the queue.
     const notifier = b.report ? await notifierOfReport(userId, b.report) : null;
     const r = await cmService().call('cm_mod_act', {
@@ -460,7 +470,7 @@ const roleBody = obj({ space: int(1), target: str(8, 64), role: nullable(lit('mo
 export function postRole(req: NextRequest): Promise<NextResponse> {
   return run(req, { ...STAFF_WRITE, parse: roleBody }, async ({ userId, body }) => {
     const r = body.role
-      ? await cmService().call('cm_grant_role', { p_actor: userId, p_space: body.space, p_target: body.target, p_role: body.role })
+      ? await cmService().call('cm_grant_role', { p_actor: userId, p_space: body.space, p_target: body.target, p_role: body.role }).catch((e: unknown) => { throw plainRefusal(e); })
       : await cmService().call('cm_revoke_role', { p_actor: userId, p_space: body.space, p_target: body.target });
     await applyEffects(r.effects);
     return { ok: true, member: r.member };
@@ -512,3 +522,24 @@ export function postGifBlock(req: NextRequest): Promise<NextResponse> {
 }
 
 export type { ReportReason };
+
+// ---------------------------------------------------------------------------------------------
+// CM-2 (D5): "I'm on duty". Staff at aal2 only (the route gate), and the database function checks the role again (`forbidden`, reason `not_staff`).
+
+const dutyBody = obj({ on: bool });
+
+/** GET /api/community/mod/duty: is a moderator on duty right now (the database's own answer; unreadable is `staffed: false`). */
+export function getDuty(req: NextRequest): Promise<NextResponse> {
+  return run(req, STAFF_READ, async () => {
+    const c = await readCoverage();
+    return { staffed: c?.staffed === true, last_seen_at: c?.last_seen_at ?? null };
+  });
+}
+
+/** POST /api/community/mod/duty { on }: on or off for the caller. The page calls it again every 5 minutes while the console is open. */
+export function postDuty(req: NextRequest): Promise<NextResponse> {
+  return run(req, { ...STAFF_WRITE, parse: dutyBody }, async ({ userId, body }) => {
+    const c = await dutySet(userId, body.on);
+    return { staffed: c.staffed, last_seen_at: c.last_seen_at };
+  });
+}

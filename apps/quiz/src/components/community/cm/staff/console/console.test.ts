@@ -8,6 +8,7 @@ import type { CmAdminSpace, CmApplicationView, CmFilterTermRow, CmLinkAllowRow, 
 import type { StatsData } from './stats-tab';
 import type { UnlockGateRow } from '@/lib/community/mod-client';
 
+import { AddModerator } from './add-moderator';
 import { AppealsTab } from './appeals-tab';
 import { ConsoleShell } from './shell';
 import { CreateSpaceWizard, WIZARD_START } from './create-wizard';
@@ -55,7 +56,9 @@ describe('S29 spaces', () => {
     expect(t).toContain('Never rests');
     expect(t).toContain('Quiet twice');
     expect(html).toContain('aria-label="Rest BTS space"');
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Open BLACKPINK space: Needs 2 moderators and a welcome line"/);
+    // CM-9 (LC03-open-gate): the owner opens every space by hand, so Open is no longer disabled by the moderator count (this line asserted the old disabled state).
+    expect(html).toContain('aria-label="Open BLACKPINK space"');
+    expect(html).not.toMatch(/aria-label="Open BLACKPINK space: Needs/);
     expect(t).toContain('Unlock rule not met');
     expect(html).toContain('>Create space</button>');
     expect(html).toContain('<caption class="sr-only">Spaces on every site</caption>');
@@ -194,7 +197,7 @@ describe('S30 roles', () => {
     expect(t).toContain('Away');
     expect(t).toContain('Make space admin');
     expect(t).toContain('Global admins');
-    expect(t).toContain('None yet. A global admin is a trusted adult volunteer who acts in every space of every site.');
+    expect(t).toContain('None yet. A global admin is a trusted volunteer who acts in every space of every site.');
     expect(t).toContain('Appoint a global admin');
     expect(t).not.toMatch(/age band/i.test(t) ? /^$/ : /\bband\b\s*:/);
   });
@@ -315,7 +318,7 @@ describe('S31 unlock queue', () => {
     expect(t).toContain('Votes: 21 of 30');
     expect(t).toContain('2 gates to go');
     expect(html).toContain('aria-label="Demand met: Votes: 31 of 30, Active 14 d: 12 of 10"');
-    expect(html).toContain('aria-label="Supply not yet: Mods: 1 of 2, 18+, trained, two-step"');
+    expect(html).toContain('aria-label="Supply not yet: Mods: 1 of 2, trained, two-step"');
     expect(html).toContain('>Open</button>');
     expect(t).toContain('Rest proposals');
     expect(t).toContain('Two quiet 28-day windows in a row. Lounges never rest.');
@@ -588,5 +591,81 @@ describe('sanctions, GIFs, shell', () => {
   });
   it('wizard start state is step 1 on kpopquiz', () => {
     expect(WIZARD_START).toMatchObject({ step: 1, site: 'kpop', kind: 'fandom', access: 'invite' });
+  });
+});
+
+describe('CM-9 naming a moderator in two clicks', () => {
+  it('a space nobody moderates reads No moderator yet, a staffed one keeps its count, each live space has Add moderator', () => {
+    const html = R(h(SpacesTab, { initial: { spaces: [...SPACES, sp({ id: 7, slug: 'old', name: 'Old', status: 'closed', staff: 0 })], pending: [], hubReady: false }, nowMs: NOW }));
+    clean(html);
+    const t = text(html);
+    expect(t.match(/No moderator yet/g)?.length).toBe(2); // the hub Lounge and the closed space
+    expect(html).toContain('aria-label="Add moderator Bunnyverse Lounge"');
+    expect(html).toContain('aria-label="Add moderator BTS space"');
+    expect(html).not.toContain('aria-label="Add moderator Old space"');
+    expect(html.match(/>Add moderator<\/button>/g)?.length).toBe(6);
+    expect(t).not.toMatch(/\b(age|aged|years old|18\+|15\+)\b/i);
+  });
+
+  it('click 1 opens the dialog: one field, the Appoint button waits for a handle', () => {
+    const html = R(h(SpacesTab, { initial: { spaces: SPACES, pending: [] }, ask: { kind: 'moderator', id: 6 }, nowMs: NOW }));
+    clean(html);
+    expect(html).toContain('role="dialog"');
+    const t = text(html);
+    expect(t).toContain('Add a moderator to Bunnyverse Lounge');
+    expect(t).toContain('Handle of the fan');
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Appoint<\/button>/);
+  });
+
+  it('click 2 names the fan: the button carries the handle, an error line says one plain sentence, nothing about an age', () => {
+    const html = R(h(AddModerator, { space: { id: 6, name: 'Bunnyverse Lounge', kind: 'lounge' }, onClose: noop, onDone: noop, initialHandle: ' @mira ', initialError: 'This fan cannot be a moderator of this space.' }));
+    clean(html);
+    expect(html).toContain('>Appoint @mira</button>');
+    expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*>Appoint @mira/);
+    expect(html).toContain('role="alert"');
+    expect(text(html)).toContain('This fan cannot be a moderator of this space.');
+    expect(text(html)).not.toMatch(/\b(age|aged|years)\b/i);
+  });
+});
+
+describe('AM08 an admin appoints from the approved applications, the owner also names by handle', () => {
+  const apps = [A(1, 'hanbyul_skz', 'stray-kids', 'submitted'), A(2, 'sol_moa', 'lounge', 'interview'), A(3, 'emi_frieren', 'lounge', 'accepted', 'anime')];
+  const data = { staff: STAFF, applications: apps, spaces: SPACES };
+
+  it('Roles, not the owner: only the approved applications, one Appoint button, no decision and no notes', () => {
+    const html = R(h(RolesTab, { initial: { ...data, owner: false }, nowMs: NOW }));
+    clean(html);
+    const t = text(html);
+    expect(t).toContain('Approved applications');
+    expect(t).toContain('@emi_frieren');
+    expect(t).not.toContain('@hanbyul_skz');
+    expect(t).not.toContain('@sol_moa');
+    expect(html).toContain('>Appoint</button>');
+    for (const b of ['Invite to interview', 'Accept and appoint', 'Decline']) expect(html).not.toContain(`>${b}</button>`);
+    expect(t).not.toContain('Your notes (private, 500)');
+  });
+  it('Roles, not the owner, with no approved application: the empty state says the owner approves them', () => {
+    const t = text(R(h(RolesTab, { initial: { ...data, applications: apps.slice(0, 2), owner: false }, nowMs: NOW })));
+    expect(t).toContain('None pending');
+    expect(t).toContain('No approved application is waiting. The owner approves them.');
+  });
+  it('Roles, the owner: every open application and the three decisions, as before', () => {
+    const html = R(h(RolesTab, { initial: { ...data, owner: true }, nowMs: NOW }));
+    expect(text(html)).toContain('@hanbyul_skz');
+    for (const b of ['Invite to interview', 'Accept and appoint', 'Decline']) expect(html).toContain(`>${b}</button>`);
+  });
+  it('Spaces, not the owner: no Add moderator by name, a line that points to Roles', () => {
+    const html = R(h(SpacesTab, { initial: { spaces: SPACES, pending: [], owner: false }, nowMs: NOW }));
+    clean(html);
+    expect(html).not.toContain('>Add moderator</button>');
+    expect(text(html)).not.toMatch(/Add moderator/);
+  });
+  it('Spaces, not the owner: the dialog that names by handle is never drawn, even when it is asked for', () => {
+    const html = R(h(SpacesTab, { initial: { spaces: SPACES, pending: [], owner: false }, ask: { kind: 'moderator', id: 6 }, nowMs: NOW }));
+    expect(text(html)).not.toContain('Handle of the fan');
+  });
+  it('Spaces, the owner: Add moderator on each live space', () => {
+    const html = R(h(SpacesTab, { initial: { spaces: SPACES, pending: [], owner: true }, nowMs: NOW }));
+    expect(html).toContain('>Add moderator</button>');
   });
 });

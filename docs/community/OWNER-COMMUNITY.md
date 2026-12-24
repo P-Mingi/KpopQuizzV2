@@ -532,8 +532,8 @@ continuent. Il ne change aucune ligne. Le retour arrière ne change rien.
 **Quand :** K-03, juste après C07, après une sauvegarde.
 
 **Ce qu'il fait :** les modes des règles du filtre (`cm_automod_rules` : on, shadow ou off), les réglages (`cm_automod_settings` :
-la nuit hors 08:00 à 24:00, heure de Paris ; 7 jours de présence dans l'espace pour qu'un signalement compte ; 3 signalements
-`minor_risk` et 3 signalements `sasaeng` par signaleur et par jour au plus, sur le même réglage), le journal des décisions automatiques (`cm_automod_decisions` : en ajout
+la nuit (heures et fuseau) ; une ancienneté minimale dans l'espace pour qu'un signalement compte ; un plafond de signalements
+`minor_risk` et `sasaeng` par signaleur et par jour, sur le même réglage ; valeurs dans les notes internes de modération), le journal des décisions automatiques (`cm_automod_decisions` : en ajout
 seul, aucun texte, 730 jours sauf blocage légal ; une carte d'aide en automutilation n'est jamais sous blocage légal), la table du dépistage de l'historique (`cm_legacy_screen`, lue par C08), la
 colonne `mode` de `cm_filter_terms` et les quatre catégories grooming, doxxing, scam et rumour (contraintes élargies en NOT
 VALID). Il remplace aussi `cm_filter_report` (chaque catégorie du filtre crée une ligne de file, un P0 est sous blocage
@@ -723,9 +723,9 @@ Source : documentation Vercel "Instant Rollback" et "Promoting a deployment", lu
   déclare moins de 13 ans voit la communauté fermée, et la suppression de son passeport démarre avec la fenêtre d'annulation de
   7 jours qui existe déjà (O-2). Aucune étape ne demande ni n'enregistre l'accord du parent : si ton conseil l'exige, c'est un
   lot à part.
-- Filtre automatique (AUTOMOD-1) : chaque nouvelle règle démarre en shadow (K-15). La nuit, hors 08:00 à 24:00 heure de Paris,
+- Filtre automatique (AUTOMOD-1) : chaque nouvelle règle démarre en shadow (K-15). La nuit,
   un message que le filtre aurait seulement signalé (P0 à P2) est retenu, et un seul signalement `minor_risk` ou `sasaeng`
-  d'un signaleur compté (3 par jour et par motif au plus) masque le contenu. Un message qui mêle grooming et contact est refusé au fan, et son texte est gardé
+  d'un signaleur compté (avec un plafond par jour et par motif) masque le contenu. Un message qui mêle grooming et contact est refusé au fan, et son texte est gardé
   comme preuve sous blocage légal dans un signalement P0, avec une alerte au propriétaire. Le journal des décisions ne garde
   aucun texte, 730 jours. Pseudos, noms affichés et bios passent le filtre dès `NET_COMMUNITY`. Les numéros d'aide exclus de
   la détection des téléphones (3114 et 09 72 39 40 50 en France, 988 aux États-Unis, 116 123 au Royaume-Uni, 1393 et 109 en

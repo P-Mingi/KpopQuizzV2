@@ -55,7 +55,7 @@ test.describe('signed in, writes (COMMUNITY_E2E_WRITES=1)', () => {
     test('the locked screen, no join, the community stays closed', async ({ page }) => {
       precondition(test, !process.env.COMMUNITY_E2E_UNDER15_STATE, 'needs a fan whose declared age is under 15 (COMMUNITY_E2E_UNDER15_STATE); one cannot be made on scratch without a new auth user (rule 7)');
     await page.goto(PATHS.welcome);
-    await expect(page.getByText('The community is for fans 15 and over.')).toBeVisible();
+    await expect(page.getByText('This part of the site is not open to your account yet.')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Play the quiz of the day' })).toBeVisible();
     });
   });

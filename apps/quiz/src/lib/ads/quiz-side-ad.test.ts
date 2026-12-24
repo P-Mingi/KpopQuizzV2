@@ -309,9 +309,9 @@ describe('the ad request', () => {
     expect(requestMode(sideAdContext(CFG, 'consent', true), all)).toBe('non_personalised');
     expect(requestMode(sideAdContext(CFG, 'other', true), all)).toBe('non_personalised');
   });
-  it('the site knows no minor today (same as the hub): false, and the age tags appear only for a known minor, as on the hub', () => {
-    expect(sideAdKnownMinor()).toBe(false);
-    expect(sideAdContext(CFG, 'consent').knownMinor).toBe(false);
+  it('a minor and a state still loading are known minors, a guest and an adult are not (LOT-F F1); the age tags appear only for a known minor, as on the hub', () => {
+    expect([sideAdKnownMinor('guest'), sideAdKnownMinor('other'), sideAdKnownMinor()]).toEqual([false, false, false]);
+    expect([sideAdKnownMinor('minor'), sideAdKnownMinor('loading')]).toEqual([true, true]);
     expect(sideAdScriptAttrs(CFG)).not.toHaveProperty(ATTR_AGE_TREATMENT);
     expect(sideAdUnitAttrs(CFG)).not.toHaveProperty(ATTR_AGE_TREATMENT);
     expect(sideAdScriptAttrs(CFG, true)).toMatchObject({ [ATTR_AGE_TREATMENT]: '1', [ATTR_UNDER_AGE]: '1', [ATTR_NPA_UNKNOWN]: 'true' });

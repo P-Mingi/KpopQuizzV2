@@ -175,6 +175,14 @@ export const EARNING = {
   applySanctionFreeDays: 90,
 } as const;
 
+/** CM-ST02: stickers, counted on top of CHAT_RATE (a sticker is also a message). Staff: no extra cap. */
+export const STICKER_RATE: Record<Tier, readonly RateRule[]> = {
+  new: [{ max: 1, seconds: 30 }, { max: 10, seconds: HOUR }],
+  member: [{ max: 2, seconds: 30 }, { max: 30, seconds: HOUR }],
+  trusted: [{ max: 3, seconds: 30 }, { max: 60, seconds: HOUR }],
+  staff: [],
+};
+
 /** 17.3 and 17.4: GIFs. A GIF message counts as a message for CHAT_RATE and as a comment for COMMENT_RATE. */
 export const GIF = {
   /** Per tier: a cap on GIF messages. `null` = new members cannot send GIFs. Staff: soft cap, exempt from slow mode. */

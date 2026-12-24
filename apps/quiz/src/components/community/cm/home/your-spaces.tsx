@@ -27,7 +27,7 @@ const GUEST: Record<SiteId, { title: string; text: string }> = {
 };
 const NOT_ONBOARDED: Record<SiteId, string> = {
   kpop: 'Pick a space below. We ask a few short questions once, the first time.',
-  anime: 'Read the rules once, tell us your age, and you are in. It takes a minute.',
+  anime: 'Read the rules once and you are in. It takes a minute.',
   hub: 'Pick a space below. We ask a few short questions once, the first time.',
 };
 

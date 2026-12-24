@@ -26,6 +26,11 @@ import { GifBlockTool } from '../gifs/gif-block-tool';
 import { bodyProblem, dailyLimitText } from './post-checks';
 import { postExtensions } from './extensions';
 
+import { retractCover } from '@/lib/community/cover-client';
+import { coverToSend } from '@/lib/community/covers';
+
+import { CoverStep } from './cover-step';
+
 import type { CmDoc, CmPostFull } from '@/lib/community/contract.types';
 import type { GifProvider } from '@/lib/community/types';
 
@@ -64,6 +69,7 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
   const [title, setTitle] = useState(edit?.title ?? '');
   const [summary, setSummary] = useState(edit?.summary ?? '');
   const [cover, setCover] = useState<CmPostFull['cover']>(edit?.cover ?? { kind: 'generated' });
+  const startCover = useRef<CmPostFull['cover']>(edit?.cover ?? { kind: 'generated' });
   const [arc, setArc] = useState<number | null>(edit?.spoiler_arc_ord ?? null);
   const [seriesId, setSeriesId] = useState<number | null>(edit?.series_group_id ?? null);
   const pickedSeries = seriesChoices.find((s) => s.groupId === seriesId) ?? null;
@@ -148,7 +154,7 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
     setBusy(true);
     const doc = editor.getJSON() as CmDoc;
     const body = {
-      title: title.trim(), body: doc, ...(summary.trim() ? { summary: summary.trim() } : {}), cover, ...(space.anime ? { spoiler_arc_ord: arc } : {}), ...(space.lounge ? { spoiler_arc_ord: seriesId !== null ? arc : null } : {}), ...(!edit && space.lounge && seriesId !== null && arc !== null ? { series_group_id: seriesId } : {}), search_opt_in: optIn,
+      title: title.trim(), body: doc, ...(summary.trim() ? { summary: summary.trim() } : {}), ...(coverToSend(Boolean(edit), startCover.current, cover) !== undefined ? { cover: coverToSend(Boolean(edit), startCover.current, cover) } : {}), ...(space.anime ? { spoiler_arc_ord: arc } : {}), ...(space.lounge ? { spoiler_arc_ord: seriesId !== null ? arc : null } : {}), ...(!edit && space.lounge && seriesId !== null && arc !== null ? { series_group_id: seriesId } : {}), search_opt_in: optIn,
       ...(edit ? {} : { flair }),
       ...(!edit && poll.on ? { poll: { options: poll.options.map((o) => o.trim()).filter(Boolean), closes_at: new Date(Date.now() + poll.days * 86400_000).toISOString() } } : {}),
     };
@@ -257,14 +263,7 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
 
       </div>
       <aside className="cm-editor cm-editor-side" aria-label="Post details">
-      <section className="cm-stack" style={{ gap: 8 }}>
-        <h2 className="cm-h3">Cover <span className="cm-muted">optional</span></h2>
-        <div className="cm-cover-pick">
-          <button type="button" aria-pressed={cover?.kind === 'generated'} onClick={() => setCover({ kind: 'generated' })}>Generated cover</button>
-          {photos.map((p) => <button key={p.id} type="button" aria-pressed={cover?.kind === 'library' && cover.photo_id === p.id} onClick={() => setCover({ kind: 'library', photo_id: p.id })}>Licensed photo of {groupName} {'·'} {p.credit}</button>)}
-        </div>
-        <p className="cm-hint">From the admin photo library only. No upload.</p>
-      </section>
+      <CoverStep value={cover} onChange={setCover} photos={photos} groupName={groupName} reviewing={edit?.cover?.kind === 'generated' ? (edit.cover.review ?? null) : null} {...(edit ? { onRetract: () => retractCover(edit.id) } : {})} />
 
       {space.anime && arcs.length > 0 ? (
         <section className="cm-stack" style={{ gap: 8 }}>
@@ -302,7 +301,7 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
         <textarea className="cm-textarea" value={summary} maxLength={SIZES.postTitleMax * 5} onChange={(e) => setSummary(e.target.value)} />
         <span className="cm-hint">Needed if you want the post featured. {summaryWords} words {'·'} {SUMMARY_FEATURE.min} to {SUMMARY_FEATURE.max} to be featured</span>
       </label>
-      <label className="cm-check"><input type="checkbox" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} /> Let search engines show this post if it is featured (adults only)</label>
+      <label className="cm-check"><input type="checkbox" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} /> Let search engines show this post if it is featured</label>
       <p className="cm-hint">Before you publish: talk about the work, not the private life. No lyrics. Links only from the allowed list. <Link href="/community/rules">Rules</Link></p>
       </aside>
       </div>

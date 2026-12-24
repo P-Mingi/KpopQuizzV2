@@ -2,16 +2,21 @@
 //   community-daily-thread  00:20 UTC  one daily thread per open Lounge of this build's site
 //   community-daily         03:35 UTC  cm_daily (stats, trusted, bands, quiet, role decay, archive, retention purge, indexability), then cm_automod_purge (decision log, 730 days unless legal hold)
 //   community-digest        Monday 08:17 UTC  the weekly digest, opt-in only, needs NET_COMMUNITY_EMAIL
+//   community-sweep         hourly  cm_automod_sweep (AM04): held P2 and P3 messages nobody read in 24 hours expire
 // Flags off: every one answers `{ ok: true, skipped: 'disabled' }`. A site outside the cron's list answers `skipped`.
 // Lane D (CMD).
 
 import { SITE } from '@/lib/site/registry';
 
 import { communityOn, emailOn } from '../flags';
+import { CmError } from '../types';
 
 import { digestMail, digestUnsubToken, sendDigestTo } from './email';
+import { engineRpc } from './engine-rpc';
+import { applyEffects } from './notify';
 import { cmService } from './rpc';
 
+import type { CmEffects } from '../contract.types';
 import type { SiteId } from '../types';
 
 export const DISABLED = { ok: true, skipped: 'disabled' } as const;
@@ -69,7 +74,22 @@ export async function runDaily(now = new Date()): Promise<Record<string, unknown
   } catch (e) {
     console.error('community-daily: cm_automod_purge failed', e instanceof Error ? e.message : String(e));
   }
-  return { ok: true, ...r, automod_purged: automodPurged };
+  // CM-6: direct messages keep 90 days (unless a legal hold or a decision of the team); the ghosts of requests go with them. Same rule: a failure never fails the day.
+  let dmPurged: Record<string, number> | null = null;
+  try {
+    dmPurged = await cmService().call('cm_dm_purge', {});
+  } catch (e) {
+    console.error('community-daily: cm_dm_purge failed', e instanceof Error ? e.message : String(e));
+  }
+  // CM-7: old space proposals (decided after 180 days, undecided after a year). The function exists only once the private CM-07 file is applied: until then the call fails and the day goes on.
+  let proposalsPurged: number | null = null;
+  try {
+    const n = await (cmService() as unknown as { call(n: string, a: unknown): Promise<unknown> }).call('cm_space_proposal_purge', {});
+    proposalsPurged = typeof n === 'number' ? n : null;
+  } catch {
+    proposalsPurged = null;
+  }
+  return { ok: true, ...r, automod_purged: automodPurged, dm_purged: dmPurged, proposals_purged: proposalsPurged };
 }
 
 export interface DigestOpts {
@@ -119,4 +139,25 @@ export async function runDigest(now = new Date(), o: DigestOpts): Promise<Record
     if (stop || marked === 0 || spent()) break;
   }
   return { ok: true, week, users, sent, batches, complete };
+}
+
+/**
+ * AM04, held messages: the hourly sweep. `cm_automod_sweep` expires the held messages of priority P2 and P3 that nobody read in 24 hours (they are never
+ * published; the author's page says "We couldn't review this in time"). P0 and P1 never expire. Its `effects.removed` tell the rooms to drop them. A database
+ * where AM04 is not applied answers `not_live`: the job reports it and never fails the build of anything else.
+ */
+export async function runSweep(): Promise<Record<string, unknown>> {
+  if (!communityOn()) return { ...DISABLED };
+  let out: unknown;
+  try {
+    out = await engineRpc('cm_automod_sweep');
+  } catch (e) {
+    // AM04 not applied yet: nothing to sweep. Any other failure is a real one and the route answers 500.
+    if (e instanceof CmError && e.code === 'not_live') return { ok: true, skipped: 'not_live' };
+    throw e;
+  }
+  const r = (typeof out === 'object' && out !== null ? out : {}) as { expired?: unknown; effects?: CmEffects };
+  const expired = typeof r.expired === 'number' && Number.isFinite(r.expired) ? r.expired : 0;
+  if (r.effects && typeof r.effects === 'object') await applyEffects(r.effects);
+  return { ok: true, expired };
 }

@@ -89,7 +89,7 @@ describe('decisionRow', () => {
   });
 
   it('knows the surfaces it logs', () => {
-    expect(['chat', 'event', 'mod', 'board', 'comment', 'gif_alt', 'profile', 'gif_search'].map(journalSurface)).toEqual(['chat', 'event', 'mod', 'board', 'comment', 'gif_alt', 'profile', null]);
+    expect(['chat', 'event', 'mod', 'board', 'comment', 'gif_alt', 'profile', 'dm', 'gif_search'].map(journalSurface)).toEqual(['chat', 'event', 'mod', 'board', 'comment', 'gif_alt', 'profile', 'dm', null]);
   });
 });
 

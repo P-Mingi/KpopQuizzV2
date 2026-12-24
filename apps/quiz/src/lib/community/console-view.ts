@@ -10,6 +10,7 @@ import { QUIET } from './quiet';
 import { UNLOCK, capacityLimit, hubLoungeReady, reopenGoal } from './unlock';
 
 import { RULES } from './filters/rules';
+import { LIMITS } from './types';
 
 import type { AutomodMode, AutomodOverview, CmFilterProposalView, CmAdminSpace, CmApplicationView, CmFilterTermRow, CmQueueItem, CmSiteFacts, CmStaffRowView } from './contract.types';
 import type { FilterAction, FilterCategory, ReportReason, SiteId, SpaceStatus } from './types';
@@ -127,8 +128,12 @@ export interface SpaceActionView { id: SpaceActionId; label: string; disabled: b
 /** Moderators a space needs besides the owner before it opens: 2 for a fandom space and the hub Lounge, 1 for a site Lounge. */
 export const moderatorsNeeded = (s: Pick<CmAdminSpace, 'kind' | 'site_id'>): number => (s.kind === 'lounge' && s.site_id !== 'hub' ? UNLOCK.moderatorsLounge : UNLOCK.moderatorsFandom);
 
-/** Row actions follow the status (callout b): planned (Open, Set access), open (Rest, Close, Set access), resting (Reopen, Close). A Lounge never rests. */
-export function spaceActions(s: CmAdminSpace, hubReady = false): SpaceActionView[] {
+/**
+ * Row actions follow the status (callout b): planned (Open, Set access), open (Rest, Close, Set access), resting (Reopen, Close). A Lounge never rests.
+ * `ownerOpensFree` (CM-9, LC03-open-gate): the owner opens every space by hand with or without volunteers, so Open is no longer held back by the moderator count.
+ * The hub Lounge still waits for its own rule (`hubReady`).
+ */
+export function spaceActions(s: CmAdminSpace, hubReady = false, ownerOpensFree = false): SpaceActionView[] {
   const out: SpaceActionView[] = [];
   const act = (id: SpaceActionId, label: string, move: SpaceStatus | null, why: string | null = null): void => {
     out.push({ id, label, disabled: why !== null, why, move });
@@ -136,7 +141,7 @@ export function spaceActions(s: CmAdminSpace, hubReady = false): SpaceActionView
   if (s.status === 'planned') {
     let why: string | null = null;
     if (s.kind === 'lounge' && s.site_id === 'hub' && !hubReady) why = 'Unlock rule not met';
-    else if (s.staff < moderatorsNeeded(s)) why = s.kind === 'fandom' || s.site_id === 'hub' ? 'Needs 2 moderators and a welcome line' : 'Needs 1 moderator and a welcome line';
+    else if (!ownerOpensFree && s.staff < moderatorsNeeded(s)) why = s.kind === 'fandom' || s.site_id === 'hub' ? 'Needs 2 moderators and a welcome line' : 'Needs 1 moderator and a welcome line';
     act('open', 'Open', 'open', why);
   }
   if (s.status === 'open' && s.kind !== 'lounge') act('rest', 'Rest', 'resting');
@@ -251,7 +256,7 @@ export function gateCards(row: UnlockGateRow, playsKnown: boolean): GateCard[] {
       sub = `of ${formatCount(g.needed)} in 90 days`;
     } else if (g.id === 'S') {
       value = `Mods: ${g.value} of ${g.needed}`;
-      sub = '18+, trained, two-step';
+      sub = 'trained, two-step';
     } else {
       value = `${g.ok ? 'Room' : 'No room'}: ${g.value} of ${g.needed}`;
       sub = 'open fandom spaces';
@@ -328,7 +333,26 @@ export function restUnlockConfirm(space: Pick<CmAdminSpace, 'name' | 'site_id'>)
   };
 }
 
+/** The Staff column (CM-9): the count, or "No moderator yet" for a space nobody moderates. A closed space takes no new moderator. */
+export function staffCell(s: Pick<CmAdminSpace, 'staff' | 'status'>): { text: string; none: boolean; canAdd: boolean } {
+  return { text: s.staff > 0 ? String(s.staff) : 'No moderator yet', none: s.staff <= 0, canAdd: s.status !== 'closed' };
+}
+
+/** What the owner reads when naming a moderator fails. No age and no reason that could reveal one: eligibility is one plain sentence. */
+export function moderatorFailText(code: string): string | null {
+  switch (code) {
+    case 'not_found': return 'No fan has that handle.';
+    case 'not_onboarded': return 'This fan has not set up the community yet.';
+    case 'no_stamp': return 'This fan has not joined this site yet.';
+    case 'team_account': return 'A Team account cannot be a moderator.';
+    case 'not_eligible': return 'This fan cannot be a moderator of this space.';
+    case 'forbidden': return 'You cannot do this.';
+    default: return null;
+  }
+}
+
 export const toastText = {
+  moderator: (handle: string, name: string): string => `@${handle} is now a moderator of ${name}. Their 30 days of probation start now.`,
   opened: (name: string, voters: number): string => `${name} space is open. The ${voters} fans who asked get a notification.`,
   rested: (name: string): string => `${name} space is resting. Nothing was deleted.`,
   dismissed: 'Proposal dismissed. We ask again after the next quiet window.',
@@ -465,7 +489,7 @@ export const CATEGORIES: readonly CategoryMeta[] = [
   { id: 'sexual_idol', label: 'Sexual about idols', rule: 'R4', action: 'block', near: true, queue: 'Queue: none', hidden: false, desc: 'Blocked when it appears within 8 tokens of an idol or character name of the space.' },
   { id: 'private_life', label: 'Private life', rule: 'R2', action: 'hold', near: true, queue: 'Queue: P2', hidden: false, desc: 'Fires only within 8 tokens of a member, character or group name of the space. The author sees the message as held; staff decide.' },
   { id: 'sasaeng', label: 'Sasaeng', rule: 'R3', action: 'hold', near: true, queue: 'Queue: P0', hidden: false, desc: 'Near a name, plus any flight-number or plate-like pattern near a name. P0: email to you and on-call staff.' },
-  { id: 'contact', label: 'Contact details', rule: 'R6', action: 'block', near: false, queue: '3 hits in 24 h: P1', hidden: false, desc: 'Blocked for everyone, staff too. Email and phone patterns are built into contact.ts.' },
+  { id: 'contact', label: 'Contact details', rule: 'R6', action: 'block', near: false, queue: 'Repeat: P1', hidden: false, desc: 'Blocked for everyone, staff too. Email and phone patterns are built into contact.ts.' },
   { id: 'self_harm', label: 'Self-harm care', rule: 'No rule', action: 'care', near: false, queue: 'Queue: P0', hidden: true, desc: 'Published. The author gets the private care card with help resources, staff get a P0 flag.' },
   { id: 'lyrics', label: 'Lyrics', rule: 'R7', action: 'flag', near: false, queue: 'Queue: P3', hidden: false, desc: 'A heuristic, not a word list: 4+ short lines in a row that match a song title of the space. Published, then flagged.', empty: 'No terms here. Lyrics are found by the heuristic, so this list stays empty.' },
   { id: 'spam', label: 'Spam', rule: 'R9', action: 'block', near: false, queue: 'Repeat: P2', hidden: false, desc: 'Plus built-in checks: duplicates in 60 s, 3+ links, 70%+ capitals over 20 characters, runs of 10+ characters, mention floods.' },
@@ -619,3 +643,12 @@ export function automodRows(o: AutomodOverview | null | undefined): AutomodRuleR
 export const modeLabel = (m: AutomodMode): string => AUTOMOD_MODES.find((x) => x.id === m)?.label ?? m;
 export const AUTOMOD_OFF_WARNING = 'Off means this rule stops acting and stops logging. Use Shadow to watch it first.';
 export const AUTOMOD_COUNT_TEXT = (n: number): string => (n === 1 ? '1 hit in 7 days' : `${n.toLocaleString('en-US')} hits in 7 days`);
+
+/**
+ * "Eligible for staff: yes" on an application card. Only the criteria that do not depend on anyone's age: account seniority, quiz plays and a clean
+ * record over 90 days. A count the answer does not carry yet is not held against the applicant. The refusal that rests on age stays in the RPC, at the
+ * appointment, and reaches the console as the same plain "not eligible" as every other refusal.
+ */
+export function applicantEligible(a: Pick<CmApplicationView, 'account_age_days' | 'plays' | 'clean_90d'>): boolean {
+  return a.account_age_days >= LIMITS.applicantAccountDays && (a.plays === undefined || a.plays >= LIMITS.applicantPlays) && a.clean_90d !== false;
+}

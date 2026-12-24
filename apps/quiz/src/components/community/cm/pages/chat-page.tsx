@@ -8,7 +8,7 @@ import { UxPage } from '@/components/ux-v1/page';
 import { chatOn, gifProvider } from '@/lib/community/flags';
 import { readSpace } from '@/lib/community/server/reads';
 import { pageSocial } from '@/lib/community/seo/og';
-import { fandomWord, spaceLabel } from '@/lib/community/space-label';
+import { fandomWord, isTheLounge, spaceLabel } from '@/lib/community/space-label';
 
 import { ChatIsland } from '../chat/chat-island';
 import { copyFor } from '../copy';
@@ -40,8 +40,10 @@ export async function ChatPage({ site, slug, channel }: { site: SiteId; slug: st
   if (!room) notFound();
   const ch = channels.find((c) => c.id === room.id);
   const copy = copyFor(site);
+  // CM-7: only the Lounge itself is named "K-pop Lounge"; the other spaces of kind lounge (Dance covers, Today's board) keep their own name.
+  const isLounge = isTheLounge(space);
   const chatSpace = {
-    id: space.id, name: space.name, displayName: space.kind === 'lounge' ? copy.loungeName : spaceLabel(space), word: space.kind === 'lounge' ? copy.loungeName : fandomWord(space), fandomName: space.fandom_name, slug, kind: space.kind, siteId: site,
+    id: space.id, name: space.name, displayName: isLounge ? copy.loungeName : spaceLabel(space), word: isLounge ? copy.loungeName : fandomWord(space), fandomName: space.fandom_name, slug, kind: space.kind, siteId: site,
     initials: initialsOf(space.name), color: space.color, textColor: space.text_color, status: space.status === 'resting' ? 'resting' as const : 'open' as const,
     overviewHref: base, postsHref: `${base}/posts`, rulesHref: '/community/rules', rules: space.rules_extra,
     openedLabel: space.opened_at ? `Opened ${new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(space.opened_at))}` : null,

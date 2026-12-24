@@ -173,3 +173,33 @@ describe('CM-1b CMB1: the kpop privacy page says one deletion delay, the one the
     }
   });
 });
+
+describe('CM-8: the direct message, photo and live update sections', () => {
+  const NEW_HEADINGS = ['The community: direct messages', 'The community: photos on posts', 'The community: live updates'];
+  const newPrivacy = COMMUNITY_PRIVACY_SECTIONS.filter((s) => NEW_HEADINGS.includes(s.heading));
+  const newTerms = COMMUNITY_TERMS_SECTIONS.flatMap((s) => s.paragraphs).filter((p) => /direct message|photo/i.test(p));
+
+  it('the module holds the three sections, after the retention section, so the order test above still means "before Your rights"', () => {
+    expect(newPrivacy.map((s) => s.heading)).toEqual(NEW_HEADINGS);
+    expect(COMMUNITY_PRIVACY_SECTIONS[3]!.heading).toBe('The community: how long we keep it');
+    expect(newTerms.length).toBeGreaterThanOrEqual(4);
+  });
+
+  for (const site of SITES) {
+    it(`${site}: flags on show the three privacy sections and the terms paragraphs before Your rights, flags off show none`, async () => {
+      const on = await page(site, 'privacy', true);
+      const off = await page(site, 'privacy', false);
+      const n = await names(site);
+      const network = site === 'kpop' ? n : { ...n, site: n.sites };
+      for (const s of newPrivacy) {
+        expect(on.plain, s.heading).toContain(fill(s.heading, network));
+        for (const p of s.paragraphs) expect(on.plain, p.slice(0, 50)).toContain(fill(p, network));
+        expect(off.plain.includes(fill(s.heading, network))).toBe(false);
+      }
+      expect(on.plain.indexOf(fill(NEW_HEADINGS[2]!, network))).toBeLessThan(on.plain.indexOf('Your rights'));
+      const tOn = await page(site, 'terms', true);
+      const tOff = await page(site, 'terms', false);
+      for (const p of newTerms) { expect(tOn.plain, p.slice(0, 50)).toContain(fill(p, n)); expect(tOff.plain.includes(fill(p, n))).toBe(false); }
+    });
+  }
+});

@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { Mascot } from '@/components/ui/mascot';
 import { listPulseReports } from '@/lib/pulse/data';
+import { pulseDatasetBase } from '@/lib/pulse/dataset-ld';
 import { CiteLicence } from '@/components/cite/cite-licence';
 
 import type { Metadata } from 'next';
@@ -49,6 +50,7 @@ export default async function PulseIndexPage(): Promise<React.ReactElement> {
       '@type': 'Dataset',
       name: `K-pop Pulse: ${r.payload.monthLabel}`,
       url: `${SITE_URL}/data/pulse/${r.month}`,
+      ...pulseDatasetBase(r.payload),
       dateModified: r.updatedAt,
     })),
   };

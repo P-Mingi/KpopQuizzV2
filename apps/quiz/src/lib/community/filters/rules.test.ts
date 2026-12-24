@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { allOn, buildTermSet, compileNames, DEFAULT_FILTER_ROWS, filterText } from './index';
-import { ruleDef, RULES, ruleMode } from './rules';
+import { ENGINE_VERSION, ruleDef, RULES, ruleMode } from './rules';
 import { ALL_RULES_ON } from './rules';
 
 import type { RedteamCase } from './redteam/score';
@@ -21,7 +21,7 @@ const SEEDED = buildTermSet([{ term: 'kys', action: 'block' }], DEFAULT_FILTER_R
 
 const texts = CORPUS.filter((c) => !/^\[.*\]$/.test(c.text)).flatMap((c) => c.parts ?? [c.text]);
 // The two tests below run filterText over the whole corpus. Measured on #279: about 2 s on the Mac, 5.5 to 6.8 s on a GitHub runner
-// (mean 4.67 ms a call there), over the 5 s default. 30 s is the time budget only: the mean < 5 ms assertion is unchanged.
+// (mean 4.67 ms a call there), over the 5 s default. 30 s is the time budget only: the assertion is mean < 4 ms (AUTOMOD-PERF tightened it from 5).
 // AUTOMOD-PERF (before any community flag) makes filterText fast enough on CI.
 const CORPUS_TIMEOUT = 30_000;
 
@@ -45,12 +45,19 @@ describe('the rule registry', () => {
   it('grooming and contact rules start on (AM1-03)', () => {
     for (const id of ['grooming_term', 'grooming_age', 'grooming_place', 'grooming_alone', 'grooming_secret', 'grooming_photo', 'grooming_gift', 'grooming_meet', 'grooming_gap', 'grooming_repeat', 'grooming_contact', 'contact_handle_weak']) expect(ruleMode(id), id).toBe('on');
   });
-  it('a rule AUTOMOD-1 adds starts in shadow, with version 1; the old ones are on', () => {
-    for (const id of ['doxxing_term', 'doxxing_ip', 'scam_term', 'scam_payment', 'rumour_term']) {
+  it('after the launch (LOT-F F2): the 15 rules of MODERATION-CONFIG 4 are on, rumour_term and the three spam shouting shapes are in shadow, the old ones are on', () => {
+    const LAUNCHED = ['abuse_threat', 'abuse_hate', 'abuse_harass', 'self_harm_family', 'sexual_idol_family', 'sexual_idol_emoji', 'sasaeng_family', 'doxxing_family', 'doxxing_term', 'doxxing_ip', 'scam_family', 'scam_illegal', 'scam_credential', 'scam_payment', 'scam_term'];
+    expect(LAUNCHED).toHaveLength(15);
+    for (const id of LAUNCHED) {
+      expect(ruleDef(id), id).toMatchObject({ defaultMode: 'on', version: 1 });
+      expect(ruleMode(id), id).toBe('on');
+    }
+    for (const id of ['rumour_term', 'spam_caps', 'spam_run', 'spam_repeat']) {
       expect(ruleDef(id), id).toMatchObject({ defaultMode: 'shadow', version: 1 });
       expect(ruleMode(id)).toBe('shadow');
     }
-    for (const id of ['abuse_term', 'spam_run', 'sasaeng_near_name', 'private_life_near_name', 'self_harm_term']) expect(ruleMode(id)).toBe('on');
+    for (const id of ['abuse_term', 'sasaeng_near_name', 'private_life_near_name', 'self_harm_term', 'spam_links']) expect(ruleMode(id)).toBe('on');
+    expect(ENGINE_VERSION).toBe('am1-1');
   });
   it('an override wins over the default', () => {
     expect(ruleMode('grooming_age', { grooming_age: 'on' })).toBe('on');
@@ -68,6 +75,6 @@ describe('performance', () => {
     for (let i = 0; i < 3; i++) run();
     const mean = (performance.now() - t0) / (3 * texts.length);
     console.info(`[perf] mean filterText over the corpus: ${mean.toFixed(3)} ms (${texts.length} texts, ${DEFAULT_FILTER_ROWS.length} rows)`);
-    expect(mean).toBeLessThan(5);
+    expect(mean).toBeLessThan(4);
   }, CORPUS_TIMEOUT);
 });

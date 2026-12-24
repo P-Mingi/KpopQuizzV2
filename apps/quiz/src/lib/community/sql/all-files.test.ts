@@ -27,11 +27,16 @@ async function sqlFor(d: PGlite, file: string): Promise<string> {
 /** The RPCs of the contract that AM01-automod.sql defines (the C01 to C07 chain does not have them; the AM chain below checks them). */
 const AM01_RPCS: readonly string[] = ['cm_automod_log', 'cm_automod_escalate', 'cm_automod_rule_set', 'cm_automod_overview', 'cm_automod_purge'];
 
+/** The three RPCs of CM-ST01 (stickers). Their SQL files are not in the chain of this test (they are applied in prod, not kept in the repository), so the chain cannot define them. */
+const ST01_RPCS: readonly string[] = ['cm_sticker_list', 'cm_sticker_sync', 'cm_sticker_seen'];
+/** The grants the contract gives them, checked below against the contract itself; in production they are checked by the Verify lines of CM-ST01 and by FINAL-VERIFY.sql. */
+const ST01_GRANTS: Readonly<Record<string, string>> = { cm_sticker_list: 'public', cm_sticker_sync: 'service', cm_sticker_seen: 'service' };
+
 async function expectContractRpcs(db: PGlite, names: (n: string) => boolean): Promise<number> {
   const { CM_RPC_GRANTS } = await import('../contract.types');
   let n = 0;
   for (const [name, grant] of Object.entries(CM_RPC_GRANTS)) {
-    if (!names(name)) continue;
+    if (!names(name) || ST01_RPCS.includes(name)) continue;
     const r = await rows<{ s: boolean; a: boolean; n: boolean }>(db, `select has_function_privilege('service_role', p.oid, 'execute') s, has_function_privilege('authenticated', p.oid, 'execute') a, has_function_privilege('anon', p.oid, 'execute') n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = $1`, [name]);
     expect(r.length, name).toBeGreaterThan(0);
     for (const x of r) {
@@ -63,7 +68,7 @@ describe('C01 to C07 in order, twice, and rolled back', () => {
   it('defines every RPC of the contract but the five of AM01, with the grant the contract says', async () => {
     const { CM_RPC_GRANTS } = await import('../contract.types');
     for (const [name, grant] of Object.entries(CM_RPC_GRANTS)) {
-      if (AM01_RPCS.includes(name)) continue;
+      if (AM01_RPCS.includes(name) || ST01_RPCS.includes(name)) continue;
       const r = await rows<{ s: boolean; a: boolean; n: boolean }>(db, `select has_function_privilege('service_role', p.oid, 'execute') s, has_function_privilege('authenticated', p.oid, 'execute') a, has_function_privilege('anon', p.oid, 'execute') n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = $1`, [name]);
       expect(r.length, name).toBeGreaterThan(0);
       for (const x of r) {
@@ -72,6 +77,16 @@ describe('C01 to C07 in order, twice, and rolled back', () => {
         else expect([x.a, x.n], name).toEqual([true, true]);
       }
     }
+  });
+
+  it('the ST01 exclusion is exactly the 3 sticker RPCs of the contract, with their grants, and the chain defines none of them', async () => {
+    const { CM_RPC_GRANTS } = await import('../contract.types');
+    const three = ['cm_sticker_list', 'cm_sticker_seen', 'cm_sticker_sync'];
+    expect([...ST01_RPCS].sort()).toEqual(three);
+    expect(Object.keys(CM_RPC_GRANTS).filter((n) => n.startsWith('cm_sticker_')).sort()).toEqual(three);
+    expect(ST01_RPCS.every((n) => ST01_GRANTS[n] === (CM_RPC_GRANTS as Record<string, string>)[n])).toBe(true);
+    // If a file of the chain ever defines one of them, the exclusion must go and the grant check above applies to it.
+    expect(await rows(db, `select proname from pg_proc where pronamespace = 'public'::regnamespace and proname like 'cm\\_sticker\\_%'`)).toEqual([]);
   });
 
   it('every file a second time changes nothing', async () => {
@@ -135,7 +150,7 @@ describe('C01 to C07 and AM01 to AM02 in order, twice, and rolled back', () => {
   it('defines every RPC of the contract, the five of AM01 included, with the grant the contract says', async () => {
     const { CM_RPC_GRANTS } = await import('../contract.types');
     for (const name of AM01_RPCS) expect(Object.keys(CM_RPC_GRANTS), name).toContain(name);
-    expect(await expectContractRpcs(db, () => true)).toBe(Object.keys(CM_RPC_GRANTS).length);
+    expect(await expectContractRpcs(db, () => true)).toBe(Object.keys(CM_RPC_GRANTS).length - ST01_RPCS.length);
   });
 
   it('every file a second time changes nothing', async () => {

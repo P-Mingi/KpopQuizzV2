@@ -19,6 +19,7 @@ import { ConfirmSheet } from '@/components/ux-v1/confirm-sheet';
 import { Sheet } from '@/components/ux-v1/sheet';
 import { useUxToast } from '@/components/ux-v1/toast';
 import { GifListProvider } from '../gifs/gif-tile';
+import { RoomStickerSlot } from '../stickers/room-sticker-slot';
 import { deleteMessage, fetchTransport, muteFan, pinMessage, reactors as loadReactors } from './chat-api';
 import { CHAT } from './copy';
 import { Composer } from './composer';
@@ -30,7 +31,7 @@ import { ChannelList, DetailsPane, RoomSwitcher } from './panes';
 import { useChatModHooks } from '../mod/chat-mod-sheets';
 import { KickNote, LiftedNote, MuteBanner, SanctionBanner } from '../safety/sanction-banners';
 import { REACTION_LABEL, ReactionIcon } from './icons';
-import { ConnectionState, JumpToLatest, LiveBadge, PinnedBar } from './small';
+import { ConnectionState, JumpToLatest, LiveBadge, PinnedBar, RulesBanner } from './small';
 
 import type { MessageListHandle } from './message-list';
 import type { RowCtx } from './message-row';
@@ -55,6 +56,10 @@ export interface ChatRoomProps extends ChatHooks {
   /** `cm_members.notif` label ("Mentions and replies" or "Nothing"). */
   notifLabel?: string;
   onNotification?: (type: string) => void;
+  /** CM-3a: the sticker picker button, mounted in the composer by lane CM-3b. */
+  stickerSlot?: React.ReactNode;
+  /** CM-3a: display names of the fans typing now. No realtime event carries this yet, so a page passes none and no line shows. */
+  typingNames?: readonly string[];
 }
 
 /** What the message menu's Report hands to lane D's report sheet (R-D-30): the message, its room and the author's display name, null on a tombstone. */
@@ -199,7 +204,8 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
                 ) : null}
                 <MessageList
                   ref={list} rows={snap.rows} ctx={ctx} me={{ name: viewer.name, avatar: viewer.avatar, handle: viewer.handle }} unreadFromSeq={snap.unreadFromSeq} hasMoreBefore={snap.hasMoreBefore}
-                  onLoadOlder={() => void store.loadOlder()} onAtBottom={(b) => store.setAtBottom(b)} onRetry={(n) => void store.retry(n)} onDiscard={(n) => store.discard(n)} label={`Messages in #${room.name}`}
+                  typing={props.typingNames} onLoadOlder={() => void store.loadOlder()} onAtBottom={(b) => store.setAtBottom(b)} onRetry={(n) => void store.retry(n)} onDiscard={(n) => store.discard(n)} label={`Messages in #${room.name}`}
+                  intro={<RulesBanner space={space.displayName} href={space.rulesHref} />}
                 />
                 <JumpToLatest show={!snap.atBottom} count={snap.newBelow} onJump={() => { list.current?.toBottom(true); store.setAtBottom(true); void store.markRead(); }} />
               </>
@@ -238,6 +244,7 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
             waiting={waiting} replyTo={replyTo} onCancelReply={() => setReplyTo(null)} editing={editing} onCancelEdit={() => setEditing(null)} onEdited={onEdited}
             gifs={viewer.gifs ? { on: true, provider: viewer.gifs.provider, locked: viewer.tier === 'new' } : null} onJump={(id) => void jumpTo(id)} focusKey={focusKey}
             prefill={prefill} hint={hint}
+            stickerSlot={props.stickerSlot ?? <RoomStickerSlot store={store} replyTo={replyTo?.id ?? null} onSent={() => setReplyTo(null)} phone={phone} />}
           />
         )}
       </section>
@@ -246,7 +253,7 @@ export function ChatRoom(props: ChatRoomProps): React.ReactElement {
       {mod.sheets}
       <RoomSwitcher open={switcher} onClose={() => setSwitcher(false)} space={space} rooms={rooms} currentId={room.id} />
       <Sheet open={pinsOpen} onClose={() => setPinsOpen(false)} title={CHAT.pinnedHeading} width={420}>
-        <ul className="cmc-pins">{snap.pins.map((id) => <li key={id}><button type="button" onClick={() => { setPinsOpen(false); void jumpTo(id); }}>{messages.get(id)?.body ?? 'GIF'}</button></li>)}</ul>
+        <ul className="cmc-pins">{snap.pins.map((id) => <li key={id}><button type="button" onClick={() => { setPinsOpen(false); void jumpTo(id); }}>{messages.get(id)?.body ?? (messages.get(id)?.kind === 'sticker' ? CHAT.stickerLabel : 'GIF')}</button></li>)}</ul>
       </Sheet>
       <ConfirmSheet
         open={del !== null} title={CHAT.deleteTitle} body={CHAT.deleteBody} confirmLabel={CHAT.deleteConfirm} cancelLabel={CHAT.cancel}

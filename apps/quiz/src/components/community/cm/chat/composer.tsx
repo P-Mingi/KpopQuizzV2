@@ -55,6 +55,8 @@ export interface ComposerProps {
   prefill?: { text: string; key: number };
   /** A prompt chip of the quiet room: the box takes this as its placeholder and gets the focus. Never a prefilled text. */
   hint?: { text: string; key: number };
+  /** CM-3a: the mount point of the sticker picker button (lane CM-3b). It sits in the tools row, between the GIF button and Send. Nothing renders when absent. */
+  stickerSlot?: React.ReactNode;
 }
 
 type Refusal = { text: string; spans: Array<{ start: number; end: number }>; at: string; kind: 'term' | 'link' | 'contact' | 'long' | 'other' };
@@ -193,7 +195,7 @@ export function Composer(p: ComposerProps): React.ReactElement {
       {care ? <CareCard onClose={() => setCare(false)} /> : null}
       {p.replyTo && !p.editing ? (
         <div className="cmc-comp-reply">
-          <ReplyQuote reply={{ id: p.replyTo.id, handle: p.replyTo.author?.handle ?? null, snippet: p.replyTo.body ?? (p.replyTo.gif && !('removed' in p.replyTo.gif) ? (p.replyTo.gif.alt ?? 'GIF') : ''), gif: !!p.replyTo.gif && !('removed' in p.replyTo.gif) }} onJump={p.onJump} onCancel={p.onCancelReply} />
+          <ReplyQuote reply={{ id: p.replyTo.id, handle: p.replyTo.author?.handle ?? null, snippet: p.replyTo.body ?? (p.replyTo.gif && !('removed' in p.replyTo.gif) ? (p.replyTo.gif.alt ?? 'GIF') : ''), gif: !!p.replyTo.gif && !('removed' in p.replyTo.gif), sticker: p.replyTo.kind === 'sticker' }} onJump={p.onJump} onCancel={p.onCancelReply} />
         </div>
       ) : null}
       {p.editing ? <div className="cmc-edit"><b>{phone ? CHAT.editing : CHAT.editingEsc}</b>{phone ? <button type="button" onClick={p.onCancelEdit}>{CHAT.cancel}</button> : null}</div> : null}
@@ -219,6 +221,7 @@ export function Composer(p: ComposerProps): React.ReactElement {
               {pickOpen ? <GifPicker open space={p.spaceId} provider={p.gifs.provider} mode={phone ? 'sheet' : 'popover'} id={`${id}-gifs`} onPick={(g: GifItem) => { setGif({ item: g, alt: g.alt, spoiler: false }); setPickOpen(false); window.setTimeout(() => ta.current?.focus(), 0); }} onClose={() => { setPickOpen(false); window.setTimeout(() => gifBtn.current?.focus(), 0); }} /> : null}
             </div>
           ) : null}
+          {p.stickerSlot && !p.editing ? <div className="cmc-stickerslot" data-slot="sticker-picker">{p.stickerSlot}</div> : null}
           {counter ? <span className={`cmc-count${tooLong ? ' is-over' : ''}`} aria-live="polite">{CHAT.counter(text.length, MAX)}</span> : null}
           <button type="button" className={`cmc-send${sendDisabled ? '' : ' is-on'}`} aria-disabled={sendDisabled} aria-label={cooling && until?.kind === 'slow' ? CHAT.sendWaitAria : p.editing ? CHAT.save : CHAT.sendAria} onClick={() => void submit()}>
             {p.editing ? <span>{CHAT.save}</span> : <IcSend size={18} />}

@@ -4,8 +4,10 @@
 //
 //   GET    spaces                      cm_admin_spaces          POST spaces                   cm_space_create (+ invite codes: POST invites)
 //   PATCH  spaces/{id}                 cm_space_set_status      POST spaces/{id}/rules        cm_rules_extra_approve
+//                                                               POST spaces/{id}/moderator   cm_user_by_handle + cm_grant_role (CM-9, name a moderator by handle)
 //   GET    site-facts?site=            cm_site_facts + the unlock gates (unlock.ts)
 //   GET    staff?space=                cm_staff_list            POST staff                    cm_staff_set (global admins)
+//   GET    me                          { owner }, read from cm_staff_list (the console shows the appointment by name to the owner only)
 //   GET    applications?status=        cm_application_list      PATCH applications/{id}       cm_application_decide
 //   GET    requests?site=              cm_request_board
 //   GET    filters                     cm_filter_list           POST filters                  cm_filter_upsert    DELETE filters (same body)
@@ -16,6 +18,8 @@
 //   GET    stats?site=&from=&to=       cm_stats (+ KPI rows with floors in lib/community/kpis)
 //   GET    escalations / appeals       the queue, filtered     POST escalations/resolve      cm_mod_act (report_dismiss, note in the log)
 //   POST   invites                     cm_invite_create (the code is shown once)
+//   GET    space-proposals?site=&status=  cm_space_proposal_queue  PATCH space-proposals/{id}  cm_space_proposal_decide (CM-7, Request a space; owner and global admins)
+//   GET    duty / POST duty            cm_coverage / cm_duty_set ("I'm on duty", AM04)
 
 import { createHash, randomBytes } from 'node:crypto';
 
@@ -26,13 +30,14 @@ import { SITE } from '@/lib/site/registry';
 import { filterBudgetMs, filterText } from '../filters';
 import { ruleDef } from '../filters/rules';
 import { dropFilterCache, loadFilterData, loadSpaceNames } from '../filters/load';
-import { isNight } from '../filters/night';
-import { FILTER_ACTIONS, FILTER_CATEGORIES } from '../types';
+import { CmError, FILTER_ACTIONS, FILTER_CATEGORIES } from '../types';
 import { unlockGates } from '../unlock';
 
 import { applyEffects } from './notify';
+import { dutySet, readCoverage, unstaffedNow } from './presence';
 import { mailDecision, notifierOfReport } from './notifier';
-import { cmAnon, cmService } from './rpc';
+import { cmAnon, cmService, plainRefusal } from './rpc';
+import { proposalRpc } from './space-proposals';
 import { fail, json, notFound, query, sameSiteOrigin, toInt } from './route-kit';
 import { bool, int, lit, nullable, obj, opt, str } from './shape';
 
@@ -59,6 +64,7 @@ const spaceCreate = obj({
 const statusBody = obj({ status: lit('planned', 'open', 'resting', 'closed'), access: opt(nullable(lit('invite', 'open'))) });
 const rulesBody = obj({ approve: bool });
 const restBody = obj({ on: bool });
+const moderatorBody = obj({ handle: str(2, 41) });
 const staffBody = obj({ user: opt(str(8, 64)), handle: opt(str(2, 40)), role: nullable(lit('global_admin')), note: opt(nullable(str(0, 200))) });
 const probationBody = obj({ space: int(1), user: str(8, 64), action: lit('confirm', 'extend', 'remind') });
 const appBody = obj({ status: lit('interview', 'accepted', 'declined'), note: opt(nullable(str(0, 500))) });
@@ -75,6 +81,8 @@ const testBody = obj({ sentence: str(1, 1000), space: int(1), channel: opt(lit('
 const linkBody = obj({ domain: str(3, 100), site: opt(nullable(lit(...SITES))), note: opt(nullable(str(0, 200))) });
 const resolveBody = obj({ key: str(3, 80), outcome: lit('action_taken', 'no_action', 'authorities'), note: str(1, 500) });
 const inviteBody = obj({ space: int(1), max_uses: int(1, 500), days: opt(int(1, 90)) });
+const dutyBody = obj({ on: bool });
+const proposalDecideBody = obj({ status: lit('opened', 'declined'), reason: opt(nullable(lit('not_allowed', 'about_one_person', 'meetups', 'not_busy_yet', 'duplicate', 'other'))) });
 
 async function body<B>(req: NextRequest, parse: (raw: unknown) => B | null): Promise<B | null> {
   try {
@@ -126,6 +134,24 @@ export async function adminDispatch(method: string, req: NextRequest, segs: stri
         if (!id || !x) return bad();
         return json(await svc.call('cm_rules_extra_approve', { p_actor: actor, p_space: id, p_approve: x.approve }));
       }
+      case 'POST spaces/:/moderator': {
+        // CM-9: the owner names a moderator of one space by handle, in two clicks of the Spaces tab. Two existing RPCs: cm_user_by_handle (global admin and up) then
+        // cm_grant_role (the owner may appoint before the space opens). The answer carries no member row: nothing about the fan leaves the server but "ok".
+        const id = toInt(b);
+        const x = await body(req, moderatorBody);
+        if (!id || !x) return bad();
+        const uid = (await svc.call('cm_user_by_handle', { p_actor: actor, p_handle: x.handle.replace(/^@/, '') })).user.id;
+        try {
+          const r = await svc.call('cm_grant_role', { p_actor: actor, p_space: id, p_target: uid, p_role: 'moderator' });
+          await applyEffects(r.effects);
+        } catch (e) {
+          // The appointment answers one generic refusal for everything that depends on the person, whoever asks: the console never reads a reason, so none leaves the server.
+          const refusal = plainRefusal(e);
+          if (refusal instanceof CmError) return fail(refusal);
+          throw refusal;
+        }
+        return json({ ok: true });
+      }
       case 'POST spaces/:/rest-dismiss': {
         // U3 #8: the owner hides the "rest this space" proposal until the next quiet window.
         const id = toInt(b);
@@ -162,6 +188,11 @@ export async function adminDispatch(method: string, req: NextRequest, segs: stri
                 }));
         return json({ facts, spaces, gates });
       }
+      case 'GET me': {
+        // Whether the viewer is the owner: the console offers the appointment by name to the owner only (the database enforces it either way).
+        const owner = await svc.call('cm_staff_list', { p_actor: actor, p_space: null }).then((r) => r.staff.some((x) => x.role === 'owner' && x.user.id === actor), () => false);
+        return json({ owner });
+      }
       case 'GET staff':
         return json(await svc.call('cm_staff_list', { p_actor: actor, p_space: toInt(q.space) ?? null }));
       case 'POST staff': {
@@ -193,6 +224,17 @@ export async function adminDispatch(method: string, req: NextRequest, segs: stri
         if (!id || !x) return bad();
         return json(await svc.call('cm_application_decide', { p_actor: actor, p_application: id, p_status: x.status, p_note: x.note ?? null }));
       }
+      case 'GET space-proposals': {
+        // CM-7: the requests for a new space. The functions are outside the typed contract (their SQL file is private); a missing one is a 503 not_live through the same error answer.
+        const status = q.status === 'opened' || q.status === 'declined' ? q.status : 'pending';
+        return json({ proposals: await proposalRpc('cm_space_proposal_queue', { p_actor: actor, p_site: site(q.site), p_status: status, p_limit: 50 }) });
+      }
+      case 'PATCH space-proposals/:': {
+        const id = toInt(b);
+        const x = await body(req, proposalDecideBody);
+        if (!id || !x) return bad();
+        return json(await proposalRpc('cm_space_proposal_decide', { p_actor: actor, p_id: id, p_status: x.status, p_reason: x.status === 'declined' ? (x.reason ?? null) : null }));
+      }
       case 'GET requests':
         return json(await cmAnon().call('cm_request_board', { p_site: site(q.site) }));
       case 'GET filters':
@@ -218,7 +260,7 @@ export async function adminDispatch(method: string, req: NextRequest, segs: stri
         const sentence = x.sentence.replace(/\[member\]/gi, stage);
         const replayChannel = x.channel ?? 'chat';
         // The replay answers what the live path would: the same cap as the channel's call site.
-        const r = filterText(sentence, { site: space.site_id, channel: replayChannel, budgetMs: filterBudgetMs(replayChannel, sentence.length), tier: 'member', terms: data.terms, names: sp.names, titles: sp.titles, linkAllow: data.linkAllow, night: isNight(Date.now(), data.night), ...(data.ruleModes ? { ruleModes: data.ruleModes } : {}) });
+        const r = filterText(sentence, { site: space.site_id, channel: replayChannel, budgetMs: filterBudgetMs(replayChannel, sentence.length), tier: 'member', terms: data.terms, names: sp.names, titles: sp.titles, linkAllow: data.linkAllow, night: await unstaffedNow(Date.now(), data.night), ...(data.ruleModes ? { ruleModes: data.ruleModes } : {}) });
         return json({ result: { verdict: r.verdict, category: r.category, rule: r.rule, priority: r.priority, reason: r.reason, message: r.message, care: r.care, hits: r.hits.map((h) => ({ category: h.category, verdict: h.verdict })) } });
       }
       case 'GET automod':
@@ -278,6 +320,17 @@ export async function adminDispatch(method: string, req: NextRequest, segs: stri
         const expires = x.days ? new Date(Date.now() + x.days * 86_400_000).toISOString() : null;
         const r = await svc.call('cm_invite_create', { p_actor: actor, p_space: x.space, p_code_hash: hash, p_max_uses: x.max_uses, p_expires_at: expires });
         return json({ invite_id: r.invite_id, code });
+      }
+      case 'GET duty': {
+        const c = await readCoverage();
+        return json({ staffed: c?.staffed === true, last_seen_at: c?.last_seen_at ?? null });
+      }
+      case 'POST duty': {
+        // CM-2 (D5): "I'm on duty" for the owner. The database function checks that the actor is the owner or staff.
+        const x = await body(req, dutyBody);
+        if (!x) return bad();
+        const c = await dutySet(actor, x.on);
+        return json({ staffed: c.staffed, last_seen_at: c.last_seen_at });
       }
       default:
         return notFound();

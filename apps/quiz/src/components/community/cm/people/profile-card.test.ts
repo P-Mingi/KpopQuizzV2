@@ -1,16 +1,24 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
-import { showsPassportLink } from './profile-card';
+// CM-PC01: the card is the same for every fan. No bio, and "View passport" is drawn without reading the card, so nothing on it can tell an age.
+const SRC = readFileSync(join(__dirname, 'profile-card.tsx'), 'utf8');
 
-import type { CmProfileCard } from '@/lib/community/contract.types';
-
-const card = (o: Partial<CmProfileCard> & { adult?: boolean }): CmProfileCard & { adult?: boolean } => ({
-  author: { id: 'u', handle: 'mira_reads', name: 'Mira', avatar: null, flair: null }, level: null, since: null, bias: null, badges: [], bio: null, ...o,
-}) as CmProfileCard;
-
-describe('showsPassportLink: the passport page shows a bio to everyone, so only a card that proves 18+ links to it', () => {
-  it('no card yet, or a failed read: no link', () => expect(showsPassportLink(null)).toBe(false));
-  it('a card without a bio (every fan aged 15 to 17 looks like this): no link', () => expect(showsPassportLink(card({}))).toBe(false));
-  it('a card with a bio (returned only for an adult): link', () => expect(showsPassportLink(card({ bio: 'I stan too many groups.' }))).toBe(true));
-  it('adult: true: link', () => expect(showsPassportLink(card({ adult: true }))).toBe(true));
+describe('profile-card.tsx: the same buttons for everybody', () => {
+  it('"View passport" does not depend on the card read, a bio or an adult flag', () => {
+    const fn = SRC.slice(SRC.indexOf('function PassportLink'), SRC.indexOf('/** The rest of the card'));
+    expect(fn).toContain('View passport');
+    expect(fn).not.toMatch(/useProfileCard|bio|adult|return null/);
+    expect(SRC).not.toMatch(/showsPassportLink|\.adult|adult\?|card\.bio/);
+  });
+  it('the passport link is drawn for every card, signed in or not', () => {
+    const actions = SRC.slice(SRC.indexOf('cm-profile-actions'));
+    expect(actions.indexOf('<PassportLink')).toBeGreaterThan(-1);
+    expect(actions.indexOf('<PassportLink')).toBeLessThan(actions.indexOf('signedIn && !self'));
+  });
+  it('no age wording and no locked passport state in the card', () => {
+    expect(SRC.replace(/\/\/.*$/gm, '')).not.toMatch(/15 to 17|15-17|minor|teen|under 18|\blocked\b/i);
+  });
 });

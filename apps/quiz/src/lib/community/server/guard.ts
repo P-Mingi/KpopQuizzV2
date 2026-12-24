@@ -8,7 +8,9 @@
 
 import { CARE_CARD, buildTermSet, compileNames, filterBudgetMs, filterText } from '../filters';
 import { loadFilterData, loadSpaceNames } from '../filters/load';
-import { isNight } from '../filters/night';
+
+import { applyEffects } from './notify';
+import { unstaffedNow } from './presence';
 
 import type { FilterContext, FilterResult, Tier } from '../filters';
 import type { SpaceRef } from '../filters/load';
@@ -74,11 +76,11 @@ export async function loadFilterContext(o: { site: SiteId; tier: Tier; names: re
   if (o.lists || fixed) {
     const abuse = o.lists ? o.lists.abuse : await abuseTerms();
     const allow = o.lists ? o.lists.linkAllow : await linkAllow(o.site);
-    return { ctx: { site: o.site, tier: o.tier, terms: buildTermSet(abuse), names: compileNames([...o.names]), night: isNight(Date.now()), ...(allow && allow.length ? { linkAllow: allow } : {}), ...(fixed && fixedClock ? { now: fixedClock } : {}) } };
+    return { ctx: { site: o.site, tier: o.tier, terms: buildTermSet(abuse), names: compileNames([...o.names]), night: await unstaffedNow(Date.now()), ...(allow && allow.length ? { linkAllow: allow } : {}), ...(fixed && fixedClock ? { now: fixedClock } : {}) } };
   }
   const data = await loadFilterData();
   const sp = o.space ? await loadSpaceNames(o.space) : null;
-  return { ctx: { site: o.site, tier: o.tier, terms: data.terms, names: compileNames([...new Set([...o.names, ...(sp?.rawNames ?? [])])]), ...(sp && sp.titles.length ? { titles: sp.titles } : {}), linkAllow: data.linkAllow, ...(data.ruleModes ? { ruleModes: data.ruleModes } : {}), night: isNight(Date.now(), data.night) } };
+  return { ctx: { site: o.site, tier: o.tier, terms: data.terms, names: compileNames([...new Set([...o.names, ...(sp?.rawNames ?? [])])]), ...(sp && sp.titles.length ? { titles: sp.titles } : {}), linkAllow: data.linkAllow, ...(data.ruleModes ? { ruleModes: data.ruleModes } : {}), night: await unstaffedNow(Date.now(), data.night) } };
 }
 
 const BLOCK_ERROR = (r: FilterResult): 'blocked_term' | 'link_blocked' | 'contact_blocked' =>
@@ -114,7 +116,9 @@ export function runFiltersFull(text: string, channel: 'board' | 'comment', setup
 export async function recordHit(svc: CmClient, actor: string, v: Extract<GuardVerdict, { kind: 'block' }>, channel: HitChannel, space: number | null): Promise<void> {
   if (!v.category || v.category === 'gif_term') return;
   try {
-    await svc.call('cm_filter_hit', { p_actor: actor, p_category: v.category, p_channel_kind: channel, p_space: space });
+    const r = await svc.call('cm_filter_hit', { p_actor: actor, p_category: v.category, p_channel_kind: channel, p_space: space });
+    // CM-2 (D2, D3): what the database answers (a mute, an alert) is sent like any other effect.
+    if (r.effects) await applyEffects(r.effects);
   } catch {
     // a hit that cannot be recorded does not change what the fan is told
   }

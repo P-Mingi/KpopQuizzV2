@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { CmLink } from '@/components/community/cm/doc-link';
 
 import { setUnread } from '@/lib/notifications-store';
 import { applyRead, applyRemove, fetchNotifications, markOneRead, onNotificationEvents } from '@/lib/ux-v1/p11/actions';
@@ -97,7 +98,7 @@ export function BellPanel({ unread, onClose }: BellPanelProps): React.ReactEleme
           <li key={n.id}>
             {t?.external
               ? <a className="p11-brow" href={t.href} target="_blank" rel="noopener noreferrer" onClick={open}>{inner}</a>
-              : <Link className="p11-brow" href={t?.href ?? '/notifications'} onClick={open}>{inner}</Link>}
+              : <CmLink className="p11-brow" href={t?.href ?? '/notifications'} onClick={open}>{inner}</CmLink>}
           </li>
         );
       })}

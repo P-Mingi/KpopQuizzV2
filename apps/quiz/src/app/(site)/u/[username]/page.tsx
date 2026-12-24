@@ -21,6 +21,7 @@ import { passportAccent } from '@/lib/passport-themes';
 import { READ_FAILED, failClosed, failedReads, read, readAll } from '@/lib/ux-v1/p3/reads';
 import { UX_V1 } from '@/lib/ux-v1';
 import { UserSpacesRow } from '@/components/community/cm/people/user-spaces';
+import { MessageButton } from '@/components/community/cm/dm/message-button';
 import { communityOn } from '@/lib/community/flags';
 import { SITE_ID } from '@/lib/site/registry';
 
@@ -253,7 +254,7 @@ export default async function ProfilePage({ params }: ProfilePageProps): Promise
     });
     // A stat whose read failed is left out rather than shown as 0.
     const stats = props.stats.filter((c) => !(spineFailed && c.label === 'streak') && !(collectionFailed && c.label === 'groups mastered'));
-    return <UxPassport {...props} stats={stats} footer={communityOn() ? <><UserSpacesRow userId={profile.id} site={SITE_ID} /><ModNotifyButton recipientUsername={profile.username} />{jsonLd()}</> : <><ModNotifyButton recipientUsername={profile.username} />{jsonLd()}</>} />;
+    return <UxPassport {...props} stats={stats} footer={communityOn() ? <><UserSpacesRow userId={profile.id} site={SITE_ID} /><MessageButton user={{ id: profile.id, handle: profile.username, name: displayName, avatar: profile.avatar_url, flair: null }} /><ModNotifyButton recipientUsername={profile.username} />{jsonLd()}</> : <><ModNotifyButton recipientUsername={profile.username} />{jsonLd()}</>} />;
   }
 
   return (
@@ -291,7 +292,7 @@ export default async function ProfilePage({ params }: ProfilePageProps): Promise
         playsReceived={profile.total_plays_received}
         followerCount={profile.follower_count}
         followingCount={profile.following_count}
-        followSlot={<FollowButton profileUsername={profile.username} />}
+        followSlot={communityOn() ? <><FollowButton profileUsername={profile.username} /><MessageButton user={{ id: profile.id, handle: profile.username, name: displayName, avatar: profile.avatar_url, flair: null }} /></> : <FollowButton profileUsername={profile.username} />}
         streakCurrent={spine?.streak_current ?? 0}
         streakLongest={spine?.streak_longest ?? 0}
         streakLastActive={spine?.streak_last_active ?? null}

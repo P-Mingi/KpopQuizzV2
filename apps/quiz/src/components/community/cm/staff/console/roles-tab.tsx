@@ -2,12 +2,12 @@
 
 // Owner console, tab Roles (board S30): applications (interview, accept and appoint, decline with a message), the staff list with
 // probation, actions in 30 days and the reversal rate (coaching above 20%, per moderator from 5 decided appeals), away flags, appoint and
-// revoke, and the global admins. The age band is never shown: only "Eligible for staff". Lane D (CMD).
+// revoke, and the global admins. Lane D (CMD).
 
 import { useEffect, useState } from 'react';
 
 import {
-  APPLICATION_STATUS_LABEL, ROLE_LABEL, SITE_NAME, answerRows, canMakeSpaceAdmin, canRevoke, formatDay, formatLeft, probationBannerText, probationCounts, probationDue, probationGroups,
+  APPLICATION_STATUS_LABEL, ROLE_LABEL, SITE_NAME, answerRows, applicantEligible, canMakeSpaceAdmin, canRevoke, formatDay, formatLeft, probationBannerText, probationCounts, probationDue, probationGroups,
   reversalCounts, reversalView, sortApplications, spaceForTarget, spaceTitle,
 } from '@/lib/community/console-view';
 import { adminApi, modApi } from '@/lib/community/mod-client';
@@ -18,7 +18,8 @@ import { failText, useLoad } from './use-load';
 import type { CmAdminSpace, CmApplicationView, CmStaffRowView } from '@/lib/community/contract.types';
 import type { ApiResult } from '@/lib/community/mod-client';
 
-export interface RolesData { staff: CmStaffRowView[]; applications: CmApplicationView[]; spaces: CmAdminSpace[] }
+/** `owner` is whether the viewer is the owner; a seeded screen that leaves it out reads as the owner's. */
+export interface RolesData { staff: CmStaffRowView[]; applications: CmApplicationView[]; spaces: CmAdminSpace[]; owner?: boolean }
 export type RolesAsk =
   | { kind: 'decline' | 'accept'; application: number }
   | { kind: 'revoke' | 'admin'; user: string; space: number }
@@ -26,10 +27,10 @@ export type RolesAsk =
   | null;
 
 async function loadRoles(): Promise<ApiResult<RolesData>> {
-  const [s, a, sp] = await Promise.all([adminApi.staff(), adminApi.applications(), adminApi.spaces()]);
+  const [s, a, sp, me] = await Promise.all([adminApi.staff(), adminApi.applications(), adminApi.spaces(), adminApi.me()]);
   if (!s.ok) return s;
   if (!a.ok) return a;
-  return { ok: true, data: { staff: s.data.staff, applications: a.data.applications, spaces: sp.ok ? sp.data.spaces : [] } };
+  return { ok: true, data: { staff: s.data.staff, applications: a.data.applications, spaces: sp.ok ? sp.data.spaces : [], owner: me.ok && me.data.owner } };
 }
 
 export interface RolesTabProps { initial?: RolesData; ask?: RolesAsk; selected?: number; nowMs?: number }
@@ -55,7 +56,9 @@ export function RolesTab({ initial, ask: askIn = null, selected, nowMs }: RolesT
     const s = spaces.find((x) => x.id === id);
     return s ? spaceTitle(s) : `Space ${id}`;
   };
-  const apps = d ? sortApplications(d.applications.filter((a) => a.status === 'submitted' || a.status === 'interview' || a.status === 'accepted')) : [];
+  // The owner reads and decides every open application. Anyone else appoints from the approved ones only.
+  const owner = d?.owner ?? true;
+  const apps = d ? sortApplications(d.applications.filter((a) => (owner ? a.status === 'submitted' || a.status === 'interview' || a.status === 'accepted' : a.status === 'accepted'))) : [];
   const cur = apps[Math.min(sel, Math.max(0, apps.length - 1))] ?? null;
   const staff = d?.staff ?? [];
   const globals = staff.filter((s) => s.role === 'global_admin');
@@ -98,7 +101,7 @@ export function RolesTab({ initial, ask: askIn = null, selected, nowMs }: RolesT
 
   return (
     <div>
-      <Heading sub="Applications, staff and global admins. The age band is never shown: only Eligible for staff, yes or no.">Roles</Heading>
+      <Heading sub={owner ? 'Applications, staff and global admins.' : 'Approved applications, staff and global admins.'}>Roles</Heading>
       <Loaded loading={load.loading} error={load.error}>
         {d ? (
           <div className="flex flex-col gap-6">
@@ -135,9 +138,9 @@ export function RolesTab({ initial, ask: askIn = null, selected, nowMs }: RolesT
             ) : null}
 
             <section aria-labelledby="cm-apps">
-              <h3 id="cm-apps" className="mb-2 text-base font-bold text-primary">Applications</h3>
+              <h3 id="cm-apps" className="mb-2 text-base font-bold text-primary">{owner ? 'Applications' : 'Approved applications'}</h3>
               {apps.length === 0 || !cur ? (
-                <Panel><p className="font-semibold text-primary">None pending</p><p className="text-sm text-secondary">No applications waiting. New ones arrive from /community/apply and from "I would help moderate".</p></Panel>
+                <Panel><p className="font-semibold text-primary">None pending</p><p className="text-sm text-secondary">{owner ? 'No applications waiting. New ones arrive from /community/apply and from "I would help moderate".' : 'No approved application is waiting. The owner approves them.'}</p></Panel>
               ) : (
                 <div className="grid grid-cols-[280px_1fr] gap-4">
                   <ul aria-label="Applications" className="flex flex-col gap-2">
@@ -160,7 +163,7 @@ export function RolesTab({ initial, ask: askIn = null, selected, nowMs }: RolesT
                       <Chip tone="warn">Answer within 7 days: {formatLeft(new Date(Date.parse(cur.created_at) + 7 * 86_400_000).toISOString(), now || Date.now())}</Chip>
                     </div>
                     <ul className="mt-3 flex flex-wrap gap-2" aria-label="Facts">
-                      <li><Chip tone={cur.adult_confirmed ? 'ok' : 'warn'}>Eligible for staff: {cur.adult_confirmed ? 'yes' : 'no'}</Chip></li>
+                      <li><Chip tone={applicantEligible(cur) ? 'ok' : 'warn'}>Eligible for staff: {applicantEligible(cur) ? 'yes' : 'no'}</Chip></li>
                       <li><Chip>Account {cur.account_age_days >= 60 ? `${Math.floor(cur.account_age_days / 30)} months` : `${cur.account_age_days} days`}</Chip></li>
                       <li><Chip>{SITE_NAME[cur.site_id]}</Chip></li>
                       {cur.plays !== undefined ? <li><Chip tone={cur.plays >= 20 ? 'ok' : 'warn'}>{cur.plays} quiz plays</Chip></li> : null}
@@ -171,14 +174,14 @@ export function RolesTab({ initial, ask: askIn = null, selected, nowMs }: RolesT
                         <div key={r.q}><dt className="font-semibold text-primary">{r.q}</dt><dd className="text-secondary">{r.a}</dd></div>
                       ))}
                     </dl>
-                    <div className="mt-3">
+                    {owner ? <div className="mt-3">
                       <Field label="Your notes (private, 500)">{(id) => <textarea id={id} maxLength={500} rows={3} className={textareaCls} value={note} onChange={(e) => setNote(e.target.value)} />}</Field>
-                    </div>
+                    </div> : null}
                     <ErrorLine text={ask === null ? error : null} />
                     <div className="mt-3 flex flex-wrap gap-2">
-                      <Btn disabled={busy || cur.status !== 'submitted'} onClick={() => void act(() => decide(cur.id, 'interview', note), `Interview set for @${cur.applicant.handle}.`)}>Invite to interview</Btn>
-                      <Btn tone="primary" disabled={busy || cur.status === 'declined'} onClick={() => setAsk({ kind: 'accept', application: cur.id })}>Accept and appoint</Btn>
-                      <Btn tone="danger" disabled={busy} onClick={() => setAsk({ kind: 'decline', application: cur.id })}>Decline</Btn>
+                      {owner ? <Btn disabled={busy || cur.status !== 'submitted'} onClick={() => void act(() => decide(cur.id, 'interview', note), `Interview set for @${cur.applicant.handle}.`)}>Invite to interview</Btn> : null}
+                      <Btn tone="primary" disabled={busy || cur.status === 'declined'} onClick={() => setAsk({ kind: 'accept', application: cur.id })}>{owner ? 'Accept and appoint' : 'Appoint'}</Btn>
+                      {owner ? <Btn tone="danger" disabled={busy} onClick={() => setAsk({ kind: 'decline', application: cur.id })}>Decline</Btn> : null}
                     </div>
                   </Panel>
                 </div>
@@ -217,7 +220,7 @@ export function RolesTab({ initial, ask: askIn = null, selected, nowMs }: RolesT
             <section aria-labelledby="cm-glob">
               <h3 id="cm-glob" className="mb-2 text-base font-bold text-primary">Global admins</h3>
               {globals.length === 0 ? (
-                <p className="text-sm text-secondary">None yet. A global admin is a trusted adult volunteer who acts in every space of every site.</p>
+                <p className="text-sm text-secondary">None yet. A global admin is a trusted volunteer who acts in every space of every site.</p>
               ) : (
                 <ul className="mb-3 flex flex-col gap-2">
                   {globals.map((g) => (

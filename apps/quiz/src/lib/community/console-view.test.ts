@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   CATEGORIES, QUIET_RULE_TEXT, SITE_NAME, canMakeSpaceAdmin, capacityText, checklistMissing, checklistReady, formatAge, formatCount, formatLeft, formatWhen, gateCards, groupTerms,
   hubLoungeCard, initials, isLegalMove, legalMoves, liftAction, maskTerm, nothingReadyText, outcomesFor, parseTab, probationDue, quietLabel, quietWindowsText, restProposals,
-  reversalCounts, reversalSummaryText, reversalTotals, reversalView, slaText, slugFromName, slugProblem, sortEscalations, sortUnlockRows, spaceActions, spaceConfirm, spaceForTarget,
-  threatToLife, unlockRow, unlockSummary, visibleTabs, wizardChecklist, fillMember, removeTermBody, testHead, answerRows,
+  reversalCounts, reversalSummaryText, reversalTotals, reversalView, slaText, slugFromName, slugProblem, sortEscalations, sortUnlockRows, spaceActions, staffCell, moderatorFailText, spaceConfirm, spaceForTarget,
+  threatToLife, unlockRow, unlockSummary, visibleTabs, wizardChecklist, fillMember, removeTermBody, testHead, answerRows, applicantEligible,
 } from './console-view';
 
 import type { CmAdminSpace, CmFilterTermRow, CmQueueItem, CmStaffRowView } from './contract.types';
@@ -85,6 +85,29 @@ describe('legal status moves (cm_space_set_status)', () => {
     expect(open(sp({ status: 'planned', site_id: 'hub', kind: 'lounge', staff: 2 }), true).disabled).toBe(false);
     expect(open(sp({ status: 'planned', kind: 'lounge', site_id: 'kpop', staff: 1 })).disabled).toBe(false);
   });
+  it('CM-9: with ownerOpensFree the moderator count never holds Open back, the hub Lounge rule still does, the default is unchanged', () => {
+    const open = (s: CmAdminSpace, hub = false, free = true) => spaceActions(s, hub, free).find((a) => a.id === 'open')!;
+    expect(open(sp({ status: 'planned', staff: 0 }))).toMatchObject({ disabled: false, why: null });
+    expect(open(sp({ status: 'planned', staff: 1 }))).toMatchObject({ disabled: false, why: null });
+    expect(open(sp({ status: 'planned', kind: 'lounge', site_id: 'kpop', staff: 0 })).disabled).toBe(false);
+    expect(open(sp({ status: 'planned', site_id: 'hub', kind: 'lounge', staff: 0 }))).toMatchObject({ disabled: true, why: 'Unlock rule not met' });
+    expect(open(sp({ status: 'planned', site_id: 'hub', kind: 'lounge', staff: 0 }), true).disabled).toBe(false);
+    expect(open(sp({ status: 'planned', staff: 1 }), false, false)).toMatchObject({ disabled: true, why: 'Needs 2 moderators and a welcome line' });
+  });
+  it('CM-9: the Staff cell reads No moderator yet for 0, the count otherwise; a closed space takes no new moderator', () => {
+    expect(staffCell({ staff: 0, status: 'planned' })).toEqual({ text: 'No moderator yet', none: true, canAdd: true });
+    expect(staffCell({ staff: 3, status: 'open' })).toEqual({ text: '3', none: false, canAdd: true });
+    expect(staffCell({ staff: 0, status: 'closed' })).toEqual({ text: 'No moderator yet', none: true, canAdd: false });
+  });
+  it('CM-9: the moderator failures are plain sentences, with no age, no dash, and an unknown code falls back', () => {
+    for (const c of ['not_found', 'not_onboarded', 'no_stamp', 'team_account', 'not_eligible', 'forbidden']) {
+      const s = moderatorFailText(c)!;
+      expect(s).toMatch(/^[A-Z].*\.$/);
+      expect(s).not.toMatch(/\b(age|aged|years|adult|minor)\b/i);
+      expect(s).not.toMatch(/[\u2013\u2014\u2026]/);
+    }
+    expect(moderatorFailText('internal')).toBeNull();
+  });
   it('an invite-only live space offers the invite code', () => {
     expect(spaceActions(sp({ status: 'open', access: 'invite' })).map((a) => a.id)).toContain('invite');
   });
@@ -156,7 +179,7 @@ describe('unlock gate cards (S31)', () => {
     const c = gateCards(twice, true);
     expect(c[0]).toMatchObject({ id: 'D', met: true, value: 'Votes: 31 of 30', sub: 'Active 14 d: 12 of 10' });
     expect(c[1]).toMatchObject({ id: 'T', met: true, value: 'Plays: 4,920', sub: 'of 1,000 in 90 days' });
-    expect(c[2]).toMatchObject({ id: 'S', met: true, value: 'Mods: 2 of 2', sub: '18+, trained, two-step' });
+    expect(c[2]).toMatchObject({ id: 'S', met: true, value: 'Mods: 2 of 2', sub: 'trained, two-step' });
     expect(c[3]).toMatchObject({ id: 'C', met: true, value: 'Room: 2 of 3', sub: 'open fandom spaces' });
     expect(c[0]!.aria).toBe('Demand met: Votes: 31 of 30, Active 14 d: 12 of 10');
   });
@@ -324,5 +347,15 @@ describe('sanctions', () => {
   });
   it('site names', () => {
     expect(SITE_NAME).toEqual({ kpop: 'kpopquiz.org', anime: 'OtakuQuiz', hub: 'bunnyverse.org' });
+  });
+});
+
+describe('Eligible for staff on an application', () => {
+  it('rests on seniority, plays and a clean record only, and a missing count is not held against the applicant', () => {
+    expect(applicantEligible({ account_age_days: 430 })).toBe(true);
+    expect(applicantEligible({ account_age_days: 30, plays: 20, clean_90d: true })).toBe(true);
+    expect(applicantEligible({ account_age_days: 29, plays: 20, clean_90d: true })).toBe(false);
+    expect(applicantEligible({ account_age_days: 430, plays: 19, clean_90d: true })).toBe(false);
+    expect(applicantEligible({ account_age_days: 430, plays: 40, clean_90d: false })).toBe(false);
   });
 });

@@ -17,3 +17,12 @@ describe('fandomWord', () => {
   it('keeps a bare fandom name', () => expect(fandomWord({ name: 'Stray Kids', fandom_name: 'STAY' })).toBe('STAY'));
   it('falls back to the name', () => expect(fandomWord({ name: 'BTS', fandom_name: null })).toBe('BTS'));
 });
+
+describe('isTheLounge (CM-7)', () => {
+  it('is the Lounge only, not the other spaces of kind lounge', async () => {
+    const { isTheLounge } = await import('./space-label');
+    expect(isTheLounge({ kind: 'lounge', slug: 'lounge' })).toBe(true);
+    for (const slug of ['dance-covers', 'today', 'news', 'announcements']) expect(isTheLounge({ kind: 'lounge', slug })).toBe(false);
+    expect(isTheLounge({ kind: 'fandom', slug: 'lounge' })).toBe(false);
+  });
+});

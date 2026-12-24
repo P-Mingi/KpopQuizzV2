@@ -1,0 +1,115 @@
+/* CM-5: Posts V2 (cards, reading page, comments, cover step), from prototypes/community/community-prototype-v2.html. All rules target .cm-*; colours are --ux-* tokens. */
+.cm-plist { display: flex; flex-direction: column; gap: 12px; padding: 0; }
+.cm-plist > li { border-top: 0; }
+.cm-pc { background: var(--ux-raised); border: 1px solid var(--ux-line); border-radius: 18px; box-shadow: 0 1px 2px rgba(31, 27, 23, .05); overflow: hidden; }
+[data-theme='dark'] .cm-pc, .dark .cm-pc { box-shadow: none; }
+.cm-pc.cm-card-held { border-style: dashed; }
+.cm-pc-hd { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 14px 0; font-size: 13px; color: var(--ux-muted); }
+.cm-pc-hd b { color: var(--ux-ink); font-weight: 700; }
+.cm-pc-tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px 0; }
+.cm-pc-title { margin: 0; padding: 6px 14px 0; }
+.cm-pc-title a { display: block; min-height: 44px; font-size: 19px; line-height: 1.3; font-weight: 800; letter-spacing: -.015em; color: var(--ux-ink); text-decoration: none; }
+.cm-pc-title a:hover { text-decoration: underline; }
+.cm-pc-note { margin: 4px 14px 0; }
+.cm-pc-ex { padding: 8px 14px 0; font-size: 15px; line-height: 1.55; color: var(--ux-ink); }
+.cm-pc-rev, .cm-cover-step .cm-pc-rev { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--ux-warn); background: var(--ux-surface-2); padding: 3px 8px; border-radius: 6px; margin: 8px 14px 0; }
+.cm-cover-step .cm-pc-rev { margin: 0; align-self: flex-start; }
+.cm-pc-acts.cm-pacts { padding: 8px 8px 10px; margin: 0; }
+.cm-pc-pill { text-decoration: none; }
+.cm-pc-pill { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 17px; background: var(--ux-surface-2); font-size: 14px; font-weight: 700; color: var(--ux-ink); }
+.cm-pc-pill:empty { display: none; }
+.cm-pc-pill:not(.cm-count) { padding: 0 10px; color: var(--ux-muted); }
+
+/* covers: a photo only once approved, the generated cover otherwise */
+.cm-cover-img, .cm-gencv { display: block; width: 100%; aspect-ratio: 16 / 9; margin: 10px 0 0; object-fit: cover; background: var(--ux-surface); }
+.cm-gencv { display: grid; place-items: center; background: var(--ux-pink-soft); }
+.cm-gencv-mark { width: 64px; height: 64px; border-radius: 18px; background: #1f1b17; color: #fff; display: grid; place-items: center; }
+.cm-cover-lg { border-radius: 16px; margin: 12px 0; }
+
+/* reading page and comments */
+.cm-post h1 { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; font-weight: 800; }
+.cm-comments-hd { padding-top: 4px; }
+.cm-comment { padding: 10px 0; }
+.cm-comment[data-depth='1'], .cm-comment[data-depth='2'] { padding-left: 16px; border-left: 2px solid var(--ux-line); }
+.cm-comment[data-depth='1'] { margin-left: 22px; }
+.cm-comment[data-depth='2'] { margin-left: 38px; }
+.cm-comment .cm-heart, .cm-comment .cm-link-btn { min-height: 44px; min-width: 44px; }
+
+/* editor cover step */
+.cm-addph { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 96px; width: 100%; border: 1.5px dashed var(--ux-input); border-radius: 14px; font: inherit; font-weight: 700; color: var(--ux-ink); background: var(--ux-raised); cursor: pointer; }
+.cm-addph:disabled { opacity: .6; cursor: progress; }
+.cm-phsel { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: var(--ux-surface); }
+.cm-phsel img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cm-phsel-rm { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(31, 27, 23, .75); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.cm-callout { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--ux-surface-2); font-size: 14px; line-height: 1.5; color: var(--ux-ink); }
+
+/* board sort row: Write a post fills the row, then the sort chips (prototype .sorts) */
+.cm-sorts { display: flex; align-items: center; gap: 8px; margin: 16px 0 8px; }
+.cm-sorts-write { flex: 1 1 0; min-width: 0; }
+.cm-sorts-write > a, .cm-sorts-write > button { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; min-height: 44px; padding-inline: 12px; justify-content: center; }
+.cm-sorts .ux-chip { min-height: 44px; }
+.cm-sorts .cm-row-wrap { flex: none; flex-wrap: nowrap; gap: 8px; }
+
+/* reading page: quote, quiz card, the action pills, byline */
+.cm-prose blockquote { margin: 10px 0; padding: 10px 14px; border-left: 3px solid var(--ux-pink); background: var(--ux-surface-2); border-radius: 4px 12px 12px 4px; font-size: 15px; line-height: 1.5; }
+.cm-prose { font-size: 16px; }
+.cm-qz { padding: 10px 14px; border: 1px solid var(--ux-line); border-radius: 14px; background: var(--ux-raised); gap: 10px; }
+.cm-pacts { gap: 6px; padding: 6px 0 8px; margin: 12px 0 8px; border-top: 0; border-bottom: 0; }
+.cm-pacts .ux-btn, .cm-pacts .cm-pc-pill { position: relative; box-sizing: border-box; height: 34px; min-height: 34px; padding: 0 12px; border-radius: 17px; background: var(--ux-surface-2); color: var(--ux-ink); font-weight: 700; font-size: 14px; border: 0; }
+.cm-pacts .ux-btn::before, .cm-pacts .cm-pc-pill::before { content: ''; position: absolute; inset: -5px; } /* a 44px tap target around the 34px pill */
+.cm-pacts .cm-pc-pill { min-width: 44px; justify-content: center; }
+.cm-pacts .cm-heart[aria-pressed='true'] { background: var(--ux-pink-soft); color: var(--ux-pink-soft-ink); }
+.cm-byline .cm-meta { font-size: 14px; }
+
+/* the comment bar: one composer for the whole post, stuck to the bottom while the post is read (prototype .comp, .replyb, .cbar) */
+.cm-comp { position: sticky; bottom: 0; z-index: 5; margin: 12px -12px 0; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--ux-paper); border-top: 1px solid var(--ux-line); }
+.cm-replyb { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 8px; font-size: 14px; color: var(--ux-muted); }
+.cm-replyb b { color: var(--ux-ink); }
+.cm-iconbtn { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--ux-ink); cursor: pointer; }
+.cm-cbar .cm-textarea { min-height: 48px; border-radius: 24px; padding: 12px 16px; }
+/* the bottom tab bar (64px) is fixed on a phone and a tablet: the comment bar sits above it */
+@media (max-width: 900px) { .cm-comp { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); } }
+.cm-sorts a.ux-chip[aria-current='true'] { background: var(--ux-ink); color: var(--ux-paper); }
+.cm-sorts-write > a, .cm-sorts-write > button { background: var(--ux-ink); color: var(--ux-paper); border-color: var(--ux-ink); }
+
+/* the bar: a pill field and a round send button on one line */
+.cm-comp { margin-inline: 0; }
+.cm-cbar-row { display: flex; align-items: center; gap: 8px; }
+.cm-cbar-field { flex: 1; min-width: 0; }
+.cm-cbar .cm-textarea { display: block; height: 48px; min-height: 48px; max-height: 120px; resize: none; box-sizing: border-box; }
+.cm-sendb { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--ux-ink); color: var(--ux-paper); cursor: pointer; }
+.cm-sendb:disabled { opacity: .35; cursor: default; }
+
+/* comment rows: quiet actions, names in ink (prototype .ch, .ca) */
+.cm-comment .cm-meta { gap: 4px 6px; font-size: 13px; }
+.cm-comment .cm-meta a, .cm-byline a { color: var(--ux-ink); font-weight: 700; text-decoration: none; }
+.cm-comment-text { margin: 2px 0 0; font-size: 15px; color: var(--ux-ink); }
+.cm-ca { gap: 2px; margin-left: -10px; }
+.cm-ca .ux-btn, .cm-ca .cm-link-btn { min-height: 44px; min-width: 44px; padding: 0 10px; background: transparent; border: 0; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--ux-muted); text-decoration: none; }
+.cm-ca .cm-heart[aria-pressed='true'] { color: var(--ux-pink-soft-ink); background: transparent; }
+.cm-comments-hd .ux-chip { min-height: 44px; }
+.cm-comment .cm-meta .cm-link-btn, .cm-byline .cm-link-btn, .cm-pc-hd .cm-link-btn { color: var(--ux-ink); font-weight: 700; text-decoration: none; }
+.cm-callout .ux-ico, .cm-pc-rev .ux-ico { flex: none; width: 18px; height: 18px; }
+.cm-callout .ux-ico { margin-top: 1px; }
+
+/* tinted initial circles (prototype .avs, .avs.b, .avs.g, .avs.y) */
+.ux-ava.cm-av-k { background: var(--ux-pink-soft); color: var(--ux-pink-soft-ink); font-weight: 800; }
+.ux-ava.cm-av-b { background: #e4e9f7; color: #2e3f7a; font-weight: 800; }
+.ux-ava.cm-av-g { background: var(--ux-ok-soft); color: var(--ux-ok); font-weight: 800; }
+.ux-ava.cm-av-y { background: #fbf1d0; color: var(--ux-warn); font-weight: 800; }
+html.ux-v1.dark .ux-ava.cm-av-b { background: #25304d; color: #afc0f5; }
+html.ux-v1.dark .ux-ava.cm-av-y { background: #2f2713; }
+
+/* search and flair filters sit behind one quiet row: the prototype board has only the sort row above the cards */
+.cm-filters { margin: 0 0 8px; }
+.cm-filters > summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; font-size: 14px; font-weight: 600; color: var(--ux-muted); cursor: pointer; list-style: none; }
+.cm-filters > summary::-webkit-details-marker { display: none; }
+.cm-filters[open] > summary { color: var(--ux-ink); }
+.cm-filters .cm-controls { margin-top: 4px; }
+
+/* the pills of a card spread evenly, the flag stays at the end (prototype .pacts) */
+.cm-pc-acts.cm-pacts { display: flex; align-items: center; gap: 6px; }
+.cm-pc-acts .cm-spacer { flex: 1; }
+.cm-pacts .ux-btn[aria-label='Report'] { width: 34px; padding: 0; justify-content: center; background: transparent; }
+.cm-callout .ux-ico { color: var(--ux-ink); }
+.cm-callout .ux-ico path { stroke: currentColor; fill: none; }

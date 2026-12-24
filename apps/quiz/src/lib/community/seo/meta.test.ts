@@ -17,7 +17,7 @@ afterEach(() => { delete process.env.NET_COMMUNITY; delete process.env.NET_COMMU
 describe('robots per page type (plan 10)', () => {
   it('lists, overview, board and about are noindex, follow; rooms, onboarding and the editor are noindex, nofollow', () => {
     for (const t of ['home', 'space', 'board', 'about', 'requests'] as const) expect(robotsFor(t)).toEqual({ index: false, follow: true });
-    for (const t of ['welcome', 'write', 'chat', 'notice'] as const) expect(robotsFor(t)).toEqual({ index: false, follow: false });
+    for (const t of ['welcome', 'write', 'chat', 'notice', 'mine'] as const) expect(robotsFor(t)).toEqual({ index: false, follow: false });
   });
   it('a post is indexable only when asked to be', () => {
     expect(robotsFor('post', false)).toEqual({ index: false, follow: true });

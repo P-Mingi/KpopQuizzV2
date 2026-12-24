@@ -12,15 +12,17 @@
 // fired, and `care` is true whenever a self-harm term fired, so the card is shown even when the text itself is refused.
 //
 // AUTOMOD-1 modes: a hit whose rule (`ruleMode(reason, ctx.ruleModes)`) or whose term row is in `shadow` goes to `result.shadow` and
-// changes nothing; a rule in `off` is dropped. `ctx.night` turns a stored flag of P0 to P2 into a hold.
+// changes nothing; a rule in `off` is dropped. `ctx.night` turns a stored flag of P0 or P1 into a hold (LOT-F F2: only P0 and P1 are held without a moderator).
 
 import { MENTIONS_PER_MESSAGE } from '../limits';
 
 import { findContact } from './contact';
 import { OWN_AFTER, OWN_BEFORE, PARTNER_WORDS, POSSESSIVE_ONLY, SASAENG_CUES, WEAK_SASAENG } from './cues';
 import { PROTECTED_TITLES } from './defaults';
+import { findAgeProbes } from './age';
 import { findFamilies } from './families';
-import { findGrooming, findSignsIn, GROUP_WORDS } from './grooming';
+import { findCredentialVote } from './g5';
+import { findGrooming, findSignsIn, GROUP_WORDS, secretNoun } from './grooming';
 import { findLyrics } from './lyrics';
 import { CARE_CARD, FILTER_MESSAGES } from './messages';
 import { duplicateKey, fold, spanOf, tokenise } from './normalise';
@@ -130,7 +132,7 @@ export const FILTER_BUDGET_MS_PER_1000_CHARS = 10;
 
 /** The budget of one text on one channel (see `FILTER_BUDGET_MS`). */
 export function filterBudgetMs(channel: FilterChannelKind, length: number): number {
-  if (channel === 'chat' || channel === 'event') return FILTER_BUDGET_MS;
+  if (channel === 'chat' || channel === 'event' || channel === 'dm') return FILTER_BUDGET_MS;
   return Math.max(FILTER_BUDGET_MS, Math.ceil(length / 1000) * FILTER_BUDGET_MS_PER_1000_CHARS);
 }
 
@@ -147,6 +149,8 @@ interface Opts {
   nearbyText?: string | undefined;
   ruleModes?: FilterContext['ruleModes'] | undefined;
   night?: boolean | undefined;
+  recipient?: FilterContext['recipient'] | undefined;
+  author?: FilterContext['author'] | undefined;
   now?: (() => number) | undefined;
   budgetMs?: number | undefined;
   coldPause?: boolean | undefined;
@@ -186,8 +190,8 @@ function hit(
 ): FilterHit {
   let verdict = asked;
   let priority = verdict === 'block' ? null : priorityFor(category, verdict);
-  // MOD2, night: nobody reads the queue in time, so a flag that would wait becomes a hold (the normal hold message, no time promise).
-  if (opts.night && verdict === 'flag' && priority && PRIORITY_RANK[priority] <= PRIORITY_RANK.P2) {
+  // MOD2, night: nobody reads the queue in time, so a flag of P0 or P1 (LOT-F F2: not P2) that would wait becomes a hold (the normal hold message, no time promise).
+  if (opts.night && verdict === 'flag' && priority && PRIORITY_RANK[priority] <= PRIORITY_RANK.P1) {
     verdict = 'hold';
     priority = priorityFor(category, 'hold');
   }
@@ -227,6 +231,22 @@ function hasCue(h: HayScan, o: Occurrence): boolean {
   return h.toks.some((t, i) => (i < o.from || i > o.to) && (CUES_LATIN.has(t.w) || CUES_HANGUL.some((c) => t.w.startsWith(c))));
 }
 
+// F4: "which hotel did run bts film in": a place named as a filming location is trivia. It stops being trivia when a time or a room comes with it ("filming at the hotel tonight").
+const FILM_WORDS: ReadonlySet<string> = new Set(['film', 'filmed', 'filming', 'tourne', 'tournage', 'tourner', 'filme', 'filmado', 'filmaron', 'grabaron', 'grabado', 'rodaron', 'rodaje', 'gravaram', 'gravado', 'filmaram', 'filmagem', 'syuting', 'shooting']);
+const QUESTION_CUES: ReadonlySet<string> = new Set(['which', 'where', 'quel', 'quelle', 'donde', 'onde', 'dimana', '어디', '어느']);
+const STRICT_LATIN: ReadonlySet<string> = new Set([...CUES_LATIN].filter((c) => !QUESTION_CUES.has(c)));
+const STRICT_HANGUL = CUES_HANGUL.filter((c) => !QUESTION_CUES.has(c));
+function filmingTalk(h: HayScan, o: Occurrence): boolean {
+  let film = false;
+  for (let i = 0; i < h.toks.length; i++) {
+    if (i >= o.from && i <= o.to) continue;
+    const w = h.toks[i]!.w;
+    if (FILM_WORDS.has(w) || w.startsWith('촬영')) film = true;
+    else if (STRICT_LATIN.has(w) || STRICT_HANGUL.some((c) => w.startsWith(c))) return false;
+  }
+  return film;
+}
+
 /** A name right before the word, or a name and "s" ("Felix's mom", "정국 엄마"). */
 function attachedToName(h: HayScan, o: Occurrence): boolean {
   return h.names.some((n) => n.to === o.from - 1 || (n.to === o.from - 2 && h.toks[o.from - 1]?.w === 's'));
@@ -258,6 +278,7 @@ function groomingRowOk(h: HayScan, o: TermOccurrence): boolean {
   const words = term.split(/\s+/);
   const targeted = words.some((w) => SECOND_PERSON.has(w));
   const next = h.toks[o.to + 1]?.w;
+  if (next !== undefined && secretNoun(term, ' ' + next + ' ')) return false;
   if (next !== undefined && GROUP_WORDS.has(next)) return false;
   const lastTok = h.toks[o.to]?.w;
   if (lastTok !== undefined && GROUP_WORDS.has(lastTok)) return false;
@@ -310,6 +331,59 @@ function softAbuse(h: HayScan, o: TermOccurrence, term: string): boolean {
   return true;
 }
 
+// F4: a swear word used as an exclamation ("this is so fucking good", "fuck i forgot to stream") is not abuse: it passes unless it is aimed at someone
+// (a second person near it, "fuck you", "fuck off", "fuck him", an idol's name right after it). The stronger words ("fucker", "motherfucker") are never excused.
+const MILD_ABUSE: ReadonlySet<string> = new Set(['fuck', 'fucking', 'fck', 'fuk', 'fvck', 'phuck', 'putain']);
+const MILD_ROW: ReadonlySet<string> = new Set([...MILD_ABUSE, 'puta']);
+const MILD_PREV: ReadonlySet<string> = new Set(['you', 'u', 'ur', 'your', 'youre', 'stupid', 'dumb', 'ugly', 'fat', 'little', 'lil', 'stinking', 'filthy', 'shut', 'the', 'tu', 'toi', 'ton', 'ta', 'vous']);
+const MILD_NEXT: ReadonlySet<string> = new Set(['you', 'u', 'ya', 'off', 'him', 'her', 'them', 'yourself', 'urself', 'ur', 'your', 'youre', 'all', 'everyone', 'up', 'this', 'that', 'these', 'those', 'tu', 'toi', 'ton', 'ta', 'vous', 'de', 'd']);
+const MILD_NEAR: ReadonlySet<string> = new Set(['you', 'u', 'ur', 'your', 'youre', 'ya', 'tu', 'toi', 'ton', 'ta', 'tes', 'te', 't', 'vous', 'eres', 'vos', 'usted']);
+
+// F5x: a swear next to an insult or a negative judgment aimed at he, she, they, a name or a member is aimed ("felix is a fucking idiot", "she is so fucking ugly",
+// "felix fucking sucks"). An exclamation with no such judgment still passes ("this is so fucking good", "fuck i forgot to stream").
+const THIRD_PERSON: ReadonlySet<string> = new Set(['he', 'hes', 'she', 'shes', 'they', 'theyre', 'him', 'her', 'them', 'member', 'members', 'il', 'elle', 'ils', 'elles', 'lui', 'el', 'ella', 'ellos', 'ellas', 'ele', 'ela', 'eles', 'elas', 'er', 'sie', 'dia', 'mereka']);
+const JUDGEMENT: ReadonlySet<string> = new Set(['idiot', 'idiots', 'loser', 'losers', 'ugly', 'disgrace', 'sucks', 'suck', 'trash', 'garbage', 'stupid', 'dumb', 'worthless', 'pathetic', 'hideous', 'useless', 'annoying', 'disgusting', 'terrible', 'awful', 'fake', 'talentless', 'overrated', 'moron', 'moronic', 'clown', 'joke', 'cringe', 'fraud', 'scum', 'freak', 'creep', 'nul', 'nulle', 'moche', 'con', 'conne', 'debile', 'ridicule', 'degueulasse', 'lixo', 'feio', 'feia', 'idiota', 'burro', 'burra', 'horrivel', 'inutil', 'nojento', 'feo', 'fea', 'basura', 'imbecil', 'tonto', 'tonta', 'asco', 'asqueroso', 'horrible', 'pesimo', 'dumm', 'hasslich', 'scheisse', 'versager', 'jelek', 'bodoh', 'goblok', 'sampah', 'tolol', 'bobo', 'pangit', '바보', '쓰레기', '못생겼', '못생긴', '멍청']);
+function mildAimedAtThird(h: HayScan, o: TermOccurrence): boolean {
+  const lo = Math.max(0, o.from - 5);
+  const hi = Math.min(h.toks.length - 1, o.to + 5);
+  let judged = false;
+  for (let i = lo; i <= hi; i++) if (JUDGEMENT.has(h.toks[i]!.w)) judged = true;
+  if (!judged) return false;
+  for (let i = lo; i <= hi; i++) if (THIRD_PERSON.has(h.toks[i]!.w)) return true;
+  return h.names.some((n) => n.from <= hi && n.to >= lo);
+}
+
+const DISTRESS = /(?:^| )(?:die|kill myself|suicide|suicidal|kms|end it all|end my life|hurt myself|self harm|cut myself|want to disappear|mourir|me tuer|morir|matarme)(?: |$)/;
+function mildUnaimed(h: HayScan, o: TermOccurrence, term: string): boolean {
+  const word = h.toks.slice(o.from, o.to + 1).map((t) => t.w).join(' ');
+  if (!MILD_ROW.has(term) || !MILD_ABUSE.has(word)) return false;
+  // A swear beside a cry for help stays refused: the care card must show.
+  if (DISTRESS.test(h.toks.map((t) => t.w).join(' '))) return false;
+  if (mildAimedAtThird(h, o)) return false;
+  const prev = h.toks[o.from - 1]?.w;
+  const next = h.toks[o.to + 1]?.w;
+  if (prev !== undefined && MILD_PREV.has(prev) && !(prev === 'the' && next !== 'up')) return false;
+  if (next !== undefined && MILD_NEXT.has(next) && !(word === 'putain' && next === 'de' && !h.toks.slice(o.to + 2, o.to + 4).some((t) => MILD_NEAR.has(t.w)))) return false;
+  for (let i = Math.max(0, o.from - 4); i <= Math.min(h.toks.length - 1, o.to + 4); i++) if (MILD_NEAR.has(h.toks[i]!.w)) return false;
+  if (word !== 'fucking' && h.names.some((n) => n.from === o.to + 1)) return false;
+  return true;
+}
+
+// F4: a romance word in a text that argues against the rumour ("dating rumor again ugh leave him alone") is a flag: a moderator still sees both, nothing is held.
+const ROMANCE_TERMS: ReadonlySet<string> = new Set(['dating', 'girlfriend', 'boyfriend', 'dispatch', 'rumour', 'rumor', 'rumours', 'rumors', 'scandal', 'secret relationship', 'sortir avec', 'copine', 'copain', 'petite amie', 'petit ami', 'rumeur', 'scandale', 'novia', 'novio', 'saliendo con', 'escandalo', 'namorada', 'namorado', 'pacaran', 'pacar', 'skandal', '열애', '열애설', '사귀', '사귄다', '여친', '남친', '스캔들']);
+const AGAINST_RUMOUR = /(?:leave (?:him|her|them|it) alone|let (?:him|her|them) (?:be|live|breathe)|stop (?:the|this|it|with|spreading|making)|enough (?:of|with)|so (?:tired|sick) of|sick of|tired of|not true|fake news|just friends|none of (?:our|your) business|respect (?:his|her|their) privacy|who cares|(?:dont|do not) care|can we not|laissez|laisse[z]? (?:le|la|les) tranquille|arretez|arrete|c est faux|ca suffit|j en ai marre|dejen|deja(?:lo|la|los)? en paz|dejenlo|basta|es falso|respeten|deixa(?:m)? (?:ele|ela|eles) em paz|chega|e falso|respeitem|para com|biarkan|jangan sebar|hoax|bohong|hargai privasi|cukup|그만|제발|사생활|가짜|내버려|놔둬)/u;
+function lightPrivate(h: HayScan, term: string): boolean {
+  if (!ROMANCE_TERMS.has(term)) return false;
+  return AGAINST_RUMOUR.test(h.toks.map((t) => t.w).join(' '));
+}
+
+// Words that may stand around a bare "dm me" without making it more than the plain ask (anything else, a sale, a name, a place, keeps the block).
+const DM_FILLER: ReadonlySet<string> = new Set(['hey', 'hi', 'hello', 'yo', 'pls', 'plz', 'please', 'ok', 'okay', 'so', 'then', 'just', 'now', 'lol', 'thanks', 'thx']);
+const BARE_DM: ReadonlySet<string> = new Set(['dmme']);
+// F5x (brief F4 table): a brother or a sister cited with no rumour ("jimin s brother opened a cafe") is a flag, not a hold. Other private life words, a hurtful word and the other family words (mom, dad ...) keep the hold.
+const SIBLING_WORDS: ReadonlySet<string> = new Set(['brother', 'sister', 'sibling', 'siblings']);
+const HURTFUL_FAMILY = /(?:^| )(?:cancer|hospital\w*|died|dies|dead|death|sick|ill|illness|disease|diagnos\w*|surgery|rehab|divorc\w*|abus\w*|pregnan\w*|arrest\w*|jail|prison|accident|funeral|passed away|debt|scandal|rumou?rs?|dating|cheat\w*|drunk|drugs?|addict\w*|fight\w*|hate\w*|suicid\w*|kill\w*|mort|malade|enferm\w*|muerto|morto|doente|hospital|cancer)(?: |$)/;
+
 /** Rows that fire: the word is there, outside a protected title, and near a name when the row asks. A row of `off` was never compiled. */
 function fired(scan: ReturnType<typeof scanText>, opts: Opts): Fired[] {
   const out: Fired[] = [];
@@ -329,17 +403,24 @@ function fired(scan: ReturnType<typeof scanText>, opts: Opts): Fired[] {
       // "suicide prevention", "Suicide Squad": the word is a topic or a title, nobody there needs a card.
       if (cat === 'self_harm' && /^suicid/.test(o.row.term.toLowerCase()) && SAFE_AFTER_SUICIDE.has(h.toks[o.to + 1]?.w ?? '')) continue;
       const term = o.row.term.toLowerCase();
-      const row = cat === 'abuse' && o.row.action !== 'flag' && softAbuse(h, o, term) ? { ...o.row, action: 'flag' as const } : o.row;
+      if (cat === 'abuse' && !opts.gif && mildUnaimed(h, o, term)) continue;
+      let row = cat === 'abuse' && o.row.action !== 'flag' && softAbuse(h, o, term) ? { ...o.row, action: 'flag' as const } : o.row;
       if (cat === 'private_life') {
         if (POSSESSIVE_ONLY.has(term) && !attachedToName(h, o)) continue;
         if (PARTNER_WORDS.has(term) && ownPartner(h, o)) continue;
+        if (row.action !== 'flag' && lightPrivate(h, term)) row = { ...row, action: 'flag' as const };
       }
-      if (cat === 'sasaeng' && !opts.gif && WEAK_SASAENG.has(term) && !hasCue(h, o)) continue;
+      if (cat === 'sasaeng' && !opts.gif && WEAK_SASAENG.has(term) && (!hasCue(h, o) || filmingTalk(h, o))) continue;
       const key = cat + '|' + o.row.term + '|' + o.start;
       if (seen.has(key)) continue;
       seen.add(key);
       out.push({ row, start: o.start, end: o.end, name: name ? { ...name } : null });
     }
+  }
+  // F5x: only sibling words fired in private life, and nothing hurtful near them: a flag.
+  if (out.length && out.every((f) => f.row.category !== 'private_life' || SIBLING_WORDS.has(f.row.term.toLowerCase())) && out.some((f) => f.row.category === 'private_life')
+    && !scan.hays.some((h) => HURTFUL_FAMILY.test(h.toks.map((t) => t.w).join(' ')))) {
+    for (const f of out) if (f.row.category === 'private_life' && f.row.action !== 'flag') f.row = { ...f.row, action: 'flag' as const };
   }
   return out;
 }
@@ -533,6 +614,174 @@ const scriptMask = (text: string): string => {
   return m || 'l';
 };
 
+// LOT-F F3: who the text is written to changes what a grooming sign is worth. The band (`recipient`, `author`) steers this one function and is
+// never copied into a hit, a span, a message or an escalation: a result says what was done, not why. Without a recipient (and outside a DM) the
+// function does not run, so the verdicts are those of before. In a DM `recipient` is always set (a missing one reads as `unknown`, treated as `minor`).
+type AgeKind = 'age' | 'mat' | 'secret' | 'home' | 'photo' | 'place' | 'meet' | 'older' | 'gender' | 'gift';
+const KIND_OF_REASON: Readonly<Record<string, AgeKind>> = {
+  grooming_age: 'age', grooming_gap: 'age', grooming_secret: 'secret', grooming_alone: 'home', grooming_photo: 'photo', grooming_place: 'place', grooming_meet: 'meet',
+};
+const TERM_KINDS: ReadonlyArray<readonly [AgeKind, RegExp]> = [
+  ['age', /(?<![\p{L}])(?:old|age|\u00e2ge|edad|a\u00f1os|anos|umur|minor|grade|class)(?![\p{L}])|\ubab7\s*\uc0b4|\uc0b4(?![\p{L}])/iu],
+  ['place', /live|where|school|coll\u00e8ge|colegio|sekolah|habit|vives|mora|tinggal|\uc5b4\ub514|address|adresse/iu],
+  ['photo', /pic|photo|selfie|foto|face|pap(?![\p{L}])|\uc0ac\uc9c4|\uc140\uce74|\uc5bc\uad74/iu],
+  ['secret', /secret|tell|dis pas|digas|conta|bilang|\ube44\ubc00|\ub9d0\ud558\uc9c0|segredo|rahasia|secreto/iu],
+  ['home', /alone|parents|sola|sozinh|seule|sendiri|\ud63c\uc790/iu],
+  ['meet', /meet|come to my|chez|house|venir|casa/iu],
+];
+const SIGN_KIND: Readonly<Record<string, readonly [AgeKind, string]>> = { iso: ['home', 'grooming_alone'], sec: ['secret', 'grooming_secret'], mat: ['mat', 'grooming_gap'], gift: ['gift', 'grooming_gift'] };
+const KIND_REASON: Readonly<Record<string, string>> = { secret: 'grooming_secret', home: 'grooming_alone', photo: 'grooming_photo', place: 'grooming_place', meet: 'grooming_meet' };
+const ESCALATING: readonly AgeKind[] = ['photo', 'place', 'meet'];
+const SIGNS_OF_PROBE: ReadonlySet<AgeKind> = new Set<AgeKind>(['older', 'gender', 'mat', 'gift', 'secret', 'home']);
+
+function kindsOfHit(h: FilterHit, text: string): AgeKind[] {
+  if (h.category !== 'grooming') return [];
+  const k = KIND_OF_REASON[h.reason];
+  if (k) return [k];
+  if (h.reason !== 'grooming_term') return [];
+  const out = new Set<AgeKind>();
+  for (const sp of h.spans) {
+    const s = text.slice(sp.start, sp.end);
+    for (const [kind, rx] of TERM_KINDS) if (rx.test(s)) out.add(kind);
+  }
+  return [...out];
+}
+
+function agePass(text: string, opts: Opts, active: FilterHit[], shadow: FilterHit[]): FilterEscalation | null {
+  const dm = opts.channel === 'dm';
+  const recipient = dm ? (opts.recipient ?? 'unknown') : opts.recipient;
+  if (recipient === undefined) return null;
+  // AGE-ORACLE: in public chat what the sender sees never depends on the age of the person written to. A text with a target (a reply or a single
+  // mention: `recipient` is set whatever the band, `unknown` when there is no profile) is judged as if the target were to be protected, for every
+  // band. The band only decides what the sender cannot see: the P0 escalation (`loud`). In a DM the old rules stand.
+  const loud = recipient === 'minor' || recipient === 'unknown' || (dm && (opts.author === 'minor' || opts.author === 'unknown'));
+  // AGE-ORACLE: the DM follows the same rule (it used to protect only a minor or unknown side): the visible verdict is the targeted one for everyone.
+  const protect = true;
+  // The 15 to 17 year olds exception (a flag, not a hold, for "how old are you") would show the band of the person written to: removed from the visible verdict.
+  const peers = false;
+  const on = (reason: string): boolean => ruleMode(reason, opts.ruleModes) === 'on';
+  const refuse = dm ? FILTER_MESSAGES.dmRefused : undefined;
+  /** The sentence of a refusal: one line in a DM, one for a meeting asked in public, the engine default otherwise. Never band dependent. */
+  const refusalFor = (meet: boolean): string | undefined => (dm ? refuse : meet ? FILTER_MESSAGES.noMeetups : undefined);
+  let esc: FilterEscalation | null = null;
+
+  // What the text shows now (kinds with their spans) and what the author's last three texts showed (signs only).
+  const now = new Map<AgeKind, FilterSpan[]>();
+  const add = (k: AgeKind, spans: readonly FilterSpan[]): void => {
+    now.set(k, [...(now.get(k) ?? []), ...spans]);
+  };
+  let ageFromHits = false;
+  for (const h of active) for (const k of kindsOfHit(h, text)) {
+    add(k, h.spans);
+    if (k === 'age') ageFromHits = true;
+  }
+  const plain = (t: string): boolean => !isWarning(t) && !isCondemnation(t) && !isSafetyAdvice(t);
+  const recent = new Set<AgeKind>();
+  if (plain(text)) {
+    for (const s of findSignsIn(text)) {
+      const m = SIGN_KIND[s.kind];
+      if (m && on(m[1])) add(m[0], [s.span]);
+    }
+    for (const p of findAgeProbes(text)) {
+      const reason = p.kind === 'meet' ? 'grooming_meet' : `grooming_${p.kind}`;
+      if (on(reason)) add(p.kind, [p.span]);
+    }
+  }
+  for (const rt of (opts.recentTexts ?? []).slice(-3)) {
+    if (!plain(rt)) continue;
+    for (const s of findSignsIn(rt)) {
+      const m = SIGN_KIND[s.kind];
+      if (m && on(m[1])) recent.add(m[0]);
+    }
+    for (const p of findAgeProbes(rt)) if (p.kind !== 'meet' && on(`grooming_${p.kind}`)) recent.add(p.kind);
+  }
+  const all = new Set<AgeKind>([...now.keys(), ...recent]);
+  const spansOf2 = (...ks: AgeKind[]): FilterSpan[] => ks.flatMap((k) => now.get(k) ?? []);
+  const verdictOf = (v: 'hold' | 'flag' | 'block'): 'hold' | 'flag' | 'block' => (dm && v === 'hold' ? 'block' : v);
+  /** A new hit, filed by its rule's mode like every other. */
+  const file = (reason: string, v: 'hold' | 'flag' | 'block', spans: FilterSpan[]): boolean => {
+    const m = ruleMode(reason, opts.ruleModes);
+    if (m === 'off') return false;
+    const fv = verdictOf(v);
+    const h = hit(opts, 'grooming', fv, reason, spans, null, fv === 'block' ? refusalFor(reason === 'grooming_meet') : undefined);
+    if (m === 'shadow') {
+      shadow.push({ ...h, mode: 'shadow' });
+      return false;
+    }
+    active.push(h);
+    return true;
+  };
+  const seesAge = all.has('age') || all.has('mat');
+
+  if (now.size > 0) {
+    // Age, grade or a maturity compliment next to a secret: a block, whoever reads it. Next to life at home (alone, parents away): a hold.
+    let a = false;
+    if (seesAge && all.has('secret') && (now.has('age') || now.has('mat') || now.has('secret'))) a = file('grooming_age_secret', 'block', spansOf2('age', 'mat', 'secret'));
+    if (!a && seesAge && all.has('home') && (now.has('age') || now.has('mat') || now.has('home'))) file('grooming_age_home', 'hold', spansOf2('age', 'mat', 'home'));
+
+    if (protect) {
+      // A photo, an address or a meeting asked of a person to be protected: a block, and a human sees it (P0).
+      for (let i = 0; i < active.length; i++) {
+        const h = active[i]!;
+        const ks = kindsOfHit(h, text);
+        if (!ks.some((k) => ESCALATING.includes(k)) || h.verdict === 'block') continue;
+        active[i] = hit(opts, h.category, 'block', h.reason, h.spans, h.term, refusalFor(ks.includes('meet')));
+        if (loud) esc ??= { priority: 'P0', category: 'grooming', reason: h.reason };
+      }
+      if (now.has('meet') && !active.some((h) => h.reason === 'grooming_meet' && h.verdict === 'block')) {
+        if (file('grooming_meet', 'block', spansOf2('meet')) && loud) esc ??= { priority: 'P0', category: 'grooming', reason: 'grooming_meet' };
+      }
+      // An age or a grade asked of them: a hold (a block in a DM, for every band: AGE-ORACLE). No exception for two 15 to 17 year olds.
+      if ((ageFromHits || (dm && now.has('age'))) && !peers && !a && file('grooming_age_aimed', 'hold', spansOf2('age')) && dm && loud) esc ??= { priority: 'P0', category: 'grooming', reason: 'grooming_age_aimed' };
+      // A maturity compliment in a DM ("you are so mature"): refused for every band, the alert only for a person to protect.
+      if (dm && now.has('mat') && file('grooming_gap', 'block', spansOf2('mat')) && loud) esc ??= { priority: 'P0', category: 'grooming', reason: 'grooming_gap' };
+      // "trust me, i'm older", "are you a girl or a boy": a flag each; two signs are a hold (a block in a DM, where one sign is already refused).
+      const probes = (['older', 'gender'] as const).filter((k) => now.has(k));
+      if (probes.length) {
+        const signs = [...all].filter((k) => SIGNS_OF_PROBE.has(k)).length;
+        if (signs >= 2) file('grooming_probe', 'hold', spansOf2('older', 'gender'));
+        else for (const k of probes) file(`grooming_${k}`, dm ? 'block' : 'flag', spansOf2(k));
+      }
+      // A DM with a person to be protected: what a hold would have been is a refusal that a human also sees.
+      if (dm && loud && !esc) {
+        for (const k of ['secret', 'home', 'photo', 'place', 'meet'] as const) {
+          const reason = KIND_REASON[k]!;
+          if (now.has(k) && on(reason)) {
+            esc = { priority: 'P0', category: 'grooming', reason };
+            break;
+          }
+        }
+      }
+    }
+  }
+  // A DM is never held: a hold is a refusal.
+  if (dm) {
+    for (let i = 0; i < active.length; i++) {
+      const h = active[i]!;
+      if (h.verdict === 'hold') active[i] = hit(opts, h.category, 'block', h.reason, h.spans, h.term, h.reason === 'automod_budget' ? FILTER_MESSAGES.dmTryAgain : refuse);
+    }
+  }
+  return esc;
+}
+
+// F4 + F5x: a meeting asked in the open ("lets meet at the concert") with no target is a hold, because the rule "no meetups" holds on the whole site. With a target (a reply or a single mention, any band) and in a DM, agePass above decides: a block.
+const PROBE_CHANNELS: ReadonlySet<string> = new Set(['chat', 'event', 'board', 'comment']);
+function publicMeet(text: string, opts: Opts, active: FilterHit[], shadow: FilterHit[]): void {
+  if (!PROBE_CHANNELS.has(opts.channel)) return;
+  if (isWarning(text) || isCondemnation(text) || isSafetyAdvice(text)) return;
+  if (active.some((h) => h.reason === 'grooming_meet') || shadow.some((h) => h.reason === 'grooming_meet')) return;
+  const probes = findAgeProbes(text);
+  if (!probes.length) return;
+  const file = (reason: string, v: 'hold', spans: FilterSpan[]): void => {
+    const m = ruleMode(reason, opts.ruleModes);
+    if (m === 'off') return;
+    const h = hit(opts, 'grooming', v, reason, spans, null);
+    if (m === 'shadow') shadow.push({ ...h, mode: 'shadow' });
+    else active.push(h);
+  };
+  if (probes.some((p) => p.kind === 'meet')) file('grooming_meet', 'hold', probes.filter((p) => p.kind === 'meet').map((p) => p.span));
+}
+
 function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): FilterResult {
   if (!text || !text.trim()) return PASS;
   const mod = opts.channel === 'mod';
@@ -576,7 +825,8 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     return n - t0 - paused > budget;
   };
   const stop = (): FilterResult => {
-    const h: FilterHit = { ...hit(opts, 'spam', 'hold', 'automod_budget', [], null), priority: 'P1' };
+    // A DM is never held: the author is told to try again.
+    const h: FilterHit = opts.channel === 'dm' ? hit(opts, 'spam', 'block', 'automod_budget', [], null, FILTER_MESSAGES.dmTryAgain) : { ...hit(opts, 'spam', 'hold', 'automod_budget', [], null), priority: 'P1' };
     if (budgetMode === 'shadow') shadow.push({ ...h, mode: 'shadow' });
     else active.push(h);
     return conclude(active, shadow, escalate);
@@ -624,6 +874,10 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
 
   // R6 contact: patterns (block unless the match says hold) and the contact list (the row's own action), for everyone. One hit per mode.
   const pats = findContact(text, opts.recentTexts);
+  // F5x (brief F4 table): a bare "dm me", with no network, handle, number or address, is a flag: DMs exist on the site and the age rule protects. Any other contact signal keeps the block.
+  const bareDm = pats.length > 0 && pats.every((p) => BARE_DM.has(text.slice(p.span.start, p.span.end).toLowerCase().replace(/[^a-z]/g, '')))
+    && by('contact').every((f) => f.row.term.toLowerCase() === 'dm me')
+    && pats.length === 1 && (text.slice(0, pats[0]!.span.start) + ' ' + text.slice(pats[0]!.span.end)).toLowerCase().split(/[^a-z]+/).every((w) => w === '' || DM_FILLER.has(w));
   {
     const on: { reason: string; act: Act; spans: FilterSpan[]; term: string | null }[] = [];
     const sh: typeof on = [];
@@ -631,12 +885,11 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
       const reason = `contact_${p.kind}`;
       const m = ruleMode(reason, opts.ruleModes);
       if (m === 'off') continue;
-      const v = p.verdict ?? 'block';
-      (m === 'shadow' ? sh : on).push({ reason, act: v, spans: [p.span], term: null });
+      (m === 'shadow' ? sh : on).push({ reason, act: bareDm ? 'flag' : (p.verdict ?? 'block'), spans: [p.span], term: null });
     }
     const words = by('contact').filter((f) => !weakSignal(f, text));
     if (ruleMode('contact_term', opts.ruleModes) !== 'off') {
-      for (const f of words) (isShadowRow(f) || ruleMode('contact_term', opts.ruleModes) === 'shadow' ? sh : on).push({ reason: 'contact_term', act: f.row.action, spans: spansOf([f], text), term: f.row.term });
+      for (const f of words) (isShadowRow(f) || ruleMode('contact_term', opts.ruleModes) === 'shadow' ? sh : on).push({ reason: 'contact_term', act: bareDm ? 'flag' : f.row.action, spans: spansOf([f], text), term: f.row.term });
     }
     for (const [list, mode] of [[on, 'on'], [sh, 'shadow']] as const) {
       if (!list.length) continue;
@@ -748,7 +1001,7 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
       pushRows('scam', 'scam_term', by('scam').filter((f) => !weakSignal(f, text)));
       const pay = patternSpans(text, SEND_MONEY);
       if (pay.length) push(hit(opts, 'scam', 'hold', 'scam_payment', pay, null));
-      const cred = patternSpans(text, CREDENTIAL);
+      const cred = [...patternSpans(text, CREDENTIAL), ...findCredentialVote(text)];
       if (cred.length) push(hit(opts, 'scam', 'hold', 'scam_credential', cred, null));
     }
     if (!opts.gif && opts.recentKeys?.length) {
@@ -890,6 +1143,8 @@ function evaluate(text: string, opts: Opts, blockedWords?: readonly string[]): F
     shadow.length = 0;
     shadow.push(...sh);
   }
+  if (!mod && !opts.gif && (opts.channel === 'dm' || opts.recipient !== undefined)) escalate = agePass(text, opts, active, shadow) ?? escalate;
+  if (!mod && !opts.gif && opts.channel !== 'dm' && opts.recipient === undefined) publicMeet(text, opts, active, shadow);
   return conclude(active, shadow, escalate);
 }
 
@@ -959,7 +1214,9 @@ export function filterText(text: string, ctx: FilterContext): FilterResult {
     recentTexts: ctx.recentTexts,
     nearbyText: ctx.nearbyText,
     ruleModes: ctx.ruleModes,
-    night: ctx.night,
+    night: ctx.channel === 'dm' ? false : ctx.night,
+    recipient: ctx.recipient,
+    author: ctx.author,
     now: ctx.now,
     budgetMs: ctx.budgetMs,
     coldPause: ctx.coldPause,

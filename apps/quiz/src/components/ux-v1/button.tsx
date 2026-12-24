@@ -58,11 +58,18 @@ interface UxLinkProps extends Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>
   className?: string;
 }
 
+// CM-ADS: a text link to a community page does a real document load (see lib/community/doc-load.ts, which this mirrors line for line: a test holds the two
+// equal). This file is in the module graph that the kpop page fixtures (__o1_*_tree__) freeze, so it declares the three lines here instead of importing the helper.
+const BASE_PATH = process.env.__NEXT_ROUTER_BASEPATH || '';
+const DOC_LOAD_ON = process.env.NEXT_PUBLIC_NET_COMMUNITY === '1' || process.env.NEXT_PUBLIC_NET_COMMUNITY === 'true';
+const isCommunity = (h: string): boolean => /^\/community(?:[/?#]|$)/.test(h);
+
 /** Text link: pink-ink, no underline until hover (17.1). */
 export function UxLink({ href, icon, className, children, ...rest }: UxLinkProps): React.ReactElement {
   const c = ['ux-lnk', className ?? ''].filter(Boolean).join(' ');
   const inner = <>{children}{icon ? <Icon name={icon} /> : null}</>;
   if (/^https?:\/\//.test(href)) return <a href={href} className={c} {...rest}>{inner}</a>;
+  if (DOC_LOAD_ON && isCommunity(href)) return <a {...(rest as object)} className={c} href={BASE_PATH + href}>{inner}</a>;
   return <Link href={href} className={c} {...(rest as object)}>{inner}</Link>;
 }
 

@@ -8,17 +8,19 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { UxAvatar } from '@/components/ux-v1/avatar';
+import { Icon } from '@/components/ux-v1/icon';
 import { UxButton } from '@/components/ux-v1/button';
 import { useSignIn } from '@/components/ux-v1/sign-in-sheet';
 import { useUxToast } from '@/components/ux-v1/toast';
 import { appHref, call, errorText } from '@/lib/community/client';
 import { CARE_CARD } from '@/lib/community/filters/messages';
-import { agoShort, commentsLabel } from '@/lib/community/floors';
+import { agoShort } from '@/lib/community/floors';
 import { SIZES } from '@/lib/community/limits';
 
+import { avatarTone } from '../avatar-tone';
 import { ProfileCard } from '../people/profile-card';
 import { ReportButton } from '../people/report-button';
 import { Banner, EmptyState } from '../ui';
@@ -45,6 +47,8 @@ export function CommentTree({ spaceId, gifProvider, postId, initial, locked, ret
   const [sort, setSort] = useState<'top' | 'new'>('top');
   const [failed, setFailed] = useState(Boolean(loadFailed));
   const [busy, setBusy] = useState(false);
+  /** The comment the bar below answers ("Replying to @name"); null: a new top level comment. */
+  const [reply, setReply] = useState<{ id: number; handle: string | null } | null>(null);
   const total = page?.total ?? 0;
 
   const reload = useCallback(async (s: 'top' | 'new') => {
@@ -65,9 +69,8 @@ export function CommentTree({ spaceId, gifProvider, postId, initial, locked, ret
 
   return (
     <section className="cm-comments" aria-labelledby="cm-comments-h" data-testid="comment-tree">
-      <div className="cm-row">
-        <h2 id="cm-comments-h" className="cm-h2" style={{ margin: 0 }}>Comments</h2>
-        {commentsLabel(total) ? <span className="cm-muted">{commentsLabel(total)}</span> : null}
+      <div className="cm-row cm-comments-hd">
+        <h2 id="cm-comments-h" className="cm-h2" style={{ margin: 0 }}>Comments{total >= 1 ? ` \u00b7 ${total.toLocaleString('en-GB')}` : ''}</h2>
         <span className="cm-spacer" />
         <div role="group" aria-label="Sort comments" className="cm-row-wrap">
           {(['top', 'new'] as const).map((s) => (
@@ -77,18 +80,27 @@ export function CommentTree({ spaceId, gifProvider, postId, initial, locked, ret
       </div>
       {locked ? (
         <Banner icon="shield"><p><b>Comments are closed on this post.</b></p><p className="cm-small cm-muted">Existing comments stay readable. Hearts still work.</p></Banner>
-      ) : (
-        <CommentComposer spaceId={spaceId} gifProvider={gifProvider} postId={postId} parentId={null} returnTo={returnTo} onAdded={added} />
-      )}
+      ) : null}
       {failed ? (
         <div className="cm-empty" role="alert"><b>We could not load the comments. Try again.</b><UxButton variant="ghost" size="sm" onClick={() => void reload(sort)}>Try again</UxButton></div>
       ) : !page || page.comments.length === 0 ? (
         <EmptyState title="Be the first to comment." />
       ) : (
         <GifListProvider>
-          {page.comments.map((c) => <CommentNode key={c.id} c={c} spaceId={spaceId} gifProvider={gifProvider} postId={postId} locked={locked} returnTo={returnTo} nowMs={nowMs} onAdded={added} {...(spaceName ? { spaceName } : {})} />)}
+          {page.comments.map((c) => <CommentNode key={c.id} c={c} postId={postId} locked={locked} returnTo={returnTo} nowMs={nowMs} onReply={setReply} {...(spaceName ? { spaceName } : {})} />)}
           {page.next_cursor ? <MoreTop postId={postId} cursor={page.next_cursor} sort={sort} onMore={(more) => setPage((p) => (p ? { ...p, comments: [...p.comments, ...more.comments], next_cursor: more.next_cursor } : more))} /> : null}
         </GifListProvider>
+      )}
+      {locked ? null : (
+        <div className="cm-comp" data-testid="comment-bar">
+          {reply ? (
+            <div className="cm-replyb" data-testid="reply-bar">
+              <span>Replying to <b>{reply.handle ? `@${reply.handle}` : 'a fan'}</b></span>
+              <button type="button" className="cm-iconbtn" aria-label="Cancel reply" onClick={() => setReply(null)}><Icon name="x" size="sm" /></button>
+            </div>
+          ) : null}
+          <CommentComposer spaceId={spaceId} gifProvider={gifProvider} postId={postId} parentId={reply?.id ?? null} returnTo={returnTo} replyTo={reply?.handle ?? null} onAdded={(c) => { added(c); setReply(null); }} />
+        </div>
       )}
     </section>
   );
@@ -98,33 +110,29 @@ function MoreTop({ postId, cursor, sort, onMore }: { postId: number; cursor: str
   return <UxButton variant="ghost" size="sm" onClick={() => { void call<CmCommentPage>('GET', `/api/community/posts/${postId}/comments?sort=${sort}&cursor=${encodeURIComponent(cursor)}`).then((r) => { if (r.ok) onMore(r.data); }); }}>Show more comments</UxButton>;
 }
 
-function CommentNode({ c, spaceId, gifProvider, postId, locked, returnTo, nowMs, onAdded, spaceName }: { spaceName?: string; c: CmCommentOut; spaceId: number; gifProvider: GifProvider | null; postId: number; locked: boolean; returnTo: string; nowMs: number; onAdded: (c: CmCommentOut) => void }): React.ReactElement {
+function CommentNode({ c, postId, locked, returnTo, nowMs, onReply, spaceName }: { spaceName?: string; c: CmCommentOut; postId: number; locked: boolean; returnTo: string; nowMs: number; onReply: (to: { id: number; handle: string | null }) => void }): React.ReactElement {
   const [folded, setFolded] = useState(false);
-  const [replying, setReplying] = useState(false);
-  const [kids, setKids] = useState(c.children);
+  /** Replies loaded by "N more replies"; the ones the page already holds come from the props, so a new reply shows at once. */
+  const [loaded, setLoaded] = useState<CmCommentOut[]>([]);
   const [more, setMore] = useState(c.more_children);
+  const have = new Set(c.children.map((k) => k.id));
+  const kids = [...c.children, ...loaded.filter((k) => !have.has(k.id))];
   const known = kids.length;
 
   async function loadMore(): Promise<void> {
     const r = await call<{ comments: CmCommentOut[]; next_cursor: string | null }>('GET', `/api/community/posts/${postId}/comments?parent=${c.id}`);
     if (!r.ok) return;
-    const have = new Set(kids.map((k) => k.id));
-    setKids([...kids, ...r.data.comments.filter((k) => !have.has(k.id))]);
+    setLoaded(r.data.comments);
     setMore(0);
   }
 
   return (
     <div>
-      <CommentRow c={c} locked={locked} returnTo={returnTo} nowMs={nowMs} {...(spaceName ? { spaceName } : {})} onReply={() => setReplying((r) => !r)} />
-      {replying && !locked ? (
-        <div style={{ marginLeft: c.depth >= 2 ? 72 : (c.depth + 1) * 36 }}>
-          <CommentComposer spaceId={spaceId} gifProvider={gifProvider} postId={postId} parentId={c.id} returnTo={returnTo} replyTo={c.author?.handle ?? null} onAdded={(n) => { onAdded(n); setKids((k) => [...k, n]); setReplying(false); }} />
-        </div>
-      ) : null}
+      <CommentRow c={c} locked={locked} returnTo={returnTo} nowMs={nowMs} {...(spaceName ? { spaceName } : {})} onReply={() => onReply({ id: c.id, handle: c.author?.handle ?? null })} />
       {known > 0 || more > 0 ? (
         <div>
           {known > 2 ? <button type="button" className="cm-link-btn" style={{ marginLeft: (c.depth + 1) * 36 }} aria-expanded={!folded} onClick={() => setFolded((f) => !f)}>{folded ? `${known} replies hidden · Show` : 'Hide replies'}</button> : null}
-          {folded ? null : kids.map((k) => <CommentNode key={k.id} c={k} spaceId={spaceId} gifProvider={gifProvider} postId={postId} locked={locked} returnTo={returnTo} nowMs={nowMs} onAdded={onAdded} {...(spaceName ? { spaceName } : {})} />)}
+          {folded ? null : kids.map((k) => <CommentNode key={k.id} c={k} postId={postId} locked={locked} returnTo={returnTo} nowMs={nowMs} onReply={onReply} {...(spaceName ? { spaceName } : {})} />)}
           {!folded && more > 0 ? <button type="button" className="cm-link-btn" style={{ marginLeft: (c.depth + 1) * 36 }} onClick={() => void loadMore()}>{`${more} more ${more === 1 ? 'reply' : 'replies'}`}</button> : null}
         </div>
       ) : null}
@@ -148,7 +156,7 @@ export function CommentRow({ c, locked, returnTo, nowMs, onReply, spaceName }: {
   const a = c.author;
   return (
     <div className="cm-comment" data-depth={c.depth} id={`c-${c.id}`} data-testid="comment-row">
-      <UxAvatar name={a?.name ?? a?.handle ?? '?'} src={a?.avatar ?? null} size={c.depth === 0 ? 32 : 26} />
+      <UxAvatar name={a?.name ?? a?.handle ?? '?'} src={a?.avatar ?? null} size={c.depth === 0 ? 32 : 26} className={avatarTone(a?.handle)} />
       <div className="cm-comment-body">
         <div className="cm-meta">
           {a ? <ProfileCard author={a}>@{a.handle}</ProfileCard> : <span>Fan</span>}
@@ -160,14 +168,23 @@ export function CommentRow({ c, locked, returnTo, nowMs, onReply, spaceName }: {
         {c.reply_to && c.depth >= 1 ? <div className="cm-reply-to">replying to <Link href={`/u/${encodeURIComponent(c.reply_to.handle)}`}>@{c.reply_to.handle}</Link></div> : null}
         {c.body ? <p className="cm-comment-text"><RichText body={c.body} entities={c.entities} /></p> : null}
         {c.gif ? <GifTile gif={c.gif} autoplay={autoplay} size="chat" /> : null}
-        <div className="cm-row-wrap">
-          <HeartButton type="comment" id={c.id} count={c.heart_count} hearted={c.hearted} returnTo={returnTo} />
+        <div className="cm-row-wrap cm-ca">
+          <HeartButton type="comment" id={c.id} count={c.heart_count} hearted={c.hearted} returnTo={returnTo} compact />
           {locked ? null : <button type="button" className="cm-link-btn" onClick={onReply}>Reply</button>}
-          <ReportButton targetType="comment" targetId={c.id} {...(a ? { context: { name: a.name || a.handle, handle: a.handle, ...(spaceName ? { where: `in ${spaceName}` } : {}) } } : {})} />
+          <ReportButton iconOnly targetType="comment" targetId={c.id} {...(a ? { context: { name: a.name || a.handle, handle: a.handle, ...(spaceName ? { where: `in ${spaceName}` } : {}) } } : {})} />
         </div>
       </div>
     </div>
   );
+}
+
+/** The draft with the mention of the comment answered: the old @name leaves, the new one goes first, the rest of the text stays. */
+export function withMention(text: string, before: string | null, next: string | null): string {
+  let rest = text;
+  if (before && rest.startsWith(`@${before} `)) rest = rest.slice(before.length + 2);
+  else if (before && rest === `@${before}`) rest = '';
+  if (next) return rest.startsWith(`@${next} `) ? rest : `@${next} ${rest}`;
+  return rest;
 }
 
 export function CommentComposer({ spaceId, gifProvider, postId, parentId, replyTo, returnTo, onAdded }: { spaceId: number; gifProvider: GifProvider | null; postId: number; parentId: number | null; replyTo?: string | null; returnTo: string; onAdded: (c: CmCommentOut) => void }): React.ReactElement {
@@ -183,6 +200,15 @@ export function CommentComposer({ spaceId, gifProvider, postId, parentId, replyT
   const [gifNote, setGifNote] = useState(false);
   const gifBtn = useRef<HTMLButtonElement>(null);
   const max = SIZES.commentMaxChars;
+  // The bar is one composer for the whole post: choosing a comment to answer fills the @name, cancelling empties it.
+  // A draft is never wiped: choosing a comment to answer puts the @name in front of what is typed (and swaps the one of a previous choice); cancelling takes only that @name off.
+  const mention = useRef<string | null>(replyTo ?? null);
+  useEffect(() => {
+    const before = mention.current;
+    mention.current = replyTo ?? null;
+    setText((t) => withMention(t, before, replyTo ?? null));
+    if (replyTo) { setNote(null); setErr(''); }
+  }, [replyTo, parentId]);
 
   if (v.status !== 'in') {
     return (
@@ -205,23 +231,22 @@ export function CommentComposer({ spaceId, gifProvider, postId, parentId, replyT
 
   const over = text.length > max;
   return (
-    <form className="cm-stack" style={{ gap: 8, margin: '12px 0' }} onSubmit={(e) => { e.preventDefault(); if (!busy && !over && (text.trim() || gif)) void send(); }}>
-      <label>
-        <span className="cm-sr">{parentId ? 'Write a reply' : 'Add a comment'}</span>
-        <textarea className="cm-textarea" placeholder={parentId ? 'Write a reply' : 'Add a comment'} value={text} maxLength={max + 200} onChange={(e) => setText(e.target.value)} aria-invalid={Boolean(err)} />
-      </label>
-      {gif ? <GifAttachment value={gif} onChange={setGif} onRemove={() => setGif(null)} /> : null}
-      <div className="cm-row">
+    <form className="cm-stack cm-cbar" style={{ gap: 8 }} onSubmit={(e) => { e.preventDefault(); if (!busy && !over && (text.trim() || gif)) void send(); }}>
+      <div className="cm-cbar-row">
+        <label className="cm-cbar-field">
+          <span className="cm-sr">{parentId ? 'Write a reply' : 'Add a comment'}</span>
+          <textarea className="cm-textarea" rows={1} placeholder={parentId ? 'Write a reply' : 'Add a comment'} value={text} maxLength={max + 200} onChange={(e) => setText(e.target.value)} aria-invalid={Boolean(err)} />
+        </label>
         {v.gifsOn && gifProvider ? (
           <>
             <GifButton ref={gifBtn} open={pickOpen} locked={v.me.spaces.find((x) => x.space_id === spaceId)?.tier === 'new'} full={gif !== null} onClick={() => { if (v.me.spaces.find((x) => x.space_id === spaceId)?.tier === 'new') { setGifNote(true); return; } setPickOpen((o) => !o); }} controls={`cm-gifs-${postId}-${parentId ?? 0}`} />
             {pickOpen ? <GifPicker open space={spaceId} provider={gifProvider} mode="popover" id={`cm-gifs-${postId}-${parentId ?? 0}`} onPick={(g: GifItem) => { setGif({ item: g, alt: g.alt, spoiler: false }); setPickOpen(false); }} onClose={() => setPickOpen(false)} /> : null}
           </>
         ) : null}
-        {text.length >= 1800 ? <span className={over ? 'cm-field-error' : 'cm-small cm-muted'}>{text.length} / {max}</span> : null}
-        <span className="cm-spacer" />
-        <UxButton type="submit" variant="primary" size="sm" disabled={busy || over || (!text.trim() && !gif)}>Post</UxButton>
+        <button type="submit" className="cm-sendb" aria-label="Post comment" disabled={busy || over || (!text.trim() && !gif)}><Icon name="right" /></button>
       </div>
+      {gif ? <GifAttachment value={gif} onChange={setGif} onRemove={() => setGif(null)} /> : null}
+      {text.length >= 1800 ? <span className={over ? 'cm-field-error' : 'cm-small cm-muted'}>{text.length} / {max}</span> : null}
       {gifNote ? <p className="cm-hint" role="status">You are new here: GIFs unlock after your first days.</p> : null}
       {err ? <p className="cm-field-error" role="alert">{err}</p> : null}
       {note === 'held' ? <Banner icon="clock">Waiting for a moderator. Only you can see it.</Banner> : null}

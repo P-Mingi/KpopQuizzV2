@@ -3,6 +3,8 @@
 // Every duration is read from the SQL of docs/pending-migrations/community (the source file and line of each one is in the report of lane CMC):
 //   messages 365 days and edit histories 30 days: C05-growth.sql cm_daily; hidden text of messages, posts and comments 183 days (wipe_at): C04-safety.sql cm_mod_apply and C05-growth.sql cm_daily, with the open appeal and legal hold exceptions; notifier name, email and ip_hash 365 days after closing: C05-growth.sql cm_daily;
 //   reports, sanctions, appeals, moderation log, filter records, counters, requests, applications: C05-growth.sql cm_daily; deletion: C07-deletion.sql and lib/passport/deletion/policy.ts.
+// CM-8: direct messages 90 days, hidden text 183 days, unsent text 30 days, unanswered friend requests 30 days: cm_dm_purge (CM-DM01.sql, private); the report copy of a message and the 20 before it: cm_dm_report;
+//   photos: AM05-covers.sql (72 hours, the hourly sweep of server/covers.ts runCoverSweep, no end date for the record rows); live signals: server/send.ts dmMessages (ids only).
 // A duration the code does not hold is not written here (the report row itself: reason and details have no end date).
 
 import type { LegalSection } from './names';
@@ -11,9 +13,17 @@ import type { LegalSection } from './names';
 export const PRIVACY_CHILDREN =
   'Children under 13 may not use {site}. People aged 13 or 14 need the agreement of a parent or legal guardian, and the community is locked for them. If you are under 13, please do not create an account. If we learn that we hold data from a child under 13, we delete it. A parent or legal guardian can write to {email} about the account of a child.';
 
-/** Replaces the last paragraph of the Advertising section ("We do not ask your age. ..."). */
+/**
+ * The promise of DSA article 28 (LOT-F F1): a player the community knows to be under 18 gets only ads that are not personalised. The code that keeps it:
+ * lib/community/server/ads-minor.ts (the age band of the community profile, read when NET_COMMUNITY is on; a failed read counts as a minor).
+ * Shown only with NET_COMMUNITY_LEGAL (legalDraftsOn): the privacy page, and the Minors section of the Bunnyverse terms.
+ */
+export const ADS_KNOWN_MINOR =
+  'When we know you are under 18, from the age range you gave when you joined the community, we only show you ads that are not personalised.';
+
+/** Replaces the last paragraph of the Advertising section ("We do not ask your age. We never ask for personalised ads for a player we know to be under 18."). */
 export const PRIVACY_ADS_AGE =
-  'We ask for your age only if you join the community, as the section on the community explains.';
+  'We ask for your age only if you join the community, as the section on the community explains. When we know you are under 18, from the age range you gave when you joined the community, we only show you ads that are not personalised.';
 
 /** Replaces the whole "Data retention" paragraph of the kpopquiz.org page (today: deleted by hand within 30 days). One delay, the one the code applies: lib/passport/deletion/policy.ts DELETION_GRACE_DAYS. Quizzes: KEEP_QUIZZES_DEFAULT. */
 export const PRIVACY_KPOP_RETENTION =
@@ -36,7 +46,7 @@ export const COMMUNITY_PRIVACY_SECTIONS: readonly LegalSection[] = [
     heading: 'The community: your age',
     paragraphs: [
       'When you first join the community we ask for your month and year of birth, not your day. You give it once, and it covers {sites}. We keep it in a private record, and from it we work out an age group: under 13, 13 or 14, 15 to 17, or 18 and over. The group changes by itself as you get older.',
-      'We use the age group to decide who can take part in the community (15 and over), who can be a moderator or show a bio on the profile card (18 and over), and whether a post can be shown by search engines (the author must be 18 or over).',
+      'We use the age group to decide who can take part in the community (15 and over), who can be a moderator (18 and over), and whether a post can be shown by search engines (the author must be 18 or over).',
       'We do not check the age you give. If your birth month puts you under 13, the community is closed to you and we start the deletion of your account. If you are 13 or 14, you may read the community only with the agreement of a parent or legal guardian, and it is locked for you: you cannot join a space, so you cannot post, comment or chat. You can still report content that breaks the rules. We keep your account and your birth month, so that the community can open when you turn 15.',
     ],
   },
@@ -67,12 +77,46 @@ export const COMMUNITY_PRIVACY_SECTIONS: readonly LegalSection[] = [
       'When you delete your account, you have 7 days to change your mind. After that, your memberships, reactions, hearts, blocks, notes about you, notifications, applications, birth month and community profile are deleted. Your messages and comments become empty lines that name no one, and your posts are emptied and marked deleted.',
     ],
   },
+  {
+    heading: 'The community: direct messages',
+    paragraphs: [
+      'Members of the community can send each other direct messages: private messages between two people. A message is a text, a sticker or a card (the result of a game, or a share of a quiz or a post). You cannot send a photo or a file in a direct message. Direct messages are open only to members who can take part in the community, so not to an account that is locked.',
+      'A message to someone who is not your friend with their agreement is sent as a message request. You can send one text message until the other person accepts, with no sticker and no card. A request may never be seen by the other person, who can also turn message requests off, delete a request or block you. We do not tell the sender whether a request was read, accepted later or deleted.',
+      'For each direct message we keep its text, sticker or card, its date and its conversation. We also keep your reactions, your friend requests (they carry no text), your message settings (message requests, friend requests, and whether others see that you read a message), the people you blocked, and a mark of how far you have read each conversation, to show what is new. We do not keep the signal that shows that someone is typing.',
+      'Only the two people in a conversation can read it. Our staff cannot browse conversations. A message reaches a moderator only if someone reports it, if our filter flags it, or if our filter refuses a text that may put a child at risk, as the section on moderation records says.',
+      'Before a direct message is sent, our filter checks the text automatically, for example for contact details, threats and grooming. A refused message is not sent and is not saved, except a refused text that may put a child at risk, which is kept as evidence as the section on moderation records says. A message that the filter only flags is sent, and a copy can also be filed as a report for a moderator to read. The filter decides by automated means.',
+      'You can report any message of the other person and block them from the conversation. A report sends that message and up to 20 messages before it in the conversation to our moderators, with the names of the people who wrote them. They cannot read anything else of the conversation. A report of a direct message hides nothing on its own: a moderator decides. For the most serious reports, the messages are kept under a legal hold, and we have not set an end date for it. The copy in a report is kept as the section on how long we keep it says.',
+      'A direct message is deleted 90 days after it was sent, unless it is under a legal hold or a moderator hid it. When a moderator hides a direct message, its text is erased 183 days later, which is the time you have to appeal, and later if an appeal is still open then. When you unsend a message, it disappears for both people at once and its text is erased 30 days later, so that a report made just before it can still be checked. A friend request that was not accepted is deleted 30 days after it was answered, or after it was sent if nobody answered.',
+      'When your account is deleted, after the 7 days you have to change your mind, the text, stickers and cards of your direct messages are erased and your reactions are deleted. The other person keeps an empty line that names no one. The copy inside a report stays, as for any other content.',
+      'The export of your community data includes the direct messages you wrote, your friend requests and your message settings. It never includes the words of the other person.',
+    ],
+  },
+  {
+    heading: 'The community: photos on posts',
+    paragraphs: [
+      'When you write a post, its cover can be a picture we generate, a photo from our library or a photo that you upload.',
+      'Your photo is shrunk and saved again as a JPEG on our own server, which removes the data hidden in a photo, such as where it was taken. An automated tool on the same server then checks it for nudity. The check does not send your photo to any other service. A photo that the tool refuses is not stored, and we tell you only that the photo cannot be used.',
+      'Your post is published at once with a generated cover. If your photo passes the check, it can wait in a private store, which only our server and our moderators can reach, until a moderator looks at it. It is shown only after a moderator approves it, and until then you see "Your photo is being reviewed". If nobody answers within 72 hours, the photo is never shown. You can take your photo back while it waits.',
+      'A moderator can refuse a photo, for example because it shows someone who did not agree to it, shows contact details, or is a photo you may not have the right to share. We do not tell you which reason was chosen.',
+      'When a moderator approves a photo, it is copied to a public store, under a name made of random characters, and shown with your post. Anyone who can read the post can see it, and anyone who has the address of the file can open it.',
+      'A photo that is refused, taken back, not reviewed in time or no longer used by a post is deleted from our storage by a sweep that runs every hour. The photo of a post that is deleted, or of an account that is deleted, is deleted in the same way.',
+      'For each photo we keep a record: your account, the post, the time, the result of the automated check, who reviewed it and the reason of a refusal, and a code that identifies the file (a SHA-256 fingerprint). We keep the fingerprint of a refused photo so that the same photo is not accepted again. We have not set an end date for these records. When your account is deleted, the records lose their link to your account.',
+    ],
+  },
+  {
+    heading: 'The community: live updates',
+    paragraphs: [
+      'The community updates your screen as things happen, through Supabase, which hosts our database. Chat messages are delivered live to the people in the room.',
+      'For a direct message, our server sends only a signal made of numbers, the conversation and the message, never the text, on a channel that only the person it is for can listen to. Their screen then asks our server for the text.',
+    ],
+  },
 ];
 
 /** Every template of this module, for the test that checks docs/community/LEGAL-DRAFTS.md. */
 export const PRIVACY_TEMPLATES: readonly string[] = [
   PRIVACY_CHILDREN,
   PRIVACY_ADS_AGE,
+  ADS_KNOWN_MINOR,
   PRIVACY_KPOP_RETENTION,
   ...COMMUNITY_PRIVACY_SECTIONS.flatMap((s) => [s.heading, ...s.paragraphs]),
 ];

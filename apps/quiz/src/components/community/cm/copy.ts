@@ -71,7 +71,7 @@ export const RULES_SHORT: ReadonlyArray<{ code: string; text: string }> = [
   { code: 'R1', text: 'Be kind.' },
   { code: 'R2', text: 'Talk about the work, not the private life.' },
   { code: 'R3', text: 'Nothing sasaeng.' },
-  { code: 'R4', text: 'Nothing sexual about real people, nothing sexual involving minors, ever.' },
+  { code: 'R4', text: 'Nothing sexual, ever.' },
   { code: 'R5', text: 'No fan wars.' },
   { code: 'R6', text: 'Keep it here.' },
   { code: 'R7', text: 'Only share what is yours to share.' },

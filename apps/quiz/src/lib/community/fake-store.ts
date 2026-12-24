@@ -12,10 +12,16 @@ import {
   STAFF_FLAIRS, SYSTEM_FLAIRS, POST_SLUG_RE, UNDO_WINDOW_SECONDS, UNLOCK, spaceTypeOf, FILTER_ACTIONS, FILTER_CATEGORIES,
 } from './types';
 
+import { STICKER_RATE } from './limits';
 import { notificationTitle } from './notification-text';
+import { STICKERS } from './stickers/catalogue';
 
 const FILTER_LANGS = ['en', 'fr', 'es', 'id', 'pt', 'ko'];
-import { CM_RPC_GRANTS } from './contract.types';
+import { ANY_RPC_GRANTS, CM_DM_RPC_GRANTS } from './contract.types';
+import { FakeDm } from './fake-dm';
+
+import type { AnyRpcName } from './contract.types';
+import type { DmHost } from './fake-dm';
 
 import type {
   AgeBand, AuditTargetType, ChannelKind, CmErrorCode, CmErrorField, FilterCategory, GifBucket,
@@ -30,7 +36,7 @@ import type {
   CmReactionRow, CmReadRow, CmReportRow, CmRequestRow, CmSanctionRow, CmSpaceRequestRow, CmSpaceRow, CmSpaceView,
   CmStaffRow, CmStaffRowView, CmFilterProposalRow, CmFilterProposalView, CmRestDismissalRow, CmDayKpi, CmStaffMessage, CmUserSpace, CmDigestSendRow, CmEventReminderRow, CmMessageEditRow, CmPostEditRow,
   AutomodDecisionIn, AutomodMode, CmAgeRow, CmStatsDailyRow, CmNotificationRow as NotifRow, GifInput, GifStored, Id, Iso, JsonObject, RpcArgs,
-  RpcName, RpcResult, StaffFlair, Uuid,
+  RpcResult, StaffFlair, Uuid,
 } from './contract.types';
 
 /** A person of the world the community sits on (`profiles`, `auth.users`, `editorial_accounts`, quiz plays). */
@@ -137,6 +143,10 @@ export class FakeCommunity {
   readonly notes: CmMemberNoteRow[] = [];
   readonly gifMedia: CmGifMediaRow[] = [];
   readonly gifBlocks: CmGifBlockRow[] = [];
+  /** `cm_sticker_unlocks` (CM-ST01): the stickers a member earned. The catalogue is the closed list of `stickers/catalogue.ts`. */
+  readonly stickerUnlocks: Array<{ user: Uuid; sticker: string; unlocked_at: Iso; seen_at: Iso | null }> = [];
+  /** What a sticker rule counts for a member, set by a test: the fake has no plays tables behind the rules it cannot read from its own rows. */
+  private readonly stickerCounts = new Map<string, number>();
   readonly rateBuckets: CmRateBucketRow[] = [];
   readonly notifications: NotifRow[] = [];
   /** The groups table the request board reads (`groups`): slug, name, site. */
@@ -144,8 +154,12 @@ export class FakeCommunity {
   /** Plays of a group in the last 90 days, by slug (the site's documented plays query, supplied by the world). */
   readonly plays = new Map<string, number>();
 
+  /** CM-6: direct messages, friends and their requests (fake-dm.ts), on the same rows (profiles, blocks, reports). */
+  readonly dm: FakeDm;
+
   constructor(opts: { start?: number } = {}) {
     this.ms = opts.start ?? FAKE_START;
+    this.dm = new FakeDm(this as unknown as DmHost);
   }
 
   // =========================================================================================
@@ -170,6 +184,8 @@ export class FakeCommunity {
     return p;
   }
   stamp(user: Uuid, site: SiteId): void { this.stamps.add(`${site}:${user}`); }
+  /** World helper: the number a sticker rule counts for a member (the SQL reads plays, blind tests, Kpopdle and duels). */
+  setStickerCount(user: Uuid, rule: string, n: number): void { this.stickerCounts.set(`${user}:${rule}`, n); }
   playsOf(user: Uuid): number { return this.profiles.get(user)?.plays ?? 0; }
   addGroupPlays(groupId: number, n: number, daysAgo = 0): void { this.groupPlays.push({ group_id: groupId, n, at: this.iso(this.ms - daysAgo * DAY) }); }
   addPlayLog(user: Uuid, groupId: number, daysAgo = 0): void { this.playLog.push({ user, group_id: groupId, at: this.iso(this.ms - daysAgo * DAY) }); }
@@ -201,17 +217,19 @@ export class FakeCommunity {
   as(user: Uuid): CmClient { return this.client({ kind: 'user', id: user }); }
   anon(): CmClient { return this.client({ kind: 'anon' }); }
 
-  private dispatch(identity: CmIdentity, name: RpcName, args: Record<string, unknown>): unknown {
+  private dispatch(identity: CmIdentity, name: AnyRpcName, args: Record<string, unknown>): unknown {
     this.expire();
-    const grant = CM_RPC_GRANTS[name];
+    const grant = ANY_RPC_GRANTS[name];
     if (grant === undefined) throw new CmError('not_found');
     if (grant === 'service' && identity.kind !== 'service') throw new CmError('permission_denied');
     if (grant === 'authenticated' && identity.kind !== 'user') throw new CmError('permission_denied');
     const viewer = identity.kind === 'user' ? identity.id : null;
-    const fn = (this as unknown as Record<string, (a: Record<string, unknown>, v: Uuid | null) => unknown>)[`rpc_${name}`];
+    // CM-6: the direct messages live in fake-dm.ts (the same store, its own file).
+    const host = Object.prototype.hasOwnProperty.call(CM_DM_RPC_GRANTS, name) ? this.dm : this;
+    const fn = (host as unknown as Record<string, (a: Record<string, unknown>, v: Uuid | null) => unknown>)[`rpc_${name}`];
     if (typeof fn !== 'function') throw new CmError('not_live');
     // Results leave the store as a copy, like a JSON answer, so a caller cannot mutate a row.
-    return JSON.parse(JSON.stringify(fn.call(this, args, viewer)) ?? 'null');
+    return JSON.parse(JSON.stringify(fn.call(host, args, viewer)) ?? 'null');
   }
 
   // =========================================================================================
@@ -801,6 +819,7 @@ export class FakeCommunity {
     if (a.p_kind === 'result_card' && (a.p_embed?.kind !== 'result' || !(a.p_embed.site === sp.site_id || sp.site_id === 'hub'))) throw this.err('body_invalid');
     const body = this.validText(a.p_body, SIZES.chatBody, SIZES.chatLines);
     if (a.p_kind === 'text' && !body.trim() && !a.p_gif) throw this.err('body_invalid');
+    if (a.p_kind === 'sticker') this.stickerCheck(a, ch, tier, body);
     const mentions = this.mentionIds(sp, a.p_entities, a.p_actor, tier);
     let reply: CmMessageRow | undefined;
     if (a.p_reply_to != null) {
@@ -852,12 +871,68 @@ export class FakeCommunity {
     return { message: this.msgOut(row, a.p_actor), created: true, held, effects: fx };
   }
 
+  /** `cm_sticker_check`: what a sticker send needs on top of the checks of a message (CM-ST02). */
+  private stickerCheck(a: RpcArgs<'cm_send'>, ch: CmChannelRow, tier: Tier, body: string): void {
+    if ((ch.min_write_role as string) === 'owner' || (ch.min_write_role as string) === 'cards') throw this.err('role_required');
+    const e = a.p_embed;
+    const id = e && e.kind === 'sticker' ? e.id : null;
+    if (!e || typeof id !== 'string' || Object.keys(e).length !== 2 || body.trim() !== '' || (a.p_entities?.mentions.length ?? 0) > 0) throw this.err('body_invalid');
+    if (!this.stickerUsable(a.p_actor, id)) throw this.err('forbidden', { reason: 'sticker_locked' });
+    const last = this.messages.filter((m) => m.channel_id === ch.id && m.author_id === a.p_actor).sort((x, y) => y.seq - x.seq).slice(0, 2);
+    if (last.length === 2 && last.every((m) => m.kind === 'sticker' && m.embed?.kind === 'sticker' && m.embed.id === id)) throw this.err('duplicate');
+    const stamps = this.messages.filter((m) => m.author_id === a.p_actor && m.kind === 'sticker' && this.ms - this.t(m.created_at) < 3600 * MS).map((m) => this.t(m.created_at));
+    this.limitOr(this.windowCheck(stamps, STICKER_RATE[tier]));
+  }
+  /** `cm_sticker_usable`: in the closed list, and free or earned. */
+  private stickerUsable(uid: Uuid, id: string): boolean {
+    const s = STICKERS.find((x) => x.id === id);
+    return !!s && (s.rule === null || this.stickerUnlocks.some((u) => u.user === uid && u.sticker === id));
+  }
+  /** `cm_sticker_value`: reads what the fake has (plays, the play log), else the number a test set. */
+  private stickerValue(uid: Uuid, rule: string): number {
+    const set = this.stickerCounts.get(`${uid}:${rule}`);
+    if (set !== undefined) return set;
+    if (rule === 'distinct_quizzes_finished') return this.profiles.get(uid)?.plays ?? 0;
+    if (rule === 'distinct_groups_played') return new Set(this.playLog.filter((p) => p.user === uid).map((p) => p.group_id)).size;
+    return 0;
+  }
+
+  rpc_cm_sticker_list(_a: Record<string, never>, viewer: Uuid | null): RpcResult<'cm_sticker_list'> {
+    return {
+      stickers: STICKERS.map((s) => {
+        const u = viewer ? this.stickerUnlocks.find((x) => x.user === viewer && x.sticker === s.id) : undefined;
+        return { id: s.id, name: s.name, alt: s.alt, free: s.rule === null, unlocked: s.rule === null || !!u, unlocked_at: u?.unlocked_at ?? null, is_new: !!u && u.seen_at === null, label: s.label, threshold: s.threshold };
+      }),
+    };
+  }
+
+  rpc_cm_sticker_sync(a: RpcArgs<'cm_sticker_sync'>): RpcResult<'cm_sticker_sync'> {
+    this.pre(a.p_actor);
+    const unlocked: string[] = [];
+    const progress: Record<string, { have: number; need: number }> = {};
+    for (const s of STICKERS) {
+      if (s.rule === null || this.stickerUnlocks.some((u) => u.user === a.p_actor && u.sticker === s.id)) continue;
+      const v = this.stickerValue(a.p_actor, s.rule);
+      if (v >= s.threshold) { this.stickerUnlocks.push({ user: a.p_actor, sticker: s.id, unlocked_at: this.iso(), seen_at: null }); unlocked.push(s.id); }
+      else progress[s.id] = { have: v, need: s.threshold };
+    }
+    return { unlocked, progress };
+  }
+
+  rpc_cm_sticker_seen(a: RpcArgs<'cm_sticker_seen'>): RpcResult<'cm_sticker_seen'> {
+    this.pre(a.p_actor);
+    const u = this.stickerUnlocks.find((x) => x.user === a.p_actor && x.sticker === a.p_sticker && x.seen_at === null);
+    if (u) u.seen_at = this.iso();
+    return { ok: true };
+  }
+
   rpc_cm_edit_message(a: RpcArgs<'cm_edit_message'>): RpcResult<'cm_edit_message'> {
     this.pre(a.p_actor);
     const m = this.must(this.messages.find((x) => x.id === a.p_message), 'not_found');
     if (m.author_id !== a.p_actor) throw this.err('not_author');
     if (m.status === 'deleted') throw this.err('not_found');
     if (m.status === 'hidden') throw this.err('forbidden', { reason: 'hidden' });
+    if (m.kind === 'sticker') throw this.err('forbidden', { reason: 'sticker' });
     this.assertNotRestricted(a.p_actor, m.space_id);
     if (this.ms - this.t(m.created_at) > LIMITS.editWindowChat * MS) throw this.err('edit_window');
     const body = this.validText(a.p_body, SIZES.chatBody, SIZES.chatLines);
@@ -1320,7 +1395,9 @@ export class FakeCommunity {
   private snapshotOf(type: string, row: CmMessageRow | CmPostRow | CmCommentRow): JsonObject {
     if (type === 'post') { const p = row as CmPostRow; return { kind: 'post', title: p.title, body_text: clip(p.body_text ?? '', 2000), flair: p.flair }; }
     const m = row as CmMessageRow | CmCommentRow;
-    return { kind: type, body: m.body, gif: (m.gif as unknown as JsonObject) ?? null };
+    const out: JsonObject = { kind: type, body: m.body, gif: (m.gif as unknown as JsonObject) ?? null };
+    if (type === 'message' && (m as CmMessageRow).kind === 'sticker' && (m as CmMessageRow).embed?.kind === 'sticker') out.sticker = ((m as CmMessageRow).embed as { id: string }).id;
+    return out;
   }
 
   rpc_cm_block(a: RpcArgs<'cm_block'>): RpcResult<'cm_block'> {
@@ -2265,12 +2342,25 @@ export class FakeCommunity {
   rpc_cm_grant_role(a: RpcArgs<'cm_grant_role'>): RpcResult<'cm_grant_role'> {
     this.pre(a.p_actor);
     const sp = this.space(a.p_space);
+    if (a.p_role !== 'moderator' && a.p_role !== 'space_admin') throw this.err('action_invalid');
     this.needRank(a.p_actor, sp.id, a.p_role === 'space_admin' ? 'owner' : 'space_admin');
+    const owner = this.globalRole(a.p_actor) === 'owner';
+    const holds = this.members.filter((x) => x.user_id === a.p_target && x.status === 'active' && x.space_id !== sp.id && x.role !== 'member');
+    if (!owner) {
+      // Anyone but the owner appoints from an approved application of the same site and space, and every refusal about the person is one plain error.
+      const slug = sp.slug.toLowerCase();
+      const groupSlug = this.groups.find((g) => g.id === sp.group_id)?.slug.toLowerCase();
+      const approved = this.applications.some((x) => x.user_id === a.p_target && x.site_id === sp.site_id && x.status === 'accepted' && (x.target.toLowerCase() === slug || x.target.toLowerCase() === groupSlug));
+      const ok = !!this.profiles.get(a.p_target) && !this.profiles.get(a.p_target)!.team && !!this.activeMember(sp.id, a.p_target) && !!this.cmProfiles.get(a.p_target)?.onboarded_at
+        && this.cmProfiles.get(a.p_target)?.age_band === '18p' && this.stamps.has(`${sp.site_id}:${a.p_target}`) && approved
+        && (a.p_role === 'moderator' ? holds.length < LIMITS.maxModeratorSpaces : !holds.some((x) => x.role === 'space_admin'));
+      if (!ok) throw this.err('not_eligible');
+    }
     const target = this.must(this.profiles.get(a.p_target), 'not_found');
     if (target.team) throw this.err('team_account');
     let m = this.activeMember(sp.id, a.p_target);
     // Before a space opens its first volunteers are appointed by the owner without a join (the unlock rule needs them first).
-    if (!m && this.globalRole(a.p_actor) === 'owner') {
+    if (!m && owner) {
       const prof = this.cmProfiles.get(a.p_target);
       if (!prof?.onboarded_at) throw this.err('not_onboarded');
       if (prof.age_band !== '18p') throw this.err('not_eligible', { reason: 'age' });
@@ -2285,7 +2375,6 @@ export class FakeCommunity {
     }
     if (!m) throw this.err('not_member');
     if (this.cmProfiles.get(a.p_target)?.age_band !== '18p') throw this.err('not_eligible', { reason: 'age' });
-    const holds = this.members.filter((x) => x.user_id === a.p_target && x.status === 'active' && x.space_id !== sp.id && x.role !== 'member');
     if (a.p_role === 'moderator' && holds.length >= LIMITS.maxModeratorSpaces) throw this.err('not_eligible', { reason: 'max_spaces' });
     if (a.p_role === 'space_admin' && holds.some((x) => x.role === 'space_admin')) throw this.err('not_eligible', { reason: 'max_spaces' });
     m.role = a.p_role;
@@ -2529,15 +2618,14 @@ export class FakeCommunity {
     return xp === undefined ? null : { xp, site_id: site };
   }
 
-  /** R-C-3: redacting; the bio is for an 18+ account only. */
+  /** R-C-3: the card never returns the bio, for anybody (CM-PC01); the key stays so the shape is unchanged. */
   rpc_cm_profile_card(a: RpcArgs<'cm_profile_card'>): RpcResult<'cm_profile_card'> {
     const p = this.profiles.get(a.p_user);
     if (!p || p.banned || p.team) return null;
     const m = a.p_space != null ? this.activeMember(a.p_space, a.p_user) : undefined;
-    const adult = this.cmProfiles.get(a.p_user)?.age_band === '18p';
     return {
       author: this.author(p.id, a.p_space ?? null)!, level: this.siteXpOf(p, a.p_space), since: m?.joined_at ?? null, bias: p.bias ?? null,
-      badges: [...(p.badges ?? [])].reverse().sort((x, y) => Number(y.id === p.pinnedBadge) - Number(x.id === p.pinnedBadge)).slice(0, 3), bio: adult && p.bio ? p.bio : null,
+      badges: [...(p.badges ?? [])].reverse().sort((x, y) => Number(y.id === p.pinnedBadge) - Number(x.id === p.pinnedBadge)).slice(0, 3), bio: null,
     };
   }
 
@@ -3228,7 +3316,8 @@ export class FakeCommunity {
   tryUpdateAudit(): never { throw this.err('forbidden', { reason: 'append_only' }); }
 
   rpc_cm_daily_thread(a: RpcArgs<'cm_daily_thread'>): RpcResult<'cm_daily_thread'> {
-    const lounge = this.spaces.find((s) => s.site_id === a.p_site && s.kind === 'lounge' && s.status === 'open' && a.p_site !== 'hub');
+    // The Lounge itself (kind lounge, slug lounge), never another space of kind lounge: a Lounge that is not open means no thread that day.
+    const lounge = this.spaces.find((s) => s.site_id === a.p_site && s.kind === 'lounge' && s.slug === 'lounge' && s.status === 'open' && a.p_site !== 'hub');
     if (!lounge) return { post_id: null, created: false };
     const ref = `daily:${a.p_site}:${a.p_day}`;
     const ex = this.posts.find((p) => p.legacy_ref === ref);

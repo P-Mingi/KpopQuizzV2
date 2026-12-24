@@ -43,7 +43,7 @@ const refOf = (h: FilterHit, mode: 'on' | 'shadow'): AutomodRuleRef => ({ id: h.
 
 /** The surfaces the journal knows; any other channel (a GIF search word) is not logged here. */
 export const journalSurface = (channel: string): AutomodSurface | null =>
-  channel === 'chat' || channel === 'event' || channel === 'mod' || channel === 'board' || channel === 'comment' || channel === 'gif_alt' || channel === 'profile' ? channel : null;
+  channel === 'chat' || channel === 'event' || channel === 'mod' || channel === 'board' || channel === 'comment' || channel === 'gif_alt' || channel === 'profile' || channel === 'dm' ? channel : null;
 
 /** The row of a decision, or null for a plain pass (no hit, no shadow hit). Pure. */
 export function decisionRow(r: FilterResult, o: DecisionInfo): AutomodDecisionIn | null {

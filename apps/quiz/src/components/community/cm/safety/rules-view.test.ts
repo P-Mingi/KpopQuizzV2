@@ -79,7 +79,7 @@ describe('S38 rules page', () => {
   });
   it('who moderates: the paragraph always, the handles only when there is active staff', () => {
     const none = textOf(body());
-    expect(none).toContain('Volunteer fans, 18 or older, trained, with two-step sign-in.');
+    expect(none).toContain('Volunteer fans, trained, with two-step sign-in.');
     expect(none).not.toContain('Only active staff are listed.');
     const some = body({ staff: [{ handle: 'mingi', flair: 'Owner', where: 'Every space' }, { handle: 'lucie_stay', flair: 'Mod', where: 'STAY space' }] });
     for (const x of ['@mingi', 'Owner', 'Every space', '@lucie_stay']) expect(textOf(some)).toContain(x);

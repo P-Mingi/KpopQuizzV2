@@ -41,12 +41,14 @@ describe('community flags', () => {
     expect([safetyMailOn({ env: { NET_COMMUNITY: '1', NET_COMMUNITY_EMAIL: '1' } }), emailOn({ env: { NET_COMMUNITY: '1', NET_COMMUNITY_EMAIL: '1' } })]).toEqual([true, true]);
   });
 
-  it('CM-1b CMB5: the legal drafts need NET_COMMUNITY and NET_COMMUNITY_LEGAL', () => {
+  it('CM-1b CMB5: the legal drafts need NET_COMMUNITY, its public twin and NET_COMMUNITY_LEGAL', () => {
     expect(legalDraftsOn({ env: {} })).toBe(false);
     expect(legalDraftsOn({ env: { NET_COMMUNITY: '1' } })).toBe(false);
     expect(legalDraftsOn({ env: { NET_COMMUNITY_LEGAL: '1' } })).toBe(false);
     expect(legalDraftsOn({ env: { NET_COMMUNITY: '1', NET_COMMUNITY_LEGAL: '0' } })).toBe(false);
-    expect(legalDraftsOn({ env: { NET_COMMUNITY: '1', NET_COMMUNITY_LEGAL: '1' } })).toBe(true);
+    // kq-security L3: without the public twin the side rail treats a known minor as a guest, so the promise is not published.
+    expect(legalDraftsOn({ env: { NET_COMMUNITY: '1', NET_COMMUNITY_LEGAL: '1' } })).toBe(false);
+    expect(legalDraftsOn({ env: { NET_COMMUNITY: '1', NEXT_PUBLIC_NET_COMMUNITY: '1', NET_COMMUNITY_LEGAL: '1' } })).toBe(true);
   });
 
   it('GIFs need a valid provider; the public twin is independent', () => {

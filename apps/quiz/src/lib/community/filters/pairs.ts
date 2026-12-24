@@ -3,8 +3,11 @@
 // (one small regex per language and field, run when a template needs it, and one union regex per script and field as a gate), then the pairs
 // are decided on the spans: a few small scans per text instead of one huge regex with nested lazy gaps (AM1-08).
 
+import { allMatches, pick, SHARED_INDEX } from './anchors';
 import { foldLookalikes } from './confusables';
 import { germanTolerant } from './normalise';
+
+import type { Gated, Probe } from './anchors';
 
 export type PairScript = 'latin' | 'hangul' | 'cjk' | 'thai' | 'cyrillic' | 'arabic';
 export type Node<K extends string> = K | { a: Node<K>; b: Node<K>; k: number } | { or: Array<Node<K>> };
@@ -43,6 +46,9 @@ export interface LexEntry<K extends string> {
 export class PairMatcher<K extends string> {
   private readonly compiled: Array<{ script: PairScript; re: Partial<Record<K, RegExp>> }>;
   private readonly union: Record<PairScript, Partial<Record<K, RegExp>>> = { latin: {}, hangul: {}, cjk: {}, thai: {}, cyrillic: {}, arabic: {} };
+  /** AUTOMOD-PERF: each union regex with its anchors (anchors.ts). Only its yes or no is read, so the alternatives that cannot match are left out. */
+  private readonly index = SHARED_INDEX;
+  private readonly gates: Record<PairScript, Partial<Record<K, Gated>>> = { latin: {}, hangul: {}, cjk: {}, thai: {}, cyrillic: {}, arabic: {} };
 
   constructor(entries: ReadonlyArray<LexEntry<K>>) {
     this.compiled = entries.map((x) => {
@@ -54,16 +60,21 @@ export class PairMatcher<K extends string> {
       const of = entries.filter((x) => x.script === script);
       const keys = new Set<K>();
       for (const x of of) for (const k of Object.keys(x.fields) as K[]) keys.add(k);
-      for (const key of keys) this.union[script][key] = fieldRegex(script, of.map((x) => x.fields[key]).filter((v): v is string => !!v).join('|'));
+      for (const key of keys) {
+        const u = fieldRegex(script, of.map((x) => x.fields[key]).filter((v): v is string => !!v).join('|'));
+        this.union[script][key] = u;
+        this.gates[script][key] = this.index.gated(u);
+      }
     }
   }
 
-  private possible(node: Node<K>, script: PairScript, text: string, memo: Map<string, boolean>): boolean {
+  private possible(node: Node<K>, script: PairScript, text: string, memo: Map<string, boolean>, open: Probe): boolean {
     if (typeof node === 'string') {
       const key = `${script}:${node}`;
       const hit = memo.get(key);
       if (hit !== undefined) return hit;
-      const u = this.union[script][node];
+      const g = this.gates[script][node];
+      const u = g ? pick(open, g) : null;
       let ok = false;
       if (u) {
         u.lastIndex = 0;
@@ -73,8 +84,8 @@ export class PairMatcher<K extends string> {
       memo.set(key, ok);
       return ok;
     }
-    if ('or' in node) return node.or.some((n2) => this.possible(n2, script, text, memo));
-    return this.possible(node.a, script, text, memo) && this.possible(node.b, script, text, memo);
+    if ('or' in node) return node.or.some((n2) => this.possible(n2, script, text, memo, open));
+    return this.possible(node.a, script, text, memo, open) && this.possible(node.b, script, text, memo, open);
   }
 
   private spans(node: Node<K>, text: string, re: Partial<Record<K, RegExp>>, memo: Map<string, Span[]>): Span[] {
@@ -85,7 +96,7 @@ export class PairMatcher<K extends string> {
       const r0 = re[node];
       if (r0) {
         r0.lastIndex = 0;
-        for (const m of text.matchAll(r0)) if (m[0]) found.push({ s: m.index ?? 0, e: (m.index ?? 0) + m[0].length });
+        for (const m of allMatches(r0, text)) if (m[0]) found.push({ s: m.index ?? 0, e: (m.index ?? 0) + m[0].length });
       }
       memo.set(node, found);
       return found;
@@ -112,11 +123,12 @@ export class PairMatcher<K extends string> {
     const out: Array<{ template: number; span: Span }> = [];
     const seen = new Set<string>();
     const gate = new Map<string, boolean>();
+    const open = this.index.probe(text);
     for (const c of this.compiled) {
       if (!SCRIPT_HAS[c.script].test(text)) continue;
       const memo = new Map<string, Span[]>();
       for (let t = 0; t < templates.length; t++) {
-        if (!this.possible(templates[t]!, c.script, text, gate)) continue;
+        if (!this.possible(templates[t]!, c.script, text, gate, open)) continue;
         for (const sp of this.spans(templates[t]!, text, c.re, memo)) {
           const key = `${t}:${sp.s}:${sp.e}`;
           if (seen.has(key)) continue;

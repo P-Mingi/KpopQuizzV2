@@ -57,7 +57,7 @@ export type Tier = (typeof TIERS)[number];
 export const AGE_BANDS = ['u13', '13_14', '15_17', '18p'] as const;
 export type AgeBand = (typeof AGE_BANDS)[number];
 
-export const MESSAGE_KINDS = ['text', 'quiz_card', 'result_card', 'system'] as const;
+export const MESSAGE_KINDS = ['text', 'quiz_card', 'result_card', 'system', 'sticker'] as const;
 export type MessageKind = (typeof MESSAGE_KINDS)[number];
 
 export const CONTENT_STATUSES = ['visible', 'held', 'hidden', 'deleted'] as const;
@@ -121,7 +121,7 @@ export const REPORT_REASON_TEXT: Readonly<Record<ReportReason, string>> = {
   insult: 'Insult or harassment',
   hate: 'Hate',
   sexual: 'Sexual content',
-  minor_risk: 'A minor may be at risk',
+  minor_risk: 'Someone may be in danger',
   private_life: 'Private life or rumours about an idol',
   sasaeng: 'Location, schedule or private info (sasaeng)',
   spam: 'Spam',
@@ -131,6 +131,11 @@ export const REPORT_REASON_TEXT: Readonly<Record<ReportReason, string>> = {
   illegal: 'Illegal content',
   impersonation: 'Pretending to be someone',
   other: 'Something else',
+};
+
+/** A line under a reason when the label alone is not enough (only the "in danger" choice has one). */
+export const REPORT_REASON_HINT: Readonly<Partial<Record<ReportReason, string>>> = {
+  minor_risk: 'Someone at risk, self-harm, a threat',
 };
 
 export const REPORT_PRIORITY: Readonly<Record<ReportReason, 0 | 1 | 2 | 3>> = {
@@ -419,8 +424,8 @@ export const GIF_MEDIA_HOSTS: Readonly<Record<GifProvider, readonly string[]>> =
   fixture: ['media.fixture.test'],
 };
 export const GIF_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
-/** `export` is the limiter of `GET /api/community/me/export` (R-C-7). */
-export const GIF_BUCKETS = ['gif_search', 'gif_search_day', 'gif_trending', 'export'] as const;
+/** `export` is the limiter of `GET /api/community/me/export` (R-C-7); `sticker_sync` is the one of `POST /api/community/stickers/sync` (CM-ST04). */
+export const GIF_BUCKETS = ['gif_search', 'gif_search_day', 'gif_trending', 'export', 'sticker_sync'] as const;
 export type GifBucket = (typeof GIF_BUCKETS)[number];
 /** Route buckets of 17.4: `[window seconds, max]`. */
 export const GIF_BUCKET_LIMITS: Readonly<Record<GifBucket, LimitWindow>> = {
@@ -428,6 +433,7 @@ export const GIF_BUCKET_LIMITS: Readonly<Record<GifBucket, LimitWindow>> = {
   gif_search_day: { seconds: 86400, max: 300 },
   gif_trending: { seconds: 60, max: 20 },
   export: { seconds: 3600, max: 3 },
+  sticker_sync: { seconds: 60, max: 6 },
 };
 export const GIF_GATE_REASONS = ['new_member', 'not_member', 'muted', 'banned', 'not_onboarded', 'mod_room'] as const;
 export type GifGateReason = (typeof GIF_GATE_REASONS)[number];
@@ -554,8 +560,20 @@ export const CM_ERRORS = {
   provider_error: E(502),
 } as const satisfies Record<string, CmErrorSpec>;
 
-export type CmErrorCode = keyof typeof CM_ERRORS;
+/**
+ * CM-6: the codes the direct message functions raise (CM-DM01 and CM-DM02, private SQL files). Kept apart from CM_ERRORS, which mirrors CONTRACT.md
+ * section 5 (the repository's SQL files): a refusal of the gate is one neutral code (cannot_message) whatever the reason, never an age.
+ */
+export const DM_ERRORS = {
+  cannot_message: E(403),
+  request_pending: E(409),
+  cannot_add: E(403),
+} as const satisfies Record<string, CmErrorSpec>;
+
+export type CmErrorCode = keyof typeof CM_ERRORS | keyof typeof DM_ERRORS;
 export const CM_ERROR_CODES = Object.keys(CM_ERRORS) as CmErrorCode[];
+/** The spec of every code a route may answer: the contract's and the direct messages'. */
+export const ERROR_SPECS: Readonly<Record<CmErrorCode, CmErrorSpec>> = { ...CM_ERRORS, ...DM_ERRORS };
 /** Codes only a route raises: SQL never uses them. */
 export const ROUTE_ONLY_ERRORS: readonly CmErrorCode[] = [
   'flag_off', 'bad_origin', 'bad_shape', 'unauthenticated', 'blocked_term', 'link_blocked', 'contact_blocked', 'gif_off',
@@ -563,7 +581,7 @@ export const ROUTE_ONLY_ERRORS: readonly CmErrorCode[] = [
 ];
 
 export function isCmErrorCode(code: string): code is CmErrorCode {
-  return Object.prototype.hasOwnProperty.call(CM_ERRORS, code);
+  return Object.prototype.hasOwnProperty.call(ERROR_SPECS, code);
 }
 
 /** The error every RPC and every fake call throws. `message` is `cm:<code>`, as SQL raises it. */
@@ -576,7 +594,7 @@ export class CmError extends Error {
     this.code = code;
     this.fields = fields;
   }
-  get status(): number { return CM_ERRORS[this.code].status; }
+  get status(): number { return ERROR_SPECS[this.code].status; }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -586,6 +604,9 @@ export const RT_CHANNEL_EVENTS = ['m', 'e', 'd', 'r', 'p', 's', 'gif_removed'] a
 export const RT_USER_EVENTS = ['n', 'k'] as const;
 export type RtChannelEvent = (typeof RT_CHANNEL_EVENTS)[number];
 export type RtUserEvent = (typeof RT_USER_EVENTS)[number];
+/** CM-6: the events of a direct message, a request or a friend, on the same personal topic (ids only, never a text). */
+export const DM_RT_EVENTS = ['dm', 'dm_seen', 'dm_react', 'dm_gone', 'dm_typing', 'dm_request', 'friend'] as const;
+export type DmRtEvent = (typeof DM_RT_EVENTS)[number];
 export const RT_PAYLOAD_MAX_BYTES = 4096;
 export const topicChannel = (id: number): string => `cm:c:${id}`;
 export const topicUser = (id: string): string => `cm:u:${id}`;

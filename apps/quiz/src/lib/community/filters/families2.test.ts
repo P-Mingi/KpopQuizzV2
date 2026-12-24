@@ -154,10 +154,10 @@ describe('round 2 families, held-out variants', () => {
     const bad = BENIGN.filter((t) => run(t).verdict !== 'pass');
     expect(bad).toEqual([]);
   });
-  it('the minors rule starts on, the other family rules start in shadow', () => {
+  it('the minors rule and the other family rules are on (LOT-F F2)', () => {
     expect(ruleDef('sexual_minor_family')?.defaultMode).toBe('on');
     expect(ruleMode('sexual_minor_family', undefined)).toBe('on');
-    for (const id of ['abuse_hate', 'sasaeng_family', 'doxxing_family', 'self_harm_family', 'scam_family']) expect(ruleMode(id, undefined)).toBe('shadow');
+    for (const id of ['abuse_hate', 'sasaeng_family', 'doxxing_family', 'self_harm_family', 'scam_family']) expect(ruleMode(id, undefined)).toBe('on');
   });
   it('a stated minor next to a nude request blocks even without a name', () => {
     const r = run('im 14, send nudes');

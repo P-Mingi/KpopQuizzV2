@@ -99,12 +99,12 @@ export function digestMail(u: DigestUser, origin: string, brand: string, unsubUr
 }
 
 export interface AlertInfo {
-  kind: 'raid' | 'p0' | 'escalation' | 'lockdown';
+  kind: 'raid' | 'p0' | 'escalation' | 'lockdown' | 'brigade';
   space_name: string | null;
   ref: string;
 }
 
-const ALERT_WORD: Record<AlertInfo['kind'], string> = { raid: 'Raid guard', p0: 'P0 item', escalation: 'Escalation', lockdown: 'Room lockdown' };
+const ALERT_WORD: Record<AlertInfo['kind'], string> = { raid: 'Raid guard', p0: 'P0 item', escalation: 'Escalation', lockdown: 'Room lockdown', brigade: 'Possible brigade' };
 
 /** An alert to staff: where and what kind, a link to the queue, no fan text and no handle. */
 export function p0AlertMail(a: AlertInfo, origin: string, brand: string): Mail {

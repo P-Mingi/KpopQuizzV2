@@ -6,7 +6,7 @@
 import { useState } from 'react';
 
 import { UxButton } from '@/components/ux-v1/button';
-import { MORE_AFTER, MORE_BEFORE, authorPanelRows, blurByDefault, contextRows, itemMeta, itemTitle, reporterLine, slaCountdown, claimLine, isSpacelessNotice } from '@/lib/community/mod-view';
+import { MORE_AFTER, MORE_BEFORE, authorPanelRows, blurByDefault, contextRows, dmItemFacts, itemMeta, itemTitle, reporterLine, slaCountdown, claimLine, isSpacelessNotice } from '@/lib/community/mod-view';
 
 import { ModGifChip } from './mod-gif-chip';
 import { CARD, cx, FOCUS, MUTED, PersonDot, PriorityChip, slaClass, TOUCH } from './mod-ui';
@@ -54,6 +54,8 @@ export function QueueItemView(p: QueueItemViewProps): React.ReactElement {
   const held = item.source === 'held';
   const spaceless = isSpacelessNotice(item);
   const disabledWhy = p.readOnly ? 'Turn on two-step sign-in first' : undefined;
+  // CM-6: a direct message is read from the report's snapshot (the conversation is private: no room context), with "not delivered" when the recipient never got it.
+  const dm = dmItemFacts(item, detail.snapshot as Record<string, unknown>);
 
   const Row = ({ r, strong }: { r: ReturnType<typeof contextRows>[number]; strong?: boolean }): React.ReactElement => (
     <li className={cx('grid grid-cols-[auto_1fr] gap-2 rounded-xl px-3 py-2', strong ? 'border border-[var(--ux-no)] bg-[var(--ux-no-soft)]' : 'bg-transparent')}>
@@ -81,7 +83,25 @@ export function QueueItemView(p: QueueItemViewProps): React.ReactElement {
         {p.status ? <p role="status" className="text-[14px] font-semibold text-[var(--ux-ok)]">{p.status}</p> : null}
       </header>
 
-      {target ? (
+      {dm ? (
+        <section aria-label="The reported direct message" className="grid gap-2" data-testid="dm-item">
+          <p className="text-[14px]"><span className="font-semibold">{dm.label}</span>{item.author ? <span className={MUTED}> · @{item.author.handle}</span> : null}</p>
+          {!dm.delivered ? <p className={cx('text-[13px]', MUTED)}>Not delivered: the other person never received it.</p> : null}
+          {dm.context.length ? (
+            <ul className="grid gap-1" aria-label="The conversation before it">
+              {dm.context.map((c) => <li key={c.key} className="rounded-xl px-3 py-2 text-[14px]"><span className={MUTED}>{c.by === 'reporter' ? 'Reporter' : 'Reported'} · </span>{c.text}</li>)}
+            </ul>
+          ) : null}
+          <p className={cx('break-words rounded-xl border border-[var(--ux-no)] bg-[var(--ux-no-soft)] px-3 py-2 text-[15px]', blur && 'select-none blur-sm')} aria-hidden={blur ? true : undefined}>
+            {dm.body ?? (dm.sticker ? `Sticker: ${dm.sticker}` : 'A game or share card')}
+          </p>
+          {blurByDefault(item) ? (
+            <button type="button" aria-pressed={shown} onClick={() => { if (!shown) p.onReveal?.(); setShown((s) => !s); }} className={cx('justify-self-start rounded-full border border-[var(--ux-edge)] px-3 font-medium', TOUCH, FOCUS)}>
+              {shown ? 'Hide again' : 'Tap to reveal'}
+            </button>
+          ) : null}
+        </section>
+      ) : target ? (
         <section aria-label="The reported message" className="grid gap-2">
           <p className="text-[14px]"><span className="font-semibold">@{item.author?.handle}</span>{held ? <span className={MUTED}> · held, only the author and staff see it</span> : null}</p>
           <ul className="grid gap-1">{<Row r={target} strong />}</ul>

@@ -6,7 +6,7 @@
 // is complete without a script; the island only corrects what this browser knows.
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
-import { deviceStore, useDleClient } from '@/components/hub/dle/dle-hooks';
+import { deviceStore, useAccountSync, useDleClient } from '@/components/hub/dle/dle-hooks';
 import { HubMeAvatar } from '@/components/hub/hub-me-avatar';
 import { utcDate } from '@/lib/dle/day';
 import { gamesLeftToday, readHistory, recordPlay } from '@/lib/dle/local';
@@ -29,6 +29,8 @@ const DayContext = createContext<DayValue>(NONE);
 /** Reads the state of the games of the home once, and again each time a finished play is recorded on this device. */
 export function HomeDayProvider({ games, children }: { games: readonly DayGame[]; children: React.ReactNode }): React.ReactElement {
   const client = useDleClient();
+  // STREAK-SYNC: signed in, the account's days join this device's (the 'dle:history' event re-reads them).
+  useAccountSync();
   const [history, setHistory] = useState(() => readHistory(deviceStore()));
   const [progress, setProgress] = useState<Readonly<Partial<Record<DayGame, number>>>>({});
   const [ready, setReady] = useState(false);

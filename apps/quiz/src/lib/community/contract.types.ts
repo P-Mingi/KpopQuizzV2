@@ -8,7 +8,7 @@
 // The fake store, the typed caller and the shared contract cases are written against these types only.
 
 import type {
-  ActorRole, AgeBand, AppealStatus, AuditTargetType, AuthorKind, BlockKind, ChannelKind, ChannelStatus, CmErrorCode,
+  ActorRole, AgeBand, AppealStatus, AuditTargetType, AuthorKind, BlockKind, ChannelKind, ChannelStatus, CmErrorCode, DmRtEvent,
   CmNotificationType, CommentSort, ContentStatus, EventKind, EventStatus, FilterAction, FilterCategory, GifBucket,
   GifGateReason, GifProvider, HeartTarget, HitCategory, HitChannel, JoinedVia, MemberRole, MessageKind, MinWriteRole, ModAction, ModActAction, NotifMode,
   PostSort, ReadRole, Reaction, ReportReason, ReportSource, ReportStatus, ReportTargetType, RuleCode, SanctionKind,
@@ -90,7 +90,9 @@ export interface CmEntities {
 }
 export type CmEmbed =
   | { kind: 'quiz'; site: SiteId; quiz_id: string }
-  | { kind: 'result'; site: SiteId; play_id: string; quiz_id: string; score: number; total: number };
+  | { kind: 'result'; site: SiteId; play_id: string; quiz_id: string; score: number; total: number }
+  /** CM-ST02: a sticker message carries the id of the closed list and nothing else (no text, no GIF, no mention). */
+  | { kind: 'sticker'; id: string };
 
 export interface CmMessageRow {
   id: Id; channel_id: Id; space_id: Id; site_id: SiteId; seq: number; author_id: Uuid | null; kind: MessageKind; body: string | null;
@@ -118,7 +120,7 @@ export interface CmDoc { type: 'doc'; content: Array<{ type: string; attrs?: Jso
 export interface CmPostRow {
   id: Id; space_id: Id; channel_id: Id; site_id: SiteId; author_id: Uuid | null; author_kind: AuthorKind; title: string; slug: string;
   body: CmDoc | null; body_text: string | null; word_count: number; summary: string | null; flair: string;
-  cover: { kind: 'library'; photo_id: number } | { kind: 'generated' } | null; spoiler_arc_ord: number | null;
+  cover: { kind: 'library'; photo_id: number } | { kind: 'generated'; review?: 'pending' | 'refused' | 'expired' } | { kind: 'upload'; upload_id: number; path?: string } | null; spoiler_arc_ord: number | null;
   /** The series a Lounge post talks about (R-C-1): required with a spoiler arc in the anime Lounge, null elsewhere. Optional in the type, always present in an answer. */ series_group_id?: number | null; status: ContentStatus;
   locked_at: Iso | null; pinned_at: Iso | null; featured_at: Iso | null; featured_by: Uuid | null; search_opt_in: boolean; indexable: boolean;
   heart_count: number; comment_count: number; hot_score: number; last_activity_at: Iso; edited_at: Iso | null; created_at: Iso;
@@ -314,7 +316,7 @@ export interface CmRequestRow {
   /** Plays of the group in the last 90 days (gate T), null for a row without a group (the Bunnyverse Lounge). */ plays90?: number | null;
 }
 
-/** The public card of a member (S18). Redacting: `bio` is null unless the account is 18+ and has one; a banned, Team or unknown account is no card (null). */
+/** The public card of a member (S18). `bio` is always null (CM-PC01: the same card at every age; the key stays so the shape is unchanged); a banned, Team or unknown account is no card (null). */
 export interface CmProfileCard {
   author: CmAuthor; /** The XP of the member on the site of the space asked for (kpop: `profiles.xp`, another site: `world_memberships.xp`); the screen turns it into the level and title with `getLevelInfo(xp, site_id)`. Null without a space or without a row. */ level: { xp: number; site_id: SiteId } | null;
   /** When the member joined the space asked for, else null. */ since: Iso | null; bias: string | null; /** Up to three badges: the pinned one (`profiles.pinned_badge_id`) first, then the newest earned. */ badges: Array<{ id: string; name: string }>; bio: string | null;
@@ -349,6 +351,14 @@ export interface CmPublicStaff { handle: string; flair: StaffFlair; where: strin
 export interface CmReportSummary { total: number; led_to_action: number; month: string; items: Array<{ id: Id; reason: ReportReason; status: ReportStatus; at: Iso }> }
 export interface CmBlockView { user: CmAuthor; kind: BlockKind; at: Iso }
 
+/** CM-ST01: one row of `cm_sticker_list`, as the viewer sees it. */
+export interface CmStickerRow {
+  id: string; name: string; alt: string; free: boolean; unlocked: boolean; unlocked_at: Iso | null; is_new: boolean; label: string; threshold: number | null;
+}
+export interface CmStickerList { stickers: CmStickerRow[] }
+/** CM-ST01: `cm_sticker_sync`: the ids earned just now, and `{ have, need }` for each rule not yet earned. */
+export interface CmStickerSync { unlocked: string[]; progress: Record<string, { have: number; need: number }> }
+
 // Staff views (service role behind the staff check)
 export interface CmQueueItem {
   key: string; source: 'reports' | 'held' | 'flags' | 'appeals' | 'escalations'; priority: 0 | 1 | 2 | 3; created_at: Iso; sla_due_at: Iso;
@@ -381,7 +391,8 @@ export interface CmEffects {
   /** Realtime `n` ping on the personal topic. */ pings?: Array<{ user_id: Uuid; type: CmNotificationType }>;
   /** Realtime `s` on the channel topic. */ room_state?: Array<{ channel_id: Id }>;
   /** Realtime `gif_removed` on each channel topic (at most 50). */ gif_channels?: Id[];
-  /** Staff alert (raid guard, P0, escalation): the route notifies the owner and on-call staff. */ alerts?: Array<{ kind: 'raid' | 'p0' | 'escalation' | 'lockdown'; space_id: Id | null; ref: string }>;
+  /** Staff alert (raid guard, P0, escalation): the route notifies the owner and on-call staff. */ alerts?: Array<{ kind: 'raid' | 'p0' | 'escalation' | 'lockdown' | 'brigade'; space_id: Id | null; ref: string }>;
+  /** CM-DM01: one Realtime event per entry on the personal topic cm:u:{user_id} of the person it names (the route sends it, never the browser). */ dm?: CmDmEffect[];
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -437,7 +448,7 @@ type Svc<T> = T & ArgActor;
 // text and the console's rule switch. Rule ids are the `reason` codes of `filters/rules.ts`.
 export type AutomodMode = 'on' | 'shadow' | 'off';
 /** The surfaces a decision is logged for (`cm_automod_decisions.surface`). */
-export type AutomodSurface = 'chat' | 'event' | 'mod' | 'board' | 'comment' | 'gif_alt' | 'profile';
+export type AutomodSurface = 'chat' | 'event' | 'mod' | 'board' | 'comment' | 'gif_alt' | 'profile' | 'dm';
 export interface AutomodRuleRef { id: string; version: number; mode: 'on' | 'shadow'; category: string }
 /** One row of `cm_automod_log(p_rows)`. No text, ever: the spans are offsets. */
 export interface AutomodDecisionIn {
@@ -468,6 +479,10 @@ export interface CmRpcMap {
     }>;
     result: SendResult;
   };
+  // ---- stickers (CM-ST01): the catalogue as the viewer sees it, the unlocks earned, the unlock seen
+  cm_sticker_list: { args: Record<string, never>; result: CmStickerList };
+  cm_sticker_sync: { args: ArgActor; result: CmStickerSync };
+  cm_sticker_seen: { args: Svc<{ p_sticker: string }>; result: { ok: true } };
   cm_edit_message: { args: Svc<{ p_message: Id; p_body: string; p_entities?: CmEntities | null; p_remove_gif?: boolean }>; result: { message: CmMessageOut; effects: CmEffects } };
   cm_delete_message: { args: Svc<{ p_message: Id }>; result: { id: Id; channel_id: Id; effects: CmEffects } };
   cm_react: { args: Svc<{ p_message: Id; p_reaction: Reaction; p_on: boolean }>; result: ReactResult };
@@ -511,7 +526,7 @@ export interface CmRpcMap {
     };
     result: ReportResult;
   };
-  cm_filter_hit: { args: Svc<{ p_category: HitCategory; p_channel_kind: HitChannel; p_space?: Id | null }>; result: { hits_24h: number; flagged: boolean } };
+  cm_filter_hit: { args: Svc<{ p_category: HitCategory; p_channel_kind: HitChannel; p_space?: Id | null; /** AM04: the room of a chat refusal, counted for the raid level. */ p_channel?: Id | null }>; result: { hits_24h: number; flagged: boolean; /** AM04: a raid alert, an automatic lock or a mute. */ muted_s?: number | null; effects?: CmEffects } };
   cm_block: { args: Svc<{ p_other: Uuid; p_kind: BlockKind; p_on: boolean }>; result: { ok: true } };
   cm_mod_act: {
     args: Svc<{ p_space?: Id | null; p_site?: SiteId | null; p_target_type: AuditTargetType; p_target_id: string; p_actions: ModActItem[]; p_rule?: RuleCode | null; p_reason?: string | null; p_report?: Id | null }>;
@@ -632,7 +647,7 @@ export type RpcGrant = 'service' | 'authenticated' | 'public';
 
 export const CM_RPC_GRANTS = {
   cm_onboard: 'service', cm_accept_rules: 'service', cm_set_prefs: 'service', cm_join: 'service', cm_leave: 'service',
-  cm_invite_create: 'service', cm_redeem_invite: 'service', cm_send: 'service', cm_edit_message: 'service', cm_delete_message: 'service',
+  cm_invite_create: 'service', cm_redeem_invite: 'service', cm_send: 'service', cm_edit_message: 'service', cm_delete_message: 'service', cm_sticker_list: 'public', cm_sticker_sync: 'service', cm_sticker_seen: 'service',
   cm_react: 'service', cm_pin: 'service', cm_mark_read: 'authenticated', cm_message_ctx: 'service', cm_message_out: 'service', cm_room_state: 'service', cm_post_create: 'service', cm_post_edit: 'service',
   cm_post_delete: 'service', cm_post_pin: 'service', cm_comment: 'service', cm_comment_edit: 'service', cm_comment_delete: 'service',
   cm_heart: 'service', cm_poll_vote: 'service', cm_report: 'service', cm_filter_hit: 'service', cm_block: 'service', cm_mod_act: 'service',
@@ -662,6 +677,9 @@ export const CM_RPC_PARAMS = {
   cm_invite_create: ['p_actor', 'p_space', 'p_code_hash', 'p_max_uses', 'p_expires_at'],
   cm_redeem_invite: ['p_actor', 'p_code_hash'],
   cm_send: ['p_actor', 'p_channel', 'p_kind', 'p_nonce', 'p_body', 'p_entities', 'p_embed', 'p_reply_to', 'p_hold', 'p_flag', 'p_gif'],
+  cm_sticker_list: [],
+  cm_sticker_sync: ['p_actor'],
+  cm_sticker_seen: ['p_actor', 'p_sticker'],
   cm_edit_message: ['p_actor', 'p_message', 'p_body', 'p_entities', 'p_remove_gif'],
   cm_delete_message: ['p_actor', 'p_message'],
   cm_react: ['p_actor', 'p_message', 'p_reaction', 'p_on'],
@@ -772,7 +790,7 @@ export const CM_RPC_PARAMS = {
 export type CmIdentity = { kind: 'service' } | { kind: 'user'; id: Uuid } | { kind: 'anon' };
 
 export interface CmClient {
-  call<N extends RpcName>(name: N, args: RpcArgs<N>): Promise<RpcResult<N>>;
+  call<N extends AnyRpcName>(name: N, args: AnyRpcArgs<N>): Promise<AnyRpcResult<N>>;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -802,6 +820,7 @@ export interface ReadBody { seq: number }
 export interface PostBodyIn { flair: string; title: string; body: CmDoc; summary?: string; cover?: CmPostRow['cover']; spoiler_arc_ord?: number | null; series_group_id?: number | null; search_opt_in?: boolean; poll?: { options: string[]; closes_at: Iso } }
 export interface CommentBodyIn { parent_id?: Id; body?: string; gif?: GifInput }
 export interface HeartBody { target_type: HeartTarget; target_id: Id; on: boolean }
+export interface StickerSeenBody { id: string }
 export interface PollVoteBody { option_id: number }
 export interface ShareResultBody { play_id: string; space: Id; line?: string }
 export interface ReportBody { target_type: Exclude<ReportTargetType, 'url'>; target_id: string; reason: ReportReason; details?: string; space?: Id }
@@ -833,6 +852,9 @@ export const CM_ROUTES: readonly CmRoute[] = [
   { method: ['POST'], path: '/api/community/spaces/[id]/leave', who: 'member', lane: 'C', flag: 'community', rpcs: ['cm_leave'] },
   { method: ['POST'], path: '/api/community/invites/redeem', who: 'signed_in', lane: 'C', flag: 'community', rpcs: ['cm_redeem_invite'], body: 'InviteRedeemBody' },
   { method: ['GET', 'POST'], path: '/api/community/channels/[id]/messages', who: 'member', lane: 'B', flag: 'chat', rpcs: ['cm_history', 'cm_around', 'cm_send', 'cm_filter_hit', 'cm_automod_log', 'cm_automod_escalate'], body: 'SendBody', note: 'GET: before, after, around, limit' },
+  { method: ['GET'], path: '/api/community/stickers', who: 'signed_in', lane: 'B', flag: 'chat', rpcs: ['cm_sticker_list'], note: 'CM-ST01: the 16 stickers, open or locked for the viewer' },
+  { method: ['POST'], path: '/api/community/stickers/sync', who: 'signed_in', lane: 'B', flag: 'chat', rpcs: ['cm_rate_take', 'cm_sticker_sync'], note: 'CM-ST01: writes the unlocks earned, answers the new ids and the progress of the others; no body. CM-ST04: bucket `sticker_sync`, 6 a minute' },
+  { method: ['POST'], path: '/api/community/stickers/seen', who: 'signed_in', lane: 'B', flag: 'chat', rpcs: ['cm_sticker_seen'], body: 'StickerSeenBody', note: 'CM-ST01: the member opened a new sticker' },
   { method: ['PATCH', 'DELETE'], path: '/api/community/messages/[id]', who: 'author', lane: 'B', flag: 'chat', rpcs: ['cm_edit_message', 'cm_delete_message'], body: 'EditMessageBody' },
   { method: ['GET', 'POST'], path: '/api/community/messages/[id]/reactions', who: 'member', lane: 'B', flag: 'chat', rpcs: ['cm_reactors', 'cm_react'], body: 'ReactBody' },
   { method: ['POST'], path: '/api/community/posts/[id]/pin', who: 'staff_aal2', lane: 'C', flag: 'community', rpcs: ['cm_post_pin'], body: 'PinBody', note: 'R-C-6: a post is pinned here, not through /api/community/mod/actions (pin is not a cm_mod_act action)' },
@@ -867,7 +889,7 @@ export const CM_ROUTES: readonly CmRoute[] = [
   { method: ['GET', 'POST'], path: '/api/community/mod/filters/propose', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_filter_propose'], note: 'a space staff member proposes a term or a link; global staff decide in the console' },
   { method: ['GET', 'POST'], path: '/api/community/mod/roles', who: 'staff_aal2', lane: 'D', flag: 'community', rpcs: ['cm_grant_role', 'cm_revoke_role', 'cm_staff_list'] },
   { method: ['POST'], path: '/api/community/mod/gifs/block', who: 'staff_aal2', lane: 'D', flag: 'gifs', rpcs: ['cm_gif_block'], body: 'ModGifBlockBody' },
-  { method: ['GET', 'POST', 'PATCH', 'DELETE'], path: '/api/admin/community/[...path]', who: 'owner_admin', lane: 'D', flag: 'community', rpcs: ['cm_space_create', 'cm_space_set_status', 'cm_staff_set', 'cm_filter_upsert', 'cm_link_upsert', 'cm_rules_extra_approve', 'cm_application_decide', 'cm_application_list', 'cm_admin_spaces', 'cm_site_facts', 'cm_stats', 'cm_sanction_list', 'cm_filter_list', 'cm_invite_create', 'cm_user_by_handle', 'cm_probation_review', 'cm_filter_proposals', 'cm_filter_decide', 'cm_rest_dismiss', 'cm_automod_rule_set', 'cm_automod_overview'], note: 'requireAdmin(api) at aal2: spaces, status, staff (by handle), staff/probation, applications, requests, filters, links, sanctions, stats, invites' },
+  { method: ['GET', 'POST', 'PATCH', 'DELETE'], path: '/api/admin/community/[...path]', who: 'owner_admin', lane: 'D', flag: 'community', rpcs: ['cm_space_create', 'cm_space_set_status', 'cm_grant_role', 'cm_staff_set', 'cm_filter_upsert', 'cm_link_upsert', 'cm_rules_extra_approve', 'cm_application_decide', 'cm_application_list', 'cm_admin_spaces', 'cm_site_facts', 'cm_stats', 'cm_sanction_list', 'cm_filter_list', 'cm_invite_create', 'cm_user_by_handle', 'cm_probation_review', 'cm_filter_proposals', 'cm_filter_decide', 'cm_rest_dismiss', 'cm_automod_rule_set', 'cm_automod_overview'], note: 'requireAdmin(api) at aal2: spaces, status, staff (by handle), staff/probation, applications, requests, filters, links, sanctions, stats, invites' },
   { method: ['GET', 'POST', 'DELETE'], path: '/api/admin/community/gifs', who: 'owner_admin', lane: 'D', flag: 'gifs', rpcs: ['cm_gif_unblock', 'cm_gif_term_upsert', 'cm_gif_blocklist', 'cm_gif_block_list'], note: 'blocked GIFs and search words; GET /gifs/[id]/still returns a blocked still, no-store' },
   { method: ['GET'], path: '/api/cron/community-daily-thread', who: 'cron', lane: 'D', flag: 'community', rpcs: ['cm_daily_thread'], note: '20 0 * * * UTC, answers disabled when the flag is off' },
   { method: ['GET'], path: '/api/community/people/[id]/card', who: 'anyone', lane: 'C', flag: 'community', rpcs: ['cm_profile_card'], note: 'R-C-19: the public card of a member; `space` in the query gives the site XP, the join date and the staff flair' },
@@ -912,7 +934,133 @@ export const CM_TABLES = [
   'cm_staff', 'cm_spaces', 'cm_channels', 'cm_members', 'cm_profiles', 'cm_age', 'cm_mod_actions', 'cm_sanctions', 'cm_member_notes',
   'cm_messages', 'cm_message_edits', 'cm_reactions', 'cm_pins', 'cm_reads', 'cm_events', 'cm_event_reminders',
   'cm_posts', 'cm_post_edits', 'cm_comments', 'cm_hearts', 'cm_polls', 'cm_poll_votes',
-  'cm_reports', 'cm_appeals', 'cm_blocks', 'cm_filter_terms', 'cm_filter_hits', 'cm_link_allow', 'cm_gif_media', 'cm_gif_blocks', 'cm_rate_buckets',
+  'cm_reports', 'cm_appeals', 'cm_blocks', 'cm_filter_terms', 'cm_filter_hits', 'cm_link_allow', 'cm_gif_media', 'cm_gif_blocks', 'cm_rate_buckets', 'cm_stickers', 'cm_sticker_unlocks',
   'cm_automod_rules', 'cm_automod_settings', 'cm_automod_decisions', 'cm_legacy_screen',
   'cm_space_requests', 'cm_mod_applications', 'cm_invites', 'cm_stats_daily', 'cm_digest_sends', 'cm_filter_proposals', 'cm_rest_dismissals', 'cm_rate_hits', 'cm_notice_hits',
 ] as const;
+
+// ---------------------------------------------------------------------------------------------
+// CM-6: direct messages, message requests and friend requests (CM-DM01 and CM-DM02, docs/community/sql, private files applied by the owner).
+// A map of its own, next to CmRpcMap: CmRpcMap mirrors the SQL files of the repository and CONTRACT.md section 4, which do not hold these
+// functions. Names, parameters, grants and answers are those of the SQL (the shapes the PGlite tests of sql/dm02.test.ts and sql/dm-cases.test.ts pin).
+// None of these answers ever holds an age band: CM-DM02 makes every answer the same whatever the ages of the two people.
+
+export type DmKind = 'text' | 'sticker' | 'card';
+export type DmStatus = 'visible' | 'held' | 'hidden' | 'deleted';
+export const DM_REACTIONS = ['love', 'haha', 'shook', 'crying', 'fire', 'cheer'] as const;
+export type DmReaction = (typeof DM_REACTIONS)[number];
+/** The one answer of cm_dm_gate: who may write to whom. */
+export type DmGate = 'friend' | 'request' | 'blocked' | 'cannot_message';
+export { DM_RT_EVENTS } from './types';
+export type { DmRtEvent } from './types';
+/** An entry of effects.dm. Ids only, never a text: the browser that gets it reads the thread again. */
+export interface CmDmEffect {
+  user_id: Uuid; event: DmRtEvent; thread_id?: Id; message_id?: Id; seq?: number; muted?: boolean | null; accepted?: boolean; with?: Uuid; from?: Uuid;
+}
+/** What a browser receives for one effects.dm entry: the entry without the person it is sent to. */
+export type RtDm = Omit<CmDmEffect, 'user_id'>;
+/** The card of a direct message (cm_dm_card_ok): a game or a share, never a free text. */
+export type CmDmCard =
+  | { t: 'duel'; battle: Uuid; quiz?: Uuid; n: number }
+  | { t: 'duel_result'; battle: Uuid; a: Uuid; a_score: number; b: Uuid; b_score: number; n: number }
+  | { t: 'beat'; game: 'quiz' | 'blindtest'; ref: string; score: number; n: number; time_ms?: number }
+  | { t: 'dle'; game: string; date: string; guesses: number; won: boolean; rows?: number[] }
+  | { t: 'quiz'; quiz: Uuid }
+  | { t: 'post'; post: number };
+/** cm_dm_msg_out: a message as its viewer sees it (seq without a gap, a quote only when the viewer may see the quoted message). */
+export interface CmDmMessageOut {
+  id: Id; thread_id: Id; seq: number; author_id: Uuid | null; mine: boolean; kind: DmKind; status: DmStatus;
+  body: string | null; sticker: string | null; card: CmDmCard | null; at: Iso;
+  reply_to: { id: Id; author_id: Uuid | null; kind: DmKind; excerpt: string | null; sticker: string | null } | null;
+  reactions: Array<{ user_id: Uuid; reaction: DmReaction }>;
+}
+export interface CmDmSendResult {
+  thread_id: Id; message: CmDmMessageOut; created: boolean; held: boolean;
+  /** Absent on a replay of the same nonce (created false). */ request?: boolean; new_thread?: boolean; effects: CmEffects;
+}
+export interface CmDmInboxItem { thread_id: Id; with: CmAuthor | null; pending: boolean; muted: boolean; at: Iso; unread: number; last: CmDmMessageOut | null }
+export interface CmDmInbox { threads: CmDmInboxItem[]; next_cursor: Id | null }
+export interface CmDmHistory {
+  thread_id: Id; with: CmAuthor | null; status: 'open' | 'sent' | 'received'; can_write: boolean; friend: boolean; blocked: boolean; muted: boolean;
+  read_seq: number; seen_seq: number | null; messages: CmDmMessageOut[];
+}
+export interface CmDmState { can: DmGate; friend: boolean; thread_id: Id | null; request: 'received' | 'sent' | 'none' }
+export interface CmDmUnread { messages: number; requests: number; friend_requests: number }
+export interface CmDmPrefs { message_requests: boolean; friend_requests: boolean; show_seen: boolean }
+export interface CmFriendList {
+  friends: Array<CmAuthor & { since: Iso }>; received: Array<CmAuthor & { at: Iso }>; sent: Array<CmAuthor & { at: Iso }>;
+}
+export interface CmDmExport {
+  direct_messages: Array<{ thread_id: Id; at: Iso; kind: DmKind; body: string | null; sticker: string | null; card: CmDmCard | null; status: DmStatus }>;
+  friend_requests: Array<{ sent: boolean; status: 'pending' | 'accepted' | 'declined'; at: Iso }>;
+  preferences: (CmDmPrefs & { updated_at: Iso }) | null;
+}
+export const DM_REPORT_REASONS = ['insult', 'hate', 'sexual', 'minor_risk', 'private_life', 'sasaeng', 'spam', 'spoiler', 'lyrics', 'self_harm', 'illegal', 'impersonation', 'other'] as const;
+export type DmReportReason = (typeof DM_REPORT_REASONS)[number];
+
+export interface CmDmRpcMap {
+  cm_dm_send: { args: Svc<{ p_to: Uuid; p_kind: DmKind; p_nonce: Uuid; p_body?: string | null; p_sticker?: string | null; p_card?: CmDmCard | null; p_reply_to?: Id | null; p_hold?: FilterCategory | null; p_flag?: FilterCategory | null; p_site?: SiteId }>; result: CmDmSendResult };
+  cm_dm_request_answer: { args: Svc<{ p_thread: Id; p_answer: 'accept' | 'delete' | 'block' }>; result: { ok: true; effects: CmEffects } };
+  cm_dm_read: { args: Svc<{ p_thread: Id; p_seq: number }>; result: { ok: true; effects: CmEffects } };
+  cm_dm_typing: { args: Svc<{ p_thread: Id }>; result: { effects: CmEffects } };
+  cm_dm_react: { args: Svc<{ p_message: Id; p_reaction: DmReaction; p_on: boolean }>; result: { message: CmDmMessageOut; effects: CmEffects } };
+  cm_dm_unsend: { args: Svc<{ p_message: Id }>; result: { ok: true; effects: CmEffects } };
+  cm_dm_thread_set: { args: Svc<{ p_thread: Id; p_muted?: boolean | null; p_clear?: boolean }>; result: { ok: true } };
+  cm_dm_set_prefs: { args: Svc<{ p_message_requests?: boolean | null; p_friend_requests?: boolean | null; p_show_seen?: boolean | null }>; result: CmDmPrefs };
+  cm_dm_search: { args: Svc<{ p_q: string }>; result: { members: Array<CmAuthor & { friend: boolean }> } };
+  cm_friend_request: { args: Svc<{ p_to: Uuid }>; result: { ok: true; friend: boolean; effects: CmEffects } };
+  cm_friend_answer: { args: Svc<{ p_from: Uuid; p_accept: boolean }>; result: { ok: true; friend: boolean; effects: CmEffects } };
+  cm_friend_remove: { args: Svc<{ p_other: Uuid }>; result: { ok: true } };
+  cm_dm_report: { args: Svc<{ p_message: Id; p_reason: DmReportReason; p_details?: string | null; p_block?: boolean; p_site?: SiteId }>; result: { report_id: Id; reference: string; blocked: boolean; effects: CmEffects } };
+  cm_dm_mod_act: { args: Svc<{ p_message: Id; p_action: 'hide' | 'delete' | 'restore' | 'approve'; p_rule?: RuleCode | null; p_reason?: string | null }>; result: { bundle_id: Id; notice_id: Id | null; target_user: Uuid | null; effects: CmEffects } };
+  cm_dm_purge: { args: Record<string, never>; result: { messages: number; wiped: number; threads: number; friend_requests: number } };
+  cm_dm_export: { args: ArgActor; result: CmDmExport };
+  // reads: the viewer is auth.uid()
+  cm_dm_inbox: { args: { p_box?: 'main' | 'requests'; p_cursor?: Id | null; p_limit?: number }; result: CmDmInbox };
+  cm_dm_history: { args: { p_thread: Id; p_before?: number | null; p_after?: number | null; p_limit?: number }; result: CmDmHistory };
+  cm_dm_unread: { args: Record<string, never>; result: CmDmUnread };
+  cm_dm_state: { args: { p_other: Uuid }; result: CmDmState };
+  cm_friend_list: { args: Record<string, never>; result: CmFriendList };
+}
+export type DmRpcName = keyof CmDmRpcMap;
+
+/** The grants of CM-DM01 (cm_grant_fn): the writes to the service role, the five reads to authenticated. */
+export const CM_DM_RPC_GRANTS = {
+  cm_dm_send: 'service', cm_dm_request_answer: 'service', cm_dm_read: 'service', cm_dm_typing: 'service', cm_dm_react: 'service', cm_dm_unsend: 'service',
+  cm_dm_thread_set: 'service', cm_dm_set_prefs: 'service', cm_dm_search: 'service', cm_friend_request: 'service', cm_friend_answer: 'service', cm_friend_remove: 'service',
+  cm_dm_report: 'service', cm_dm_mod_act: 'service', cm_dm_purge: 'service', cm_dm_export: 'service',
+  cm_dm_inbox: 'authenticated', cm_dm_history: 'authenticated', cm_dm_unread: 'authenticated', cm_dm_state: 'authenticated', cm_friend_list: 'authenticated',
+} as const satisfies Record<DmRpcName, RpcGrant>;
+
+/** The SQL parameter names, in the order of the SQL signatures. */
+export const CM_DM_RPC_PARAMS = {
+  cm_dm_send: ['p_actor', 'p_to', 'p_kind', 'p_nonce', 'p_body', 'p_sticker', 'p_card', 'p_reply_to', 'p_hold', 'p_flag', 'p_site'],
+  cm_dm_request_answer: ['p_actor', 'p_thread', 'p_answer'],
+  cm_dm_read: ['p_actor', 'p_thread', 'p_seq'],
+  cm_dm_typing: ['p_actor', 'p_thread'],
+  cm_dm_react: ['p_actor', 'p_message', 'p_reaction', 'p_on'],
+  cm_dm_unsend: ['p_actor', 'p_message'],
+  cm_dm_thread_set: ['p_actor', 'p_thread', 'p_muted', 'p_clear'],
+  cm_dm_set_prefs: ['p_actor', 'p_message_requests', 'p_friend_requests', 'p_show_seen'],
+  cm_dm_search: ['p_actor', 'p_q'],
+  cm_friend_request: ['p_actor', 'p_to'],
+  cm_friend_answer: ['p_actor', 'p_from', 'p_accept'],
+  cm_friend_remove: ['p_actor', 'p_other'],
+  cm_dm_report: ['p_actor', 'p_message', 'p_reason', 'p_details', 'p_block', 'p_site'],
+  cm_dm_mod_act: ['p_actor', 'p_message', 'p_action', 'p_rule', 'p_reason'],
+  cm_dm_purge: [],
+  cm_dm_export: ['p_actor'],
+  cm_dm_inbox: ['p_box', 'p_cursor', 'p_limit'],
+  cm_dm_history: ['p_thread', 'p_before', 'p_after', 'p_limit'],
+  cm_dm_unread: [],
+  cm_dm_state: ['p_other'],
+  cm_friend_list: [],
+} as const satisfies { [N in DmRpcName]: ReadonlyArray<keyof CmDmRpcMap[N]['args'] & string> };
+
+/** Every RPC the typed caller knows: the contract of section 4 and the direct messages. */
+export type AnyRpcMap = CmRpcMap & CmDmRpcMap;
+export type AnyRpcName = keyof AnyRpcMap;
+export type AnyRpcArgs<N extends AnyRpcName> = AnyRpcMap[N]['args'];
+export type AnyRpcResult<N extends AnyRpcName> = AnyRpcMap[N]['result'];
+export const ANY_RPC_GRANTS: Readonly<Record<AnyRpcName, RpcGrant>> = { ...CM_RPC_GRANTS, ...CM_DM_RPC_GRANTS };
+export const ANY_RPC_PARAMS: Readonly<Record<AnyRpcName, readonly string[]>> = { ...CM_RPC_PARAMS, ...CM_DM_RPC_PARAMS };

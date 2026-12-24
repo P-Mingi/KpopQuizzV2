@@ -177,7 +177,6 @@ describe('R1 abuse: blocked, disguises normalised', () => {
 describe('R6 contact details: blocked for everyone', () => {
   const contact = [
     'add me on insta, same name',
-    'dm me',
     'my email is jae.new@example.com',
     'mail me jae.new at gmail dot com',
     '010-1234-5678',
@@ -198,6 +197,9 @@ describe('R6 contact details: blocked for everyone', () => {
       expect(r.repeat).toEqual({ hits: 3, hours: 24, priority: 'P1' });
     });
   }
+  it('flags a bare "dm me" (F5x, brief F4 table: was a block)', () => {
+    expect(filterText('dm me', ctx({ tier: 'staff' }))).toMatchObject({ verdict: 'flag', category: 'contact' });
+  });
   it('the span is the pattern in the original text', () => {
     const text = 'anyone want to chat more? add me on insta, same name';
     const r = filterText(text, ctx());

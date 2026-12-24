@@ -517,8 +517,8 @@ export const PAGE_TREES: readonly PageTree[] = [
   { dir: '(site)/admin', site: 'kpop', proof: 'admin', except: [], openIfPublic: 0 },
   { dir: 'sites/[site]/(anime)/admin', site: 'anime', proof: 'metadata', except: [], openIfPublic: 0 },
   { dir: '(site)/verse', site: 'kpop', proof: 'verse-gate', except: ['(site)/verse/page.tsx', '(site)/verse/promises/page.tsx'], openIfPublic: 33 },
-  { dir: 'cm-k', site: 'kpop', proof: 'community-gate', except: [], openIfPublic: 7 },
-  { dir: 'sites/[site]/cm', site: 'hub', proof: 'community-gate', except: [], openIfPublic: 14 },
+  { dir: 'cm-k', site: 'kpop', proof: 'community-gate', except: [], openIfPublic: 8 },
+  { dir: 'sites/[site]/cm', site: 'hub', proof: 'community-gate', except: [], openIfPublic: 16 },
 ];
 
 // The gaps known today, one line each: kind, site, file. The test computes the same list from the code and compares the

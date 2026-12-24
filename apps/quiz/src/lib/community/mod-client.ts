@@ -76,7 +76,12 @@ export interface MemberRowView {
   sanctions: Array<{ kind: CmSanctionRow['kind']; ends_at: string | null; rule: RuleCode | null }>; notes: Array<{ id: Id; body: string; at: string }>;
 }
 
+/** CM-2 (D5): the answer of the duty routes. `staffed` is the whole team: somebody clicked "I'm on duty" or opened the queue in the last 15 minutes. */
+export interface DutyState { staffed: boolean; last_seen_at: string | null }
+
 export const modApi = {
+  duty: () => call<DutyState>('GET', '/api/community/mod/duty'),
+  setDuty: (on: boolean) => call<DutyState>('POST', '/api/community/mod/duty', { on }),
   queue: (p: QueueParams = {}) => call<CmQueuePage>('GET', `/api/community/mod/queue${qs({ ...p })}`),
   /** `radius` 10 to 50: the messages shown before and after (Show 10 earlier, Show 10 later). */
   queueItem: (key: string, radius?: number) => call<CmQueueDetail>('GET', `/api/community/mod/queue${qs({ key, radius })}`),
@@ -119,18 +124,27 @@ export const modApi = {
 export interface UnlockGateRow { target: string; name: string; ready: boolean; gates: Array<{ id: 'D' | 'T' | 'S' | 'C'; label: string; text: string; value: number; needed: number; ok: boolean }> }
 export interface FilterTestResult { verdict: 'pass' | 'block' | 'hold' | 'flag' | 'care'; category: string | null; rule: string | null; priority: string | null; reason: string | null; message: string | null; care: boolean; hits: Array<{ category: string; verdict: string }> }
 export interface GifBlockedView { id: Id; provider: string | null; gif_id: string | null; alt: string | null; rule: RuleCode | null; reason: string | null; at: string; places_removed: number; blocked_by: string | null; has_still: boolean }
+/** CM-7: a request for a new space as the console reads it. The author is a handle; nothing here tells the age of the fan. */
+export interface SpaceProposalView { id: number; name: string; why: string; rules: string[]; flagged: boolean; status: 'pending' | 'opened' | 'declined'; decline_code: string | null; author: string | null; known: boolean; created_at: string }
+export type ProposalDeclineCode = 'not_allowed' | 'about_one_person' | 'meetups' | 'not_busy_yet' | 'duplicate' | 'other';
 export interface GifTermView { id: Id; term: string | null; at: string; added_by: string | null }
 
 const A = '/api/admin/community';
 export const adminApi = {
+  duty: () => call<DutyState>('GET', `${A}/duty`),
+  setDuty: (on: boolean) => call<DutyState>('POST', `${A}/duty`, { on }),
   spaces: () => call<{ spaces: CmAdminSpace[] }>('GET', `${A}/spaces`),
   createSpace: (b: { site: SiteId; kind: 'fandom' | 'lounge'; slug: string; name: string; group_id?: number | null; fandom_name?: string | null; tagline?: string | null; welcome?: string | null; color?: string | null; text_color?: string | null; access?: 'invite' | 'open' }) =>
     call<{ space: CmSpaceRow; channels: CmChannelRow[] }>('POST', `${A}/spaces`, b),
   setStatus: (space: Id, status: CmSpaceRow['status'], access?: 'invite' | 'open' | null) => call<{ space: CmSpaceRow }>('PATCH', `${A}/spaces/${space}`, { status, access: access ?? null }),
+  /** CM-9: the owner names a moderator of one space by handle (cm_user_by_handle then cm_grant_role on the server). */
+  addModerator: (space: Id, handle: string) => call<{ ok: true }>('POST', `${A}/spaces/${space}/moderator`, { handle }),
   approveRules: (space: Id, approve: boolean) => call<{ space: CmSpaceRow }>('POST', `${A}/spaces/${space}/rules`, { approve }),
   siteFacts: (site: SiteId, plays: Record<string, number> = {}) =>
     call<{ facts: CmSiteFacts; spaces: CmAdminSpace[]; gates: UnlockGateRow[] }>('GET', `${A}/site-facts${qs({ site, ...Object.fromEntries(Object.entries(plays).map(([k, v]) => [`plays_${k}`, v])) })}`),
   staff: (space?: Id) => call<{ staff: CmStaffRowView[] }>('GET', `${A}/staff${qs({ space })}`),
+  /** Whether the viewer is the owner (the appointment by name is the owner's). */
+  me: () => call<{ owner: boolean }>('GET', `${A}/me`),
   setGlobalAdmin: (user: string, on: boolean, note?: string) => call<{ ok: true }>('POST', `${A}/staff`, { user, role: on ? 'global_admin' : null, ...(note ? { note } : {}) }),
   /** A global admin by handle (`cm_user_by_handle`), with or without the @. */
   setGlobalAdminByHandle: (handle: string, on: boolean, note?: string) => call<{ ok: true }>('POST', `${A}/staff`, { handle, role: on ? 'global_admin' : null, ...(note ? { note } : {}) }),
@@ -140,6 +154,8 @@ export const adminApi = {
   groups: (site: SiteId) => call<{ groups: Array<{ id: number; slug: string; name: string }> }>('GET', `${A}/groups${qs({ site })}`),
   applications: (status?: CmModApplicationRow['status']) => call<{ applications: CmApplicationView[] }>('GET', `${A}/applications${qs({ status })}`),
   decideApplication: (id: Id, status: 'interview' | 'accepted' | 'declined', note?: string) => call<{ application: CmModApplicationRow }>('PATCH', `${A}/applications/${id}`, { status, ...(note ? { note } : {}) }),
+  spaceProposals: (site: SiteId, status: 'pending' | 'opened' | 'declined' = 'pending') => call<{ proposals: SpaceProposalView[] }>('GET', `${A}/space-proposals${qs({ site, status })}`),
+  decideSpaceProposal: (id: number, status: 'opened' | 'declined', reason?: ProposalDeclineCode) => call<{ id: number; status: string; decline_code: string | null }>('PATCH', `${A}/space-proposals/${id}`, { status, ...(reason ? { reason } : {}) }),
   requests: (site: SiteId) => call<{ rows: CmRequestRow[]; votes_left: number | null }>('GET', `${A}/requests${qs({ site })}`),
   filters: () => call<{ terms: CmFilterTermRow[]; links: CmLinkAllowRow[] }>('GET', `${A}/filters`),
   saveTerm: (b: { term: string; lang: CmFilterTermRow['lang']; category: CmFilterTermRow['category']; action: CmFilterTermRow['action']; near_name?: boolean; note?: string | null }) => call<{ ok: true }>('POST', `${A}/filters`, b),

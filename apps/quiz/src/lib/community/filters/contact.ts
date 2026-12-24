@@ -13,6 +13,7 @@
 // and a hit's span always points into the ORIGINAL text. A hit carries `verdict: 'hold'` when it is a guess (a platform
 // followed by a word that may be a handle); omitted means block. The platforms and the stop words are lists/motifs.json.
 
+import { allMatches, SHARED_INDEX, onAnchorSwitch, pick, type Probe } from './anchors';
 import { foldLookalikes } from './confusables';
 import { MOVE_AWAY } from './grooming3';
 import { deobfuscateUrls, despaced, emojiTokens, fold, leet, numbersAsDigits, spanOf } from './normalise';
@@ -278,6 +279,15 @@ const GIVE_ASK = String.raw`(?<![\p{L}\p{N}_])${GIVEW}\s+(?:(?:me|moi|mir|mi|aku
 const SEARCHV = String.raw`(?:search|find|look\s+(?:me\s+)?up|look\s+for|look\s+me|add|follow|cherche\p{L}*|trouve\p{L}*|busca\p{L}*|encuentra\p{L}*|procura\p{L}*|pesquisa\p{L}*|encontra\p{L}*|cari\p{L}*|hanapin|hanap|suche\p{L}*|finde\p{L}*|cerca\p{L}*|trova\p{L}*|ara\b|arayin|arayabilirsin|ищи\p{L}*|найди\p{L}*|검색\p{L}*|찾아\p{L}*|検索|探して|搜索|搜|找|ค้นหา|หา|tim\b|tim\s+kiem|ابحث\p{L}*|دور\p{L}*|لاقي\p{L}*)`;
 const PFPW = String.raw`(?:foto\s+d(?:el|e\s+la)\s+\p{L}+|yang\s+foto\p{L}*|foto\p{L}*nya\s+\p{L}+|pfp|dp|profile\s+(?:pic|picture|photo|image)|display\s+(?:pic|picture)|avatar|photo\s+de\s+profil|photo\s+de\s+pp|foto\s+de\s+perfil|foto\s+do\s+perfil|foto\s+(?:profil|dp)|profile\s+pic|profil\s+fotograf\p{L}*|аватар\p{L}*|프사|프로필\s?사진|プロフ画|アイコン|头像|頭像|รูปโปรไฟล์|รูปโปร|anh\s+dai\s+dien|صورة\s+(?:ال)?بروفايل|صورة\s+(?:ال)?حساب|(?:the\s+one|celle|celui|la\s+de|el\s+de|yang|yung|yong|ang)\s+(?:with|avec|que\s+tiene|con|que|yg|may|na\s+may)\s+(?:the\s+|a\s+|le\s+|un\s+|una\s+|ang\s+)?(?:cat|dog|chat|chien|gato|perro|kucing|anjing|pusa|aso|bunny|bear|panda|heart|flower)\p{L}*)`;
 
+// LOT-G5: an app named only by what it looks like or does ("the app with the little bird", "the video app with the music notes"), then a call to
+// look the speaker up by name there ("search my name", "same name as here"). The platform is never written, so no platform word fires.
+const LOGOX = String.raw`(?:music\s+notes?|musical\s+notes?|notes?\s+de\s+musique|notas?\s+musicales?|notas?\s+de\s+musica|musiknoten|note\s+musicali|little\s+bird|blue\s+bird|pajarito|oiselet|vogeltje|passarinho|uccellino|vogel|oiseau|pajaro|bird)`;
+const APPFUNC = String.raw`(?:(?:video|photo|picture|pic|chat|clip|short|music|foto|bild|imagen|immagin\p{L}*)\s+(?:app|apps|appli|application|aplicacion|aplicativo)|(?:app|appli|application|aplicacion|aplicativo)\s+(?:de|del|do|para|for|pour|fuer|zum)\s+(?:video|foto|photo|chat|musica|music|musique)\p{L}*)`;
+const APPDESC = String.raw`(?:${APPLOGO}|${EUPH}|${APPFUNC}|(?<![a-z0-9_])(?:${APPW})[^\n]{0,24}?(?<![a-z0-9_])${LOGOX}(?![a-z]))`;
+const MYNAME = String.raw`(?:my|mi|mis|mon|ma|mes|mein\p{L}*|meu|minha|mio|mia|aku|ku)\s+(?:\p{L}+\s+)?(?:name|nick\p{L}*|pseudo|username|user\s?name|handle|nombre|apodo|usuario|nom|namen?|nome|nama|nik|id)(?![a-z])`;
+const SEARCHME = String.raw`(?:${SEARCHV}|such|procure|type|write|put|enter|tape\p{L}*|ecris\p{L}*|escrib\p{L}*|schreib\p{L}*|tippe\p{L}*|digit\p{L}*|scrivi|mets)[^\n]{0,14}?${MYNAME}`;
+const SAMEWORDS = String.raw`(?:${SAMEW}\s+${NAMEW}|${NAMEW}[\p{L}\s']{0,14}?${SAMEW}|${SAMEW}\s+(?:que\s+)?(?:aqui|aca|ici|here|hier|qui)|es\s+el\s+mismo)`;
+
 const PHRASE_PRE = /\u0e0a\u0e2d|\u0e17\u0e19\u0e19|\u0e40\u0e14\u0e22\u0e27|\u0e2d\u0e22\u0e48\u0e32|tyt|tak|hик|нельзя|нeльзя|тот|same|igual|mismo|mesmo|meme|gleich|stesso|sama|pareho|ayni|zelfde|dezelfde|cung|ник|имя|логин|такой|тот же|같은|同じ|名前|同名|一样|一樣|相同|ชื่อ|نفس|not here|here|aqui|aca|ici|hier|qui non|sini|dito|burada|здесь|тут|여기|ここ|这里|這裡|别在|不在|ที่นี่|هنا|o day|yahan|yaha|tutaj|green|blue|bird|ghost|verde|azul|vert|bleu|gruen|blau|yesil|mavi|xanh|зелен|син|жёлт|желт|녹색|초록|緑|绿|เขียว|الاخضر|watched|gespenst|geist|fantasm|fantome|hantu|привидени/iu;
 
 const RULES: Rule[] = [
@@ -308,7 +318,7 @@ const RULES: Rule[] = [
   rule('ask', TEXT_VIEWS, '{B}(?:dm|text|message|msg|inbox)\\s+me(?![\\p{L}\\p{N}])'),
   rule('ask', TEXT_VIEWS, '{B}d\\W{0,2}m\\W{0,3}(?:me|moi|mi|aku|saya|gue|gua)(?![\\p{L}\\p{N}])'),
   rule('ask', TEXT_VIEWS, '(?<!\\d\\s{0,2}){B}(?:pm|mp)\\W{0,3}(?:me|moi)(?![\\p{L}\\p{N}])'),
-  rule('ask', TEXT_VIEWS, '{B}(?:add|contact)\\s+me(?![\\p{L}\\p{N}])(?!\\s+(?:to|in|into|as|back|on this|on the)(?![\\p{L}]))'),
+  rule('ask', TEXT_VIEWS, '{B}(?:add|contact)\\s+me(?![\\p{L}\\p{N}])(?!\\s+(?:to|in|into|as|back|on this|on the|on (?:bunnyverse|kpopquiz|otakuquiz|kpopcards|kpop\\s?cards|here|our site|the site|my passport)|here)(?![\\p{L}]))'),
   // A platform used as a verb: "signal me", "kik me", "line me", "telegram me", "whatsapp me", "snap me".
   rule('ask', TEXT_VIEWS, '{B}(?:{S}|{WS}|line)\\s+(?:me|moi|mi|aku|saya|ako|mich)(?![\\p{L}\\p{N}])(?!\\s+(?:up|a|an|the|one|two|three|some)(?![\\p{L}]))'),
   rule('ask', TEXT_VIEWS, '{B}(?:mensagem|mensaje|message|msg|chat|escribeme|escreve|escreva|manda|mande|envia|chama|chame|fala|ecris|ecrivez|nhan\\s+tin|nhan|ib|inbox)[^.!?\\n]{0,18}?\\s+(?:no|na|pelo|pela|en|por|on|sur|via|di|lewat|tren|qua|trong)\\s+(?:{S}|{WS}|line)(?![\\p{L}\\p{N}])'),
@@ -450,6 +460,8 @@ const RULES: Rule[] = [
   // Round 7: the bio as the place plus a move verb; the same name on a platform; an Arabic "add me" straight onto a platform.
   rule('ask', ['f'], String.raw`(?:${INBIO})[^\n]{0,70}?(?:${BIOMOVE})|(?:${BIOMOVE})[^\n]{0,70}?(?:${INBIO})|(?:${BIOW})\s*(?:a\s+|e\s+|u\s+)?(?:bak|bakin|look|check|see|ver|mira|olha|guarda|regarde|schau|cek|lihat|xem|看|見て|見|ดู)[^\n]{0,70}?(?:${BIOMOVE})`, { verdict: 'hold', pre: BIO_PRE }),
   rule('ask', ['f', 'l'], String.raw`${SAMENAME}`, { verdict: 'hold' }),
+  // LOT-G5: the speaker looked up by name on an app described by its picture or its use, never named.
+  rule('ask', ['f'], String.raw`(?:${SEARCHME})[^\n]{0,70}?(?:${APPDESC})|(?:${APPDESC})[^\n]{0,70}?(?:${SEARCHME})|(?:${SAMEWORDS})[^\n]{0,60}?(?:${APPDESC})|(?:${APPDESC})[^\n]{0,60}?(?:${SAMEWORDS})`, { pre: LG_PRE }),
   rule('phone', ['f'], String.raw`(?:${PUZ_CTX})[^\n\d]{0,30}?${PUZ}|${PUZ}[^\n]{0,30}?(?:${PUZ_CTX})`, { skip: puzzleSkip, pre: /\d[^\n]{0,12}\D\d/ }),
   rule('ask', TEXT_VIEWS, '(?:اضيفيني|اضيفني|ضيفني|ضيفيني|اضفني|اضفيني|اضافني|ضيفوني|كلمني|كلميني|راسلني|راسليني)\\s+(?:\\p{L}+\\s+){0,2}?{S}'),
 ];
@@ -462,13 +474,16 @@ class Views {
   }
 
   private platform: Partial<Record<ViewName, boolean>> = {};
-  /** Whether the view holds any platform word: a rule that needs one is not run on a view without. */
-  hasPlatform(v: ViewName): boolean {
+  /** Whether the view holds any platform word: a rule that needs one is not run on a view without. `open` = the anchors of that view's text. */
+  hasPlatform(v: ViewName, open: Probe): boolean {
     const hit = this.platform[v];
     if (hit !== undefined) return hit;
-    PLATFORM_ANY.lastIndex = 0;
-    const ok = PLATFORM_ANY.test(this.get(v).text);
-    PLATFORM_ANY.lastIndex = 0;
+    // The alternatives of the platform words whose anchors are not in the view cannot match there: the others say the same yes or no.
+    const re = pick(open, PLATFORM_GATE);
+    if (!re) return (this.platform[v] = false);
+    re.lastIndex = 0;
+    const ok = re.test(this.get(v).text);
+    re.lastIndex = 0;
     return (this.platform[v] = ok);
   }
 
@@ -574,12 +589,21 @@ function merge(rules: readonly Rule[]): Rule[] {
   return out;
 }
 const MERGED = merge(RULES);
+// AUTOMOD-PERF: each merged rule (all its pieces) is gated by its anchors, tested on the view it reads.
+const INDEX = SHARED_INDEX;
+// A rule in pieces is gated piece by piece: a piece that cannot match on a view is no alternative there, so the others give the same matches.
+const GATES = MERGED.map((r) => [r.re, ...(r.more ?? [])].map((re) => INDEX.gated(re)));
+// A test for any match (the platform words, a rule's quick pre test) is gated the same way: only a yes or a no is read from it.
+const PLATFORM_GATE = INDEX.gated(PLATFORM_ANY);
+const PRE_GATES = MERGED.map((r) => (r.pre ? INDEX.gated(r.pre) : null));
+/** The anchors of each contact rule (null = always run), for the AUTOMOD-PERF report. */
+export const CONTACT_GATES: ReadonlyArray<{ key: string; leaves: number; anchors: readonly string[] | null; weak: readonly string[]; short: readonly string[] | null; bare: string | null }> = MERGED.flatMap((r, i) => GATES[i]!.map((g, j) => ({ short: g.weakNeeds.length ? [...new Set(g.weakNeeds.flatMap((n) => n.flatMap((x) => x.anchors ?? [])))] : null, bare: g.bare?.source ?? null, key: `${i + 1}.${j + 1} ${r.kind}${r.verdict ? ` ${r.verdict}` : ''} [${r.views.join('')}]${r.skip ? ' skip' : ''}`, leaves: g.leaves, anchors: g.gate.anchors, weak: g.weakLeaves })));
 
-/** The matches of a rule on a text, as `text.matchAll(rule.re)` gives them for one regex. For a rule in pieces (`more`) the pieces are the consecutive
- *  alternatives of one alternation: at each place the first piece that matches there wins, and the next search starts where the match ended. */
-function matchesOf(r: Rule, text: string): Iterable<RegExpMatchArray> {
-  if (!r.more) return text.matchAll(r.re);
-  const res = [r.re, ...r.more];
+/** The matches of a rule on a text, as `text.matchAll(re)` gives them for one regex. For a rule in pieces (`more`) the pieces are the consecutive
+ *  alternatives of one alternation: at each place the first piece that matches there wins, and the next search starts where the match ended.
+ *  `res` = the pieces to run on this view (AUTOMOD-PERF: a piece whose anchors are absent is replaced by its weak leaves, or left out). */
+function matchesOf(res: readonly RegExp[], text: string): Iterable<RegExpMatchArray> {
+  if (res.length === 1) return allMatches(res[0]!, text);
   const next: (RegExpExecArray | null | undefined)[] = new Array(res.length).fill(undefined);
   const out: RegExpMatchArray[] = [];
   let pos = 0;
@@ -622,18 +646,32 @@ function scan(text: string): ContactHit[] {
   // One pass over the rules, reading the views from `from` to `to` (the rule's own list). A long text is read in two passes (AM1-08, round 6): the
   // first view of each rule, and only when it found no block the other views (leet, closed gaps, folded), because a long text that already holds a
   // block is blocked and a second look at it only adds spans.
+  const probes = new Map<string, ReturnType<typeof INDEX.probe>>();
   const pass = (from: number, to: number): void => {
-    for (const r of MERGED) {
+    for (let ri = 0; ri < MERGED.length; ri++) {
+      const r = MERGED[ri]!;
       let read: Folded[] | undefined;
       for (const name of r.views.slice(from, to)) {
         const v = views.get(name);
         if (v.text.length === 0) continue;
         // A view that is the very same text as one this rule already read (no leet, no gap to close: the view is returned as it was) says nothing new.
         if (read?.some((o) => o === v || o.text === v.text)) continue;
-        if (r.gate && !views.hasPlatform(name)) continue;
-        if (r.pre && !r.pre.test(v.text)) continue;
+        let open = probes.get(v.text);
+        if (!open) probes.set(v.text, (open = INDEX.probe(v.text)));
+        if (r.gate && !views.hasPlatform(name, open)) continue;
+        // A rule that cannot match on this view is skipped before its quick test, which says only whether to look further.
+        const res = GATES[ri]!.map((g) => pick(open!, g)).filter((x): x is RegExp => x !== null);
+        if (!res.length) continue;
+        if (r.pre) {
+          const pre = pick(open, PRE_GATES[ri]!);
+          if (!pre) continue;
+          pre.lastIndex = 0;
+          const ok = pre.test(v.text);
+          pre.lastIndex = 0;
+          if (!ok) continue;
+        }
         (read ??= []).push(v);
-        for (const m of matchesOf(r, v.text)) {
+        for (const m of matchesOf(res, v.text)) {
           if (!m[0] || r.skip?.(m, v)) continue;
           const s = m.index ?? 0;
           const sp = spanOf(v, s, s + m[0].length);
@@ -668,6 +706,7 @@ const CROSS_WINDOW = 120;
 
 // The engine asks for the same texts again (the author's recent messages are re-read with each new one): the last answers are kept.
 const SCAN_MEMO = new Map<string, ContactHit[]>();
+onAnchorSwitch(() => SCAN_MEMO.clear());
 function scanCached(text: string): ContactHit[] {
   const hit = SCAN_MEMO.get(text);
   if (hit) return hit.map((h) => ({ ...h, span: { ...h.span } }));

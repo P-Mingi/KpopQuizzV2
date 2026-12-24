@@ -8,7 +8,7 @@ win over the plan text; the plan wins for rules, data and security everywhere el
 How to read it:
 
 - Section 1 lists the closed lists. Section 2 lists every table. Section 3 says who may read and execute what.
-- Section 4 is the RPC reference: 112 functions, each with its exact SQL signature, grant, checks in the order they run, effect
+- Section 4 is the RPC reference: 115 functions, each with its exact SQL signature, grant, checks in the order they run, effect
   and return shape. Section 5 maps every `cm:<code>` to an HTTP status and a JSON body. Section 6 lists every route.
 - Section 7 is Realtime, section 8 notifications, section 9 the constants (limits, floors, slugs, reasons, actions).
 - Section 10 walks the two flow boards step by step. Section 11 lists what this contract decided where the plan and the ten
@@ -40,7 +40,7 @@ same preamble: the actor exists (`unauthorized`), is not a Team account (`team_a
 | staff rank, low to high | `member` 0, `probation` 1, `moderator` 2, `space_admin` 3, `global_admin` 4, `owner` 5 |
 | tier | `new`, `member`, `trusted`, `staff` (every staff rank, probation included) |
 | age band | `u13`, `13_14`, `15_17`, `18p` |
-| message kind | `text`, `quiz_card`, `result_card`, `system` |
+| message kind | `text`, `quiz_card`, `result_card`, `system`, `sticker` |
 | content status | `visible`, `held`, `hidden`, `deleted` |
 | reactions | `love`, `haha`, `shook`, `crying`, `fire`, `cheer` |
 | hit categories | `abuse`, `sexual_idol`, `private_life`, `sasaeng`, `contact`, `self_harm`, `lyrics`, `spam`, `grooming`, `doxxing`, `scam`, `rumour`, `link`, `gif_term` |
@@ -78,7 +78,7 @@ with plan 11.2 are marked **new** (their reason is in section 11).
 
 | Table | Columns | Constraints and indexes |
 |---|---|---|
-| `cm_messages` | `id`, `channel_id` FK cascade, `space_id`, `site_id`, `seq bigint`, `author_id` FK set null, `kind`, `body` (1000, null once wiped), `entities jsonb` ({mentions, spoilers, links}), `embed jsonb` (quiz_card: {kind: 'quiz', site, quiz_id}; result_card: {kind: 'result', site, play_id, quiz_id, score, total}), `gif jsonb` (17.5), `reply_to_id` FK self set null, `client_nonce uuid`, `status`, `moderation jsonb` ({action_id, rule, automated, bundle_id}), `reaction_counts jsonb default '{}'`, `edited_at`, `created_at`, `legal_hold`, **new** `wipe_at` (hidden by staff: the text is wiped then, 6 months) | unique (channel_id, seq); unique (author_id, client_nonce); (channel_id, seq desc); (author_id, created_at desc); (space_id, created_at desc); partial (space_id, created_at) where status = 'held'; partial (author_id, created_at desc) where gif is not null; constraints `cm_messages_gif_shape`, `cm_messages_gif_kind` (`gif is null or kind = 'text'`), `cm_messages_has_content` |
+| `cm_messages` | `id`, `channel_id` FK cascade, `space_id`, `site_id`, `seq bigint`, `author_id` FK set null, `kind`, `body` (1000, null once wiped), `entities jsonb` ({mentions, spoilers, links}), `embed jsonb` (quiz_card: {kind: 'quiz', site, quiz_id}; result_card: {kind: 'result', site, play_id, quiz_id, score, total}; sticker: {kind: 'sticker', id}, no text and no GIF), `gif jsonb` (17.5), `reply_to_id` FK self set null, `client_nonce uuid`, `status`, `moderation jsonb` ({action_id, rule, automated, bundle_id}), `reaction_counts jsonb default '{}'`, `edited_at`, `created_at`, `legal_hold`, **new** `wipe_at` (hidden by staff: the text is wiped then, 6 months) | unique (channel_id, seq); unique (author_id, client_nonce); (channel_id, seq desc); (author_id, created_at desc); (space_id, created_at desc); partial (space_id, created_at) where status = 'held'; partial (author_id, created_at desc) where gif is not null; constraints `cm_messages_gif_shape`, `cm_messages_gif_kind` (`gif is null or kind = 'text'`), `cm_messages_has_content` |
 | `cm_message_edits` | `id`, `message_id` FK cascade, `old_body`, `edited_at` | (message_id) |
 | `cm_reactions` | `id`, `message_id` FK cascade, `user_id` FK cascade, `reaction`, `created_at` | unique (message_id, user_id, reaction); (message_id); **new** (user_id, created_at desc) for the per-minute cap; trigger keeps `reaction_counts` |
 | `cm_pins` | `id`, `channel_id` FK cascade, `message_id` FK cascade, `pinned_by`, `pinned_at` | unique (message_id); max 5 per channel in the RPC |
@@ -113,6 +113,8 @@ The post doc: a GIF is a top-level node `gif` with `attrs {p, id, w, h, alt, spo
 | `cm_link_allow` | `id`, `domain` (`^[a-z0-9.-]+$`), `site_id` (null = every site), `note`, `added_by`, `added_at` | unique (domain, site_id) |
 | `cm_gif_media` | `id`, `provider`, `gif_id` (`^[A-Za-z0-9_-]{1,64}$`), `title` (200), `tags text[]` (20), `rating`, `w`, `h`, `thumb_url`, `thumb_loop_url`, `still_url`, `loop_url`, `webm_url` (https, host in the provider list, not an IP literal), `resolved_at`, `sent_count`, `last_sent_at`, `blocked`, `gone_at` | unique (provider, gif_id); (resolved_at) where sent_count = 0 |
 | `cm_gif_blocks` | `id`, `kind` (gif, term), `provider`, `gif_id`, `term` (normalised, 50), `rule`, `reason` (500), `places_removed`, `action_id`, `created_by`, `created_at`, `lifted_at`, `lifted_by` | unique (provider, gif_id) where kind = 'gif' and lifted_at is null; unique (term) where kind = 'term' and lifted_at is null |
+| **new** `cm_stickers` | `id` (text, the closed list of 16), `name`, `alt`, `sort`, `rule` (null for the 8 free ones), `threshold`, `label`, `active`, `created_at` | primary key (id); RLS on, no policy, no grant to the browser roles (CM-ST01) |
+| **new** `cm_sticker_unlocks` | `user_id` FK cascade, `sticker_id` FK restrict, `unlocked_at`, `seen_at` | primary key (user_id, sticker_id); (sticker_id); RLS on, no policy, no grant to the browser roles; an unlock is never taken back (CM-ST01) |
 | `cm_rate_buckets` | `id`, `user_id` FK cascade, `bucket` (gif_search, gif_search_day, gif_trending), `window_start`, `hits` | unique (user_id, bucket, window_start); purged after 1 day |
 
 ### Growth and operations
@@ -128,7 +130,7 @@ The post doc: a GIF is a top-level node `gif` with `attrs {p, id, w, h, alt, spo
 | **new** `cm_rest_dismissals` | `space_id` PK FK cascade, `until`, `by_user` FK set null, `created_at` | one row per space |
 | **new** `cm_rate_hits` | `id`, `user_id` FK cascade, `kind` (edit_message, edit_post, edit_comment, heart, join, leave), `at` | index (user_id, kind, at desc); purged after a day by `cm_daily` |
 | **new** `cm_automod_rules` | `id` text PK (a rule id of `filters/rules.ts`), `mode` (on, shadow, off), `note`, `updated_by`, `updated_at` | the owner's overrides only; no row = the default mode of the code |
-| **new** `cm_automod_settings` | `key` text PK, `value jsonb`, `updated_by`, `updated_at` | seeded: `night` (`day_start` 08:00, `day_end` 24:00, `tz` Europe/Paris), `report_tenure_days` 7, `minor_risk_reports_per_day` 3 |
+| **new** `cm_automod_settings` | `key` text PK, `value jsonb`, `updated_by`, `updated_at` | seeded: `night` (the clock hours and the zone), `report_tenure_days`, `minor_risk_reports_per_day` (values in the internal moderation notes) |
 | **new** `cm_automod_decisions` | `id`, `at`, `site_id`, `space_id`, `surface`, `target_type`, `target_id`, `author_id`, `verdict`, `effect`, `rules jsonb` ([{id, version, mode, category}]), `engine_version`, `night`, `spans jsonb`, `legal_hold` | append only; never any text; purged after 730 days unless `legal_hold` (`cm_automod_purge`) |
 | **new** `cm_legacy_screen` | `source_table`, `source_id`, `verdict`, `category`, `reason`, `screened_at` | primary key (source_table, source_id); filled by the owner-run script `lib/community/legacy/screen-run.ts`, read by C08 |
 | **new** `cm_notice_hits` | `key` (an HMAC made by the route, 16 to 128 characters), `window_s`, `window_start`, `hits` | primary key (key, window_s, window_start); purged after 2 days by `cm_daily` |
@@ -182,7 +184,7 @@ Returns: `{ bell_mentions, digest_weekly, gif_autoplay }`.
 SQL: `cm_join(p_actor uuid, p_space bigint)`  
 Grant: service role  
 Checks, in order: preamble; space exists (`space_not_found`); onboarded (`not_onboarded`); band 15_17 or 18p (`under_age`); rules current (`rules_stale`); no community ban or age hold (`community_banned`) and no space ban (`space_banned`); space is open (`space_resting`, `space_not_open`; global staff skip this); site stamp `world_memberships` (`no_stamp`); already active: return; `access = invite` needs a redeemed invite or global staff (`invite_required`).  
-Effect: upsert `cm_members` (active, role member), `member_count + 1`; raid guard: 10 joins in 10 minutes put slow mode 30 s for new members on every chat room for 30 minutes and alert staff.  
+Effect: upsert `cm_members` (active, role member), `member_count + 1`; raid guard: a burst of joins puts a temporary slow mode for new members on every chat room and alerts staff.  
 Returns: `{ space_id, joined, role, raid_guard, effects }`.
 
 #### `cm_leave`
@@ -215,8 +217,8 @@ Returns: as `cm_join`.
 
 SQL: `cm_send(p_actor uuid, p_channel bigint, p_kind text, p_nonce uuid, p_body text = null, p_entities jsonb = null, p_embed jsonb = null, p_reply_to bigint = null, p_hold text = null, p_flag text = null, p_gif jsonb = null)`  
 Grant: service role  
-Checks, in order: preamble; channel exists (`channel_not_found`); same author and nonce: return the stored row (`created = false`); no ban, age hold or mute (`community_banned`, `space_banned`, `muted` with `until`, `rule`, `notice`); member, or staff of the site for a mod room (`not_member`); channel kind is not board (`channel_not_chat`); space open (`space_resting`, `space_not_open`); channel not archived or, unless staff, locked (`channel_closed`: `archived`, `locked`); event room inside its dates (`channel_closed`: `not_open`, `ended`); `min_write_role` (`role_required`); account 10 minutes old unless staff (`account_too_new`); kind is not system (`forbidden`); card kinds carry a matching embed of an allowed site (`body_invalid`); a GIF only with kind text (`gif_invalid`); text 1000 characters and 12 lines (`too_long`), not empty without a GIF (`body_invalid`); mentions within the tier cap (`mention_limit`); reply target in the same channel and visible (`reply_invalid`), author has not blocked the actor (`blocked`); GIF: shape and keys (`gif_invalid`), not a mod room (`gif_not_here`), tier not new (`gif_locked`), media row fresh (`gif_invalid`) and not blocked (`gif_blocked`), same id in 60 s (`duplicate`); same normalised text in 60 s in any room (`duplicate`); slow mode, staff exempt (`slow_mode`, `retry_after`); tier rate windows (`rate_limited`, `retry_after`); GIF cap (`gif_rate`, `retry_after`).  
-Effect: `channel.last_seq + 1` (serialises the room), insert with that seq, status `held` when `p_hold` else `visible`; visible: counters, `last_activity_at`, mention and reply notification rows (never to self, a muted or blocking fan, a Team account, `bell_mentions = false` or `notif = none`; a reply and a mention to the same fan make the reply only); `p_hold` and `p_flag` make a queue row (`cm_reports`, source filter, priority from the category); 30 messages in 30 s in one room trigger the raid slow mode; GIF media `sent_count + 1`.  
+Checks, in order: preamble; channel exists (`channel_not_found`); same author and nonce: return the stored row (`created = false`); no ban, age hold or mute (`community_banned`, `space_banned`, `muted` with `until`, `rule`, `notice`); member, or staff of the site for a mod room (`not_member`); channel kind is not board (`channel_not_chat`); space open (`space_resting`, `space_not_open`); channel not archived or, unless staff, locked (`channel_closed`: `archived`, `locked`); event room inside its dates (`channel_closed`: `not_open`, `ended`); `min_write_role` (`role_required`); account old enough to chat unless staff (`account_too_new`, with `retry_after`); kind is not system (`forbidden`); card kinds carry a matching embed of an allowed site (`body_invalid`); a GIF only with kind text (`gif_invalid`); text 1000 characters and 12 lines (`too_long`), not empty without a GIF (`body_invalid`); mentions within the tier cap (`mention_limit`); reply target in the same channel and visible (`reply_invalid`), author has not blocked the actor (`blocked`); GIF: shape and keys (`gif_invalid`), not a mod room (`gif_not_here`), tier not new (`gif_locked`), media row fresh (`gif_invalid`) and not blocked (`gif_blocked`), same id in 60 s (`duplicate`); same normalised text in 60 s in any room (`duplicate`); slow mode, staff exempt (`slow_mode`, `retry_after`); tier rate windows (`rate_limited`, `retry_after`); GIF cap (`gif_rate`, `retry_after`).  
+Effect: `channel.last_seq + 1` (serialises the room), insert with that seq, status `held` when `p_hold` else `visible`; visible: counters, `last_activity_at`, mention and reply notification rows (never to self, a muted or blocking fan, a Team account, `bell_mentions = false` or `notif = none`; a reply and a mention to the same fan make the reply only); `p_hold` and `p_flag` make a queue row (`cm_reports`, source filter, priority from the category); a burst of messages in one room triggers the raid slow mode; GIF media `sent_count + 1`.  
 Returns: `{ message: CmMessageOut, created, held, effects }`; effects.pings, alerts, room_state.
 
 #### `cm_edit_message`
@@ -290,7 +292,7 @@ Returns: `RtRoomState`: status (a timed lockdown that ended reads open), slow mo
 SQL: `cm_post_create(p_actor uuid, p_space bigint, p_flair text, p_title text, p_slug text, p_body jsonb, p_body_text text, p_summary text = null, p_cover jsonb = null, p_spoiler_arc_ord smallint = null, p_search_opt_in boolean = false, p_poll jsonb = null, p_hold text = null, p_flag text = null, p_series_group_id integer = null)`  
 Grant: service role  
 Checks, in order: preamble; space exists (`space_not_found`); no mute or ban; member (`not_member`); space open (`space_resting`, `space_not_open`); board open unless staff (`channel_closed`); flair in the space list (`flair_invalid`), not a system flair, Meta only for staff (`forbidden`); title 8 to 120 (`title_invalid`); slug pattern (`body_invalid`); text at most 20,000 (`too_long`); Blog at least 150 words (`blog_too_short`); doc shape, GIF nodes top level, at most 3 (`gif_limit`), each valid (`gif_invalid`, `gif_blocked`, `gif_locked` for a new member); summary at most 600 (`too_long`); spoiler arc only on an anime space (`spoiler_invalid`); `p_series_group_id` only in the anime Lounge and only a series that exists, and a spoiler arc in a Lounge needs it (`spoiler_invalid`); cover shape (`cover_invalid`); poll: trusted or staff (`poll_locked`), 2 to 6 options of 80, closes in 1 to 7 days (`poll_invalid`), trusted: 1 a day (`rate_limited`); daily cap by tier (`rate_limited`).  
-Effect: insert; held when `p_hold`, or when staff-less and the account is under 24 h old or has no quiz play (7.4); poll row; visible: counters, `last_activity_at`; hold and flag make queue rows.  
+Effect: insert; held when `p_hold`, or when staff-less and the account is very new or has no quiz play (7.4); poll row; visible: counters, `last_activity_at`; hold and flag make queue rows.  
 Returns: `{ post: CmPostFull, held, effects }`; `series_group_id` on the card (R-C-1).
 
 #### `cm_post_edit`
@@ -364,7 +366,7 @@ Returns: `{ poll }`: results only from 5 votes and only after voting or at close
 SQL: `cm_report(p_actor uuid, p_site text, p_target_type text, p_target_id text, p_reason text, p_space bigint = null, p_details text = null, p_notifier jsonb = null, p_ip_hash text = null)`  
 Grant: service role  
 Checks, in order: preamble when `p_actor` is not null; reason in the closed list of 13 (`reason_invalid`); details at most 500 (`too_long`); no actor: a notifier with `good_faith = true`, an explanation and an `ip_hash` (`body_invalid`); target exists (`not_found`); not your own (`cannot_report_self`); reporter not paused (`report_paused`, `until`); not reported before (`already_reported`); daily cap by tier (`rate_limited`).  
-Effect: insert with the snapshot (message, post, comment: its text and GIF object), priority from the reason, `is_notice` for the public form; auto-hide (9.3): distinct reporters of accounts 7+ days old in 24 h, a trusted reporter weighs 2, weight 3 hides; `minor_risk` and `sasaeng`: 1 trusted reporter or 2 members; hidden through `cm_mod_apply` as `system` in its own bundle with the rule of `AUTOHIDE_RULE`, a `cm_mod` notice to the author.  
+Effect: insert with the snapshot (message, post, comment: its text and GIF object), priority from the reason, `is_notice` for the public form; auto-hide (9.3): enough distinct, established reporters in a recent window hide the item pending review, a trusted reporter weighs more, and `minor_risk` and `sasaeng` need fewer; hidden through `cm_mod_apply` as `system` in its own bundle with the rule of `AUTOHIDE_RULE`, a `cm_mod` notice to the author.  
 Returns: `{ report_id, reference, hidden, bundle_id, effects }`: `reference` is `N-YYMM-NNNN` (year and month of the report, its id padded to 4), the number the public notice form answers.
 
 #### `cm_filter_hit`
@@ -372,7 +374,7 @@ Returns: `{ report_id, reference, hidden, bundle_id, effects }`: `reference` is 
 SQL: `cm_filter_hit(p_actor uuid, p_category text, p_channel_kind text, p_space bigint = null)`  
 Grant: service role  
 Checks, in order: preamble.  
-Effect: insert `cm_filter_hits` (no text); the third `contact` hit in 24 h makes a P1 flag row for staff.  
+Effect: insert `cm_filter_hits` (no text); repeated `contact` hits in a short time make a P1 flag row for staff.  
 Returns: `{ hits_24h, flagged }`.
 
 #### `cm_block`
@@ -963,6 +965,30 @@ Checks, in order: `auth.uid()` set.
 Effect: none.  
 Returns: `{ blocks }`.
 
+#### `cm_sticker_list`
+
+SQL: `cm_sticker_list()`  
+Grant: anon, authenticated  
+Checks, in order: none (a guest sees the free stickers open).  
+Effect: none.  
+Returns: `{ stickers }`: every active sticker in display order, each `{ id, name, alt, free, unlocked, unlocked_at, is_new, label, threshold }`; `is_new` is an unlock never seen.
+
+#### `cm_sticker_sync`
+
+SQL: `cm_sticker_sync(p_actor uuid)`  
+Grant: service role  
+Checks, in order: preamble.  
+Effect: for each sticker to earn that the member does not hold, counts the rule from the games that exist (reads only) and writes the unlock when the count reaches the threshold; no XP, badge or play is written, an unlock is never taken back.  
+Returns: `{ unlocked, progress }`: the ids written by this call, and `{ have, need }` for each rule not yet earned.
+
+#### `cm_sticker_seen`
+
+SQL: `cm_sticker_seen(p_actor uuid, p_sticker text)`  
+Grant: service role  
+Checks, in order: preamble.  
+Effect: stamps `seen_at` of the member's own unlock when it was never seen; anything else changes nothing.  
+Returns: `{ ok }`.
+
 #### `cm_my_export`
 
 SQL: `cm_my_export(p_actor uuid)`  
@@ -1019,7 +1045,7 @@ SQL: `cm_profile_card(p_user uuid, p_space bigint = null)`
 Grant: anon, authenticated  
 Checks, in order: none.  
 Effect: none.  
-Returns: `CmProfileCard` or null (unknown, banned or Team account): author, `level` (`xp` and `site_id`: the XP of the site of the space asked for, `profiles.xp` for kpop and `world_memberships.xp` for the others; null without a space), `since` (join date in the space asked for), bias, up to 3 badges (the pinned one, `profiles.pinned_badge_id`, first, then the newest) and `bio` only for an 18+ account that wrote one (R-C-3).
+Returns: `CmProfileCard` or null (unknown, banned or Team account): author, `level` (`xp` and `site_id`: the XP of the site of the space asked for, `profiles.xp` for kpop and `world_memberships.xp` for the others; null without a space), `since` (join date in the space asked for), bias, up to 3 badges (the pinned one, `profiles.pinned_badge_id`, first, then the newest) and `bio`, always null (R-C-3, CM-PC01: the key stays, the card is the same at every age).
 
 #### `cm_user_spaces`
 
@@ -1231,8 +1257,13 @@ Every route is `dynamic = 'force-dynamic'`. Order of every write route: (1) flag
 | POST | `/api/community/gifs/search` | member | gifs | B | `cm_gif_gate`, `cm_rate_take`, `cm_gif_media_upsert`, `cm_gif_blocklist`, `cm_filter_hit` | `GifSearchBody` |  |
 | POST | `/api/community/gifs/trending` | member | gifs | B | `cm_gif_gate`, `cm_rate_take`, `cm_gif_media_upsert`, `cm_gif_blocklist` | `GifTrendingBody` |  |
 | GET | `/api/community/gifs/m/[provider]/[id]/[rendition]` | anyone | gifs | B | none |  | the media proxy; reads cm_gif_media with the service role |
+| GET | `/api/community/stickers` | signed_in | chat | B | `cm_sticker_list` |  | CM-ST01: the 16 stickers, open or locked for the viewer |
+| POST | `/api/community/stickers/sync` | signed_in | chat | B | `cm_sticker_sync` |  | CM-ST01: writes the unlocks earned, answers the new ids and the progress of the others; no body |
+| POST | `/api/community/stickers/seen` | signed_in | chat | B | `cm_sticker_seen` | `StickerSeenBody` | CM-ST01: the member opened a new sticker |
 
 Route bodies (types of `contract.types.ts`): `OnboardBody` is `{ birth_ym: "YYYY-MM-01", rules_version, bell_mentions?, digest_weekly? }` and answers `{ band, locked, start_deletion, next }`; `PrefsBody` is any of `bell_mentions`, `digest_weekly`, `gif_autoplay`, and `space` with `space_notif`; `SendBody` is `{ kind, body?, reply_to?, client_nonce, embed?, gif? }`; `gif` is `{ p, id, alt?, spoiler? }` and nothing else (any other key, a URL included, is `400 bad_shape`); `ModActBody` carries the whole decision (`actions` array, one `rule`, one `reason`, optional `report`); the others are listed in the file. `MeResponse` is `CmViewerState` plus `{ gifs: { on }, site_id, chat_on }`; a guest gets `{ signed_in: false, gifs: { on }, site_id, chat_on }`.
+
+**Stickers (CM-ST01, CM-ST02).** A sticker is sent through `POST /api/community/channels/[id]/messages` with `kind: "sticker"`, `embed: { kind: "sticker", id }`, a `client_nonce` and optionally `reply_to`; any `body`, `gif` or extra key is refused (`400 bad_shape`, `gif_invalid` for a GIF), an id outside the closed list of 16 is `422 body_invalid`, and an id the member has not unlocked is `403 forbidden` with `reason: "sticker_locked"` (the server alone judges the unlock). It then follows the path of a text message with no filter step (there is no text): flag, Origin, user, `cm_send` (membership, sanctions, room lock, slow mode, chat limits, blocks of a reply) and the sticker limits (new 1 per 30 s and 10 an hour, member 2 and 30, trusted 3 and 60, staff none), the third same sticker in a row is `409 duplicate`, a room whose write right is owner or cards refuses it. A sticker cannot be edited (`403 forbidden`, reason `sticker`) and can be deleted; a report of a sticker keeps its id in the snapshot. Stickers are for rooms only: the DM send (CM-DM01) has no route in this contract yet. The three sticker routes answer `404 flag_off` when the chat flag is off; `GET` reads with the viewer's own client, the two `POST` routes check the Origin and a Team account, and the actor is always the session's user.
 
 **GIF routes (17.4 and 17.6).** `POST /api/community/gifs/search` and `/trending` run: flag and provider (404); Origin; strict body; `getUser`; `cm_gif_gate` (anything but `ok` is `403 gif_locked` with `reason`); `cm_rate_take` buckets `gif_search` 60 s and 30, `gif_search_day` 24 h and 300, `gif_trending` 60 s and 20 (`429 rate_limited`); `filterGifQuery` (`422 term_blocked`, `care`); the cached provider call; `filterGifMeta` on every result; `cm_gif_blocklist`; `cm_gif_media_upsert`. The media route reads `cm_gif_media` with the service role and forwards nothing of the viewer. A write that carries a GIF re-reads the media row: older than 24 hours is re-resolved first.
 
@@ -1270,7 +1301,7 @@ Rows go to `creator_notifications` (C06) with `group_key` and `sources`; the ids
 | `insult` | Insult or harassment | P1 | 12 hours | R1 | no |
 | `hate` | Hate | P1 | 12 hours | R1 | no |
 | `sexual` | Sexual content | P1 | 12 hours | R4 | no |
-| `minor_risk` | A minor may be at risk | P0 | 1 hour | R4 | yes |
+| `minor_risk` | Someone may be in danger | P0 | 1 hour | R4 | yes |
 | `private_life` | Private life or rumours about an idol | P2 | 24 hours | R2 | no |
 | `sasaeng` | Location, schedule or private info (sasaeng) | P0 | 1 hour | R3 | yes |
 | `spam` | Spam | P2 | 24 hours | R9 | no |
@@ -1281,7 +1312,7 @@ Rows go to `creator_notifications` (C06) with `group_key` and `sources`; the ids
 | `impersonation` | Pretending to be someone | P2 | 24 hours | R1 | no |
 | `other` | Something else | P3 | 72 hours | none | no |
 
-Auto-hide (9.3): distinct reporters whose accounts are 7+ days old, within 24 hours, a trusted reporter weighs 2, a total of 3 hides the item for everyone pending review; `minor_risk` and `sasaeng`: 1 trusted reporter or 2 members. A reporter whose last 10 reports were all dismissed is paused 7 days. Filter holds and flags make queue rows with these priorities: `private_life` P2 (private_life), `sasaeng` P0 (sasaeng), `contact` P1 (other), `self_harm` P0 (self_harm), `lyrics` P3 (lyrics), `spam` P2 (spam). The third contact-detail block in 24 hours is a P1 flag.
+Auto-hide (9.3): enough distinct reporters with established accounts, within a recent window, hide the item for everyone pending review; a trusted reporter weighs more; `minor_risk` and `sasaeng` need fewer reporters. A reporter whose recent reports were all dismissed is paused for 7 days. The exact values are in the internal moderation notes. Filter holds and flags make queue rows with these priorities: `private_life` P2 (private_life), `sasaeng` P0 (sasaeng), `contact` P1 (other), `self_harm` P0 (self_harm), `lyrics` P3 (lyrics), `spam` P2 (spam). Repeated contact-detail blocks in a short time make a P1 flag.
 
 ### Action list (`cm_mod_actions.action`)
 
@@ -1347,7 +1378,7 @@ Windows are `max` events in `seconds`, counted on the author's recent rows (`(au
 | Reports per day | 10 | 20 | 30 | no cap |
 | Mentions per message or comment | 1 | 3 | 5 | 10 |
 
-Edit windows: chat 15 min, comments 60 min, posts any time. Duplicate text or GIF id: 60 s. First chat message: account 10 min old. A post by an account under 24 h old or with no quiz play is held. New member: 72 h and 5 visible messages or comments. Trusted: 30 days in the space, 14 active days, 100 visible messages and comments or 5 visible posts, no sanction in 60 days. Voter: account 7 days, at most 3 active votes per site. Applicant: 18+, account 30 days, no sanction in 90 days. A moderator holds at most 2 spaces, a space admin 1; probation 30 days. Raid guard: 10 joins in 10 min or 30 messages in 30 s: slow mode 30 s for new members for 30 min. Slow mode values: 0, 5, 10, 30, 60, 300, 900 s.
+Edit windows: chat 15 min, comments 60 min, posts any time. Duplicate text or GIF id: 60 s. First chat message: the account must be a few minutes old. A post by a very new account or one with no quiz play is held. New member: 72 h and 5 visible messages or comments. Trusted: 30 days in the space, 14 active days, 100 visible messages and comments or 5 visible posts, no sanction in 60 days. Voter: account 7 days, at most 3 active votes per site. Applicant: 18+, account 30 days, no sanction in 90 days. A moderator holds at most 2 spaces, a space admin 1; probation 30 days. Raid guard: a burst of joins or messages turns on a temporary slow mode for new members. Slow mode values: 0, 5, 10, 30, 60, 300, 900 s.
 
 GIF route buckets (17.4): `gif_search` 30 per 60 s, `gif_search_day` 300 per 86400 s, `gif_trending` 20 per 60 s, `export` 3 per 3600 s.
 
@@ -1456,7 +1487,7 @@ Where the board is silent: step 6 sends the onboarding call at the age confirmat
 | 1 | `chat` (@sol_moa) | `GET .../messages` | `cm_history` | read `cm_messages`; reading writes nothing | none |
 | 2 | `menu` (@sol_moa) | none (long press) | none | none; Report sits on every message, post, comment and card | none |
 | 3 | `report` (@sol_moa) | the sheet checks on Send | `cm_report` checks | `already_reported` (unique per reporter and target), `report_paused`, reason in the 13, details at most 500 | none |
-| 4 | `sent` (@sol_moa) | `POST /api/community/reports` | `cm_report` | write `cm_reports` (snapshot, priority P0 to P3, `status = open`); a second reporter joins the same queue cluster; auto-hide at 3 (or 1 trusted, 2 members for `minor_risk` and `sasaeng`) | `d` and a `cm_mod` notice only if the item was auto-hidden |
+| 4 | `sent` (@sol_moa) | `POST /api/community/reports` | `cm_report` | write `cm_reports` (snapshot, priority P0 to P3, `status = open`); a second reporter joins the same queue cluster; auto-hide when enough reporters agree (fewer for `minor_risk` and `sasaeng`) | `d` and a `cm_mod` notice only if the item was auto-hidden |
 | 5 | `queue` (@lucie_stay) | `GET /api/community/mod/queue` | `cm_queue` | read `cm_reports`, held items, flags, appeals; order priority then age; `sla_due_at` from the first report | none |
 | 6 | `item` (@lucie_stay) | `GET` the item, `POST` claim | `cm_queue_item`, `cm_queue_claim` | `cm_reports.assigned_to` ("Lucie is looking at this" for the other staff); context 10 before and 10 after, author panel, reporters with reliability | none |
 | 7 | `act` (@lucie_stay) | the sheet previews the notice, checks on Confirm | `cm_mod_act` checks | role against `MIN_ROLE` (probation: no ban), target not staff of equal rank, rule and reason present, durations from the lists | none |
@@ -1479,7 +1510,7 @@ The plan and the ten corrections fix most of the contract. These are the places 
 1. **The notice id is the bundle id** (correction 2). `cm_mod_actions.bundle_id` comes from a sequence, one per decision; `cm_my_notice(p_id)` and `cm_appeal(p_bundle)` take it, `/community/notices/{id}` uses it. A decision with no restricting action (restore, lock, pin, feature) has a bundle and no notice (`notice_id` null).
 2. **`cm_mod_act` takes the whole decision** (corrections 1 and 2): `p_actions jsonb` is an array of `{ action, duration_s?, detail? }` (1 to 4), one `p_rule`, one `p_reason`, one `p_report`; the plan's single `p_action` and `p_duration` are gone. Pin, room and role actions keep their own RPCs (they write an audit row with their own bundle and no notice).
 3. **`cm_mod_undo` is new** (S26 "undo within 10 s"): the same staff member, 10 seconds, only hide, delete, mute, ban, community actions, age hold, lock and warn. It adds inverse rows (`detail.undo_of`), restores and lifts, removes the `cm_mod` notification, and the notice then answers `not_your_notice`. The route sends the heavy-case email after the 10 seconds.
-4. **Queue sources need rows.** Filter holds and flags (`p_hold`, `p_flag`) become `cm_reports` rows with `source = filter` and `filter_category` (priority from the category); a held post of a young account is a P2 row with reason `other` and no category; the public notice form is `source = notice`, `target_type = url` when the URL names no item. The third contact-detail block in 24 hours makes a P1 flag row (`cm_filter_hit`). The queue (`cm_queue`) clusters open reports by target and adds open appeals; its `source` is `reports`, `held`, `flags`, `appeals` or `escalations`.
+4. **Queue sources need rows.** Filter holds and flags (`p_hold`, `p_flag`) become `cm_reports` rows with `source = filter` and `filter_category` (priority from the category); a held post of a young account is a P2 row with reason `other` and no category; the public notice form is `source = notice`, `target_type = url` when the URL names no item. Repeated contact-detail blocks in a short time make a P1 flag row (`cm_filter_hit`). The queue (`cm_queue`) clusters open reports by target and adds open appeals; its `source` is `reports`, `held`, `flags`, `appeals` or `escalations`.
 5. **Console and staff RPCs added so every screen has a read**: `cm_queue_item`, `cm_queue_claim`, `cm_member_list`, `cm_member_note` (and the table `cm_member_notes`), `cm_staff_list`, `cm_application_list`, `cm_application_decide`, `cm_admin_spaces`, `cm_site_facts`, `cm_stats`, `cm_sanction_list`, `cm_filter_list`, `cm_invite_create`, `cm_apply_withdraw`, `cm_set_prefs`, `cm_my_reports`, `cm_my_blocks`, `cm_comment_children`, and the public reads `cm_list_spaces`, `cm_get_space`, `cm_board`, `cm_get_post`, `cm_list_events` (security invoker functions that apply the RLS of 11.3; the plan says "RLS select", the fake store is the reference for the shape).
 6. **Columns added**: `cm_profiles.bell_mentions` (correction 5), `reports_paused_until`; `cm_members.joined_via`; `cm_channels.slow_temp_new_only` (the raid guard slows new members only) and `locked_until` (a timed lockdown expires lazily, like sanctions); `cm_messages.wipe_at` (hidden text is wiped after the 6-month appeal window by `cm_daily`); `moderation jsonb` on `cm_posts` and `cm_comments` (so the author sees the notice id and the rule); `cm_reports.source`, `filter_category`, `target_type url`; `cm_appeals.due_at`; an index `cm_reactions (user_id, created_at desc)`.
 7. **`cm_appeals` is unique on (bundle_id, user_id)**. `action_id` stays (the first restricting row of the bundle) for joins. The assignee rule is one function (`pickDecider` in the fake store): rank at least moderator and never probation, not an actor of the decision, power at least equal to the action (age hold and a permanent ban: space admin; community actions and GIF blocks: global admin; an appeal against a space admin or above goes one rank up), lowest rank first, least loaded first; none left: the owner. The decider of the appeal must be the assignee or the owner.
@@ -1494,7 +1525,7 @@ The plan and the ten corrections fix most of the contract. These are the places 
 16. **Unlock**: SQL enforces only the Supply gate when opening (2 moderators besides the owner for a fandom space and the hub Lounge, 1 for the kpop and anime Lounges). Demand, Traffic and Capacity are shown by `unlock.ts` and enforced by the owner's click, as plan 5.2 says. `cm_daily` computes `indexable` from conditions 1 to 4 and 6 of section 10 of the plan; the title-cluster check (condition 5) and the flag (condition 7) belong to `indexability.ts` and the route.
 17. **GIF gate**: `cm_gif_gate` takes an optional `p_channel` so `mod_room` can be answered. The probation moderator is staff-tier for caps (the 17.3 staff soft cap), allowed to post GIFs (D-36).
 18. **Stale media**: a media row resolved more than 24 hours ago is refused by a send (`gif_invalid`); the route re-resolves and upserts, then retries. A post's GIF nodes must carry the same `w` and `h` as the media row.
-19. **Hold of a new account**: a post by an account under 24 hours old or with no quiz play is held (7.4), for every non-staff tier. `cm_has_played(uid)` reads the existing quiz-plays table (S2 finds it).
+19. **Hold of a new account**: a post by a very new account or one with no quiz play is held (7.4), for every non-staff tier. `cm_has_played(uid)` reads the existing quiz-plays table (S2 finds it).
 20. **Report cap and tiers**: the tier used for caps and weights is the reporter's tier in the target's space (`member` when the target has no space); a public notice has no tier and is capped by the route's hashed-IP limiter (5 an hour).
 21. **Realtime kick**: `k` is sent for every new mute, ban, age hold and for every lift; `payload.kind` tells which.
 22. **Time**: every instant is `timestamptz`; routes answer ISO UTC strings; the UI shows local time and the notice and email add a UTC line (correction 10). Month of birth is stored as the first of the month, in UTC.
@@ -1518,6 +1549,6 @@ Eight flags, all off by default, set per Vercel project (`O1_FLAGS`, `docs/o1/co
 
 ## 13. Shared cases and the fake store
 
-`fake-store.ts` implements every RPC of section 4 in memory with the same checks in the same order, the same errors and the same effects: `new FakeCommunity()`, then `store.as(userId)`, `store.asService()` or `store.anon()` give a `CmClient` whose `call(name, args)` enforces the grants of section 3 and returns a JSON copy. `server/rpc.ts` routes the same calls to Supabase, or to the fake store when a test injects it (`useFakeCommunity`) or `COMMUNITY_FAKE=1` is set outside production. World helpers (not RPCs): `addUser`, `stamp`, `addGroup`, `advance`, `setNow`, `notificationsOf`, `eraseUser`.
+`fake-store.ts` implements every RPC of section 4 in memory with the same checks in the same order, the same errors and the same effects: `new FakeCommunity()`, then `store.as(userId)`, `store.asService()` or `store.anon()` give a `CmClient` whose `call(name, args)` enforces the grants of section 3 and returns a JSON copy. `server/rpc.ts` routes the same calls to Supabase, or to the fake store when a test injects it (`useFakeCommunity`) or `COMMUNITY_FAKE=1` is set outside production. World helpers (not RPCs): `addUser`, `stamp`, `setStickerCount`, `addGroup`, `advance`, `setNow`, `notificationsOf`, `eraseUser`.
 
-`contract-cases.ts` is the one list of "call, expected result or error" (100 cases). It seeds a world with RPCs only (the cast of plan 14.1: K-pop Lounge, STAY space, Anime Lounge open; the Bunnyverse Lounge planned; `mingi` owner) and runs against a `CaseDriver`: the fake driver now (`fake-store.test.ts`), a PGlite and an o1-dev driver in S2. A case that moves time asks the driver to advance it.
+`contract-cases.ts` is the one list of "call, expected result or error" (100 cases). It seeds a world with RPCs only (the cast of plan 14.1: K-pop Lounge, STAY space, Anime Lounge open; the Bunnyverse Lounge planned; `mingi` owner) and runs against a `CaseDriver`: the fake driver now (`fake-store.test.ts`), a PGlite and an o1-dev driver in S2. A case that moves time asks the driver to advance it. The sticker cases (`STICKER_CASES`, 6 cases) are a second list, run by `stickers-cases.test.ts` on the fake store: the SQL runners apply the C files only, and the two sticker files join that chain when they are in the repository.

@@ -1,0 +1,48 @@
+/* COMMUNITY-V2 CM-3b: stickers (prototype: "stickers V2", the picker sheet, the unlock moment, the sticker bubble). Tokens only.
+   Prototype token -> ux token: --surf ux-surface, --surf2 ux-surface-2, --mut ux-muted, --ink ux-ink, --inv ux-page, --k ux-pink-fill, --k-ink ux-pink-ink. */
+
+/* the button in the composer */
+.cms-wrap { position: relative; }
+.cms-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0; border-radius: 10px; border: 1px solid transparent; background: none; color: var(--ux-muted); cursor: pointer; }
+.cms-btn:hover, .cms-btn.is-open { background: var(--ux-pink-soft); color: var(--ux-pink-soft-ink); }
+.cms-btn:focus-visible { outline: 2px solid var(--ux-pink-ink); outline-offset: 2px; }
+.cms-btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.cms-btn-lg { height: 44px; min-width: 44px; }
+
+/* the sticker in a message: the picture alone, 120 px, no frame, no bubble */
+.cms-msg { width: 120px; height: 120px; display: block; }
+.cms-msg img { width: 120px; height: 120px; object-fit: contain; display: block; }
+
+/* the picker */
+.cms-pick { display: flex; flex-direction: column; }
+.cms-label { font: 600 12px/1 var(--ux-mono, ui-monospace, monospace); letter-spacing: .06em; text-transform: uppercase; color: var(--ux-muted); margin: 22px 2px 8px; display: flex; align-items: center; gap: 8px; }
+.cms-pick > .cms-label:first-child, .cms-info + .cms-label { margin-top: 6px; }
+.cms-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 6px; }
+.cms-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 44px; padding: 4px 0; border-radius: 14px; position: relative; border: 0; background: none; color: var(--ux-ink); font: inherit; cursor: pointer; }
+.cms-tile:hover { background: var(--ux-surface); }
+.cms-tile:focus-visible { outline: 2px solid var(--ux-pink-ink); outline-offset: 2px; }
+.cms-tile img { width: 76px; height: 76px; }
+.cms-tile.is-locked img { filter: grayscale(1); opacity: .45; }
+.cms-lb { font-size: 12px; font-weight: 700; text-align: center; line-height: 1.2; }
+.cms-lock { position: absolute; top: 4px; right: 6px; width: 24px; height: 24px; border-radius: 50%; background: var(--ux-ink); color: var(--ux-page); display: grid; place-items: center; }
+.cms-lock svg { width: 13px; height: 13px; }
+.cms-tile small { font-size: 11px; color: var(--ux-muted); text-align: center; line-height: 1.25; padding: 0 2px; }
+.cms-prog { width: 56px; height: 5px; border-radius: 3px; background: var(--ux-surface-2); overflow: hidden; margin-top: 2px; display: block; }
+.cms-prog i { display: block; height: 100%; background: var(--ux-pink-fill); }
+.cms-rule { font-size: 13px; color: var(--ux-muted); margin: 10px 2px 0; line-height: 1.5; }
+.cms-info { display: flex; gap: 12px; align-items: center; background: var(--ux-surface); border-radius: 14px; padding: 10px 12px; margin: 10px 0 4px; font-size: 14px; color: var(--ux-ink); }
+.cms-info img { width: 56px; height: 56px; filter: grayscale(1); opacity: .6; flex: 0 0 auto; }
+.cms-info b { color: var(--ux-ink); }
+.cms-refuse { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--ux-no-soft); color: var(--ux-no); font-size: 14px; }
+.cms-retry { margin-left: auto; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; min-height: 44px; }
+.cms-wait { color: var(--ux-muted); font-size: 14px; margin: 16px 2px; }
+
+/* the unlock moment */
+.cms-unl { text-align: center; padding: 8px 0 4px; }
+.cms-unl img { width: 160px; height: 160px; margin: 0 auto; display: block; }
+.cms-kicker { font: 700 12px/1 var(--ux-mono, ui-monospace, monospace); letter-spacing: .06em; text-transform: uppercase; color: var(--ux-pink-ink); margin-top: 8px; }
+.cms-unl h3 { margin: 6px 0 4px; font-size: 24px; }
+.cms-unl p { margin: 0 0 14px; color: var(--ux-muted); font-size: 15px; }
+.cms-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+@media (prefers-reduced-motion: reduce) { .cms-tile, .cms-btn { transition: none; } }

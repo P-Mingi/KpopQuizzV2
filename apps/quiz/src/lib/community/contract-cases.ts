@@ -1051,8 +1051,12 @@ export const CASES: ContractCase[] = [
       st('service', 'cm_channel_create', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_kind: 'event', p_slug: 'comeback-week', p_name: 'Comeback week', p_starts_at: new Date(c.driver.now()).toISOString(), p_ends_at: new Date(c.driver.now() + 86400_000).toISOString() }), {}),
       st('service', 'cm_channel_create', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_kind: 'event', p_slug: 'second-event', p_name: 'Second', p_starts_at: new Date(c.driver.now()).toISOString(), p_ends_at: new Date(c.driver.now() + 86400_000).toISOString() }), bad('limit_reached', () => ({ limit: 1 }))),
       st('service', 'cm_channel_create', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_kind: 'event', p_slug: 'long', p_name: 'Long', p_starts_at: new Date(c.driver.now()).toISOString(), p_ends_at: new Date(c.driver.now() + 9 * 86400_000).toISOString() }), bad('duration_invalid')),
-      st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target: c.u('kai'), p_role: 'moderator' }), bad('not_eligible', () => ({ reason: 'age' }))),
+      // The owner keeps the detailed reason; what a space admin reads for the same person is the case 'spaces.appointment-needs-an-approved-application'.
+      st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('mingi'), p_space: c.w.space.stay, p_target: c.u('kai'), p_role: 'moderator' }), bad('not_eligible', () => ({ reason: 'age' }))),
       st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target: c.u('mira'), p_role: 'space_admin' }), bad('forbidden')),
+      // A space admin appoints from an application the owner approved.
+      st('service', 'cm_apply', (c) => ({ p_actor: c.u('mira'), p_space_target: 'stray-kids', p_site: 'kpop', p_answers: { why: 'I love the fandom.' }, p_adult: true, p_code_accepted: true }), { save: 'appr' }),
+      st('service', 'cm_application_decide', (c) => ({ p_actor: c.u('mingi'), p_application: (c.v.appr as { application_id: number }).application_id, p_status: 'accepted' }), {}),
       st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target: c.u('mira'), p_role: 'moderator' }), { check: ((r: { member: { probation_until: string } }, c: Ctx) => expect(Math.abs(Date.parse(r.member.probation_until) - c.driver.now() - 30 * DAY)).toBeLessThan(10_000)) as never }),
       st('service', 'cm_revoke_role', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_target: c.u('mira') }), bad('forbidden')),
       st('service', 'cm_revoke_role', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target: c.u('mira') }), {}),
@@ -1547,12 +1551,12 @@ export const CASES: ContractCase[] = [
     ],
   },
   {
-    id: 'profile.card-redacts-and-spaces-row', title: 'the profile card never returns a bio for a 15 to 17 year old; the spaces row shows public staff and the viewer\'s own rows only',
+    id: 'profile.card-redacts-and-spaces-row', title: 'the profile card never returns a bio, for anybody; the spaces row shows public staff and the viewer\'s own rows only',
     steps: [
       st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_target_type: 'member', p_target_id: c.u('yuna'), p_actions: [{ action: 'warn' }], p_rule: 'R5', p_reason: 'Fan wars.' }), {}),
       setup(async (c) => { await c.driver.setProfile('hanbyul', { bio: 'ARMY and STAY', xp: 1200, bias: 'Stray Kids' }); await c.driver.setProfile('emi', { xp: 300, site: 'anime' }); await c.driver.setProfile('kai', { bio: 'Hello there' }); await c.driver.addBadge('hanbyul', 'first_steps', 'First steps'); }),
       st('anon', 'cm_profile_card', (c) => ({ p_user: c.u('hanbyul'), p_space: c.w.space.stay }), { check: ((r: { author: { handle: string }; level: { xp: number } | null; since: string | null; bias: string | null; badges: unknown[]; bio: string | null }) => {
-        expect([r.author.handle, r.level, r.bias, r.badges, r.bio]).toEqual(['hanbyul_skz', { xp: 1200, site_id: 'kpop' }, 'Stray Kids', [{ id: 'first_steps', name: 'First steps' }], 'ARMY and STAY']);
+        expect([r.author.handle, r.level, r.bias, r.badges, r.bio]).toEqual(['hanbyul_skz', { xp: 1200, site_id: 'kpop' }, 'Stray Kids', [{ id: 'first_steps', name: 'First steps' }], null]);
         expect(typeof r.since).toBe('string');
       }) as never }),
       st('anon', 'cm_profile_card', (c) => ({ p_user: c.u('emi'), p_space: c.w.space.anime }), { check: ((r: { level: unknown }) => expect(r.level).toEqual({ xp: 300, site_id: 'anime' })) as never }),
@@ -1835,3 +1839,108 @@ export const CASES: ContractCase[] = [
 ];
 
 export const CASE_IDS: readonly string[] = CASES.map((c) => c.id);
+
+// The appointment cases (AM08). Kept apart from CASES: the SQL runner of CASES applies the C files only, and the rule of the private file AM08 is not in that chain. They run on the
+// fake store (appoint-cases.test.ts) and on the SQL with AM08 applied (sql/am08.test.ts).
+export const APPOINT_CASES: ContractCase[] = [
+  {
+    id: 'spaces.appointment-needs-an-approved-application', title: 'the owner appoints by name; a space admin appoints only from an approved application, and every refusal about the person reads the same',
+    steps: [
+      st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target: c.u('mira'), p_role: 'moderator' }), bad('not_eligible')),
+      st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target: c.u('kai'), p_role: 'moderator' }), bad('not_eligible')),
+      st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target: c.u('team'), p_role: 'moderator' }), bad('not_eligible')),
+      st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_target: c.u('mira'), p_role: 'moderator' }), bad('forbidden')),
+      st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('mingi'), p_space: c.w.space.stay, p_target: c.u('kai'), p_role: 'moderator' }), bad('not_eligible', () => ({ reason: 'age' }))),
+      st('service', 'cm_apply', (c) => ({ p_actor: c.u('mira'), p_space_target: 'bts', p_site: 'kpop', p_answers: {}, p_adult: true, p_code_accepted: true }), { save: 'a' }),
+      st('service', 'cm_application_decide', (c) => ({ p_actor: c.u('mingi'), p_application: (c.v.a as { application_id: number }).application_id, p_status: 'accepted' }), {}),
+      // approved for another space: still refused here
+      st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target: c.u('mira'), p_role: 'moderator' }), bad('not_eligible')),
+      st('service', 'cm_application_decide', (c) => ({ p_actor: c.u('mingi'), p_application: (c.v.a as { application_id: number }).application_id, p_status: 'declined' }), {}),
+      st('service', 'cm_apply', (c) => ({ p_actor: c.u('noor'), p_space_target: 'stray-kids', p_site: 'kpop', p_answers: {}, p_adult: true, p_code_accepted: true }), { save: 'b' }),
+      st('service', 'cm_application_decide', (c) => ({ p_actor: c.u('mingi'), p_application: (c.v.b as { application_id: number }).application_id, p_status: 'accepted' }), {}),
+      st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target: c.u('noor'), p_role: 'moderator' }), { check: ((r: { member: { role: string } }) => expect(r.member.role).toBe('moderator')) as never }),
+      st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('mingi'), p_space: c.w.space.stay, p_target: c.u('mira'), p_role: 'moderator' }), { check: ((r: { member: { role: string } }) => expect(r.member.role).toBe('moderator')) as never }),
+    ],
+  },
+];
+
+// ---------------------------------------------------------------------------------------------
+// COMMUNITY-V2 CM-3c: the sticker cases (CM-ST01 and CM-ST02). Kept apart from CASES on purpose: the SQL runners (sql/contract-cases.test.ts) apply the C files only,
+// and the two sticker files are not in that chain yet. They run on the fake store now (stickers-cases.test.ts) and on the SQL once the chain has them.
+
+const STICKER = (who: string, id: string, extra: Record<string, unknown> = {}) => (c: Ctx): Record<string, unknown> => ({
+  p_actor: c.u(who), p_channel: c.w.channel.stay_general, p_kind: 'sticker', p_embed: { kind: 'sticker', id }, p_nonce: nonce(), ...extra,
+});
+const stickerList = (r: unknown): Array<{ id: string; free: boolean; unlocked: boolean; is_new: boolean; threshold: number | null }> => (r as { stickers: never[] }).stickers;
+
+export const STICKER_CASES: ContractCase[] = [
+  {
+    id: 'stickers.a-free-sticker-is-a-message-that-cannot-be-edited', title: 'a free sticker is stored as a sticker message with no text; it cannot be edited, it can be deleted',
+    steps: [
+      st('service', 'cm_send', STICKER('hanbyul', 'hi'), { save: 'm', check: ((r: { created: boolean; message: { kind: string; body: string | null; embed: unknown } }) => { expect(r.created).toBe(true); expect(r.message.kind).toBe('sticker'); expect(r.message.body ?? '').toBe(''); expect(r.message.embed).toEqual({ kind: 'sticker', id: 'hi' }); }) as never }),
+      st('service', 'cm_edit_message', (c) => ({ p_actor: c.u('hanbyul'), p_message: msgId(c, 'm'), p_body: 'hello' }), bad('forbidden', () => ({ reason: 'sticker' }))),
+      st('service', 'cm_delete_message', (c) => ({ p_actor: c.u('hanbyul'), p_message: msgId(c, 'm') }), {}),
+    ],
+  },
+  {
+    id: 'stickers.shape-and-closed-list', title: 'a sticker carries its id and nothing else: no text, no extra key, no id outside the list',
+    steps: [
+      st('service', 'cm_send', (c) => ({ ...STICKER('hanbyul', 'hi')(c), p_embed: null }), bad('body_invalid')),
+      st('service', 'cm_send', (c) => ({ ...STICKER('hanbyul', 'hi')(c), p_embed: { kind: 'sticker', id: 'hi', extra: 1 } }), bad('body_invalid')),
+      st('service', 'cm_send', (c) => ({ ...STICKER('hanbyul', 'hi')(c), p_body: 'hello' }), bad('body_invalid')),
+      st('service', 'cm_send', STICKER('hanbyul', 'not-a-sticker'), bad('forbidden', () => ({ reason: 'sticker_locked' }))),
+    ],
+  },
+  {
+    id: 'stickers.locked-until-earned', title: 'a sticker to earn is refused until the sync writes it; the list says new until it is seen; the sync never writes twice',
+    steps: [
+      setup(async (c) => c.driver.setPlays('mira', 0)),
+      st('service', 'cm_send', STICKER('mira', 'fighting'), bad('forbidden', () => ({ reason: 'sticker_locked' }))),
+      st('mira', 'cm_sticker_list', () => ({}), { check: ((r: unknown) => {
+        const l = stickerList(r);
+        expect(l.length).toBe(16);
+        expect(l.filter((s) => s.free).every((s) => s.unlocked)).toBe(true);
+        expect(l.filter((s) => !s.free).some((s) => s.unlocked)).toBe(false);
+      }) as never }),
+      st('service', 'cm_sticker_sync', (c) => ({ p_actor: c.u('mira') }), { check: ((r: { unlocked: string[]; progress: Record<string, { have: number; need: number }> }) => { expect(r.unlocked).toEqual([]); expect(r.progress.fighting).toEqual({ have: 0, need: 5 }); }) as never }),
+      setup(async (c) => c.driver.setPlays('mira', 5)),
+      st('service', 'cm_sticker_sync', (c) => ({ p_actor: c.u('mira') }), { check: ((r: { unlocked: string[]; progress: Record<string, unknown> }) => { expect(r.unlocked).toContain('fighting'); expect(Object.keys(r.progress)).not.toContain('fighting'); }) as never }),
+      st('mira', 'cm_sticker_list', () => ({}), { check: ((r: unknown) => { const s = stickerList(r).find((x) => x.id === 'fighting')!; expect([s.unlocked, s.is_new]).toEqual([true, true]); }) as never }),
+      st('service', 'cm_send', STICKER('mira', 'fighting'), { check: ((r: { message: { kind: string } }) => expect(r.message.kind).toBe('sticker')) as never }),
+      st('service', 'cm_sticker_seen', (c) => ({ p_actor: c.u('mira'), p_sticker: 'fighting' }), { check: ((r: unknown) => expect(r).toEqual({ ok: true })) as never }),
+      st('mira', 'cm_sticker_list', () => ({}), { check: ((r: unknown) => expect(stickerList(r).find((x) => x.id === 'fighting')!.is_new).toBe(false)) as never }),
+      st('service', 'cm_sticker_sync', (c) => ({ p_actor: c.u('mira') }), { check: ((r: { unlocked: string[] }) => expect(r.unlocked).not.toContain('fighting')) as never }),
+    ],
+  },
+  {
+    id: 'stickers.repeat-and-rate', title: 'the third same sticker in a row is a duplicate; a trusted member has 3 stickers in 30 seconds',
+    steps: [
+      st('service', 'cm_send', STICKER('hanbyul', 'hi'), {}),
+      st('service', 'cm_send', STICKER('hanbyul', 'hi'), {}),
+      st('service', 'cm_send', STICKER('hanbyul', 'hi'), bad('duplicate')),
+      st('service', 'cm_send', STICKER('hanbyul', 'gg'), {}),
+      st('service', 'cm_send', STICKER('hanbyul', 'love'), bad('rate_limited')),
+      st('service', 'cm_send', STICKER('hanbyul', 'love'), { advance: 31_000 }),
+    ],
+  },
+  {
+    id: 'stickers.blocks-and-sanctions-apply', title: 'a sticker reply to someone who blocked you is refused, and a muted member cannot send one',
+    steps: [
+      st('service', 'cm_send', SEND('yuna', 'stay_general'), { save: 'm' }),
+      st('service', 'cm_block', (c) => ({ p_actor: c.u('yuna'), p_other: c.u('hanbyul'), p_kind: 'block', p_on: true }), {}),
+      st('service', 'cm_send', (c) => ({ ...STICKER('hanbyul', 'hi')(c), p_reply_to: msgId(c, 'm') }), bad('blocked')),
+      st('service', 'cm_mod_act', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_target_type: 'message', p_target_id: String(msgId(c, 'm')), p_actions: [{ action: 'hide' }, { action: 'mute', duration_s: 3600 }], p_rule: 'R5', p_reason: 'Fan wars.' }), {}),
+      st('service', 'cm_send', STICKER('yuna', 'hi'), bad('muted')),
+    ],
+  },
+  {
+    id: 'stickers.who-may-call', title: 'the list is open to a guest (free ones open), the sync and the seen call are for the service role, a Team account is refused',
+    steps: [
+      st('anon', 'cm_sticker_list', () => ({}), { check: ((r: unknown) => { const l = stickerList(r); expect(l.filter((s) => s.unlocked).map((s) => s.free)).toEqual(Array(8).fill(true)); }) as never }),
+      st('hanbyul', 'cm_sticker_sync', (c) => ({ p_actor: c.u('hanbyul') }), bad('permission_denied')),
+      st('hanbyul', 'cm_sticker_seen', (c) => ({ p_actor: c.u('hanbyul'), p_sticker: 'hi' }), bad('permission_denied')),
+      st('service', 'cm_sticker_sync', (c) => ({ p_actor: c.u('team') }), bad('team_account')),
+      st('service', 'cm_sticker_seen', (c) => ({ p_actor: c.u('team'), p_sticker: 'hi' }), bad('team_account')),
+    ],
+  },
+];

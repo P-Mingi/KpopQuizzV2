@@ -53,7 +53,7 @@ export function menuItems(m: CmMessageView, v: MenuViewer, h: MenuHandlers): { m
   if (v.canReact) main.push({ key: 'react', label: CHAT.menuReact, icon: <IcSmile size={18} />, run: () => {} });
   if (m.body) main.push({ key: 'copy', label: CHAT.menuCopy, icon: <IcCopy size={18} />, run: h.onCopy });
   if (own) {
-    if (v.now - Date.parse(m.at) <= v.editWindowMs && (m.body !== null || m.gif)) main.push({ key: 'edit', label: CHAT.menuEdit, note: CHAT.menuEditNote, icon: <IcEdit size={18} />, run: h.onEdit });
+    if (v.now - Date.parse(m.at) <= v.editWindowMs && m.kind !== 'sticker' && (m.body !== null || m.gif)) main.push({ key: 'edit', label: CHAT.menuEdit, note: CHAT.menuEditNote, icon: <IcEdit size={18} />, run: h.onEdit });
     main.push({ key: 'delete', label: CHAT.menuDelete, icon: <IcTrash size={18} />, danger: true, run: h.onDelete });
   } else {
     if (h.onReport) main.push({ key: 'report', label: CHAT.menuReport, icon: <IcFlag size={18} />, danger: true, run: h.onReport });

@@ -27,7 +27,8 @@ describe('every flag off: today\'s Help questions', () => {
     // UX-1 GLOSS (prototype B, W6): one noun, duplicates
     expect(t).toContain('Duplicates become shards when you recycle them');
     expect(t).not.toMatch(/[Ee]xtra cop|Bunnyverse account|demo pack/);
-    expect(t).toContain("Not to try it: anyone can open one free pack. To keep cards and get a pack every 10 minutes, sign in. It's the same free account on KpopQuiz and KpopCards: Google, Discord or an email link. KpopCards is for players aged 15 and up.");
+    expect(t).toContain("Not to try it: anyone can open one free pack. To keep cards and get a pack every 10 minutes, sign in. It's the same free account on KpopQuiz and KpopCards: Google, Discord or an email link.");
+    expect(t).not.toContain('aged 15');
     expect(helpData(UPGRADE_FLAGS_OFF).faq).toHaveLength(8);
     expect(JSON.stringify(helpData(UPGRADE_FLAGS_OFF))).not.toMatch(/My group|welcome week|Play while you wait|invite link/);
   });
@@ -93,7 +94,8 @@ describe('a flag adds its lines, and only its own', () => {
       expect(html(f)).not.toMatch(/Something shines/);
     }
   });
-  it('the age line stays', () => {
-    expect(html(ON)).toContain('KpopCards is for players aged 15 and up.');
+  // Spec change (24/12 night): no screen names an age; the terms of the hub carry it.
+  it('no age line on the FAQ', () => {
+    expect(html(ON)).not.toMatch(/aged 15|15 and up/);
   });
 });

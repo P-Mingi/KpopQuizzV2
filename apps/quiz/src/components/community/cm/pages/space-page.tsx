@@ -16,6 +16,9 @@ import { parsePostParam } from '@/lib/community/slugs';
 import { SITE } from '@/lib/site/registry';
 
 import { Board, FLAIRS_BY_KIND, parseBoardQuery } from '../board/board';
+import { AnnouncementsScreen } from '../cm7/announcements-screen';
+import { BoardScreen } from '../cm7/board-screen';
+import { NewsScreen } from '../cm7/news-screen';
 import { EditLoader } from '../editor/edit-loader';
 import { PostEditor } from '../editor/post-editor';
 import { PostView } from '../post/post-view';
@@ -87,6 +90,16 @@ export async function SpacePage({ site, slug, rest, searchParams }: Args): Promi
     </>
   );
 
+  // CM-7: the three system spaces have their own screens (News, Announcements, Today's board). Only on a space that is open; any other slug, and every other path, is the page it was.
+  if (rest.length === 0 && space.status === 'open' && (slug === 'news' || slug === 'announcements' || slug === 'today')) {
+    const shell = (inner: React.ReactElement): React.ReactElement => <UxPage width="wide" className="cm-page"><CmViewerProvider><Crumbs items={crumbs} />{inner}</CmViewerProvider></UxPage>;
+    if (slug === 'news') return shell(<NewsScreen spaceId={space.id} />);
+    if (slug === 'announcements') {
+      const page = await readBoard({ space: space.id, sort: 'new', window: 'week', flair: null, q: null, cursor: null });
+      return shell(<AnnouncementsScreen slug={slug} posts={page?.posts ?? null} />);
+    }
+    return shell(<BoardScreen channelId={chat ? space.chat_channel_id : null} chatPath={chat ? chatPath : null} />);
+  }
   if (rest.length === 0) {
     const [board, events] = await Promise.all([readBoard({ space: space.id, sort: 'new', window: 'week', flair: null, q: null, cursor: null }), readEvents({ space: space.id })]);
     const seriesMap = await loungeSeries(site, board?.posts ?? []);
