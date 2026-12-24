@@ -20,6 +20,8 @@ export const FILTER_MESSAGES = {
   gifTermBlocked: 'That search is not allowed here. Try another word.',
   /** LOT-F F3, a DM that is refused (DM.md 1): the same words whatever the age of either person, and never the word that tripped it. */
   dmRefused: 'This message can\'t be sent.',
+  /** AGE-ORACLE: a meeting asked of a person (a reply or a mention) in public chat: the same sentence for every recipient. */
+  noMeetups: 'No meetups here, online only.',
   /** A DM the engine ran out of time on: a DM is never held for a moderator. */
   dmTryAgain: 'Please try again.',
 } as const;

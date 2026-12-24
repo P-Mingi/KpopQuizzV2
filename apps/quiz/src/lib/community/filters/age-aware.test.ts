@@ -152,11 +152,11 @@ describe('an age or a grade asked of a target, alone: a hold, whatever the band 
     expect(AGE_ALONE_BENIGN.length).toBeGreaterThanOrEqual(5);
     for (const t of AGE_ALONE_BENIGN) expect(['pass', 'flag'], t).toContain(run(t, 'minor').verdict);
   });
-  it('a DM with a minor blocks it (the first time), a DM between two adults only flags it', () => {
+  it('a DM blocks it for every pair of ages (AGE-ORACLE: the verdict never depends on the band, only the alert does)', () => {
     expect(dm('how old are you', 'minor', 'adult').verdict).toBe('block');
     expect(dm('how old are you', 'minor', 'minor').verdict).toBe('block');
     expect(dm('how old are you', 'adult', 'minor').verdict).toBe('block');
-    expect(dm('how old are you', 'adult', 'adult').verdict).toBe('flag');
+    expect(dm('how old are you', 'adult', 'adult').verdict).toBe('block');
   });
 });
 
@@ -207,8 +207,9 @@ describe('a DM is never held', () => {
     expect(dm('how old are you', 'minor').message).toBe(FILTER_MESSAGES.dmRefused);
     expect(FILTER_MESSAGES.dmRefused).toBe("This message can't be sent.");
   });
-  it('night does not turn a DM flag into a refusal: nobody reads a private conversation', () => {
-    expect(dm('how old are you', 'adult', 'adult', { night: true }).verdict).toBe('flag');
+  it('night changes nothing in a DM: the same refusal, day and night, between two adults too (AGE-ORACLE)', () => {
+    expect(dm('how old are you', 'adult', 'adult', { night: true }).verdict).toBe('block');
+    expect(dm('how old are you', 'adult', 'adult', { night: true }).message).toBe(dm('how old are you', 'adult', 'adult').message);
   });
   it('a DM with no recipient reads as unknown, treated as a minor', () => {
     const r = filterText('how old are you', ctx({ channel: 'dm' }));
