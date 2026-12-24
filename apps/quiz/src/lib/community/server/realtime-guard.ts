@@ -9,13 +9,20 @@
 //   COMMUNITY_RT_SENDS_PER_MINUTE   broadcast messages one instance may send in a minute        default 240
 //   COMMUNITY_RT_SENDS_PER_DAY      broadcast messages one instance may send in a UTC day        default 30000
 //   COMMUNITY_RT_OPENS_PER_MINUTE   new subscriptions one instance may allow in a minute         default 40
+//   COMMUNITY_RT_OPENS_PER_USER_PER_MINUTE  tickets one signed in fan may take in a minute        default 4
 //   COMMUNITY_RT_NEAR_PERCENT       share of a cap (1 to 99) where new subscriptions stop        default 70
+//
+// THE TICKET IS ADVISORY. A modified client can skip it and subscribe to Supabase Realtime directly, so the HARD limit on connections is the plan cap
+// of Supabase itself; this guard only keeps an honest browser from opening more when the instance is busy. The SEND side is different: every
+// broadcast goes through the server (`sendAll`), so the send caps are enforced, not advisory.
+// One fan cannot move the shared level: the opens are counted per user id (a fan past the per user cap is refused and falls back to polling), a refused
+// ticket is never counted in the instance totals, and the level near or full is computed from the sends only, never from the opens.
 
 import type { BroadcastMessage } from './send';
 
-export interface RtLimits { sendsPerMinute: number; sendsPerDay: number; opensPerMinute: number; nearPercent: number }
+export interface RtLimits { sendsPerMinute: number; sendsPerDay: number; opensPerMinute: number; opensPerUserPerMinute: number; nearPercent: number }
 
-export const RT_DEFAULTS: Readonly<RtLimits> = { sendsPerMinute: 240, sendsPerDay: 30_000, opensPerMinute: 40, nearPercent: 70 };
+export const RT_DEFAULTS: Readonly<RtLimits> = { sendsPerMinute: 240, sendsPerDay: 30_000, opensPerMinute: 40, opensPerUserPerMinute: 4, nearPercent: 70 };
 
 const intOf = (raw: string | undefined, def: number, min: number, max: number): number => {
   if (raw === undefined || !/^\d{1,9}$/.test(raw.trim())) return def;
@@ -28,6 +35,7 @@ export function rtLimits(env: Readonly<Record<string, string | undefined>> = pro
     sendsPerMinute: intOf(env.COMMUNITY_RT_SENDS_PER_MINUTE, RT_DEFAULTS.sendsPerMinute, 1, 1_000_000),
     sendsPerDay: intOf(env.COMMUNITY_RT_SENDS_PER_DAY, RT_DEFAULTS.sendsPerDay, 1, 100_000_000),
     opensPerMinute: intOf(env.COMMUNITY_RT_OPENS_PER_MINUTE, RT_DEFAULTS.opensPerMinute, 1, 1_000_000),
+    opensPerUserPerMinute: intOf(env.COMMUNITY_RT_OPENS_PER_USER_PER_MINUTE, RT_DEFAULTS.opensPerUserPerMinute, 1, 1000),
     nearPercent: intOf(env.COMMUNITY_RT_NEAR_PERCENT, RT_DEFAULTS.nearPercent, 1, 99),
   };
 }
@@ -37,11 +45,13 @@ const ESSENTIAL: ReadonlySet<string> = new Set(['k', 'd', 's', 'gif_removed']);
 /** What is first to go near the cap: a "seen" mark, a typing line, a reaction count. The client catches up on its next read. */
 const OPTIONAL: ReadonlySet<string> = new Set(['dm_seen', 'dm_typing', 'dm_react', 'r']);
 
+const MAX_USERS = 50_000;
+
 export type RtLevel = 'ok' | 'near' | 'full';
 export interface RtState { level: RtLevel; minute: number; day: number; opens: number; dropped: number; refused: number }
 
 export class RealtimeGuard {
-  private minuteKey = -1; private minuteSends = 0; private opens = 0;
+  private minuteKey = -1; private minuteSends = 0; private opens = 0; private perUser = new Map<string, number>();
   private dayKey = -1; private daySends = 0;
   private droppedTotal = 0; private refusedTotal = 0;
   constructor(private readonly limits: () => RtLimits = rtLimits, private readonly now: () => number = Date.now) {}
@@ -49,7 +59,7 @@ export class RealtimeGuard {
   private roll(): void {
     const t = this.now();
     const m = Math.floor(t / 60_000);
-    if (m !== this.minuteKey) { this.minuteKey = m; this.minuteSends = 0; this.opens = 0; }
+    if (m !== this.minuteKey) { this.minuteKey = m; this.minuteSends = 0; this.opens = 0; this.perUser.clear(); }
     const d = Math.floor(t / 86_400_000);
     if (d !== this.dayKey) { this.dayKey = d; this.daySends = 0; }
   }
@@ -57,7 +67,7 @@ export class RealtimeGuard {
   private levelOf(l: RtLimits): RtLevel {
     const near = l.nearPercent / 100;
     if (this.minuteSends >= l.sendsPerMinute || this.daySends >= l.sendsPerDay) return 'full';
-    if (this.minuteSends >= l.sendsPerMinute * near || this.daySends >= l.sendsPerDay * near || this.opens >= l.opensPerMinute) return 'near';
+    if (this.minuteSends >= l.sendsPerMinute * near || this.daySends >= l.sendsPerDay * near) return 'near';
     return 'ok';
   }
 
@@ -82,10 +92,16 @@ export class RealtimeGuard {
   }
 
   /** May a browser open a new subscription now? Refused near the line, with the seconds to wait for the next minute. */
-  admitOpen(): { open: boolean; retry_after_s: number } {
+  admitOpen(userId: string): { open: boolean; retry_after_s: number } {
     this.roll();
     const l = this.limits();
-    if (this.levelOf(l) !== 'ok') { this.refusedTotal += 1; return { open: false, retry_after_s: Math.max(1, 60 - Math.floor((this.now() % 60_000) / 1000)) }; }
+    const refuse = (): { open: false; retry_after_s: number } => { this.refusedTotal += 1; return { open: false, retry_after_s: Math.max(1, 60 - Math.floor((this.now() % 60_000) / 1000)) }; };
+    if (this.levelOf(l) !== 'ok') return refuse();
+    const mine = this.perUser.get(userId);
+    // One fan is bounded on their own; a full table (never expected) fails closed to polling instead of growing.
+    if ((mine ?? 0) >= l.opensPerUserPerMinute || (mine === undefined && this.perUser.size >= MAX_USERS)) return refuse();
+    if (this.opens >= l.opensPerMinute) return refuse();
+    this.perUser.set(userId, (mine ?? 0) + 1);
     this.opens += 1;
     return { open: true, retry_after_s: 0 };
   }

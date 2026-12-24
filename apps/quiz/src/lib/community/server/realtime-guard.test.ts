@@ -14,7 +14,7 @@ import type { BroadcastMessage } from './send';
 import type { VerifiedUser } from './session';
 
 const ev = (event: string): Pick<BroadcastMessage, 'event'> => ({ event } as never);
-const tiny = { sendsPerMinute: 10, sendsPerDay: 100, opensPerMinute: 3, nearPercent: 50 };
+const tiny = { sendsPerMinute: 10, sendsPerDay: 100, opensPerMinute: 3, opensPerUserPerMinute: 2, nearPercent: 50 };
 
 describe('rtLimits', () => {
   it('the defaults are conservative and used when nothing is set', () => {
@@ -22,7 +22,7 @@ describe('rtLimits', () => {
     expect(RT_DEFAULTS.sendsPerDay).toBeLessThanOrEqual(30_000);
   });
   it('reads the four environment names', () => {
-    expect(rtLimits({ COMMUNITY_RT_SENDS_PER_MINUTE: '50', COMMUNITY_RT_SENDS_PER_DAY: '9000', COMMUNITY_RT_OPENS_PER_MINUTE: '7', COMMUNITY_RT_NEAR_PERCENT: '60' })).toEqual({ sendsPerMinute: 50, sendsPerDay: 9000, opensPerMinute: 7, nearPercent: 60 });
+    expect(rtLimits({ COMMUNITY_RT_SENDS_PER_MINUTE: '50', COMMUNITY_RT_SENDS_PER_DAY: '9000', COMMUNITY_RT_OPENS_PER_MINUTE: '7', COMMUNITY_RT_NEAR_PERCENT: '60' })).toEqual({ sendsPerMinute: 50, sendsPerDay: 9000, opensPerMinute: 7, opensPerUserPerMinute: 4, nearPercent: 60 });
   });
   it('a bad, zero, negative, decimal or too big value falls back to the default', () => {
     for (const bad of ['', 'abc', '0', '-5', '1.5', '1e3', '99999999999', ' ']) {
@@ -40,7 +40,7 @@ describe('RealtimeGuard', () => {
   it('under the near line everything goes and a subscription is allowed', () => {
     const g = guard();
     expect(g.admitSends([ev('m'), ev('r'), ev('dm_typing')]).length).toBe(3);
-    expect(g.admitOpen().open).toBe(true);
+    expect(g.admitOpen('a').open).toBe(true);
     expect(g.state().level).toBe('ok');
   });
 
@@ -48,7 +48,7 @@ describe('RealtimeGuard', () => {
     const g = guard();
     expect(g.admitSends(Array.from({ length: 5 }, () => ev('m'))).length).toBe(5);
     expect(g.state().level).toBe('near');
-    const open = g.admitOpen();
+    const open = g.admitOpen('a');
     expect(open.open).toBe(false);
     expect(open.retry_after_s).toBeGreaterThanOrEqual(1);
     expect(open.retry_after_s).toBeLessThanOrEqual(60);
@@ -74,16 +74,35 @@ describe('RealtimeGuard', () => {
   it('the minute window rolls: sends and opens start again', () => {
     const g = guard();
     g.admitSends(Array.from({ length: 10 }, () => ev('m')));
-    expect(g.admitOpen().open).toBe(false);
+    expect(g.admitOpen('a').open).toBe(false);
     t += 60_000;
     expect(g.state()).toMatchObject({ level: 'ok', minute: 0, opens: 0 });
-    expect(g.admitOpen().open).toBe(true);
+    expect(g.admitOpen('a').open).toBe(true);
   });
 
-  it('opens alone reach the line: 3 opens a minute, the 4th is refused', () => {
+  it('the instance total of opens refuses the 4th fan of a minute but never moves the send level', () => {
     const g = guard();
-    expect([g.admitOpen().open, g.admitOpen().open, g.admitOpen().open, g.admitOpen().open]).toEqual([true, true, true, false]);
-    expect(g.state().refused).toBe(1);
+    expect(['a', 'b', 'c', 'd'].map((u) => g.admitOpen(u).open)).toEqual([true, true, true, false]);
+    expect(g.state()).toMatchObject({ level: 'ok', refused: 1, opens: 3 });
+    expect(g.admitSends([ev('r')]).length).toBe(1);
+  });
+
+  it('one fan hammering the ticket is cut at their own cap, does not change another fan\'s ticket, the opens total or the send level', () => {
+    const g = guard();
+    const hammer = Array.from({ length: 40 }, () => g.admitOpen('hammer').open);
+    expect(hammer.filter(Boolean).length).toBe(2);
+    expect(g.state()).toMatchObject({ level: 'ok', opens: 2, refused: 38 });
+    expect(g.admitOpen('other').open).toBe(true);
+    expect(g.admitSends([ev('dm_typing'), ev('r')]).length).toBe(2);
+    t += 60_000;
+    expect(g.admitOpen('hammer').open).toBe(true);
+  });
+
+  it('the per fan table is bounded: it never grows past its limit, a new fan past it is refused to polling', () => {
+    const g = new RealtimeGuard(() => ({ ...tiny, opensPerMinute: 1_000_000 }), () => t);
+    for (let i = 0; i < 50_000; i++) g.admitOpen(`u${i}`);
+    expect(g.admitOpen('new-one').open).toBe(false);
+    expect(g.admitOpen('u1').open).toBe(true);
   });
 
   it('the day cap stops the broadcasts after the minutes roll, and the next UTC day starts again', () => {

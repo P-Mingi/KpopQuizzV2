@@ -13,5 +13,5 @@ import type { RouteCtx } from './route';
 export async function ticketHandler(c: RouteCtx<undefined>): Promise<{ open: boolean; retry_after_s: number }> {
   if (!originOk(c.req, c.site, process.env as NetOriginEnv)) throw new CmError('bad_origin');
   if (!c.user) throw new CmError('unauthenticated');
-  return realtimeGuard().admitOpen();
+  return realtimeGuard().admitOpen(c.user.id);
 }
