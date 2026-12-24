@@ -2,7 +2,7 @@
 
 // Owner console, tab Spaces (CM-9): name a moderator of one space in two clicks. Click 1 is "Add moderator" on the row, click 2 is "Appoint @handle" in this
 // dialog, after the handle is typed. No age is read or shown: the server answers ok or one plain sentence. The route appoints by handle (cm_user_by_handle then
-// cm_grant_role); the moderator starts a 30 day probation like every appointment.
+// cm_grant_role); the moderator starts a 30 day probation like every appointment. Only the owner sees this dialog: anyone else appoints from the approved applications of Roles.
 
 import { useState } from 'react';
 
