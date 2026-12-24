@@ -26,6 +26,8 @@ import { GifBlockTool } from '../gifs/gif-block-tool';
 import { bodyProblem, dailyLimitText } from './post-checks';
 import { postExtensions } from './extensions';
 
+import { coverToSend } from '@/lib/community/covers';
+
 import { CoverStep } from './cover-step';
 
 import type { CmDoc, CmPostFull } from '@/lib/community/contract.types';
@@ -66,6 +68,7 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
   const [title, setTitle] = useState(edit?.title ?? '');
   const [summary, setSummary] = useState(edit?.summary ?? '');
   const [cover, setCover] = useState<CmPostFull['cover']>(edit?.cover ?? { kind: 'generated' });
+  const startCover = useRef<CmPostFull['cover']>(edit?.cover ?? { kind: 'generated' });
   const [arc, setArc] = useState<number | null>(edit?.spoiler_arc_ord ?? null);
   const [seriesId, setSeriesId] = useState<number | null>(edit?.series_group_id ?? null);
   const pickedSeries = seriesChoices.find((s) => s.groupId === seriesId) ?? null;
@@ -150,7 +153,7 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
     setBusy(true);
     const doc = editor.getJSON() as CmDoc;
     const body = {
-      title: title.trim(), body: doc, ...(summary.trim() ? { summary: summary.trim() } : {}), cover, ...(space.anime ? { spoiler_arc_ord: arc } : {}), ...(space.lounge ? { spoiler_arc_ord: seriesId !== null ? arc : null } : {}), ...(!edit && space.lounge && seriesId !== null && arc !== null ? { series_group_id: seriesId } : {}), search_opt_in: optIn,
+      title: title.trim(), body: doc, ...(summary.trim() ? { summary: summary.trim() } : {}), ...(coverToSend(Boolean(edit), startCover.current, cover) !== undefined ? { cover: coverToSend(Boolean(edit), startCover.current, cover) } : {}), ...(space.anime ? { spoiler_arc_ord: arc } : {}), ...(space.lounge ? { spoiler_arc_ord: seriesId !== null ? arc : null } : {}), ...(!edit && space.lounge && seriesId !== null && arc !== null ? { series_group_id: seriesId } : {}), search_opt_in: optIn,
       ...(edit ? {} : { flair }),
       ...(!edit && poll.on ? { poll: { options: poll.options.map((o) => o.trim()).filter(Boolean), closes_at: new Date(Date.now() + poll.days * 86400_000).toISOString() } } : {}),
     };

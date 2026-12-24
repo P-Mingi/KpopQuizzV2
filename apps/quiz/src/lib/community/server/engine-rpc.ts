@@ -8,7 +8,7 @@ import { fakeCommunityIfWanted, mapCmError } from './rpc';
 
 export type EngineRpcName = 'cm_coverage' | 'cm_duty_set' | 'cm_automod_sweep'
   // CM-5 (AM05-covers.sql, applied by the owner outside the repo files): the cover photos of posts.
-  | 'cm_cover_register' | 'cm_cover_withdraw' | 'cm_cover_queue' | 'cm_cover_review' | 'cm_cover_expire' | 'cm_cover_purged';
+  | 'cm_cover_precheck' | 'cm_cover_register' | 'cm_cover_withdraw' | 'cm_cover_queue' | 'cm_cover_review' | 'cm_cover_expire' | 'cm_cover_purged';
 export type EngineRpc = (name: EngineRpcName, args: Record<string, unknown>) => Promise<unknown>;
 
 let injected: EngineRpc | null = null;

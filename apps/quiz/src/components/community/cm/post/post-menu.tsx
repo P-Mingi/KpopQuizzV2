@@ -33,11 +33,14 @@ export const POST_STAFF_ORDER = ['hide', 'lock', 'pin', 'feature', 'move', 'spoi
 /** The board's wording of the staff items (S09 crop 9). */
 const STAFF_LABEL: Record<(typeof POST_STAFF_ORDER)[number], string> = { hide: 'Hide', lock: 'Lock comments', pin: 'Pin', feature: 'Feature', move: 'Move to another space', spoiler: 'Mark spoiler' };
 
+/** The address that is shared: always absolute, whatever the page it is shared from. */
+export const shareUrl = (url: string, base: string): string => new URL(url, base).href;
+
 export function ShareButton({ url, title }: { url: string; title: string }): React.ReactElement {
   const toast = useUxToast();
   async function share(): Promise<void> {
     try {
-      const abs = new URL(url, window.location.href).href;
+      const abs = shareUrl(url, window.location.href);
       if (typeof navigator.share === 'function') { await navigator.share({ title, url: abs }); return; }
       await navigator.clipboard.writeText(abs);
       toast('Link copied');

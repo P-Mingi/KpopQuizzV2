@@ -178,6 +178,15 @@ export function CommentRow({ c, locked, returnTo, nowMs, onReply, spaceName }: {
   );
 }
 
+/** The draft with the mention of the comment answered: the old @name leaves, the new one goes first, the rest of the text stays. */
+export function withMention(text: string, before: string | null, next: string | null): string {
+  let rest = text;
+  if (before && rest.startsWith(`@${before} `)) rest = rest.slice(before.length + 2);
+  else if (before && rest === `@${before}`) rest = '';
+  if (next) return rest.startsWith(`@${next} `) ? rest : `@${next} ${rest}`;
+  return rest;
+}
+
 export function CommentComposer({ spaceId, gifProvider, postId, parentId, replyTo, returnTo, onAdded }: { spaceId: number; gifProvider: GifProvider | null; postId: number; parentId: number | null; replyTo?: string | null; returnTo: string; onAdded: (c: CmCommentOut) => void }): React.ReactElement {
   const v = useCmViewer();
   const signIn = useSignIn();
@@ -192,7 +201,14 @@ export function CommentComposer({ spaceId, gifProvider, postId, parentId, replyT
   const gifBtn = useRef<HTMLButtonElement>(null);
   const max = SIZES.commentMaxChars;
   // The bar is one composer for the whole post: choosing a comment to answer fills the @name, cancelling empties it.
-  useEffect(() => { setText(replyTo ? `@${replyTo} ` : ''); if (replyTo) { setNote(null); setErr(''); } }, [replyTo, parentId]);
+  // A draft is never wiped: choosing a comment to answer puts the @name in front of what is typed (and swaps the one of a previous choice); cancelling takes only that @name off.
+  const mention = useRef<string | null>(replyTo ?? null);
+  useEffect(() => {
+    const before = mention.current;
+    mention.current = replyTo ?? null;
+    setText((t) => withMention(t, before, replyTo ?? null));
+    if (replyTo) { setNote(null); setErr(''); }
+  }, [replyTo, parentId]);
 
   if (v.status !== 'in') {
     return (

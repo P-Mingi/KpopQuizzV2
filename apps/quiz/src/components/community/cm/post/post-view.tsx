@@ -51,6 +51,11 @@ interface Props {
 const fmtDay = (iso: string): string => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(iso));
 const fmtDate = (iso: string): string => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso));
 
+/** The comment count: the number is for the eye, the words for a screen reader (a plain span with an aria-label is not read). */
+export function CommentCountPill({ count }: { count: number }): React.ReactElement {
+  return <span className="cm-pc-pill"><Icon name="msg" />{count >= 1 ? <span aria-hidden="true">{count.toLocaleString('en-GB')}</span> : null}<span className="cm-sr">{commentsLabel(count) ?? 'No comments yet'}</span></span>;
+}
+
 export function PostView({ post, space, comments, commentsFailed, nowMs, moveTargets, series: spaceSeries, seriesMap, readMinutes, url }: Props): React.ReactElement {
   const series = seriesFor(post, spaceSeries, seriesMap);
   const here = postPath(space.slug, post.id, post.slug);
@@ -95,7 +100,7 @@ export function PostView({ post, space, comments, commentsFailed, nowMs, moveTar
       <p className="cm-fan-note">Fan post. Opinions are the author&apos;s.</p>
       <div className="cm-actions cm-pacts">
         <HeartButton type="post" id={post.id} count={post.heart_count} hearted={post.hearted} returnTo={here} compact />
-        <span className="cm-pc-pill" aria-label={commentsLabel(post.comment_count) ?? 'Comments'}><Icon name="msg" />{post.comment_count >= 1 ? post.comment_count.toLocaleString('en-GB') : null}</span>
+        <CommentCountPill count={post.comment_count} />
         <ShareButton url={url} title={post.title} />
         <span className="cm-spacer" />
         <ReportButton iconOnly targetType="post" targetId={post.id} spaceId={space.id} {...(a ? { context: { name: a.name || a.handle, handle: a.handle, where: `in ${spaceLabel(space)} \u00b7 ${fmtDay(post.created_at)}` } } : {})} />

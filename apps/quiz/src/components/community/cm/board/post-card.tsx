@@ -34,10 +34,17 @@ export function CoverTile({ cover, large }: { cover: CmPostCard['cover']; large?
   return <div className={large ? 'cm-gencv cm-cover-lg' : 'cm-gencv'} aria-hidden="true" data-testid="post-cover"><span className="cm-gencv-mark"><Icon name="heart" /></span></div>;
 }
 
+/** Where a sign-in sheet returns to from a card's Heart or Report: a path of the site the fan is on. A card of the other world (the hub lists both) returns to the community home of this site, never to the other site's path. */
+export function cardReturnTo(path: string, sites?: { from: SiteId; to: SiteId }): string {
+  return sites && sites.from !== sites.to ? '/community' : path;
+}
+
 export function PostCardView({ post, spaceSlug, nowMs, series: spaceSeries, seriesMap, sites, spaceName }: { post: CmPostCard; spaceSlug: string; nowMs: number; series: Series | null; seriesMap?: SeriesMap; /** The site the page is on and the site of the post, when they differ (the hub lists posts of both worlds): the link then leaves the site. */ sites?: { from: SiteId; to: SiteId }; /** "STAY space": the "in ..." of the author line. */ spaceName?: string }): React.ReactElement {
   const series = seriesFor(post, spaceSeries, seriesMap);
   const path = postPath(spaceSlug, post.id, post.slug);
   const href = sites ? crossHref(sites.from, sites.to, path) : path;
+  // A sign-in sheet returns to a page of the site the fan is on: for a card of the other world (the hub lists both) that is the community home of this site, never the other site's path.
+  const returnTo = cardReturnTo(path, sites);
   const comments = commentsLabel(post.comment_count);
   const arcName = series?.arcs.find((a) => a.ord === post.spoiler_arc_ord)?.name ?? null;
   const excerpt = post.excerpt ? <p className="cm-excerpt cm-pc-ex">{post.excerpt}</p> : null;
@@ -67,7 +74,7 @@ export function PostCardView({ post, spaceSlug, nowMs, series: spaceSeries, seri
           <SpoilerGate postId={post.id} seriesSlug={series?.slug ?? spaceSlug} groupId={series?.groupId ?? 0} arcOrd={post.spoiler_arc_ord} arcName={arcName} arcs={series?.arcs ?? []} returnTo={path} compact>{excerpt}</SpoilerGate>
         ) : excerpt}
         <div className="cm-pc-acts cm-pacts">
-          <HeartButton type="post" id={post.id} count={post.heart_count} hearted={post.hearted} returnTo={path} compact />
+          <HeartButton type="post" id={post.id} count={post.heart_count} hearted={post.hearted} returnTo={returnTo} compact />
           <Link className="cm-pc-pill" href={href} aria-label={comments ?? 'Comments'}><Icon name="msg" />{post.comment_count >= 1 ? post.comment_count.toLocaleString('en-GB') : null}</Link>
           <ShareButton url={href} title={post.title} />
           <span className="cm-spacer" />

@@ -52,14 +52,16 @@ describe.skipIf(!DIR)('AM05 post cover uploads', () => {
     const n = seq++;
     return svc<Reg>('select public.cm_cover_register($1, $2, $3, $4, $5, $6) as r', [U(k), 'kpop', over.sha ?? hex(n), JSON.stringify({ Neutral: 0.9 }), `${U(k)}/${guid(n)}`.concat('.jpg'), `community/covers/${guid(n + 5000)}.jpg`]);
   };
-  const mkPost = async (k: string, cover: unknown): Promise<number> => {
+  const mkPost = async (k: string, cover: unknown, space: 'stay' | 'lounge' = 'stay'): Promise<number> => {
     const t = uniqueText('post');
-    return ((await d.call('service', 'cm_post_create', { p_actor: U(k), p_space: d.world.space.stay, p_flair: 'Discussion', p_title: `A fine title ${Math.random().toString(36).slice(2, 8)}`, p_slug: `a-fine-${Math.random().toString(36).slice(2, 8)}`, p_body: doc(t), p_body_text: t, p_cover: cover })) as { post: { id: number } }).post.id;
+    return ((await d.call('service', 'cm_post_create', { p_actor: U(k), p_space: d.world.space[space], p_flair: 'Discussion', p_title: `A fine title ${Math.random().toString(36).slice(2, 8)}`, p_slug: `a-fine-${Math.random().toString(36).slice(2, 8)}`, p_body: doc(t), p_body_text: t, p_cover: cover })) as { post: { id: number } }).post.id;
   };
+  const rawCover = async (id: number): Promise<unknown> => (await q<{ cover: unknown }>('select cover from public.cm_posts where id = $1', [id]))[0]!.cover;
   const cardOf = async (who: string, id: number): Promise<{ cover: Record<string, unknown> | null }> => (await d.call(who, 'cm_get_post', { p_post: id })) as { cover: Record<string, unknown> | null };
   const review = (actor: string, id: number, decision: string, reason: string | null = null): Promise<Record<string, unknown>> =>
     svc('select public.cm_cover_review($1, $2, $3, $4) as r', [U(actor), id, decision, reason]);
   const queue = (actor: string): Promise<{ rows: Array<{ id: number; path: string }> }> => svc('select public.cm_cover_queue($1, $2) as r', [U(actor), 'kpop']);
+  const edit = (k: string, id: number, cover: unknown): Promise<unknown> => d.call('service', 'cm_post_edit', { p_actor: U(k), p_post: id, p_title: 'A fine edited title', p_body: doc('edited'), p_body_text: 'edited', p_cover: cover });
 
   beforeAll(async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
@@ -136,12 +138,11 @@ describe.skipIf(!DIR)('AM05 post cover uploads', () => {
     const theirs = await register('pablo');
     expect(await code(mkPost('hanbyul', { kind: 'upload', upload_id: theirs.upload_id }))).toBe('cover_invalid');
     expect(await code(mkPost('hanbyul', { kind: 'upload', upload_id: 999999 }))).toBe('cover_invalid');
-    expect(await code(mkPost('hanbyul', { kind: 'upload', upload_id: mine.upload_id, extra: 1 }))).toBe('cover_invalid');
     expect(await code(mkPost('hanbyul', { kind: 'upload', upload_id: 'x' }))).toBe('cover_invalid');
     const id = await mkPost('hanbyul', { kind: 'upload', upload_id: mine.upload_id });
     expect((await q<{ post_id: number }>('select post_id from public.cm_cover_uploads where id = $1', [mine.upload_id]))[0]!.post_id).toBe(id);
     expect(await code(mkPost('hanbyul', { kind: 'upload', upload_id: mine.upload_id }))).toBe('cover_invalid');
-    // the older shapes still work
+    // extra keys (the "path" of the fan's view) are dropped, never stored; the older shapes still work
     await mkPost('hanbyul', { kind: 'generated' });
     expect(await code(mkPost('hanbyul', { kind: 'nonsense' }))).toBe('cover_invalid');
   });
@@ -157,11 +158,13 @@ describe.skipIf(!DIR)('AM05 post cover uploads', () => {
       expect(JSON.stringify(c)).not.toContain(secret.public_path);
     }
     expect((await cardOf('sol', id)).cover).toEqual({ kind: 'generated', review: 'pending' });
-    // the direct read of the table (RLS) carries only the id
+    // M3 (spec change): the stored cover never names a pending upload, so a direct read of cm_posts cannot tell that a photo was asked for
+    expect(await rawCover(id)).toEqual({ kind: 'generated' });
     await db.exec('set role anon');
     const direct = (await q<{ cover: unknown }>('select cover from public.cm_posts where id = $1', [id]))[0]?.cover;
     await db.exec('reset role');
-    expect(direct).toEqual({ kind: 'upload', upload_id: up.upload_id });
+    expect(direct).toEqual({ kind: 'generated' });
+    expect(JSON.stringify(await rawCover(id))).not.toContain(String(up.upload_id));
   });
 
   it('the queue is for staff, shows what a post uses, and approve then shows the public path', async () => {
@@ -219,6 +222,92 @@ describe.skipIf(!DIR)('AM05 post cover uploads', () => {
     await d.advance(25 * 3600_000);
     await svc('select public.cm_cover_expire() as r');
     expect((await q<{ status: string }>('select status from public.cm_cover_uploads where id = $1', [lone.upload_id]))[0]!.status).toBe('expired');
+  });
+
+  describe('H1: an edit never publishes or cancels the review state', () => {
+    const states = ['pending', 'refused', 'expired', 'approved'] as const;
+    for (const st of states) {
+      it(`edit of a post whose photo is ${st}: the echoed author view is not stored, the photo keeps its state, no card carries "review" for anyone else`, async () => {
+        const up = await register('hanbyul');
+        const id = await mkPost('hanbyul', { kind: 'upload', upload_id: up.upload_id });
+        if (st === 'approved') await review('mingi', up.upload_id, 'approve');
+        if (st === 'refused') await review('mingi', up.upload_id, 'refuse', 'selfie');
+        if (st === 'expired') { await d.advance(73 * 3600_000); await svc('select public.cm_cover_expire() as r'); }
+        const mine = (await cardOf('hanbyul', id)).cover!;
+        await edit('hanbyul', id, mine); // exactly what an editor that echoes the cover would send
+        const status = (await q<{ status: string }>('select status from public.cm_cover_uploads where id = $1', [up.upload_id]))[0]!.status;
+        expect(status).toBe(st === 'approved' ? 'approved' : st === 'pending' ? 'pending' : st);
+        const stored = await rawCover(id);
+        expect(JSON.stringify(stored)).not.toContain('review');
+        expect(stored).toEqual(st === 'approved' ? { kind: 'upload', upload_id: up.upload_id } : { kind: 'generated' });
+        for (const who of ['anon', 'noor', 'lucie']) expect(JSON.stringify(await cardOf(who, id))).not.toContain('review');
+        if (st === 'pending') expect((await queue('mingi')).rows.map((r) => r.id)).toContain(up.upload_id);
+      });
+    }
+    it('a generated cover with a review key is stored as the bare shape', async () => {
+      const id = await mkPost('hanbyul', { kind: 'generated', review: 'expired', x: 1 });
+      expect(await rawCover(id)).toEqual({ kind: 'generated' });
+    });
+    it('only the author gets the review key, and only for pending, refused or not reviewed in time', async () => {
+      const up = await register('sol');
+      const id = await mkPost('sol', { kind: 'upload', upload_id: up.upload_id });
+      expect((await cardOf('sol', id)).cover).toEqual({ kind: 'generated', review: 'pending' });
+      for (const who of ['anon', 'mira', 'lucie', 'mingi']) expect((await cardOf(who, id)).cover).toEqual({ kind: 'generated' });
+      await edit('sol', id, { kind: 'generated' }); // the fan chose the generated cover on purpose: nothing else is said
+      expect((await cardOf('sol', id)).cover).toEqual({ kind: 'generated', review: 'pending' });
+    });
+  });
+
+  describe('M2: the limits are checked before the image is decoded, and a classifier refusal counts', () => {
+    it('precheck refuses a new account and a fourth photo, and writes nothing', async () => {
+      for (let i = 0; i < 3; i++) await register('mira').catch(() => undefined); // the quota of the day is full
+      await db.query(`update public.profiles set created_at = now() - interval '2 hours' where id = $1`, [U('fresh')]);
+      const before = (await q<{ n: number }>('select count(*)::int n from public.cm_cover_uploads'))[0]!.n;
+      expect(await code(svc('select public.cm_cover_precheck($1) as r', [U('fresh')]))).toBe('account_too_new');
+      expect(await svc<{ ok: boolean }>('select public.cm_cover_precheck($1) as r', [U('lucie')])).toEqual({ ok: true });
+      expect(await code(svc('select public.cm_cover_precheck($1) as r', [U('mira')]))).toBe('rate_limited');
+      expect((await q<{ n: number }>('select count(*)::int n from public.cm_cover_uploads'))[0]!.n).toBe(before);
+      await db.exec('set role authenticated');
+      expect(await failure(db, `select public.cm_cover_precheck('${U('lucie')}')`)).toMatch(/permission denied/);
+      await db.exec('reset role');
+    });
+    it('three classifier refusals use the quota of the day, and are never kept nor queued', async () => {
+      const regNsfw = async (): Promise<Reg> => {
+        const n = seq++;
+        return svc<Reg>('select public.cm_cover_register($1, $2, $3, $4, $5, $6, true) as r', [U('rin' in CAST ? 'rin' : 'emi'), 'kpop', hex(n), '{}', `${U('rin' in CAST ? 'rin' : 'emi')}/${guid(n)}.jpg`, `community/covers/${guid(n + 5000)}.jpg`]);
+      };
+      const who = 'rin' in CAST ? 'rin' : 'emi';
+      await db.query(`update public.profiles set created_at = now() - interval '30 days' where id = $1`, [U(who)]);
+      for (let i = 0; i < 3; i++) expect((await regNsfw()).keep).toBe(false);
+      expect(await code(svc('select public.cm_cover_precheck($1) as r', [U(who)]))).toBe('rate_limited');
+      expect((await q<{ n: number }>(`select count(*)::int n from public.cm_cover_uploads where user_id = $1 and status = 'refused' and not kept`, [U(who)]))[0]!.n).toBe(3);
+    });
+  });
+
+  describe('hash ban', () => {
+    it('answers a photo refused for someone else exactly like any other refused photo, with no extra detail', async () => {
+      const sha = hex(424242);
+      const up = await register('pablo', { sha });
+      await mkPost('pablo', { kind: 'upload', upload_id: up.upload_id });
+      await review('mingi', up.upload_id, 'refuse', 'selfie');
+      const bad = async (p: Promise<unknown>): Promise<string> => { try { await p; return 'no error'; } catch (e) { return String((e as Error).message); } };
+      const seen = await bad(register('noor', { sha }));
+      const n = seq++;
+      const badPath = await bad(svc('select public.cm_cover_register($1, $2, $3, $4, $5, $6) as r', [U('noor'), 'kpop', hex(n), '{}', `${U('lucie')}/${guid(n)}.jpg`, `community/covers/${guid(n + 9000)}.jpg`]));
+      expect(seen).toBe(badPath);
+      expect(seen).not.toMatch(/seen_before/);
+    });
+  });
+
+  describe('review stays in the reviewer\'s space', () => {
+    it('an admin of STAY cannot see or answer a photo of a Lounge post; global staff can', async () => {
+      const up = await register('noor');
+      await mkPost('noor', { kind: 'upload', upload_id: up.upload_id }, 'lounge');
+      expect((await queue('dawoon')).rows.map((r) => r.id)).not.toContain(up.upload_id);
+      expect(await code(review('dawoon', up.upload_id, 'approve'))).toBe('forbidden');
+      expect((await queue('mingi')).rows.map((r) => r.id)).toContain(up.upload_id);
+      expect((await review('mingi', up.upload_id, 'approve')).status).toBe('approved');
+    });
   });
 
   it('nothing here names an age band, and the cast kept its shape', () => {

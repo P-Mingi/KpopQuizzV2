@@ -36,7 +36,7 @@ export async function uploadCover(blob: Blob, fetchFn: typeof fetch = fetch): Pr
     if (res.ok && typeof j.upload_id === 'number') return { ok: true, uploadId: j.upload_id };
     if (typeof j.message === 'string' && j.message) return { ok: false, message: j.message };
     if (res.status === 401 || j.error === 'unauthenticated') return { ok: false, message: 'Sign in to add a photo.' };
-    if (j.error === 'rate_limited') return { ok: false, message: 'You can add 3 photos a day. Try again tomorrow.' };
+    if (j.error === 'rate_limited') return { ok: false, message: 'You have added 3 photos in the last 24 hours. Try again later.' };
     if (j.error === 'account_too_new') return { ok: false, message: 'Photos unlock when your account is 7 days old.' };
     if (res.status === 404 || j.error === 'not_live' || j.error === 'flag_off') return { ok: false, message: NOT_OPEN };
     return { ok: false, message: 'We could not add this photo. Try again.' };

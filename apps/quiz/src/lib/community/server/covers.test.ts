@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeDriver, seedWorld } from '../contract-cases';
 import { CmError } from '../types';
 
-import { getCoverQueue, postCover, postCoverReview, runCoverSweep, useCoverPorts } from './covers';
+import { COVER_MAX_PIXELS, COVER_MIN_MS, encodeCover, getCoverQueue, postCover, postCoverReview, runCoverSweep, useCoverPorts } from './covers';
 import { useEngineRpc } from './engine-rpc';
 import { useFakeCommunity } from './rpc';
 import { useTestSession } from './session';
@@ -20,9 +20,13 @@ const calls: Array<[string, Record<string, unknown>]> = [];
 const stored: string[] = [];
 const removed: string[] = [];
 const publicPut: string[] = [];
+const slept: number[] = [];
+let gone: ((key: string) => boolean) = () => true;
 let nsfw = false;
 let modelDown = false;
 let keep = true;
+let regError: CmError | null = null;
+let preError: CmError | null = null;
 const JPEG = new Uint8Array(400).fill(7);
 const ports: CoverPorts = {
   encode: async (b) => (b.length > 1000 ? null : b),
@@ -31,9 +35,11 @@ const ports: CoverPorts = {
     putPrivate: async (p) => { stored.push(p); return true; },
     getPrivate: async () => JPEG,
     putPublic: async (p) => { publicPut.push(p); calls.push(['public_put', { p }]); return true; },
-    remove: async (f) => { removed.push(...f.map((x) => `${x.bucket}:${x.path}`)); },
+    remove: async (f) => { removed.push(...f.map((x) => `${x.bucket}:${x.path}`)); return new Set(f.map((x) => `${x.bucket}:${x.path}`).filter(gone)); },
     signed: async (p) => `https://signed.example/${p}`,
   },
+  now: () => 1_000,
+  sleep: async (ms) => { slept.push(ms); },
 };
 const up = (body: Uint8Array | string = JPEG, headers: Record<string, string> = {}): NextRequest => new NextRequest('http://localhost/api/community/covers', { method: 'POST', headers: { host: 'localhost', origin: 'http://localhost', 'content-type': 'image/jpeg', ...headers }, body: body as BodyInit });
 const staffReq = (method: string, body?: unknown): NextRequest => new NextRequest('http://localhost/api/community/mod/covers', { method, headers: { host: 'localhost', origin: 'http://localhost', 'content-type': 'application/json' }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
@@ -42,12 +48,13 @@ const ROW = { id: 5, at: '2026-12-24T10:00:00.000Z', path: 'u/p.jpg', public_pat
 beforeEach(async () => {
   vi.stubEnv('NET_COMMUNITY', '1');
   d = fakeDriver(); await seedWorld(d); useFakeCommunity(d.store);
-  useTestSession(async () => me); me = null; nsfw = false; modelDown = false; keep = true;
-  calls.length = 0; stored.length = 0; removed.length = 0; publicPut.length = 0;
+  useTestSession(async () => me); me = null; nsfw = false; modelDown = false; keep = true; regError = null; preError = null;
+  slept.length = 0; gone = () => true; calls.length = 0; stored.length = 0; removed.length = 0; publicPut.length = 0;
   useCoverPorts(ports);
   useEngineRpc(async (name, args) => {
     calls.push([name, args]);
-    if (name === 'cm_cover_register') return { upload_id: 11, keep };
+    if (name === 'cm_cover_register') { if (regError) throw regError; return { upload_id: 11, keep: args.p_nsfw === true ? false : keep }; }
+    if (name === 'cm_cover_precheck') { if (preError) throw preError; return { ok: true }; }
     if (name === 'cm_cover_queue') return { rows: [ROW] };
     if (name === 'cm_cover_review') return { id: 5, status: args.p_decision === 'approve' ? 'approved' : 'refused', path: ROW.path, public_path: ROW.public_path };
     if (name === 'cm_cover_expire') return { files: [{ id: 3, path: 'u/old.jpg', public_path: 'community/covers/old.jpg' }] };
@@ -73,19 +80,53 @@ describe('POST /api/community/covers', () => {
     expect(String(reg.p_public_path)).toMatch(/^community\/covers\/[0-9a-f-]{36}\.jpg$/);
     expect(reg.p_sha256).toMatch(/^[0-9a-f]{64}$/);
   });
-  it('a photo nsfwjs refuses is never stored and never registered', async () => {
+  it('a photo nsfwjs refuses is never stored; it is recorded (it counts in the quota) and answered generically', async () => {
     as('sol'); nsfw = true;
     const r = await postCover(up());
-    expect(r.status).toBe(422);
+    expect([r.status, (await r.json()).message]).toEqual([422, 'This photo cannot be used.']);
     expect(stored).toEqual([]);
-    expect(calls.filter(([n]) => n === 'cm_cover_register')).toEqual([]);
+    expect(calls.filter(([n]) => n === 'cm_cover_register').map(([, a]) => a.p_nsfw)).toEqual([true]);
+  });
+  it('a photo refused before for anyone gets the very same answer as a classifier refusal', async () => {
+    as('sol'); nsfw = true;
+    const a = await postCover(up());
+    const first = [a.status, await a.json()];
+    nsfw = false; regError = new CmError('cover_invalid');
+    const b = await postCover(up());
+    expect([b.status, await b.json()]).toEqual(first);
+    expect(stored).toEqual([]);
+  });
+  it('M2: the limits are asked before the image is decoded or classified', async () => {
+    as('sol');
+    let decoded = 0; let classified = 0;
+    useCoverPorts({ ...ports, encode: async (b) => { decoded += 1; return b; }, classify: async () => { classified += 1; return { nsfw: false, scores: {} }; } });
+    preError = new CmError('account_too_new', { retry_after: 100 });
+    expect((await postCover(up())).status).toBe(403);
+    preError = new CmError('rate_limited', { retry_after: 60, limit: 3 });
+    expect((await postCover(up())).status).toBe(429);
+    expect([decoded, classified]).toEqual([0, 0]);
+    expect(calls.map(([n]) => n)).toEqual(['cm_cover_precheck', 'cm_cover_precheck']);
+  });
+  it('the answer takes the same minimum time whether the file is kept or not', async () => {
+    as('sol');
+    await postCover(up());
+    keep = false;
+    await postCover(up());
+    expect(slept).toEqual([COVER_MIN_MS, COVER_MIN_MS]);
+  });
+  it('M1: a body without Content-Length is cut off at the cap, a declared one is refused at once', async () => {
+    as('sol');
+    const big = new Uint8Array(4.6 * 1024 * 1024);
+    const r = await postCover(up(big));
+    expect(r.status).toBe(413);
+    expect(calls.map(([n]) => n)).toEqual(['cm_cover_precheck']);
   });
   it('a model that is down is a 503 and nothing is stored or registered', async () => {
     as('sol'); modelDown = true;
     const r = await postCover(up());
     expect(r.status).toBe(503);
     expect(stored).toEqual([]);
-    expect(calls).toEqual([]);
+    expect(calls.map(([n]) => n)).toEqual(['cm_cover_precheck']);
   });
   it('an unreadable file, a file that is too big, a guest, a foreign Origin, the flag off', async () => {
     as('sol');
@@ -109,7 +150,7 @@ describe('POST /api/community/covers', () => {
     useCoverPorts({ ...ports, storage: { ...ports.storage, putPrivate: async () => false } });
     const r = await postCover(up());
     expect(r.status).toBe(500);
-    expect(calls.map(([n]) => n)).toEqual(['cm_cover_register', 'cm_cover_withdraw']);
+    expect(calls.map(([n]) => n)).toEqual(['cm_cover_precheck', 'cm_cover_register', 'cm_cover_withdraw']);
   });
 });
 
@@ -132,6 +173,14 @@ describe('the staff queue', () => {
     expect(order.indexOf('public_put')).toBeLessThan(order.indexOf('cm_cover_review'));
     expect(publicPut).toEqual(['community/covers/x.jpg']);
     expect(removed).toEqual(['private:u/p.jpg']);
+  });
+  it('approve: when the database does not approve, the public copy is deleted again', async () => {
+    as('lucie');
+    useEngineRpc(async (name) => { if (name === 'cm_cover_queue') return { rows: [ROW] }; throw new CmError('duplicate'); });
+    const r = await postCoverReview(staffReq('POST', { id: 5, decision: 'approve' }));
+    expect(r.status).toBeGreaterThanOrEqual(400);
+    expect(publicPut).toEqual(['community/covers/x.jpg']);
+    expect(removed).toEqual(['public:community/covers/x.jpg']);
   });
   it('refuse needs a reason, deletes both copies, and writes no public file', async () => {
     as('lucie');
@@ -159,8 +208,27 @@ describe('the sweep', () => {
     expect(removed.sort()).toEqual(['private:u/old.jpg', 'public:community/covers/old.jpg']);
     expect(calls.map(([n]) => n)).toEqual(['cm_cover_expire', 'cm_cover_purged']);
   });
+  it('a photo whose file could not be deleted is not marked purged, and is listed again', async () => {
+    gone = (k) => k !== 'public:community/covers/old.jpg';
+    const r = await runCoverSweep();
+    expect(r).toEqual({ ok: true, purged: 0, retry: 1 });
+    expect(calls.map(([n]) => n)).toEqual(['cm_cover_expire']);
+  });
   it('a database without the file is skipped, not an error', async () => {
     useEngineRpc(async () => { throw new CmError('not_live'); });
     expect(await runCoverSweep()).toEqual({ ok: true, skipped: 'not_live' });
+  });
+});
+
+describe('encodeCover', () => {
+  it('re-encodes a normal image to a JPEG and refuses one over the pixel limit before decoding it', async () => {
+    const sharp = (await import('sharp')).default;
+    const ok = await sharp({ create: { width: 300, height: 200, channels: 3, background: '#336699' } }).png().toBuffer();
+    const out = await encodeCover(new Uint8Array(ok));
+    expect(out && out[0] === 0xff && out[1] === 0xd8).toBe(true);
+    const side = Math.ceil(Math.sqrt(COVER_MAX_PIXELS)) + 10;
+    const huge = await sharp({ create: { width: side, height: side, channels: 3, background: '#000' } }).png({ compressionLevel: 9 }).toBuffer();
+    expect(await encodeCover(new Uint8Array(huge))).toBeNull();
+    expect(await encodeCover(new Uint8Array(500).fill(3))).toBeNull();
   });
 });
