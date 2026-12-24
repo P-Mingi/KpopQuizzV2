@@ -29,6 +29,8 @@ const AM01_RPCS: readonly string[] = ['cm_automod_log', 'cm_automod_escalate', '
 
 /** The three RPCs of CM-ST01 (stickers). Their SQL files are not in the chain of this test (they are applied in prod, not kept in the repository), so the chain cannot define them. */
 const ST01_RPCS: readonly string[] = ['cm_sticker_list', 'cm_sticker_sync', 'cm_sticker_seen'];
+/** The grants the contract gives them, checked below against the contract itself; in production they are checked by the Verify lines of CM-ST01 and by FINAL-VERIFY.sql. */
+const ST01_GRANTS: Readonly<Record<string, string>> = { cm_sticker_list: 'public', cm_sticker_sync: 'service', cm_sticker_seen: 'service' };
 
 async function expectContractRpcs(db: PGlite, names: (n: string) => boolean): Promise<number> {
   const { CM_RPC_GRANTS } = await import('../contract.types');
@@ -75,6 +77,16 @@ describe('C01 to C07 in order, twice, and rolled back', () => {
         else expect([x.a, x.n], name).toEqual([true, true]);
       }
     }
+  });
+
+  it('the ST01 exclusion is exactly the 3 sticker RPCs of the contract, with their grants, and the chain defines none of them', async () => {
+    const { CM_RPC_GRANTS } = await import('../contract.types');
+    const three = ['cm_sticker_list', 'cm_sticker_seen', 'cm_sticker_sync'];
+    expect([...ST01_RPCS].sort()).toEqual(three);
+    expect(Object.keys(CM_RPC_GRANTS).filter((n) => n.startsWith('cm_sticker_')).sort()).toEqual(three);
+    expect(ST01_RPCS.every((n) => ST01_GRANTS[n] === (CM_RPC_GRANTS as Record<string, string>)[n])).toBe(true);
+    // If a file of the chain ever defines one of them, the exclusion must go and the grant check above applies to it.
+    expect(await rows(db, `select proname from pg_proc where pronamespace = 'public'::regnamespace and proname like 'cm\\_sticker\\_%'`)).toEqual([]);
   });
 
   it('every file a second time changes nothing', async () => {
