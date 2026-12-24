@@ -19,3 +19,6 @@ export function fandomWord(s: Pick<CmSpaceView, 'name' | 'fandom_name'>): string
 export function spaceLabelOf(s: Pick<CmSpaceView, 'kind' | 'name' | 'fandom_name'> | undefined): string {
   return s ? spaceLabel(s) : '';
 }
+
+/** CM-7: only the Lounge itself carries the name of the site's Lounge. The other spaces of kind lounge (Dance covers, Today's board, News, Announcements) keep their own name. */
+export const isTheLounge = (s: { kind: string; slug: string }): boolean => s.kind === 'lounge' && s.slug === 'lounge';

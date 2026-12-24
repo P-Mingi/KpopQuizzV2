@@ -8,6 +8,7 @@ import { UxPage } from '@/components/ux-v1/page';
 import { readRequests } from '@/lib/community/server/reads';
 import { VOTES_PER_FAN } from '@/lib/community/request-goals';
 
+import { RequestSpaceForm } from '../cm7/request-form';
 import { copyFor } from '../copy';
 import { RequestList } from '../requests/request-list';
 import { Crumbs, LoadError } from '../ui';
@@ -25,6 +26,7 @@ export async function RequestsPage({ site }: { site: SiteId }): Promise<React.Re
         <Crumbs items={[{ label: 'Community', href: '/community' }, { label: 'Requests' }]} />
         <h1 className="cm-h1">{copy.requestsTitle}</h1>
         <p className="cm-lead">{copy.requestsSub}</p>
+        {site !== 'hub' ? <div style={{ marginTop: 24 }}><RequestSpaceForm /></div> : null}
         <div className="cm-section" style={{ marginTop: 24 }}>
           {data === null ? <LoadError message="We could not load the requests. Try again." href="/community/requests" /> : rows.length === 0 ? (
             <div className="cm-empty"><b>Nothing to vote for right now.</b><p>Every open space is already in the list on the community home.</p></div>
