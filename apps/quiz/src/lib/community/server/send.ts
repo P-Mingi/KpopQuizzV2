@@ -10,6 +10,8 @@
 
 import { RT_PAYLOAD_MAX_BYTES, topicChannel, topicUser } from '../types';
 
+import { realtimeGuard } from './realtime-guard';
+
 import type {
   CmEffects, CmMessageOut, DmRtEvent, Id, RtDm, RtEdit, RtEvents, RtGifRemoved, RtKick, RtNotification, RtPins, RtReactions, RtRemoved, RtRoomState,
 } from '../contract.types';
@@ -49,7 +51,10 @@ export function useBroadcaster(b: Broadcaster | null): void { current = b ?? res
 /** Sends and swallows every failure: a write never fails because Realtime did. */
 export async function sendAll(messages: readonly BroadcastMessage[]): Promise<boolean> {
   if (messages.length === 0) return true;
-  try { return await current(messages); } catch { return false; }
+  // CM-7: the quota guard holds back optional messages near the plan quota and all but the safety ones at the cap. Held back is not failed: the write is saved.
+  const allowed = realtimeGuard().admitSends(messages);
+  if (allowed.length === 0) return true;
+  try { return await current(allowed); } catch { return false; }
 }
 
 // ---------------------------------------------------------------------------------------------

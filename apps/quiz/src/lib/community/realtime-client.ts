@@ -2,6 +2,7 @@
 // stays within 80 KB gzip without it), `realtime.setAuth()`, `cm:c:{id}` with `private: true` and `broadcast: { self: false }`, and
 // `cm:u:{me}` once per tab (refcounted). A browser only ever RECEIVES: every write is a call to /api/community.
 
+import { call } from './client';
 import { DM_RT_EVENTS, RT_CHANNEL_EVENTS, RT_USER_EVENTS, topicChannel, topicUser } from './types';
 
 import type { DmRtEvent, RtDm, RtEvents } from './contract.types';
@@ -24,6 +25,12 @@ interface Client {
   channel(topic: string, cfg: unknown): Ch;
   removeChannel(c: Ch): unknown;
   realtime: { setAuth(): unknown };
+}
+
+/** CM-7: the server guard keeps the community under the Realtime plan quota. A refused or unreachable answer means no new subscription: the room polls by seq instead. */
+export async function mayOpenSocket(): Promise<boolean> {
+  const r = await call<{ open?: boolean }>('GET', '/api/community/realtime');
+  return r.ok && r.data.open === true;
 }
 
 let clientP: Promise<Client> | null = null;
@@ -71,7 +78,7 @@ export function openUserSocket(o: UserSocketOptions): RoomSocket {
   let closed = false;
   let sb: Client | null = null;
   const listener = (e: HubEvent, p: unknown): void => { if (!ROOM_USER_EVENTS.has(e)) o.onDm({ ...(p as RtDm), event: e as DmRtEvent }); };
-  void client().then(async (c) => {
+  void (users.has(topicUser(o.userId)) ? Promise.resolve(true) : mayOpenSocket()).then((ok) => (ok ? client() : Promise.reject(new Error('quota')))).then(async (c) => {
     if (closed) return;
     sb = c;
     try { await Promise.resolve(c.realtime.setAuth()); } catch { /* the anon key: the policy answers */ }
@@ -86,7 +93,7 @@ export function openRoomSocket(o: RoomSocketOptions): RoomSocket {
   let room: Ch | null = null;
   let sb: Client | null = null;
   const userListener = (e: HubEvent, p: unknown): void => { if (ROOM_USER_EVENTS.has(e)) o.onEvent(e as never, p as never); };
-  void client().then(async (c) => {
+  void mayOpenSocket().then((ok) => (ok ? client() : Promise.reject(new Error('quota')))).then(async (c) => {
     if (closed) return;
     sb = c;
     try { await Promise.resolve(c.realtime.setAuth()); } catch { /* the anon key: the policy answers */ }

@@ -1,0 +1,97 @@
+// CM-7: the Realtime quota guard. Supabase Realtime is billed in connections and in messages (one per message sent, one more per delivery), and the
+// plan has a ceiling for both. This guard keeps the community under a ceiling the owner can move without a deploy of code: past a "near" line it
+// stops opening NEW subscriptions and stops the optional broadcasts, past the cap it stops every broadcast except the safety ones (a kick, a removal).
+// Nothing is lost for the fan: a room that is not live polls by seq (chat-store), and a message that was not broadcast is still saved.
+//
+// The counters live in the memory of the server instance (there is no shared store and this lot adds no SQL), so the figures below are PER INSTANCE:
+// the real ceiling is the figure times the number of warm instances. The defaults are conservative on purpose.
+// Environment names (numbers only, a bad or missing value falls back to the default; none holds a secret):
+//   COMMUNITY_RT_SENDS_PER_MINUTE   broadcast messages one instance may send in a minute        default 240
+//   COMMUNITY_RT_SENDS_PER_DAY      broadcast messages one instance may send in a UTC day        default 30000
+//   COMMUNITY_RT_OPENS_PER_MINUTE   new subscriptions one instance may allow in a minute         default 40
+//   COMMUNITY_RT_NEAR_PERCENT       share of a cap (1 to 99) where new subscriptions stop        default 70
+
+import type { BroadcastMessage } from './send';
+
+export interface RtLimits { sendsPerMinute: number; sendsPerDay: number; opensPerMinute: number; nearPercent: number }
+
+export const RT_DEFAULTS: Readonly<RtLimits> = { sendsPerMinute: 240, sendsPerDay: 30_000, opensPerMinute: 40, nearPercent: 70 };
+
+const intOf = (raw: string | undefined, def: number, min: number, max: number): number => {
+  if (raw === undefined || !/^\d{1,9}$/.test(raw.trim())) return def;
+  const n = Number(raw.trim());
+  return n >= min && n <= max ? n : def;
+};
+
+export function rtLimits(env: Readonly<Record<string, string | undefined>> = process.env): RtLimits {
+  return {
+    sendsPerMinute: intOf(env.COMMUNITY_RT_SENDS_PER_MINUTE, RT_DEFAULTS.sendsPerMinute, 1, 1_000_000),
+    sendsPerDay: intOf(env.COMMUNITY_RT_SENDS_PER_DAY, RT_DEFAULTS.sendsPerDay, 1, 100_000_000),
+    opensPerMinute: intOf(env.COMMUNITY_RT_OPENS_PER_MINUTE, RT_DEFAULTS.opensPerMinute, 1, 1_000_000),
+    nearPercent: intOf(env.COMMUNITY_RT_NEAR_PERCENT, RT_DEFAULTS.nearPercent, 1, 99),
+  };
+}
+
+/** What may never be held back: a kick and a removal are safety, a room state follows a raid lock. */
+const ESSENTIAL: ReadonlySet<string> = new Set(['k', 'd', 's', 'gif_removed']);
+/** What is first to go near the cap: a "seen" mark, a typing line, a reaction count. The client catches up on its next read. */
+const OPTIONAL: ReadonlySet<string> = new Set(['dm_seen', 'dm_typing', 'dm_react', 'r']);
+
+export type RtLevel = 'ok' | 'near' | 'full';
+export interface RtState { level: RtLevel; minute: number; day: number; opens: number; dropped: number; refused: number }
+
+export class RealtimeGuard {
+  private minuteKey = -1; private minuteSends = 0; private opens = 0;
+  private dayKey = -1; private daySends = 0;
+  private droppedTotal = 0; private refusedTotal = 0;
+  constructor(private readonly limits: () => RtLimits = rtLimits, private readonly now: () => number = Date.now) {}
+
+  private roll(): void {
+    const t = this.now();
+    const m = Math.floor(t / 60_000);
+    if (m !== this.minuteKey) { this.minuteKey = m; this.minuteSends = 0; this.opens = 0; }
+    const d = Math.floor(t / 86_400_000);
+    if (d !== this.dayKey) { this.dayKey = d; this.daySends = 0; }
+  }
+
+  private levelOf(l: RtLimits): RtLevel {
+    const near = l.nearPercent / 100;
+    if (this.minuteSends >= l.sendsPerMinute || this.daySends >= l.sendsPerDay) return 'full';
+    if (this.minuteSends >= l.sendsPerMinute * near || this.daySends >= l.sendsPerDay * near || this.opens >= l.opensPerMinute) return 'near';
+    return 'ok';
+  }
+
+  state(): RtState {
+    this.roll();
+    return { level: this.levelOf(this.limits()), minute: this.minuteSends, day: this.daySends, opens: this.opens, dropped: this.droppedTotal, refused: this.refusedTotal };
+  }
+
+  /** The messages that may go out now. A refused message is counted, never queued, and never an error. */
+  admitSends<M extends Pick<BroadcastMessage, 'event'>>(messages: readonly M[]): M[] {
+    this.roll();
+    const l = this.limits();
+    const out: M[] = [];
+    for (const m of messages) {
+      const level = this.levelOf(l);
+      const essential = ESSENTIAL.has(m.event as string);
+      if (!essential && (level === 'full' || (level === 'near' && OPTIONAL.has(m.event as string)))) { this.droppedTotal += 1; continue; }
+      this.minuteSends += 1; this.daySends += 1;
+      out.push(m);
+    }
+    return out;
+  }
+
+  /** May a browser open a new subscription now? Refused near the line, with the seconds to wait for the next minute. */
+  admitOpen(): { open: boolean; retry_after_s: number } {
+    this.roll();
+    const l = this.limits();
+    if (this.levelOf(l) !== 'ok') { this.refusedTotal += 1; return { open: false, retry_after_s: Math.max(1, 60 - Math.floor((this.now() % 60_000) / 1000)) }; }
+    this.opens += 1;
+    return { open: true, retry_after_s: 0 };
+  }
+}
+
+let shared = new RealtimeGuard();
+export const realtimeGuard = (): RealtimeGuard => shared;
+/** A test installs its own guard (null puts the default one back). */
+export function useRealtimeGuard(g: RealtimeGuard | null): void { shared = g ?? new RealtimeGuard(); }
