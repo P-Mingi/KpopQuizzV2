@@ -10,6 +10,7 @@ import { SITE } from '@/lib/site/registry';
 import { safetyMailOn } from '../flags';
 import { UNDO_WINDOW_SECONDS } from '../types';
 
+import { modAlert } from './discord';
 import { noticeLinkMail, noticeMail, sendAlert, sendTo } from './email';
 import { cmService } from './rpc';
 
@@ -54,6 +55,10 @@ async function safe(fn: () => Promise<void> | void): Promise<void> {
   }
 }
 
+function safeSync(fn: () => void): void {
+  try { fn(); } catch { /* an alert never fails the write */ }
+}
+
 /** Sends every effect and returns the alerts that were raised (already mailed when email is on). */
 export async function applyEffects(e: CmEffects | undefined, opts: { gif?: { p: string; id: string }; spaceName?: string | null } = {}): Promise<void> {
   if (!e) return;
@@ -85,6 +90,8 @@ export async function raiseAlerts(e: CmEffects, spaceName: string | null): Promi
     await safe(async () => {
       await sendAlert(info, siteOrigin(), SITE.brand.name);
     });
+    // CM-7: the private Discord alert, no text and no handle, after the answer. It never changes the e-mail above and a failure is counted, never raised.
+    safeSync(() => modAlert(a.kind, { ref: a.ref, space: spaceName }, siteOrigin()));
   }
 }
 

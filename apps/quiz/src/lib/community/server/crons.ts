@@ -81,7 +81,15 @@ export async function runDaily(now = new Date()): Promise<Record<string, unknown
   } catch (e) {
     console.error('community-daily: cm_dm_purge failed', e instanceof Error ? e.message : String(e));
   }
-  return { ok: true, ...r, automod_purged: automodPurged, dm_purged: dmPurged };
+  // CM-7: old space proposals (decided after 180 days, undecided after a year). The function exists only once the private CM-07 file is applied: until then the call fails and the day goes on.
+  let proposalsPurged: number | null = null;
+  try {
+    const n = await (cmService() as unknown as { call(n: string, a: unknown): Promise<unknown> }).call('cm_space_proposal_purge', {});
+    proposalsPurged = typeof n === 'number' ? n : null;
+  } catch {
+    proposalsPurged = null;
+  }
+  return { ok: true, ...r, automod_purged: automodPurged, dm_purged: dmPurged, proposals_purged: proposalsPurged };
 }
 
 export interface DigestOpts {
