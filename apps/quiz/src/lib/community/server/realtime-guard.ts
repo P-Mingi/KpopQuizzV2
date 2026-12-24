@@ -8,13 +8,14 @@
 // Environment names (numbers only, a bad or missing value falls back to the default; none holds a secret):
 //   COMMUNITY_RT_SENDS_PER_MINUTE   broadcast messages one instance may send in a minute        default 240
 //   COMMUNITY_RT_SENDS_PER_DAY      broadcast messages one instance may send in a UTC day        default 30000
-//   COMMUNITY_RT_OPENS_PER_MINUTE   new subscriptions one instance may allow in a minute         default 40
+//   COMMUNITY_RT_OPENS_PER_MINUTE   new subscriptions one instance may allow in a minute         default 400
 //   COMMUNITY_RT_OPENS_PER_USER_PER_MINUTE  tickets one signed in fan may take in a minute        default 4
 //   COMMUNITY_RT_NEAR_PERCENT       share of a cap (1 to 99) where new subscriptions stop        default 70
 //
 // THE TICKET IS ADVISORY. A modified client can skip it and subscribe to Supabase Realtime directly, so the HARD limit on connections is the plan cap
 // of Supabase itself; this guard only keeps an honest browser from opening more when the instance is busy. The SEND side is different: every
 // broadcast goes through the server (`sendAll`), so the send caps are enforced, not advisory.
+// A ticket is given only to an onboarded account (realtime-ticket.ts), so a throwaway account cannot fill the instance cap.
 // One fan cannot move the shared level: the opens are counted per user id (a fan past the per user cap is refused and falls back to polling), a refused
 // ticket is never counted in the instance totals, and the level near or full is computed from the sends only, never from the opens.
 
@@ -22,7 +23,7 @@ import type { BroadcastMessage } from './send';
 
 export interface RtLimits { sendsPerMinute: number; sendsPerDay: number; opensPerMinute: number; opensPerUserPerMinute: number; nearPercent: number }
 
-export const RT_DEFAULTS: Readonly<RtLimits> = { sendsPerMinute: 240, sendsPerDay: 30_000, opensPerMinute: 40, opensPerUserPerMinute: 4, nearPercent: 70 };
+export const RT_DEFAULTS: Readonly<RtLimits> = { sendsPerMinute: 240, sendsPerDay: 30_000, opensPerMinute: 400, opensPerUserPerMinute: 4, nearPercent: 70 };
 
 const intOf = (raw: string | undefined, def: number, min: number, max: number): number => {
   if (raw === undefined || !/^\d{1,9}$/.test(raw.trim())) return def;

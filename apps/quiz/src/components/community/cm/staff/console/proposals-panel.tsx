@@ -14,7 +14,7 @@ import { failText, useLoad } from './use-load';
 
 import type { ApiResult, ProposalDeclineCode, SpaceProposalView } from '@/lib/community/mod-client';
 
-export interface ProposalsData { kpop: SpaceProposalView[]; anime: SpaceProposalView[] }
+export interface ProposalsData { kpop: SpaceProposalView[]; anime: SpaceProposalView[]; /** A site whose read failed: the text to show instead of a list. */ errors?: { kpop?: string; anime?: string } }
 export const DECLINE_REASONS: ReadonlyArray<{ code: ProposalDeclineCode; label: string }> = [
   { code: 'not_allowed', label: 'This kind of space is not allowed' },
   { code: 'about_one_person', label: 'It is about one person' },
@@ -26,8 +26,9 @@ export const DECLINE_REASONS: ReadonlyArray<{ code: ProposalDeclineCode; label: 
 
 async function loadProposals(): Promise<ApiResult<ProposalsData>> {
   const [k, a] = await Promise.all([adminApi.spaceProposals('kpop'), adminApi.spaceProposals('anime')]);
-  if (!k.ok) return k;
-  return { ok: true, data: { kpop: k.data.proposals, anime: a.ok ? a.data.proposals : [] } };
+  if (!k.ok && !a.ok) return k;
+  const errors = { ...(k.ok ? {} : { kpop: failText(k) }), ...(a.ok ? {} : { anime: failText(a) }) };
+  return { ok: true, data: { kpop: k.ok ? k.data.proposals : [], anime: a.ok ? a.data.proposals : [], errors } };
 }
 
 const day = (iso: string): string => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(iso));
@@ -89,7 +90,7 @@ export function ProposalsPanel({ initial }: { initial?: ProposalsData }): React.
             {sites.map(([site, list]) => (
               <section key={site} aria-labelledby={`sr-${site}`}>
                 <h3 id={`sr-${site}`} className="text-base font-bold text-primary">{SITE_NAME[site]} {list.length > 0 ? <Chip>{list.length} waiting</Chip> : null}</h3>
-                {list.length === 0 ? <p className="mt-2 text-sm text-secondary">No request waiting.</p> : (
+                {load.data?.errors?.[site] ? <p role="alert" className="mt-2 rounded-lg border border-default px-3 py-2 text-sm font-semibold text-primary">{`${SITE_NAME[site]} requests could not be read. ${load.data.errors[site]}`}</p> : list.length === 0 ? <p className="mt-2 text-sm text-secondary">No request waiting.</p> : (
                   <ul className="mt-2 flex flex-col gap-3">{list.map((p) => <Row key={p.id} p={p} busy={busy} onApprove={() => void decide(p.id, 'opened')} onDecline={(c) => void decide(p.id, 'declined', c)} />)}</ul>
                 )}
               </section>

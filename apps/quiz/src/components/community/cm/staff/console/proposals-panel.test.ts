@@ -17,6 +17,14 @@ describe('ProposalsPanel', () => {
     const out = renderToStaticMarkup(h(ProposalsPanel, { initial: { kpop: [], anime: [] } }));
     expect(out.match(/No request waiting\./g)?.length).toBe(2);
   });
+  it('a site whose read failed shows an error line, never "No request waiting."', () => {
+    const out = renderToStaticMarkup(h(ProposalsPanel, { initial: { kpop: [P], anime: [], errors: { anime: 'You are offline.' } } }));
+    expect(out).toContain('OtakuQuiz requests could not be read. You are offline.');
+    expect(out.match(/No request waiting\./g)).toBeNull();
+    const both = renderToStaticMarkup(h(ProposalsPanel, { initial: { kpop: [], anime: [], errors: { kpop: 'x' } } }));
+    expect(both.match(/No request waiting\./g)?.length).toBe(1);
+    expect(both).toContain('requests could not be read. x');
+  });
   it('the reasons are the six codes of the SQL, no age word, no dash', () => {
     expect(DECLINE_REASONS.map((r) => r.code)).toEqual(['not_allowed', 'about_one_person', 'meetups', 'not_busy_yet', 'duplicate', 'other']);
     const out = renderToStaticMarkup(h(ProposalsPanel, { initial: { kpop: [P], anime: [] } })) + DECLINE_REASONS.map((r) => r.label).join(' ');

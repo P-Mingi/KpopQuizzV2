@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { RT_DEFAULTS, RealtimeGuard, rtLimits, useRealtimeGuard } from './realtime-guard';
 import { realtimeGuard } from './realtime-guard';
 import { route } from './route';
-import { ticketHandler } from './realtime-ticket';
+import { ticketHandler, useOnboardedReader } from './realtime-ticket';
 import { msgNew, msgReactions, msgRemoved, sendAll, useBroadcaster } from './send';
 
 import type { NextRequest } from 'next/server';
@@ -123,8 +123,8 @@ const req = (init: RequestInit = {}): NextRequest => new Request('https://kpopqu
 const msg = { id: 1, channel_id: 5, seq: 1, status: 'visible', body: 'hi' } as unknown as CmMessageOut;
 
 describe('sendAll and the ticket route', () => {
-  beforeEach(() => { process.env.NET_COMMUNITY = '1'; useRealtimeGuard(new RealtimeGuard(() => ({ ...tiny, sendsPerMinute: 4 }))); });
-  afterEach(() => { delete process.env.NET_COMMUNITY; useBroadcaster(null); useRealtimeGuard(null); });
+  beforeEach(() => { process.env.NET_COMMUNITY = '1'; useOnboardedReader(async () => true); useRealtimeGuard(new RealtimeGuard(() => ({ ...tiny, sendsPerMinute: 4 }))); });
+  afterEach(() => { useOnboardedReader(null); delete process.env.NET_COMMUNITY; useBroadcaster(null); useRealtimeGuard(null); });
 
   it('sendAll sends what the guard lets through, counts what it held back, and never reports a failure for it', async () => {
     const sent: string[] = [];
@@ -135,6 +135,20 @@ describe('sendAll and the ticket route', () => {
     expect(await sendAll([msgRemoved(5, 1, 'hidden')])).toBe(true);
     expect(sent.at(-1)).toBe('d');
     expect(realtimeGuard().state().dropped).toBe(2);
+  });
+
+  it('a non onboarded account (or a failed read) is refused and never consumes the instance cap', async () => {
+    useRealtimeGuard(new RealtimeGuard(() => ({ ...tiny, opensPerMinute: 1, sendsPerMinute: 100, sendsPerDay: 1000 })));
+    useOnboardedReader(async (id) => id === ME);
+    for (let i = 0; i < 10; i++) {
+      const r = await make(user('22222222-2222-4222-8222-222222222222'))(req());
+      expect(await r.json()).toMatchObject({ open: false });
+    }
+    useOnboardedReader(async () => { throw new Error('down'); });
+    expect(await (await make(user(ME))(req())).json()).toMatchObject({ open: false });
+    expect(realtimeGuard().state()).toMatchObject({ opens: 0, refused: 0, level: 'ok' });
+    useOnboardedReader(async (id) => id === ME);
+    expect(await (await make(user(ME))(req())).json()).toMatchObject({ open: true });
   });
 
   it('flag off is a 404, no session is a 401, a foreign Origin is a 403', async () => {
