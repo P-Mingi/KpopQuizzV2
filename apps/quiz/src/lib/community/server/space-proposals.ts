@@ -26,7 +26,7 @@ type Rpc = (name: string, args: Record<string, unknown>) => Promise<unknown>;
 let rpc: Rpc | null = null;
 /** A test replaces the database call (null restores it). The functions are outside the typed RPC map on purpose: their SQL file is private and not yet applied. */
 export function useProposalRpc(fn: Rpc | null): void { rpc = fn; }
-const call: Rpc = (name, args) => (rpc ?? ((n, a) => (cmService() as unknown as { call(n: string, a: unknown): Promise<unknown> }).call(n, a)))(name, args);
+export const proposalRpc: Rpc = (name, args) => (rpc ?? ((n, a) => (cmService() as unknown as { call(n: string, a: unknown): Promise<unknown> }).call(n, a)))(name, args);
 
 function siteOrigin(): string {
   return process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') ?? `https://${SITE.domain}`;
@@ -46,7 +46,7 @@ export async function sendProposal(c: RouteCtx<ProposalBody>): Promise<unknown> 
     if ('response' in g) return g.response;
     if (g.hold !== null || g.flag !== null || g.care) flagged = true;
   }
-  const out = await call('cm_space_propose', { p_actor: c.user!.id, p_site: c.site, p_name: c.body.name, p_why: c.body.why, p_rules: rules, p_flagged: flagged });
+  const out = await proposalRpc('cm_space_propose', { p_actor: c.user!.id, p_site: c.site, p_name: c.body.name, p_why: c.body.why, p_rules: rules, p_flagged: flagged });
   if (!isSent(out)) throw new CmError('internal');
   // Only a NEW proposal rings Discord (a second send of the same name is the same proposal). The name is the group's own, never the fan's text.
   if (out.created) modAlert('space_request', { space: out.known_name ?? 'custom name', site: c.site }, siteOrigin());
@@ -54,7 +54,7 @@ export async function sendProposal(c: RouteCtx<ProposalBody>): Promise<unknown> 
 }
 
 export async function listMine(c: RouteCtx<undefined>): Promise<{ proposals: ProposalMine[] }> {
-  const out = await call('cm_space_proposals_mine', { p_user: c.user!.id, p_site: c.site });
+  const out = await proposalRpc('cm_space_proposals_mine', { p_user: c.user!.id, p_site: c.site });
   if (!Array.isArray(out)) throw new CmError('internal');
   return { proposals: out.filter((r): r is ProposalMine => typeof r === 'object' && r !== null && typeof (r as ProposalMine).id === 'number' && typeof (r as ProposalMine).name === 'string') };
 }

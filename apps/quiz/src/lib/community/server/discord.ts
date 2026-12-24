@@ -88,7 +88,7 @@ export function render(kind: AlertKind, f: AlertFields, origin: string, mention:
   const tail = bits.length ? ` | ${bits.join(', ')}${mins !== null ? ` in ${mins} min` : ''}` : '';
   const at = f.at && !Number.isNaN(Date.parse(f.at)) ? new Date(f.at).toISOString().slice(11, 16) + ' UTC' : null;
   const tab = kind === 'space_request' ? 'unlock' : 'escalations';
-  const open = `Open: ${origin.replace(/\/+$/, '')}/admin/community?tab=${tab}`;
+  const open = `Open: ${origin.replace(/\/+$/, '')}/admin/community?tab=${tab}${kind === 'space_request' ? '#space-requests' : ''}`;
   const lvl = int(f.level);
   const head: Record<AlertKind, string> = {
     p0: `[P0] Report${ref ? ` ${ref}` : ''}${where ? ` | ${where}` : ''}`,

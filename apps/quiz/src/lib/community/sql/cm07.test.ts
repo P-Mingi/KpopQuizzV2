@@ -11,6 +11,8 @@ import { CAST } from '../contract-cases';
 import { RULES_VERSION } from '../types';
 
 import { SqlDriver } from './driver';
+import { FakeProposals } from '../server/fake-proposals';
+
 import { freshDb, inGuardWindow } from './harness';
 
 import type { PGlite } from '@electric-sql/pglite';
@@ -247,5 +249,62 @@ describe.skipIf(!DIR)('CM-07 space proposals', () => {
     await propose('mira', 'To be erased');
     await db.exec(`delete from auth.users where id = '${U('mira')}'`);
     expect((await q<{ n: number }>('select count(*)::int n from public.cm_space_proposals'))[0]!.n).toBe(0);
+  });
+
+  it('the in-memory twin (fake-proposals.ts) answers the same as the SQL on one scenario', async () => {
+    await clear();
+    await drv.call('service', 'cm_onboard', { p_actor: U('sol'), p_birth_ym: CAST.sol!.born, p_rules_version: RULES_VERSION });
+    const staff = new Set([U('mingi'), U('noor')]);
+    const eligible = new Set(['hanbyul', 'sol', 'kai'].map(U));
+    const handles = Object.fromEntries(Object.entries(CAST).map(([k, c]) => [U(k), c.handle]));
+    const fake = new FakeProposals({ staff, eligible, handles, groups: { kpop: ['Stray Kids', 'BTS', 'General K-pop'], anime: ['Anime Mix'] }, openSpaces: { kpop: [] } });
+    const sqlIds: number[] = [];
+    const fakeIds: number[] = [];
+    const norm = (v: unknown, ids: number[]): unknown => JSON.parse(JSON.stringify(v, (k, x) => (k === 'created_at' ? 'T' : k === 'id' && typeof x === 'number' ? `#${ids.indexOf(x) + 1 || 'new'}` : x)));
+    const casts: Record<string, string[]> = { cm_space_propose: ['uuid', 'text', 'text', 'text', 'jsonb', 'boolean'], cm_space_proposals_mine: ['uuid', 'text'], cm_space_proposal_queue: ['uuid', 'text', 'text', 'int'], cm_space_proposal_decide: ['uuid', 'bigint', 'text', 'text'] };
+    const params: Record<string, string[]> = { cm_space_propose: ['p_actor', 'p_site', 'p_name', 'p_why', 'p_rules', 'p_flagged'], cm_space_proposals_mine: ['p_user', 'p_site'], cm_space_proposal_queue: ['p_actor', 'p_site', 'p_status', 'p_limit'], cm_space_proposal_decide: ['p_actor', 'p_id', 'p_status', 'p_reason'] };
+    const both = async (fn: string, who: string, rest: unknown[], ord?: number): Promise<void> => {
+      const argsFor = (ids: number[]): unknown[] => [U(who), ...rest.map((x) => (x === '$ord' ? ids[ord! - 1] : x))];
+      const argsF = argsFor(fakeIds);
+      const argsS = argsFor(sqlIds);
+      let a: unknown;
+      let b: unknown;
+      try { a = await fake.rpc(fn, Object.fromEntries(params[fn]!.map((n, i) => [n, argsF[i]]))); } catch (e) { a = { error: (e as { code?: string }).code ?? (e as Error).message }; }
+      try {
+        const sql = `select public.${fn}(${casts[fn]!.map((c, i) => `$${i + 1}::${c}`).join(', ')}) as r`;
+        b = (await db.query<{ r: unknown }>(sql, argsS.map((x) => (typeof x === 'object' && x !== null ? JSON.stringify(x) : x)))).rows[0]!.r;
+      } catch (e) { b = { error: /cm:([a-z_]+)/.exec((e as Error).message)?.[1] ?? (e as Error).message }; }
+      if (fn === 'cm_space_propose' && (a as { created?: boolean }).created) { fakeIds.push((a as { id: number }).id); sqlIds.push((b as { id: number }).id); }
+      expect(norm(a, fakeIds), `${fn} ${who} ${JSON.stringify(rest)}`).toEqual(norm(b, sqlIds));
+    };
+    const W = 'We would like a place for this and we keep it kind';
+    await both('cm_space_propose', 'hanbyul', ['kpop', '  Stray   Kids ', W, ['Be kind', ' ', 'No spoilers'], false]);
+    await both('cm_space_propose', 'hanbyul', ['kpop', 'stray kids', W, ['Other'], false]);
+    await both('cm_space_propose', 'hanbyul', ['kpop', 'Ticket swap', W, ['One'], true]);
+    await both('cm_space_propose', 'hanbyul', ['kpop', 'Third one', W, ['One'], false]);
+    await both('cm_space_propose', 'hanbyul', ['anime', 'Anime Mix', W, ['One'], false]);
+    await both('cm_space_propose', 'sol', ['kpop', 'A', W, ['One'], false]);
+    await both('cm_space_propose', 'sol', ['kpop', 'Fine name', 'short', ['One'], false]);
+    await both('cm_space_propose', 'sol', ['kpop', 'Fine name', W, [], false]);
+    await both('cm_space_propose', 'sol', ['kpop', 'Fine name', W, ['a', 'b', 'c', 'd'], false]);
+    await both('cm_space_propose', 'sol', ['mars', 'Fine name', W, ['a'], false]);
+    await both('cm_space_propose', 'bean', ['kpop', 'Fine name', W, ['a'], false]);
+    await both('cm_space_propose', 'sol', ['kpop', 'BTS', W, ['a'], false]);
+    await both('cm_space_proposals_mine', 'hanbyul', ['kpop']);
+    await both('cm_space_proposals_mine', 'sol', ['kpop']);
+    await both('cm_space_proposal_queue', 'hanbyul', ['kpop', 'pending', 50]);
+    await both('cm_space_proposal_queue', 'mingi', ['kpop', 'pending', 50]);
+    await both('cm_space_proposal_queue', 'noor', ['anime', 'pending', 50]);
+    await both('cm_space_proposal_queue', 'noor', ['kpop', 'weird', 50]);
+    await both('cm_space_proposal_decide', 'hanbyul', ['$ord', 'opened', null], 1);
+    await both('cm_space_proposal_decide', 'mingi', ['$ord', 'declined', null], 2);
+    await both('cm_space_proposal_decide', 'mingi', ['$ord', 'declined', 'free words'], 2);
+    await both('cm_space_proposal_decide', 'mingi', ['$ord', 'pending', null], 2);
+    await both('cm_space_proposal_decide', 'mingi', ['$ord', 'declined', 'meetups'], 2);
+    await both('cm_space_proposal_decide', 'noor', ['$ord', 'opened', null], 1);
+    await both('cm_space_proposal_decide', 'noor', ['$ord', 'opened', null], 1);
+    await both('cm_space_proposal_decide', 'mingi', [999999, 'opened', null]);
+    await both('cm_space_proposals_mine', 'hanbyul', ['kpop']);
+    await both('cm_space_proposal_queue', 'mingi', ['kpop', 'declined', 50]);
   });
 });

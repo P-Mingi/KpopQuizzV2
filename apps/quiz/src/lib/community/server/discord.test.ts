@@ -52,7 +52,7 @@ describe('render: only the closed fields, never a text or a handle', () => {
     expect(cleanName(null)).toBeNull();
   });
   it('a space request shows the name of our group or "custom name", the site, the votes, and points at the console', () => {
-    expect(render('space_request', { space: 'Stray Kids', site: 'kpop', counts: { votes: 5 } }, ORIGIN, null)).toBe('[SPACE] New request: Stray Kids | kpop | 5 votes | the reason is in the console\nOpen: https://kpopquiz.org/admin/community?tab=unlock');
+    expect(render('space_request', { space: 'Stray Kids', site: 'kpop', counts: { votes: 5 } }, ORIGIN, null)).toBe('[SPACE] New request: Stray Kids | kpop | 5 votes | the reason is in the console\nOpen: https://kpopquiz.org/admin/community?tab=unlock#space-requests');
     expect(render('space_request', {}, `${ORIGIN}/`, null)).toContain('New request: custom name');
   });
   it('a raid reads like the spec: level, room, counts, time', () => {

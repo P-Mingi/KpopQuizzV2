@@ -124,6 +124,9 @@ export const modApi = {
 export interface UnlockGateRow { target: string; name: string; ready: boolean; gates: Array<{ id: 'D' | 'T' | 'S' | 'C'; label: string; text: string; value: number; needed: number; ok: boolean }> }
 export interface FilterTestResult { verdict: 'pass' | 'block' | 'hold' | 'flag' | 'care'; category: string | null; rule: string | null; priority: string | null; reason: string | null; message: string | null; care: boolean; hits: Array<{ category: string; verdict: string }> }
 export interface GifBlockedView { id: Id; provider: string | null; gif_id: string | null; alt: string | null; rule: RuleCode | null; reason: string | null; at: string; places_removed: number; blocked_by: string | null; has_still: boolean }
+/** CM-7: a request for a new space as the console reads it. The author is a handle; nothing here tells the age of the fan. */
+export interface SpaceProposalView { id: number; name: string; why: string; rules: string[]; flagged: boolean; status: 'pending' | 'opened' | 'declined'; decline_code: string | null; author: string | null; known: boolean; created_at: string }
+export type ProposalDeclineCode = 'not_allowed' | 'about_one_person' | 'meetups' | 'not_busy_yet' | 'duplicate' | 'other';
 export interface GifTermView { id: Id; term: string | null; at: string; added_by: string | null }
 
 const A = '/api/admin/community';
@@ -147,6 +150,8 @@ export const adminApi = {
   groups: (site: SiteId) => call<{ groups: Array<{ id: number; slug: string; name: string }> }>('GET', `${A}/groups${qs({ site })}`),
   applications: (status?: CmModApplicationRow['status']) => call<{ applications: CmApplicationView[] }>('GET', `${A}/applications${qs({ status })}`),
   decideApplication: (id: Id, status: 'interview' | 'accepted' | 'declined', note?: string) => call<{ application: CmModApplicationRow }>('PATCH', `${A}/applications/${id}`, { status, ...(note ? { note } : {}) }),
+  spaceProposals: (site: SiteId, status: 'pending' | 'opened' | 'declined' = 'pending') => call<{ proposals: SpaceProposalView[] }>('GET', `${A}/space-proposals${qs({ site, status })}`),
+  decideSpaceProposal: (id: number, status: 'opened' | 'declined', reason?: ProposalDeclineCode) => call<{ id: number; status: string; decline_code: string | null }>('PATCH', `${A}/space-proposals/${id}`, { status, ...(reason ? { reason } : {}) }),
   requests: (site: SiteId) => call<{ rows: CmRequestRow[]; votes_left: number | null }>('GET', `${A}/requests${qs({ site })}`),
   filters: () => call<{ terms: CmFilterTermRow[]; links: CmLinkAllowRow[] }>('GET', `${A}/filters`),
   saveTerm: (b: { term: string; lang: CmFilterTermRow['lang']; category: CmFilterTermRow['category']; action: CmFilterTermRow['action']; near_name?: boolean; note?: string | null }) => call<{ ok: true }>('POST', `${A}/filters`, b),
