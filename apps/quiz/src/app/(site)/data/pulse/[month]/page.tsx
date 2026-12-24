@@ -6,7 +6,8 @@ import { Mascot } from '@/components/ui/mascot';
 import { PulseReportView } from '@/components/pulse/report-view';
 import { CiteLicence } from '@/components/cite/cite-licence';
 import { getPulseReport, listPulseReports, PULSE_MONTH_RE } from '@/lib/pulse/data';
-import { DATA_LICENCE, FOUNDER, founderPerson } from '@/lib/seo/org';
+import { pulseDatasetBase } from '@/lib/pulse/dataset-ld';
+import { FOUNDER, founderPerson } from '@/lib/seo/org';
 
 import type { Metadata } from 'next';
 import { SITE_ID } from '@/lib/site/registry';
@@ -34,12 +35,6 @@ export async function generateStaticParams(): Promise<Array<{ month: string }>> 
   }
 }
 
-function summarize(monthLabel: string, fandom: string | null, plays: number): string {
-  const lead = fandom ? `${fandom} was ${monthLabel}'s most-played fandom on kpopquiz.org` : `${monthLabel} on kpopquiz.org`;
-  // Within 160 characters (Bing): the lead, the count with its window, what the report holds.
-  return `${lead}, from ${plays.toLocaleString('en-US')} real quiz plays: fandom of the month, top quizzes and community growth.`;
-}
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { month } = await params;
   if (!PULSE_MONTH_RE.test(month)) return {};
@@ -48,7 +43,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const { payload } = report;
   const title = `K-pop Pulse: ${payload.monthLabel}`;
-  const description = summarize(payload.monthLabel, payload.fandom?.name ?? null, payload.community.plays);
+  const description = pulseDatasetBase(payload).description;
   const ogTitle = `K-pop Pulse ${payload.monthLabel}`;
   const ogSubtitle = payload.fandom
     ? `${payload.fandom.name} led the month with ${payload.fandom.plays.toLocaleString('en-US')} plays`
@@ -80,18 +75,19 @@ export default async function PulseMonthPage({ params }: PageProps): Promise<Rea
   const { payload } = report;
   const canonical = `${SITE_URL}/data/pulse/${payload.month}`;
 
+  const datasetBase = pulseDatasetBase(payload);
   // Dataset LD: this page IS a dataset of first-party fan metrics for the month.
   const datasetLd = {
     '@context': 'https://schema.org',
     '@type': 'Dataset',
     name: `K-pop Pulse: ${payload.monthLabel}`,
-    description: summarize(payload.monthLabel, payload.fandom?.name ?? null, payload.community.plays),
+    description: datasetBase.description,
     url: canonical,
-    creator: { '@type': 'Organization', name: 'KpopQuiz', url: SITE_URL },
+    creator: datasetBase.creator,
     dateModified: report.updatedAt,
     temporalCoverage: `${payload.windowStart.slice(0, 10)}/${payload.windowEnd.slice(0, 10)}`,
     isAccessibleForFree: true,
-    license: DATA_LICENCE.url,
+    license: datasetBase.license,
     variableMeasured: [
       ...(payload.fandom ? [{ '@type': 'PropertyValue', name: 'Fandom of the month plays', value: payload.fandom.plays }] : []),
       { '@type': 'PropertyValue', name: 'Total quiz plays', value: payload.community.plays },
@@ -106,7 +102,7 @@ export default async function PulseMonthPage({ params }: PageProps): Promise<Rea
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: `K-pop Pulse: ${payload.monthLabel}`,
-    description: summarize(payload.monthLabel, payload.fandom?.name ?? null, payload.community.plays),
+    description: datasetBase.description,
     datePublished: payload.generatedAt,
     dateModified: report.updatedAt,
     // SEO Mission 1 (owner, 2026-10-14): a named author who links to /about.
