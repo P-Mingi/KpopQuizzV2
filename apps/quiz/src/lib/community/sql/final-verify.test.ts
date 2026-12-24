@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { apply, freshDb, inGuardWindow, one, readSql, rows } from './harness';
+import { freshDb, inGuardWindow, one, readSql, rows } from './harness';
 import { evalVerify, verifyLines } from './verify-lines';
 
 import type { PGlite } from '@electric-sql/pglite';
