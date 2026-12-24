@@ -117,15 +117,15 @@ defined in the plan or the stats table (`cm_stats_daily`). The owner decides whe
 | C4 | Direct messages kept small | two people only, no group; kinds text, sticker and closed cards, never a photo or a file; a message to a non-friend starts as a request; limits on friends, requests and searches; detailed thresholds are kept in the internal moderation notes | `dm-handlers.ts`, `dm-card.ts`, `CM-DM01.sql` | Code and SQL (not applied) |
 | C5 | Uploads limited to a cover photo | one image type: a post cover; re-encoded to a JPEG of at most 1,600 px (the hidden data of the photo, such as its location, is dropped), checked by an automated nudity tool on our server (no third party), stored in a private bucket, shown only after a moderator approves it; 72 hours without an answer means never shown; limits on new accounts and on the number of photos; detailed thresholds are kept in the internal moderation notes | `server/covers.ts`, `AM05-covers.sql` | Code and SQL (not applied) |
 | C6 | GIFs only through our proxy | the browser never loads provider media; viewer IP never reaches the provider; strictest rating `g`; filter on query and result; blocklist | `/api/community/gifs/m/`, plan 17 | Contract; provider answer to confirm (K-G2) |
-| C7 | Link allowlist | base list: kpopquiz.org, bunnyverse.org, youtube.com, youtu.be, open.spotify.com, music.apple.com, weverse.io, wikipedia.org, plus owner additions; new members cannot post links | `filters/links.ts`, `limits.ts` | Code |
-| C8 | Contact filter | email and phone patterns, discord.gg, t.me, wa.me, handles after insta, snap, tiktok, telegram, kakao; "dm me", "add me" in EN, FR, ES, ID, PT, KO; blocked for everyone; 3 hits in 24 hours raise a P1 flag | `filters/contact.ts`, `defaults.ts` | Code |
+| C7 | Link allowlist | a short base list of allowed domains plus owner additions; new members cannot post links | `filters/links.ts`, `limits.ts` | Code |
+| C8 | Contact filter | contact details and invitations to move to another app are found in several languages and blocked for everyone; repeated tries raise a flag for a moderator (exact values are in the internal moderation notes) | `filters/contact.ts`, `defaults.ts` | Code |
 | C9 | Filter engine | normalises disguises; categories abuse, sexual_idol, private_life, sasaeng, contact, self_harm, lyrics, link, spam, gif_term; verdicts block, hold, flag, care; every block writes a hit row with no text (30 days) | `filters/engine.ts` | Code |
-| C10 | Held items | private-life and sasaeng texts are saved but visible only to the author until a moderator decides; a board post by an account under 24 hours old or with no quiz play is held | `engine.ts`, `tiers.ts` (`postNeedsHold`) | Code and Contract |
+| C10 | Held items | private-life and sasaeng texts are saved but visible only to the author until a moderator decides; a board post by a very new account or by an account with no quiz play is held (exact values are in the internal moderation notes) | `engine.ts`, `tiers.ts` (`postNeedsHold`) | Code and Contract |
 | C11 | Self-harm care | text is published; the author sees a private card with a link to help resources; P0 flag to staff | `filters/messages.ts` (`CARE_CARD`), engine | Code; helplines page content to confirm |
-| C12 | New-member limits | first 72 hours and until 5 visible messages or comments: 1 chat message per 15 s and 20 per hour, 1 mention, no links, no GIFs; account 10 minutes old before the first chat message | `limits.ts`, `tiers.ts` | Code |
-| C13 | Reports | 13 plain reasons, one per fan per item, public notice form for signed-out visitors (honeypot, rate limit per hashed IP, 5 an hour); reporter reliability pause (10 dismissed, 7 days) | `cm_report`, `/community/report` | Contract; routes in lane D |
-| C14 | Auto-hide | 3 distinct reporters (accounts 7 or more days old, 24 hours, trusted weighs 2) hide the item pending review; "A minor may be at risk" and sasaeng: 1 trusted reporter or 2 members | `cm_report`, `limits.ts` (`MODERATION`) | Contract |
-| C15 | Queue and SLA | P0 1 hour, P1 12 hours, P2 24 hours, P3 72 hours (08:00 to 24:00 CET); P0 emails the owner | plan 9.4 | Contract; Process |
+| C12 | New-member limits | new members have stricter limits on chat rate, mentions, links and GIFs, and a short wait before the first chat message (exact values are in the internal moderation notes) | `limits.ts`, `tiers.ts` | Code |
+| C13 | Reports | 13 plain reasons, one per fan per item, public notice form for signed-out visitors (with abuse protection); a pause for reporters whose reports are mostly dismissed (exact values are in the internal moderation notes) | `cm_report`, `/community/report` | Contract; routes in lane D |
+| C14 | Auto-hide | several distinct reporters hide the item pending review, with more weight for trusted reporters and a lower bar for the most serious reasons (exact values are in the internal moderation notes) | `cm_report`, `limits.ts` (`MODERATION`) | Contract |
+| C15 | Queue and SLA | targets by priority, from one hour for the most serious to a few days; the most serious emails the owner (exact values are in the internal moderation notes) | plan 9.4 | Contract; Process |
 | C16 | Staff powers by role | one matrix, 14 columns, tested cell by cell; probation cannot ban | `permissions.ts` | Code |
 | C17 | Two-step sign-in for staff | every staff action needs aal2; without it the tools are read-only | `server/session.ts` (`staffGate`), plan 6.2 | Code |
 | C18 | Audit log | `cm_mod_actions` is append-only (a trigger refuses update and delete outside the retention purge); who, role, what, target, rule, reason, automated or not, duration; kept 24 months | CONTRACT table `cm_mod_actions` | Contract |
@@ -133,8 +133,8 @@ defined in the plan or the stats table (`cm_stats_daily`). The owner decides whe
 | C20 | Appeals | 6 months, 1,000 characters, decided in 7 days by someone who did not take the action and has at least the same power; reversal restores content and lifts sanctions | `cm_appeal`, `cm_appeal_decide`, `permissions.ts` (`canDecideAppeal`) | Code and Contract |
 | C21 | Retention | chat 12 months; hidden text 6 months then wiped; edit history 30 days; reports 12 months after closing, P0 with legal hold until released; filter hits 30 days; audit 24 months | `cm_daily`, plan 9.9 and 17.12 | Contract |
 | C22 | P0 protocol | minor at risk, sasaeng information, threats, self-harm: hide, stop contact, escalate, owner reports to authorities (PHAROS in France), legal hold, never contact the person outside the platform | `MOD-HANDBOOK.md` section 6, plan 9.7 | Process |
-| C23 | Emergency lockdown | a moderator locks a room for 15 minutes, a space admin for 24 hours; always notifies the owner; raid guard turns on slow mode automatically | `limits.ts` (`AUTO_SLOW_MODE`, `LOCKDOWN_MINUTES`) | Code and Contract |
-| C24 | Staff vetting and training | 18 plus, account 30 plus days, 20 plus quiz plays or one published quiz, no sanction in 90 days, interview, handbook, 30-day probation, role decay | plan 6.4 | Process |
+| C23 | Emergency lockdown | a moderator or a space admin can lock a room for a limited time; always notifies the owner; a raid guard turns on slow mode automatically (exact values are in the internal moderation notes) | `limits.ts` (`AUTO_SLOW_MODE`, `LOCKDOWN_MINUTES`) | Code and Contract |
+| C24 | Staff vetting and training | 18 plus, an established account, quiz activity, a clean record, interview, handbook, probation, role decay (exact values are in the internal moderation notes) | plan 6.4 | Process |
 | C25 | Team accounts never take part | no join, post, react or vote | plan D-10, `isEditorialUser()` | Code and Contract |
 | C26 | Rules in plain English | ten rules and "How we enforce" shown at onboarding and on `/community/rules` | `rules-text.ts` | Code |
 | C27 | Transparency | a monthly block of real numbers per site, for complete months | plan 9.8 | Contract |
@@ -174,7 +174,7 @@ Each risk follows the same layout. "Exposed" says who. "Residual" is what stays 
 - Controls: direct messages exist, with no group and no photo (C4). A person who is not a friend with agreement can only send a
   request of one text message, which the other person may never see, and anyone can turn requests off (C4, C31). Every direct
   message is filtered before it is sent, with extra attention to grooming, and a serious case reaches a person (C30). Contact filter for everyone (C8) and the P1 flag on repeat tries. New members have
-  no links and one mention (C12). Account 10 minutes old before chatting (C12). Teen-safe profile (C28). Staff are 18 or older,
+  strict limits (C12). Teen-safe profile (C28). Staff are 18 or older,
   vetted and use two-step sign-in (C17, C24). Block and mute for all (C28, C31). Report reason "A minor may be at risk" with a
   fast file and legal hold (C31). Age concern action: a moderator can suspend access pending review (plan 7.3). Rule R6 "Keep it
   here" and the ban-at-once rule for targeting a minor (C26, C22). The server also applies protections that depend on age bands.
@@ -191,14 +191,14 @@ Each risk follows the same layout. "Exposed" says who. "Residual" is what stays 
   card, staff get a P0 flag (C11). Report reason "Someone may hurt themselves" (P0, no auto-hide, on purpose). Staff are trained to
   give no sanction, to hide only replies that mock or messages that give methods, and to escalate (handbook scenario 5).
 - Residual: the filter is a term list. A message in a different phrasing is not caught until read. No list exists for
-  eating-disorder language (only reports reach staff); to confirm whether the owner wants one. P0 cover is 08:00 to 24:00 CET: the
+  eating-disorder language (only reports reach staff); to confirm whether the owner wants one. Staff cover has set hours: the
   plan sets no overnight cover (to confirm). The helplines page the card links to is chosen by the owner (to confirm).
 
 ### Risk 4: Hate, abuse and bullying
 
 - What: slurs, harassment, pile-ons, fan wars, hate toward a group.
 - Exposed: all users; children are more affected.
-- Controls: abuse list (175 curated terms) blocks (C9). Rules R1 and R5 (C26). Reports "Insult or harassment" and "Hate" are P1
+- Controls: a curated abuse list blocks (C9). Rules R1 and R5 (C26). Reports "Insult or harassment" and "Hate" are P1
   (C13). Slow mode, raid guard, lockdown (C23). Block and mute (C28). Ladder of sanctions and bans (C16, C19). Reporter
   reliability protects against false reports (C13).
 - Residual: hate without a listed word, coded language or insults in the many languages of K-pop fandoms (the lists cover six
@@ -427,7 +427,7 @@ These are the open points. Tick each one when decided.
 2. [ ] Age: accept self-declared age as the age assurance for a 15 plus community with minors (section 3).
 3. [ ] A count of users by age band for this assessment (none defined in `cm_stats_daily`).
 4. [ ] Helplines page behind the care card: which resources, which countries (plan: "chosen by the owner").
-5. [ ] Overnight cover: P0 target is 08:00 to 24:00 CET. Do we accept no staff cover from 00:00 to 08:00, with the filter holding
+5. [ ] Overnight cover: the plan sets staff hours (internal moderation notes). Do we accept no staff cover overnight, with the filter holding
        sasaeng texts and the auto-hide for reported items?
 6. [ ] On-call roster: the plan says "owner and on-call mods" but no roster or backup contact exists.
 7. [ ] Eating-disorder terms: add a list, or rely on reports.
