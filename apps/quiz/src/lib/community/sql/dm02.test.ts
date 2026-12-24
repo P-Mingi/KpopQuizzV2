@@ -1083,6 +1083,21 @@ describe.skipIf(!DIR)('CM-DM02 same answer', () => {
     }
   });
 
+  it('the other side only message was held by the filter, then the sender writes first: the same answers and views for a pair of one band and for a pair of two bands (a new conversation in both)', async () => {
+    const run = async (kind: PairKind, tag: string) => {
+      const r = await user(`hf_r_${tag}`, BANDS[kind][0]); const s = await user(`hf_s_${tag}`, BANDS[kind][1]);
+      const h = await send(r, s, 'Held back by the filter, never shown', { hold: 'spam' }) as { held: boolean; thread_id: number };
+      expect(h.held, kind).toBe(true);
+      await rewind(r, 60); await befriend(r, s); await rewind(r, 60);
+      const answer = await send(s, r, 'I write first, we are friends');
+      expect(answer, kind).toMatchObject({ new_thread: true });
+      const th = (answer as { thread_id: number }).thread_id;
+      return nm(r, s).walk({ a: answer, v: await viewAll(s, th) });
+    };
+    const ctl = await run('aa', 'ctl');
+    for (const kind of ['am', 'ma', 'mm'] as PairKind[]) expect(await run(kind, kind), kind).toEqual(ctl);
+  });
+
   // ---- rights ----------------------------------------------------------------------------------------------------------------------------------------------------------
 
   it('rights: the new functions are internal, the others keep the grants of CM-DM01', async () => {
