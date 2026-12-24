@@ -64,7 +64,7 @@ export function DailyReminderSetting(): React.ReactElement | null {
                 {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{pad(h)}:00</option>)}
               </select>
             </label>
-            <label className="p10-srow-l"><input type="checkbox" checked={age15} onChange={(e) => setAge15(e.target.checked)} /> I agree to get this reminder by email</label>
+            <label className="p10-srow-l"><input type="checkbox" checked={age15} onChange={(e) => setAge15(e.target.checked)} /> I am 15 or older</label>
           </>
         ) : null}
         {note ? <small role="status">{note}</small> : null}
