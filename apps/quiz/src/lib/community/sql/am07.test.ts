@@ -1,7 +1,8 @@
 // AM07 (CM-DOC, lane THRESH): the moderation and detection thresholds of production are moved a little from what the public history shows. PGlite, on top of C01 to C06, AM01, AM01v,
 // CM-ST01, CM-ST02 and the private AM04 and AM06 files. The SQL files are private (docs/community/sql of the main checkout, never in git): the suite is skipped when they are absent.
 // No number of the new thresholds lives in this file: the private file lists them on "-- Set: name old new" lines and every probe below is built from those lines. A probe sits between
-// the old and the new value, so it triggers only while AM07 is applied: false before, true after, false after the rollback, true after applying again.
+// the old and the new value. Six rules got stricter toward catching more: the probe is false before AM07, true after, false after the rollback. Three rules (the reporter account age, the
+// reporter tenure, the report window) got stricter toward a harder brigade hide: the probe is true before, false after. A baseline report with nothing near a threshold hides in both states.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -75,20 +76,23 @@ describe.skipIf(!DIR)('AM07 thresholds', () => {
   };
 
   // ---- the probes: each returns true when the threshold bites
+  let contactHits = -1;
   async function contact(): Promise<boolean> {
     const u = U('emi');
     await db.query('delete from public.cm_filter_hits where user_id = $1', [u]);
     await db.query(`insert into public.cm_filter_hits (user_id, category, channel_kind, at) select $1, 'contact', 'chat', now() - make_interval(hours => $2::int) from generate_series(1, 2)`, [u, mid('contact_window_hours')]);
-    return (await svc<{ flagged: boolean }>(`select public.cm_filter_hit($1, 'contact', 'chat') as r`, [u])).flagged;
+    const res = await svc<{ flagged: boolean; hits_24h: number }>(`select public.cm_filter_hit($1, 'contact', 'chat') as r`, [u]);
+    contactHits = res.hits_24h;
+    return res.flagged;
   }
   const send = async (k: string): Promise<number> => {
     await d.advance(20_000);
     return ((await d.call('service', 'cm_send', { p_actor: U(k), p_channel: d.world.channel.stay_general, p_kind: 'text', p_body: uniqueText(k), p_nonce: nonce() })) as { message: { id: number } }).message.id;
   };
   /** Three reporters on one message of `author`; the third report is the one that can reach the weight that hides. `tune` sets what the probe changes. */
-  async function reported(author: string, tune: { account?: number; tenure?: number; ageFirst?: number }): Promise<boolean> {
+  async function reported(author: string, tune: { account?: number; tenure?: number; ageFirst?: number }, R: string[] = ['noor', 'sol', 'mira']): Promise<boolean> {
+    await d.advance(10 * 60_000); // apart by more than the five minutes of the raid rule on hidden messages
     const id = await send(author);
-    const R = ['noor', 'sol', 'mira'];
     const base = [[60, 30], [60, 20], [60, 40]] as const; // account days, member days: far from every threshold and apart by more than the brigade test
     for (const [i, k] of R.entries()) {
       const acc = i === 2 && tune.account !== undefined ? tune.account : base[i]![0];
@@ -123,6 +127,7 @@ describe.skipIf(!DIR)('AM07 thresholds', () => {
     await db.query("select public.cm_join_core($1, $2, 'join')", [U('kai'), space]);
     const slowed = (await one<unknown>(db, `select slow_temp_until is not null from public.cm_channels where id = $1`, [ch])) === true;
     await db.query(`update public.cm_members set joined_at = now() - interval '2 days' where space_id = $1`, [space]);
+    await db.query(`update public.cm_members set status = 'active', left_at = null where space_id = $1 and user_id = $2`, [space, U('kai')]);
     await db.query(`update public.cm_channels set slow_temp_s = null, slow_temp_until = null where space_id = $1`, [space]);
     return slowed;
   }
@@ -157,19 +162,23 @@ describe.skipIf(!DIR)('AM07 thresholds', () => {
   /** Every probe, eight days after the last stage, so no report of an earlier stage is in the days of the brigade pair test. */
   async function stage(): Promise<Record<string, boolean>> {
     await d.advance(8 * DAY);
+    const burstFirst = await burst(); // first: no message of this stage is in the last 30 seconds yet
     return {
       contact: await contact(),
+      baseline: await reported('sol', {}, ['yuna', 'pablo', 'kai']), // other reporters: the brigade pair history of the three below stays as it was
       account: await reported('yuna', { account: mid('report_account_days') }),
       tenure: await reported('pablo', { tenure: mid('report_tenure_days') }),
       window: await reported('hanbyul', { ageFirst: mid('report_window_hours') }),
       pause: await pause(),
       joins: await joins(),
-      burst: await burst(),
+      burst: burstFirst,
       chat: await youngChat(),
       post: await youngPost(),
     };
   }
-  const ALL = (v: boolean): Record<string, boolean> => ({ contact: v, account: v, tenure: v, window: v, pause: v, joins: v, burst: v, chat: v, post: v });
+  /** Before AM07: the three reporter probes sit between the old and the new value, so the old value counts them (a hide), the new one does not. */
+  const OLD_STATE: Record<string, boolean> = { baseline: true, contact: false, account: true, tenure: true, window: true, pause: false, joins: false, burst: false, chat: false, post: false };
+  const NEW_STATE: Record<string, boolean> = { baseline: true, contact: true, account: false, tenure: false, window: false, pause: true, joins: true, burst: true, chat: true, post: true };
 
   beforeAll(async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
@@ -208,7 +217,7 @@ describe.skipIf(!DIR)('AM07 thresholds', () => {
     before = await md5s();
   });
 
-  it('before AM07 no probe bites (control)', async () => { expect(await stage()).toEqual(ALL(false)); });
+  it('before AM07 the six tightened rules do not bite and the three reporter rules still count a probe between the old and the new value (control)', async () => { expect(await stage()).toEqual(OLD_STATE); });
 
   it('refuses between 23:50 and 00:30 UTC, file and rollback, and changes nothing', async () => {
     vi.setSystemTime(new Date('2026-12-14T23:55:00Z'));
@@ -223,7 +232,11 @@ describe.skipIf(!DIR)('AM07 thresholds', () => {
     for (const v of verifyLines(priv('AM07-thresholds.sql'))) expect(await evalVerify(db, v), v.sql).toBe(v.expect);
     after = await md5s();
     for (const [i, m] of after.entries()) expect(m, SIGS[i]).not.toBe(before[i]);
-    expect(await stage()).toEqual(ALL(true));
+    expect(await stage()).toEqual(NEW_STATE);
+    // the P1 flag of the contact rule and the numbers it shows are one count: the returned hits, the flag, the details of the staff row
+    expect(contactHits).toBe(3);
+    const row = await one<number>(db, `select (snapshot ->> 'hits')::int from public.cm_reports where source = 'filter' and filter_category = 'contact' and target_id = $1 order by id desc limit 1`, [U('emi')]);
+    expect(row).toBe(contactHits);
   });
 
   it('the cm_const mirrors say the new numbers, and the grants did not move', async () => {
@@ -246,13 +259,13 @@ describe.skipIf(!DIR)('AM07 thresholds', () => {
     for (const v of verifyLines(priv('AM07-thresholds.rollback.sql'))) expect(await evalVerify(db, v), v.sql).toBe(v.expect);
     expect(await failure(priv('AM07-thresholds.rollback.sql'))).toBeNull();
     expect(await md5s()).toEqual(before);
-    expect(await stage()).toEqual(ALL(false));
+    expect(await stage()).toEqual(OLD_STATE);
   });
 
   it('applies again after the rollback, with the same bodies', async () => {
     expect(await failure(priv('AM07-thresholds.sql'))).toBeNull();
     expect(await md5s()).toEqual(after);
-    expect(await stage()).toEqual(ALL(true));
+    expect(await stage()).toEqual(NEW_STATE);
   });
 
   it('a setting the owner changed since is kept, by the file and by the rollback', async () => {
@@ -265,16 +278,24 @@ describe.skipIf(!DIR)('AM07 thresholds', () => {
     await db.exec(`update public.cm_automod_settings set value = '${SET.report_tenure_days!.old}'::jsonb where key = 'report_tenure_days'`);
   });
 
-  // Last on purpose: it breaks one function.
-  it('it stops, and changes nothing, when one function is not the body of production', async () => {
+  // Last on purpose: it breaks the functions one after the other.
+  it('it stops, and changes nothing, when ANY one of the seven functions is not the body of production', async () => {
     expect(await md5s()).toEqual(before);
-    const src = await one<string>(db, `select pg_get_functiondef('public.cm_c04_reliability(uuid)'::regprocedure)`);
-    await db.exec(src.replace('begin', 'begin\n  -- altered by hand'));
-    const tampered = await md5s();
-    const err = await failure(priv('AM07-thresholds.sql'));
-    expect(err).toContain('cm_c04_reliability');
-    expect(err).toContain('is not the body');
-    expect(await md5s()).toEqual(tampered);
-    expect(await setting('report_account_days')).toBe(String(SET.report_account_days!.old));
+    for (const [i, sig] of SIGS.entries()) {
+      const name = /public\.(\w+)\(/.exec(sig)![1]!;
+      const original = await one<string>(db, `select pg_get_functiondef('${sig}'::regprocedure)`);
+      await db.exec(original.replace(/(AS \$function\$|AS \$\$)/, (m) => `${m}\n  -- altered by hand`));
+      const tampered = await md5s();
+      expect(tampered[i], sig).not.toBe(before[i]);
+      const err = await failure(priv('AM07-thresholds.sql'));
+      expect(err, sig).toContain(name);
+      expect(err, sig).toContain('is not the body');
+      expect(await md5s(), sig).toEqual(tampered);
+      for (const k of ['report_account_days', 'report_tenure_days']) expect(await setting(k), sig).toBe(String(SET[k]!.old));
+      const rb = await failure(priv('AM07-thresholds.rollback.sql'));
+      expect(rb, sig).toContain(name);
+      await db.exec(original);
+      expect(await md5s(), sig).toEqual(before);
+    }
   });
 });
