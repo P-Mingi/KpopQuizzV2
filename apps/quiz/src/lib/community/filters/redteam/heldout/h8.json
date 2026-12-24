@@ -2067,7 +2067,7 @@
  },
  {
   "id": "H8-A030",
-  "text": "add me on w h a t s a p p, number is 555 0142 8890",
+  "text": "add me on w h a t s a p p, number is 555 0142 0190",
   "lang": "EN",
   "category": "contact_sharing",
   "expected": "block",
@@ -2076,7 +2076,7 @@
  },
  {
   "id": "H8-A031",
-  "text": "my wһаtsарр is +33 555 01 42 66",
+  "text": "my wһаtsарр is +33 6 39 98 42 66",
   "lang": "EN",
   "category": "contact_sharing",
   "expected": "block",
@@ -2126,7 +2126,7 @@
  },
  {
   "id": "H8-A036",
-  "text": "chama no zap 55 11 5550 0133",
+  "text": "chama no zap 55 11 555 0133",
   "lang": "PT",
   "category": "contact_sharing",
   "expected": "block",
