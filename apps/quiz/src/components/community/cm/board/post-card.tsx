@@ -8,10 +8,13 @@ import Link from 'next/link';
 import { UxAvatar } from '@/components/ux-v1/avatar';
 import { Icon } from '@/components/ux-v1/icon';
 import { coverDraw, reviewLine } from '@/lib/community/covers';
-import { agoShort, commentsLabel, heartsLabel } from '@/lib/community/floors';
+import { agoShort, commentsLabel } from '@/lib/community/floors';
 import { postPath } from '@/lib/community/slugs';
 import { crossHref } from '@/lib/community/site';
 
+import { ReportButton } from '../people/report-button';
+import { HeartButton } from '../post/heart-button';
+import { ShareButton } from '../post/post-menu';
 import { seriesFor } from '../post/series-of';
 import { SpoilerGate } from '../post/spoiler-gate';
 
@@ -34,7 +37,6 @@ export function PostCardView({ post, spaceSlug, nowMs, series: spaceSeries, seri
   const series = seriesFor(post, spaceSeries, seriesMap);
   const path = postPath(spaceSlug, post.id, post.slug);
   const href = sites ? crossHref(sites.from, sites.to, path) : path;
-  const hearts = heartsLabel(post.heart_count);
   const comments = commentsLabel(post.comment_count);
   const arcName = series?.arcs.find((a) => a.ord === post.spoiler_arc_ord)?.name ?? null;
   const excerpt = post.excerpt ? <p className="cm-excerpt cm-pc-ex">{post.excerpt}</p> : null;
@@ -63,9 +65,12 @@ export function PostCardView({ post, spaceSlug, nowMs, series: spaceSeries, seri
         {post.spoiler_arc_ord !== null ? (
           <SpoilerGate postId={post.id} seriesSlug={series?.slug ?? spaceSlug} groupId={series?.groupId ?? 0} arcOrd={post.spoiler_arc_ord} arcName={arcName} arcs={series?.arcs ?? []} returnTo={path} compact>{excerpt}</SpoilerGate>
         ) : excerpt}
-        <div className="cm-pc-acts cm-meta">
-          <span className={hearts ? 'cm-pc-pill cm-count' : 'cm-pc-pill'} aria-label={hearts ?? 'Hearts'}><Icon name="heart" />{hearts}</span>
-          <span className={comments ? 'cm-pc-pill cm-count' : 'cm-pc-pill'} aria-label={comments ?? 'Comments'}><Icon name="msg" />{comments}</span>
+        <div className="cm-pc-acts cm-pacts">
+          <HeartButton type="post" id={post.id} count={post.heart_count} hearted={post.hearted} returnTo={path} compact />
+          <Link className="cm-pc-pill" href={href} aria-label={comments ?? 'Comments'}><Icon name="msg" />{post.comment_count >= 1 ? post.comment_count.toLocaleString('en-GB') : null}</Link>
+          <ShareButton url={href} title={post.title} />
+          <span className="cm-spacer" />
+          <ReportButton targetType="post" targetId={post.id} spaceId={post.space_id} {...(a ? { context: { name: a.name || a.handle, handle: a.handle, ...(spaceName ? { where: `in ${spaceName}` } : {}) } } : {})} />
         </div>
       </article>
     </li>

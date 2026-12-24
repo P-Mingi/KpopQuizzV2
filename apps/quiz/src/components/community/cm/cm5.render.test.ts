@@ -98,3 +98,22 @@ describe('the staff photos panel', () => {
     expect(out).not.toMatch(/adult|minor|years old|age band/i);
   });
 });
+
+describe('the V2 card actions and the board sort row', () => {
+  it('the card has a heart pill, a comment pill, Share and Report, counts only from 1', () => {
+    const out = cardHtml({ heart_count: 88, comment_count: 24 });
+    expect(out).toContain('aria-label="88 hearts"');
+    expect(out).toContain('aria-label="24 comments"');
+    expect(out).toContain('Share');
+    expect(out).toContain('Report');
+  });
+  it('the board puts Write a post first, then Hot, New, Top', async () => {
+    const { Board, parseBoardQuery } = await import('./board/board');
+    const out = html(h(Board, { base: '/community/stray-kids/posts', query: parseBoardQuery({}), page: { posts: [], next_cursor: null }, flairs: ['Blog'], spaceSlug: 'stray-kids', spaceName: 'STAY space', nowMs: NOW, series: null, readOnly: false }));
+    const row = out.slice(out.indexOf('cm-sorts'));
+    expect(row.indexOf('Write a post')).toBeGreaterThan(-1);
+    expect(row.indexOf('Write a post')).toBeLessThan(row.indexOf('>Hot<'));
+    expect(row.indexOf('>Hot<')).toBeLessThan(row.indexOf('>New<'));
+    expect(row.indexOf('>New<')).toBeLessThan(row.indexOf('>Top<'));
+  });
+});

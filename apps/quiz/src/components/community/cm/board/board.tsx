@@ -75,10 +75,13 @@ export function Board({ base, query, page, flairs, spaceSlug, spaceName = 'this 
   return (
     <div className={readOnly ? undefined : "cm-cols"} data-testid="board">
       <div>
-      <div className="cm-controls">
+      <div className="cm-sorts">
+        {readOnly ? null : <div className="cm-sorts-write"><WriteButton spaceSlug={spaceSlug} spaceName={spaceName} size="md" /></div>}
         <div className="cm-row-wrap" role="group" aria-label="Sort posts">
-          {SORTS.map((s) => <Link key={s} className="ux-chip" aria-current={query.sort === s ? 'true' : undefined} href={href(base, { ...query, sort: s, cursor: null })}>{s === 'new' ? 'New' : s === 'hot' ? 'Hot' : 'Top'}</Link>)}
+          {(["hot", "new", "top"] as const).filter((s) => (SORTS as readonly string[]).includes(s)).map((s) => <Link key={s} className="ux-chip" aria-current={query.sort === s ? 'true' : undefined} href={href(base, { ...query, sort: s, cursor: null })}>{s === 'new' ? 'New' : s === 'hot' ? 'Hot' : 'Top'}</Link>)}
         </div>
+      </div>
+      <div className="cm-controls">
         {query.sort === 'top' ? (
           <div className="cm-row-wrap" role="group" aria-label="Top period">
             {TOP_WINDOWS.map((w) => <Link key={w} className="ux-chip" aria-current={query.window === w ? 'true' : undefined} href={href(base, { ...query, window: w, cursor: null })}>{WINDOW_LABEL[w]}</Link>)}
@@ -91,7 +94,6 @@ export function Board({ base, query, page, flairs, spaceSlug, spaceName = 'this 
           {query.flair ? <input type="hidden" name="flair" value={query.flair} /> : null}
           <UxButton type="submit" variant="ghost" size="sm" icon="search">Search</UxButton>
         </form>
-        {readOnly ? null : <WriteButton spaceSlug={spaceSlug} spaceName={spaceName} />}
       </div>
       <div className="cm-row-wrap" role="group" aria-label="Flair">
         <Link className="ux-chip" aria-current={!query.flair ? 'true' : undefined} href={href(base, { ...query, flair: null, cursor: null })}>All</Link>

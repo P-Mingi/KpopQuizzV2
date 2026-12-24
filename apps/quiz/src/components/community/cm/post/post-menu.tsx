@@ -37,8 +37,9 @@ export function ShareButton({ url, title }: { url: string; title: string }): Rea
   const toast = useUxToast();
   async function share(): Promise<void> {
     try {
-      if (typeof navigator.share === 'function') { await navigator.share({ title, url }); return; }
-      await navigator.clipboard.writeText(url);
+      const abs = new URL(url, window.location.href).href;
+      if (typeof navigator.share === 'function') { await navigator.share({ title, url: abs }); return; }
+      await navigator.clipboard.writeText(abs);
       toast('Link copied');
     } catch { /* cancelled */ }
   }

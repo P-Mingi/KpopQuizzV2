@@ -92,9 +92,9 @@ export function PostView({ post, space, comments, commentsFailed, nowMs, moveTar
         <SpoilerGate postId={post.id} seriesSlug={series?.slug ?? space.slug} groupId={series?.groupId ?? 0} arcOrd={post.spoiler_arc_ord as number} arcName={arcName} arcs={series?.arcs ?? []} returnTo={here}>{body}</SpoilerGate>
       ) : body}
       <p className="cm-fan-note">Fan post. Opinions are the author&apos;s.</p>
-      <div className="cm-actions">
-        <HeartButton type="post" id={post.id} count={post.heart_count} hearted={post.hearted} returnTo={here} />
-        {commentsLabel(post.comment_count) ? <span className="cm-muted">{commentsLabel(post.comment_count)}</span> : null}
+      <div className="cm-actions cm-pacts">
+        <HeartButton type="post" id={post.id} count={post.heart_count} hearted={post.hearted} returnTo={here} compact />
+        <span className="cm-pc-pill" aria-label={commentsLabel(post.comment_count) ?? 'Comments'}><Icon name="msg" />{post.comment_count >= 1 ? post.comment_count.toLocaleString('en-GB') : null}</span>
         <span className="cm-spacer" />
         <ShareButton url={url} title={post.title} />
         <ReportButton targetType="post" targetId={post.id} spaceId={space.id} {...(a ? { context: { name: a.name || a.handle, handle: a.handle, where: `in ${spaceLabel(space)} \u00b7 ${fmtDay(post.created_at)}` } } : {})} />

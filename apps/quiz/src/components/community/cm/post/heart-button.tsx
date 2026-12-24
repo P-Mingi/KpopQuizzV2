@@ -9,13 +9,13 @@ import { Icon } from '@/components/ux-v1/icon';
 import { useSignIn } from '@/components/ux-v1/sign-in-sheet';
 import { useUxToast } from '@/components/ux-v1/toast';
 import { appHref, call, errorText } from '@/lib/community/client';
-import { itemCount } from '@/lib/community/floors';
+import { heartsLabel, itemCount } from '@/lib/community/floors';
 
 import { useCmViewer } from '../viewer';
 
-interface Props { type: 'post' | 'comment'; id: number; count: number; hearted: boolean; returnTo: string; label?: string; className?: string }
+interface Props { type: 'post' | 'comment'; id: number; count: number; hearted: boolean; returnTo: string; label?: string; className?: string; /** Icon and the number only (the V2 pills); the name stays in aria-label. */ compact?: boolean }
 
-export function HeartButton({ type, id, count, hearted, returnTo, label = 'Heart', className }: Props): React.ReactElement {
+export function HeartButton({ type, id, count, hearted, returnTo, label = 'Heart', className, compact = false }: Props): React.ReactElement {
   const v = useCmViewer();
   const signIn = useSignIn();
   const toast = useUxToast();
@@ -33,8 +33,8 @@ export function HeartButton({ type, id, count, hearted, returnTo, label = 'Heart
   }
 
   return (
-    <button type="button" className={['ux-btn', 'ux-btn-quiet', 'ux-btn-sm', 'cm-heart', className ?? ''].filter(Boolean).join(' ')} aria-pressed={cur.hearted} aria-label={shown === null ? label : `${label} ${shown}`} disabled={busy} onClick={() => void tap()}>
-      <Icon name="heart" />{shown === null ? label : <span>{label} {'·'} {shown}</span>}
+    <button type="button" className={['ux-btn', 'ux-btn-quiet', 'ux-btn-sm', 'cm-heart', className ?? ''].filter(Boolean).join(' ')} aria-pressed={cur.hearted} aria-label={shown === null ? label : compact ? heartsLabel(cur.count) ?? label : `${label} ${shown}`} disabled={busy} onClick={() => void tap()}>
+      <Icon name="heart" />{shown === null ? (compact ? null : label) : compact ? <span>{shown}</span> : <span>{label} {'·'} {shown}</span>}
     </button>
   );
 }
