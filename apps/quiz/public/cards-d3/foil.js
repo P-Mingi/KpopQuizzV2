@@ -197,7 +197,7 @@ void main(){
   vec2 gr=vec2(texture2D(tSoft,su+vec2(e2.x,0.)).r-texture2D(tSoft,su-vec2(e2.x,0.)).r,texture2D(tSoft,su-vec2(0.,e2.y)).r-texture2D(tSoft,su+vec2(0.,e2.y)).r);
   float rim=smoothstep(.95,.45,ss.r)*max(dot(-gr,normalize(vec2(-.5-tilt.x*1.6,.8-tilt.y*.8))),0.);
 #if ED==0
-  sc+=(.012+.05*sc)*sat*.6;
+  sc+=(.012+.05*sc)*sat*.6*rimK;
 #elif ED==5
   sc+=vec3(1.,.95,.90)*rim*.20*rimK*smoothstep(.12,.30,uv.y);
 #else

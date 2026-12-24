@@ -103,7 +103,8 @@ export class OneLight<El extends object> {
     try { handle = await this.d.mount(want); } catch { handle = null; }
     if (my !== this.token || this.gone) { handle?.destroy(); return; }
     this.pending = null;
-    if (!handle) { this.failed.add(want.el); return; }
+    // A card that lost the focus while its light was being built is not a failure: it may be lit when it is focused again. A card still focused that could not be lit stays failed.
+    if (!handle) { if (this.d.alive(want.el)) this.failed.add(want.el); return; }
     this.cur = { el: want.el, handle };
     this.mounted += 1;
   }

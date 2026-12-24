@@ -96,6 +96,15 @@ describe('one light at a time', () => {
     expect(t.log.filter((l) => l === 'mount a')).toHaveLength(1);
   });
 
+  it('does not mark a card failed when it only lost the focus while its light was built', async () => {
+    const t = rig(); const c = t.add('a');
+    t.failOn('a'); t.focus('a');
+    // the focus leaves during the build: the build ends with null, but the card was not at fault
+    const first = t.one.step(); c.live = false; await first;
+    t.reset(); c.live = true; await t.one.step();
+    expect(t.one.lit?.id).toBe('a');
+  });
+
   it('survives a mount that throws, and stop() leaves nothing lit', async () => {
     const one = new OneLight<object>({
       world: () => okWorld, scan: () => ({ el: {}, rarity: 'C' }), alive: () => true,
@@ -176,6 +185,32 @@ describe('the engine file', () => {
     expect(src).toContain("f('rimK', opts.plate ? 0 : 1)");
     expect(src).toContain('opts.plate || opts.photo');
     expect(src).not.toMatch(/\bfetch\(|XMLHttpRequest|eval\(|new Function\(|document\.write/);
+  });
+
+  it('adds nothing to the photo colour (sc) in plate mode, in any edition branch of the shader', () => {
+    const a = src.indexOf('vec3 sc=lin(sub.rgb'), b = src.indexOf('vec3 scene=mix(bg,sc,sub.a)');
+    expect(a).toBeGreaterThan(0);
+    expect(b).toBeGreaterThan(a);
+    const lines = src.slice(a, b).split('\n');
+    for (let ed = 0; ed < 6; ed++) {
+      // a tiny preprocessor: #if ED==n, #elif ED==n, #else, #endif (no nesting in this stretch)
+      let active = true, taken = false;
+      const live: string[] = [];
+      for (const raw of lines) {
+        const l = raw.trim();
+        let m: RegExpExecArray | null;
+        if ((m = /^#if ED==(\d)$/.exec(l))) { active = Number(m[1]) === ed; taken = active; continue; }
+        if ((m = /^#elif ED==(\d)$/.exec(l))) { active = !taken && Number(m[1]) === ed; taken ||= active; continue; }
+        if (l === '#else') { active = !taken; continue; }
+        if (l === '#endif') { active = true; taken = false; continue; }
+        if (/^#if ED>/.test(l)) { active = ed > 0; continue; }
+        if (active) live.push(l);
+      }
+      const writes = live.filter((l, i) => i > 0 && /\bsc\s*(\+|-|\*|\/)?=[^=]/.test(l));
+      for (const w of writes) expect(w, 'edition ' + ed + ': ' + w).toContain('rimK');
+    }
+    // the only plain assignment is the photo itself: gamma decode of the plate, nothing else
+    expect(src.slice(a, b).match(/\bsc\s*=[^=]/g)).toHaveLength(1);
   });
 
   it('writes no long or medium dash', () => {
