@@ -253,8 +253,44 @@ describe.skipIf(!DIR)('AM05 post cover uploads', () => {
       const id = await mkPost('sol', { kind: 'upload', upload_id: up.upload_id });
       expect((await cardOf('sol', id)).cover).toEqual({ kind: 'generated', review: 'pending' });
       for (const who of ['anon', 'mira', 'lucie', 'mingi']) expect((await cardOf(who, id)).cover).toEqual({ kind: 'generated' });
-      await edit('sol', id, { kind: 'generated' }); // the fan chose the generated cover on purpose: nothing else is said
+      // spec change (pass 2): an edit that echoes the generated cover is NOT how a photo is taken back (cm_cover_retract is); the photo keeps waiting
+      await edit('sol', id, { kind: 'generated' });
       expect((await cardOf('sol', id)).cover).toEqual({ kind: 'generated', review: 'pending' });
+    });
+    it('retract: the author takes back a waiting photo; it leaves the queue, cannot be approved, the card goes plain; a non-owner and a second try get the generic refusal', async () => {
+      const up = await register('sol');
+      const id = await mkPost('sol', { kind: 'upload', upload_id: up.upload_id });
+      expect((await queue('mingi')).rows.map((r) => r.id)).toContain(up.upload_id);
+      const gen = async (who: string): Promise<string> => { try { await svc('select public.cm_cover_retract($1, $2) as r', [U(who), id]); return 'ok'; } catch (e) { return String((e as Error).message); } };
+      const other = await gen('noor');
+      expect(other).toMatch(/cover_invalid/);
+      expect((await queue('mingi')).rows.map((r) => r.id)).toContain(up.upload_id); // untouched by a stranger
+      expect(await gen('sol')).toBe('ok');
+      expect((await queue('mingi')).rows.map((r) => r.id)).not.toContain(up.upload_id);
+      expect(['duplicate', 'not_found']).toContain(await code(review('mingi', up.upload_id, 'approve')));
+      expect((await q<{ status: string }>('select status from public.cm_cover_uploads where id = $1', [up.upload_id]))[0]!.status).toBe('expired');
+      expect(await rawCover(id)).toEqual({ kind: 'generated' });
+      expect((await cardOf('sol', id)).cover).toEqual({ kind: 'generated' });
+      expect(await gen('sol')).toMatch(/cover_invalid/);
+      const files = await svc<{ files: Array<{ id: number }> }>('select public.cm_cover_expire() as r');
+      expect(files.files.map((f) => f.id)).toContain(up.upload_id); // the file is swept
+    });
+    it('retract answers the same for an account whose file is not kept, and for a stranger', async () => {
+      const adult = await register('teo'); const minor = await register('kai');
+      const idT = await mkPost('teo', { kind: 'upload', upload_id: adult.upload_id });
+      const idK = await mkPost('kai', { kind: 'upload', upload_id: minor.upload_id });
+      const a = await svc<unknown>('select public.cm_cover_retract($1, $2) as r', [U('teo'), idT]);
+      const b = await svc<unknown>('select public.cm_cover_retract($1, $2) as r', [U('kai'), idK]);
+      expect(b).toEqual(a);
+      await db.exec('set role authenticated');
+      expect(await failure(db, `select public.cm_cover_retract('${U('teo')}', ${idT})`)).toMatch(/permission denied/);
+      await db.exec('reset role');
+    });
+    it('an upload cover with an arbitrary extra key on create is stored without it', async () => {
+      const up = await register('yuna');
+      const id = await mkPost('yuna', { kind: 'upload', upload_id: up.upload_id, path: 'x/y.jpg', anything: { a: 1 } });
+      const stored = JSON.stringify(await rawCover(id));
+      expect(stored).not.toMatch(/path|anything|x\/y/);
     });
   });
 

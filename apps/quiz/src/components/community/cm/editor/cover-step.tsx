@@ -21,14 +21,18 @@ interface Props {
   groupName: string;
   /** The review state of the photo the post already has (edit mode), as the author sees it. */
   reviewing?: 'pending' | 'refused' | 'expired' | null;
+  /** Edit mode: takes the waiting photo back on the server. Called by the remove actions while a review is waiting. */
+  onRetract?: () => Promise<boolean>;
 }
 
-export function CoverStep({ value, onChange, photos, groupName, reviewing = null }: Props): React.ReactElement {
+export function CoverStep({ value, onChange, photos, groupName, reviewing = null, onRetract }: Props): React.ReactElement {
   const input = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [state, setState] = useState<'idle' | 'busy'>('idle');
   const [msg, setMsg] = useState<string | null>(null);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+  const [taken, setTaken] = useState(false);
+  const waiting = reviewing === 'pending' && !taken;
   const hasPhoto = value?.kind === 'upload';
 
   async function pick(file: File | undefined): Promise<void> {
@@ -43,26 +47,38 @@ export function CoverStep({ value, onChange, photos, groupName, reviewing = null
     setPreview(URL.createObjectURL(blob));
     onChange({ kind: 'upload', upload_id: r.uploadId });
   }
-  function remove(): void { setPreview(null); setMsg(null); onChange({ kind: 'generated' }); }
+  async function remove(): Promise<void> {
+    setPreview(null); setMsg(null);
+    // A photo that waits for a review is taken back for real: choosing the generated cover alone would leave it in the queue.
+    if (waiting && !hasPhoto && onRetract) {
+      setState('busy');
+      const ok = await onRetract();
+      setState('idle');
+      if (!ok) { setMsg('We could not take the photo back. Try again.'); return; }
+      setTaken(true);
+    }
+    onChange({ kind: 'generated' });
+  }
 
-  const line = hasPhoto ? 'Photo added. It is checked before it shows.' : reviewLine(reviewing);
+  const line = hasPhoto ? 'Photo added. It is checked before it shows.' : reviewLine(taken ? null : reviewing);
   return (
     <section className="cm-stack cm-cover-step" style={{ gap: 8 }} aria-labelledby="cm-cover-h">
       <h2 id="cm-cover-h" className="cm-h3">Cover photo <span className="cm-muted">(optional)</span></h2>
       <div className="cm-cover-pick">
-        <button type="button" aria-pressed={value?.kind === 'generated' || value === null || value === undefined} onClick={remove}>Generated cover</button>
+        <button type="button" aria-pressed={value?.kind === 'generated' || value === null || value === undefined} onClick={() => void remove()}>Generated cover</button>
         {photos.map((p) => <button key={p.id} type="button" aria-pressed={value?.kind === 'library' && value.photo_id === p.id} onClick={() => onChange({ kind: 'library', photo_id: p.id })}>Licensed photo of {groupName} {'·'} {p.credit}</button>)}
       </div>
       {preview && hasPhoto ? (
         <div className="cm-phsel">
           {/* eslint-disable-next-line @next/next/no-img-element -- a local object URL of the photo just chosen */}
           <img src={preview} alt="Your cover photo (preview)" />
-          <button type="button" className="cm-phsel-rm" aria-label="Remove photo" onClick={remove}><Icon name="x" /></button>
+          <button type="button" className="cm-phsel-rm" aria-label="Remove photo" onClick={() => void remove()}><Icon name="x" /></button>
         </div>
       ) : (
         <button type="button" className="cm-addph" disabled={state === 'busy'} onClick={() => input.current?.click()}><Icon name="img" />{state === 'busy' ? 'Checking your photo' : hasPhoto ? 'Change the cover photo' : 'Add a cover photo'}</button>
       )}
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="cm-sr" tabIndex={-1} aria-label="Cover photo file" onChange={(e) => void pick(e.target.files?.[0])} />
+      {waiting && !hasPhoto && onRetract ? <button type="button" className="cm-addph" disabled={state === 'busy'} onClick={() => void remove()}>Take my photo back</button> : null}
       {line ? <p className="cm-pc-rev" role="status"><Icon name="clock" />{line}</p> : null}
       {msg ? <p className="cm-field-error" role="alert">{msg}</p> : null}
       <div className="cm-callout"><Icon name="shield" /><span><b>{COVER_CALLOUT.strong}</b>{COVER_CALLOUT.rest}</span></div>

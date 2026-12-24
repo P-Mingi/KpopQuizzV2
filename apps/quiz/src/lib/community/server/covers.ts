@@ -119,7 +119,7 @@ export function postCover(req: NextRequest): Promise<NextResponse> {
     const p = await ports();
     const now = p.now ?? Date.now;
     const sleep = p.sleep ?? ((ms: number) => new Promise<void>((res) => setTimeout(res, ms)));
-    const t0 = now();
+    let t0 = now();
     const floor = async <T,>(v: T): Promise<T> => { const rest = COVER_MIN_MS - (now() - t0); if (rest > 0) await sleep(rest); return v; };
     // The cheap limits first (account age, 3 in 24 hours): a refusal here costs no decode and no classifier run.
     await engineRpc('cm_cover_precheck', { p_actor: userId });
@@ -132,6 +132,8 @@ export function postCover(req: NextRequest): Promise<NextResponse> {
     if (!jpeg) return msg('cover_invalid', 'This file is not a photo we can read. Use a JPEG, PNG or WebP.', 415);
     let verdict: CoverVerdict;
     try { verdict = await p.classify(jpeg); } catch { return msg('internal', 'We could not check this photo. Try again later.', 503); }
+    // The minimum answer time starts HERE and wraps the register call and the store: a slow classifier (a cold model) must not hide the difference between a kept and a dropped file.
+    t0 = now();
     const sha = createHash('sha256').update(jpeg).digest('hex');
     const path = `${userId}/${randomUUID()}.jpg`;
     const publicPath = `community/covers/${randomUUID()}.jpg`;
@@ -155,6 +157,23 @@ export function postCover(req: NextRequest): Promise<NextResponse> {
       return floor(msg('internal', 'We could not save this photo. Try again.', 500));
     }
     return floor({ ok: true, upload_id: reg.upload_id, state: 'pending' });
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// The author takes back a photo that waits for a review
+
+const retractBody = obj({ post_id: int(1) });
+/** POST /api/community/covers/retract { post_id }: the author's waiting photo of that post is withdrawn (same answer for every account; anything not theirs is the generic refusal). */
+export function postCoverRetract(req: NextRequest): Promise<NextResponse> {
+  return run(req, { ...FAN, parse: retractBody }, async ({ userId, body }) => {
+    try {
+      await engineRpc('cm_cover_retract', { p_actor: userId, p_post: body.post_id });
+    } catch (e) {
+      if (e instanceof CmError && e.code === 'cover_invalid') return msg('cover_invalid', 'There is no photo waiting for a review on this post.', 404);
+      throw e;
+    }
+    return { ok: true, state: 'withdrawn' };
   });
 }
 

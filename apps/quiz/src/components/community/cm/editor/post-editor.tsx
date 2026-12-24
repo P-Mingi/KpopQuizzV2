@@ -26,6 +26,7 @@ import { GifBlockTool } from '../gifs/gif-block-tool';
 import { bodyProblem, dailyLimitText } from './post-checks';
 import { postExtensions } from './extensions';
 
+import { retractCover } from '@/lib/community/cover-client';
 import { coverToSend } from '@/lib/community/covers';
 
 import { CoverStep } from './cover-step';
@@ -262,7 +263,7 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
 
       </div>
       <aside className="cm-editor cm-editor-side" aria-label="Post details">
-      <CoverStep value={cover} onChange={setCover} photos={photos} groupName={groupName} reviewing={edit?.cover?.kind === 'generated' ? (edit.cover.review ?? null) : null} />
+      <CoverStep value={cover} onChange={setCover} photos={photos} groupName={groupName} reviewing={edit?.cover?.kind === 'generated' ? (edit.cover.review ?? null) : null} {...(edit ? { onRetract: () => retractCover(edit.id) } : {})} />
 
       {space.anime && arcs.length > 0 ? (
         <section className="cm-stack" style={{ gap: 8 }}>

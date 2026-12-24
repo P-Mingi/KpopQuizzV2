@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeDriver, seedWorld } from '../contract-cases';
 import { CmError } from '../types';
 
-import { COVER_MAX_PIXELS, COVER_MIN_MS, encodeCover, getCoverQueue, postCover, postCoverReview, runCoverSweep, useCoverPorts } from './covers';
+import { COVER_MAX_PIXELS, COVER_MIN_MS, encodeCover, getCoverQueue, postCover, postCoverRetract, postCoverReview, runCoverSweep, useCoverPorts } from './covers';
 import { useEngineRpc } from './engine-rpc';
 import { useFakeCommunity } from './rpc';
 import { useTestSession } from './session';
@@ -64,6 +64,14 @@ beforeEach(async () => {
 afterEach(() => { useCoverPorts(null); useEngineRpc(null); useFakeCommunity(null); useTestSession(null); vi.unstubAllEnvs(); });
 
 describe('POST /api/community/covers', () => {
+  it('the minimum time starts after the classifier: a slow classifier is not added on top, and the floor still wraps register and store', async () => {
+    as('sol');
+    let t = 0;
+    const clock: Partial<CoverPorts> = { now: () => t, sleep: async (ms) => { slept.push(ms); t += ms; } };
+    useCoverPorts({ ...ports, ...clock, classify: async () => { t += 2700; return { nsfw: false, scores: {} }; } });
+    await postCover(up());
+    expect(slept).toEqual([COVER_MIN_MS]); // the 2.7 s of the model do not count against the floor
+  });
   it('stores a checked photo and answers pending, the same for a member whose file the database drops', async () => {
     as('sol');
     const a = await postCover(up());
@@ -151,6 +159,26 @@ describe('POST /api/community/covers', () => {
     const r = await postCover(up());
     expect(r.status).toBe(500);
     expect(calls.map(([n]) => n)).toEqual(['cm_cover_precheck', 'cm_cover_register', 'cm_cover_withdraw']);
+  });
+});
+
+describe('retract', () => {
+  const rq = (body: unknown): NextRequest => new NextRequest('http://localhost/api/community/covers/retract', { method: 'POST', headers: { host: 'localhost', origin: 'http://localhost', 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  it('the author takes back the waiting photo of a post; the RPC gets the actor and the post', async () => {
+    as('sol');
+    const r = await postCoverRetract(rq({ post_id: 9 }));
+    expect([r.status, await r.json()]).toEqual([200, { ok: true, state: 'withdrawn' }]);
+    expect(calls.find(([n]) => n === 'cm_cover_retract')![1]).toEqual({ p_actor: d.world.user.sol, p_post: 9 });
+  });
+  it('a post that is not theirs, or has nothing waiting, is the generic refusal; a guest and a bad shape are refused', async () => {
+    as('noor');
+    useEngineRpc(async () => { throw new CmError('cover_invalid'); });
+    const r = await postCoverRetract(rq({ post_id: 9 }));
+    expect([r.status, (await r.json()).error]).toEqual([404, 'cover_invalid']);
+    me = null;
+    expect((await postCoverRetract(rq({ post_id: 9 }))).status).toBe(401);
+    as('sol');
+    expect((await postCoverRetract(rq({ post_id: 'x' }))).status).toBe(400);
   });
 });
 

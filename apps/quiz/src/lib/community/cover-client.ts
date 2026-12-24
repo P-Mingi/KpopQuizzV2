@@ -44,3 +44,11 @@ export async function uploadCover(blob: Blob, fetchFn: typeof fetch = fetch): Pr
     return { ok: false, message: 'We could not add this photo. Try again.' };
   }
 }
+
+/** The author takes back the photo of their post that waits for a review. true: it is withdrawn (or there was nothing left to withdraw). */
+export async function retractCover(postId: number, fetchFn: typeof fetch = fetch): Promise<boolean> {
+  try {
+    const res = await fetchFn(apiUrl('/api/community/covers/retract'), { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ post_id: postId }) });
+    return res.ok || res.status === 404;
+  } catch { return false; }
+}

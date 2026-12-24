@@ -117,3 +117,14 @@ describe('the V2 card actions and the board sort row', () => {
     expect(row.indexOf('>New<')).toBeLessThan(row.indexOf('>Top<'));
   });
 });
+
+describe('a photo waiting for a review can be taken back', () => {
+  const step = (reviewing: 'pending' | 'refused' | null, onRetract?: () => Promise<boolean>): string =>
+    html(h(CoverStep, { value: { kind: 'generated' }, onChange: () => undefined, photos: [], groupName: 'Stray Kids', reviewing, ...(onRetract ? { onRetract } : {}) }));
+  it('shows "Take my photo back" only while a review waits and the editor can retract', () => {
+    expect(step('pending', async () => true)).toContain('Take my photo back');
+    expect(step('refused', async () => true)).not.toContain('Take my photo back');
+    expect(step('pending')).not.toContain('Take my photo back');
+    expect(step(null, async () => true)).not.toContain('Take my photo back');
+  });
+});

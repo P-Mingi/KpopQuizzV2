@@ -1,7 +1,7 @@
 // CM-5: the browser side of a cover photo answers with a sentence, never a raw code.
 import { describe, expect, it } from 'vitest';
 
-import { uploadCover } from './cover-client';
+import { retractCover, uploadCover } from './cover-client';
 
 const reply = (status: number, body: unknown): typeof fetch => (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
 const blob = new Blob([new Uint8Array([1, 2, 3])], { type: 'image/jpeg' });
@@ -16,5 +16,18 @@ describe('uploadCover', () => {
   it('a network failure is a plain sentence', async () => {
     const down = (async () => { throw new Error('offline'); }) as unknown as typeof fetch;
     expect(await uploadCover(blob, down)).toMatchObject({ ok: false });
+  });
+});
+
+describe('retractCover', () => {
+  it('posts the post id; success and "nothing waiting" both count as taken back, a network failure does not', async () => {
+    let sent: { url: string; body: string } | null = null;
+    const spy = (async (url: string, init: RequestInit) => { sent = { url: String(url), body: String(init.body) }; return new Response('{}', { status: 200 }); }) as unknown as typeof fetch;
+    expect(await retractCover(7, spy)).toBe(true);
+    expect(sent!.body).toBe('{"post_id":7}');
+    expect(sent!.url).toContain('/api/community/covers/retract');
+    expect(await retractCover(7, reply(404, { error: 'cover_invalid' }))).toBe(true);
+    expect(await retractCover(7, reply(500, {}))).toBe(false);
+    expect(await retractCover(7, (async () => { throw new Error('net'); }) as unknown as typeof fetch)).toBe(false);
   });
 });
