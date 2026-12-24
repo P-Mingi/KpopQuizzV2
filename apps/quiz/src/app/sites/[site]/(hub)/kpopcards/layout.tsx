@@ -39,8 +39,7 @@ export default async function KpopCardsLayout({ children }: { children: React.Re
   const cat = await loadCatalog();
   return (
     <UxPage width="full" padded={false} shell="focus" className={`bvc ${cardsFace.variable} ${cardsMono.variable} ${cardsUi.variable}`}>
-      <CardsSprite />
-      {design3On() ? <Design3Defs /> : null}
+      {design3On() ? <><CardsSprite /><Design3Defs /></> : <CardsSprite />}
       {cat ? (
         <CardsProvider catalog={buildSlim(cat)} fixture={cardsFixtureOn()} demo={cardsFixtureOn() || demoOn()} socialHidden={cardsSocialHidden()} upgrade={upgradeFlags()} {...(design3On() ? { design3: true } : {})}>
           <KcStateHint />
