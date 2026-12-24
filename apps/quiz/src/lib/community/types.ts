@@ -560,8 +560,20 @@ export const CM_ERRORS = {
   provider_error: E(502),
 } as const satisfies Record<string, CmErrorSpec>;
 
-export type CmErrorCode = keyof typeof CM_ERRORS;
+/**
+ * CM-6: the codes the direct message functions raise (CM-DM01 and CM-DM02, private SQL files). Kept apart from CM_ERRORS, which mirrors CONTRACT.md
+ * section 5 (the repository's SQL files): a refusal of the gate is one neutral code (cannot_message) whatever the reason, never an age.
+ */
+export const DM_ERRORS = {
+  cannot_message: E(403),
+  request_pending: E(409),
+  cannot_add: E(403),
+} as const satisfies Record<string, CmErrorSpec>;
+
+export type CmErrorCode = keyof typeof CM_ERRORS | keyof typeof DM_ERRORS;
 export const CM_ERROR_CODES = Object.keys(CM_ERRORS) as CmErrorCode[];
+/** The spec of every code a route may answer: the contract's and the direct messages'. */
+export const ERROR_SPECS: Readonly<Record<CmErrorCode, CmErrorSpec>> = { ...CM_ERRORS, ...DM_ERRORS };
 /** Codes only a route raises: SQL never uses them. */
 export const ROUTE_ONLY_ERRORS: readonly CmErrorCode[] = [
   'flag_off', 'bad_origin', 'bad_shape', 'unauthenticated', 'blocked_term', 'link_blocked', 'contact_blocked', 'gif_off',
@@ -569,7 +581,7 @@ export const ROUTE_ONLY_ERRORS: readonly CmErrorCode[] = [
 ];
 
 export function isCmErrorCode(code: string): code is CmErrorCode {
-  return Object.prototype.hasOwnProperty.call(CM_ERRORS, code);
+  return Object.prototype.hasOwnProperty.call(ERROR_SPECS, code);
 }
 
 /** The error every RPC and every fake call throws. `message` is `cm:<code>`, as SQL raises it. */
@@ -582,7 +594,7 @@ export class CmError extends Error {
     this.code = code;
     this.fields = fields;
   }
-  get status(): number { return CM_ERRORS[this.code].status; }
+  get status(): number { return ERROR_SPECS[this.code].status; }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -592,6 +604,9 @@ export const RT_CHANNEL_EVENTS = ['m', 'e', 'd', 'r', 'p', 's', 'gif_removed'] a
 export const RT_USER_EVENTS = ['n', 'k'] as const;
 export type RtChannelEvent = (typeof RT_CHANNEL_EVENTS)[number];
 export type RtUserEvent = (typeof RT_USER_EVENTS)[number];
+/** CM-6: the events of a direct message, a request or a friend, on the same personal topic (ids only, never a text). */
+export const DM_RT_EVENTS = ['dm', 'dm_seen', 'dm_react', 'dm_gone', 'dm_typing', 'dm_request', 'friend'] as const;
+export type DmRtEvent = (typeof DM_RT_EVENTS)[number];
 export const RT_PAYLOAD_MAX_BYTES = 4096;
 export const topicChannel = (id: number): string => `cm:c:${id}`;
 export const topicUser = (id: string): string => `cm:u:${id}`;

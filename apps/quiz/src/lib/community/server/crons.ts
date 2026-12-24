@@ -74,7 +74,14 @@ export async function runDaily(now = new Date()): Promise<Record<string, unknown
   } catch (e) {
     console.error('community-daily: cm_automod_purge failed', e instanceof Error ? e.message : String(e));
   }
-  return { ok: true, ...r, automod_purged: automodPurged };
+  // CM-6: direct messages keep 90 days (unless a legal hold or a decision of the team); the ghosts of requests go with them. Same rule: a failure never fails the day.
+  let dmPurged: Record<string, number> | null = null;
+  try {
+    dmPurged = await cmService().call('cm_dm_purge', {});
+  } catch (e) {
+    console.error('community-daily: cm_dm_purge failed', e instanceof Error ? e.message : String(e));
+  }
+  return { ok: true, ...r, automod_purged: automodPurged, dm_purged: dmPurged };
 }
 
 export interface DigestOpts {

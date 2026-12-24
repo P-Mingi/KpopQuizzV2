@@ -6,7 +6,7 @@ import { NextResponse } from 'next/server';
 import { siteOrigin } from '@/lib/auth/site-base';
 import { chatOn, gifsOn } from '../flags';
 import { filterText, filterBudgetMs, PROTECTED_TITLES, compileNames, CARE_CARD } from '../filters';
-import { CM_ERRORS, CmError } from '../types';
+import { CmError, ERROR_SPECS } from '../types';
 import { MENTIONS_PER_MESSAGE } from '../limits';
 import { cmService, cmUser, cmAnon, errorAnswer } from './rpc';
 import { kit } from './chat-kit';
@@ -221,7 +221,7 @@ export async function screenText(user: VerifiedUser, text: string, ctx: FilterCo
       if (r.reason === 'spam_mentions') { body.error = 'mention_limit'; body.limit = MENTIONS_PER_MESSAGE[ctx.tier]; }
       else if (r.reason === 'spam_duplicate') body.error = 'duplicate';
       if (r.care) { body.care = true; body.care_card = CARE_CARD; }
-      return { hold: null, flag: null, care: r.care, refusal: failBody(CM_ERRORS[body.error].status, body), journal };
+      return { hold: null, flag: null, care: r.care, refusal: failBody(ERROR_SPECS[body.error].status, body), journal };
     }
     case 'hold': return { hold: asWrite(r.category), flag: null, care: r.care, refusal: null, journal };
     case 'flag': return { hold: null, flag: asWrite(r.category), care: r.care, refusal: null, journal };

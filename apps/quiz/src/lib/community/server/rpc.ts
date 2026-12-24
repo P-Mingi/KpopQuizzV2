@@ -9,9 +9,9 @@
 // A test, or local development with COMMUNITY_FAKE=1, runs the same calls against the fake store (never in a production build).
 // The Supabase modules are imported lazily so unit tests import this file without Next.
 
-import { CM_ERRORS, CmError, isCmErrorCode } from '../types';
+import { CmError, ERROR_SPECS, isCmErrorCode } from '../types';
 
-import type { CmClient, CmErrorBody, CmIdentity, RpcArgs, RpcName, RpcResult } from '../contract.types';
+import type { AnyRpcArgs, AnyRpcName, AnyRpcResult, CmClient, CmErrorBody, CmIdentity } from '../contract.types';
 import type { CmErrorCode, CmErrorField } from '../types';
 import type { FakeCommunity } from '../fake-store';
 
@@ -48,7 +48,7 @@ export function mapCmError(e: PgLikeError | null | undefined): CmError {
 /** The HTTP answer of an error: status and the JSON body of CONTRACT.md section 5. Unknown errors are 500 `internal`, with no detail. */
 export function errorAnswer(err: unknown): { status: number; body: CmErrorBody } {
   const e = err instanceof CmError ? err : new CmError('internal');
-  const spec = CM_ERRORS[e.code];
+  const spec = ERROR_SPECS[e.code];
   const body: CmErrorBody = { error: e.code };
   for (const k of spec.fields) {
     const v = e.fields[k];
@@ -102,12 +102,12 @@ async function supabaseFor(identity: CmIdentity): Promise<{ rpc: (name: string, 
  */
 export function cmRpc(identity: CmIdentity): CmClient {
   return {
-    async call<N extends RpcName>(name: N, args: RpcArgs<N>): Promise<RpcResult<N>> {
+    async call<N extends AnyRpcName>(name: N, args: AnyRpcArgs<N>): Promise<AnyRpcResult<N>> {
       if (fakeWanted()) return (await sharedFakeCommunity()).client(identity).call(name, args);
       const db = await supabaseFor(identity);
       const { data, error } = await db.rpc(name, args as unknown);
       if (error) throw mapCmError(error);
-      return data as RpcResult<N>;
+      return data as AnyRpcResult<N>;
     },
   };
 }

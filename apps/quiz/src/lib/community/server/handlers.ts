@@ -9,7 +9,7 @@ import { SITE, siteConfig } from '@/lib/site/registry';
 
 import { chatOn, safetyMailOn } from '../flags';
 import { MODERATION } from '../limits';
-import { FILTER_ACTIONS, FILTER_CATEGORIES, REPORT_REASONS, RULE_CODES } from '../types';
+import { CmError, FILTER_ACTIONS, FILTER_CATEGORIES, REPORT_REASONS, RULE_CODES } from '../types';
 
 import { ackMail, sendToAddress } from './email';
 import { applyEffects, defer, sendNoticeEmailAfterUndo } from './notify';
@@ -273,7 +273,7 @@ const modActBody = (raw: unknown): ({ undo: number } | ModActBody) | null => {
   if (undo) return undo;
   const b = obj({
     space: opt(int(1)),
-    target_type: lit('message', 'post', 'comment', 'member', 'channel', 'space', 'gif', 'report', 'appeal', 'filter', 'link'),
+    target_type: lit('message', 'post', 'comment', 'member', 'channel', 'space', 'gif', 'report', 'appeal', 'filter', 'link', 'dm_message'),
     target_id: str(1, 64),
     actions: arr(any, 1, 4),
     rule: opt(ruleCode),
@@ -295,6 +295,15 @@ export function postAction(req: NextRequest): Promise<NextResponse> {
       return { ok: true, bundle_id: r.bundle_id };
     }
     const b = body as ModActBody;
+    // CM-6: a direct message has its own decision (cm_dm_mod_act, global staff only): one content action, a rule and a reason to hide or delete it.
+    if ((b.target_type as string) === 'dm_message') {
+      const one = b.actions.length === 1 ? b.actions[0]!.action : null;
+      const id = /^[0-9]{1,15}$/.test(b.target_id) ? Number(b.target_id) : null;
+      if (id === null || (one !== 'hide' && one !== 'delete' && one !== 'restore' && one !== 'approve')) throw new CmError('action_invalid');
+      const r = await cmService().call('cm_dm_mod_act', { p_actor: userId, p_message: id, p_action: one, p_rule: b.rule ?? null, p_reason: b.reason ?? null });
+      await applyEffects(r.effects);
+      return { ok: true, bundle_id: r.bundle_id, notice_id: r.notice_id, actions: [one], undo_seconds: 0 };
+    }
     // D4: the notifier of a public notice (art. 16) gets the decision by email. Read the address before the report leaves the queue.
     const notifier = b.report ? await notifierOfReport(userId, b.report) : null;
     const r = await cmService().call('cm_mod_act', {

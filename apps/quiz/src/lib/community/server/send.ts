@@ -4,16 +4,17 @@
 // failing the write (the client closes gaps by `seq`). `lib/live/server.ts` stays untouched; this is its sibling.
 //
 // What goes out comes from the `effects` of the RPC (contract decision 6), never from the route's own guesses:
-//   removed -> `d`, restored -> `m`, kicks -> `k`, pings -> `n`, room_state -> `s`, gif_channels -> `gif_removed`.
+//   removed -> `d`, restored -> `m`, kicks -> `k`, pings -> `n`, room_state -> `s`, gif_channels -> `gif_removed`,
+//   dm -> its own event (`dm`, `dm_seen`, `dm_react`, `dm_gone`, `dm_typing`, `dm_request`, `friend`) on the personal topic (CM-6).
 // `pingMessages` and `sendPings` are the helper of correction 8: lane C's comment route calls them with `effects.pings`.
 
 import { RT_PAYLOAD_MAX_BYTES, topicChannel, topicUser } from '../types';
 
 import type {
-  CmEffects, CmMessageOut, Id, RtEdit, RtEvents, RtGifRemoved, RtKick, RtNotification, RtPins, RtReactions, RtRemoved, RtRoomState,
+  CmEffects, CmMessageOut, DmRtEvent, Id, RtDm, RtEdit, RtEvents, RtGifRemoved, RtKick, RtNotification, RtPins, RtReactions, RtRemoved, RtRoomState,
 } from '../contract.types';
 
-export interface BroadcastMessage { topic: string; event: keyof RtEvents; payload: unknown }
+export interface BroadcastMessage { topic: string; event: keyof RtEvents | DmRtEvent; payload: unknown }
 export type Broadcaster = (messages: readonly BroadcastMessage[]) => Promise<boolean>;
 
 export const BROADCAST_TIMEOUT_MS = 4000;
@@ -83,6 +84,10 @@ export const sendPings = (pings: CmEffects['pings']): Promise<boolean> => sendAl
 export const kickMessages = (kicks: CmEffects['kicks']): BroadcastMessage[] =>
   (kicks ?? []).map((k) => ({ topic: topicUser(k.user_id), event: 'k' as const, payload: { space_id: k.space_id, kind: k.kind } satisfies RtKick }));
 
+/** CM-6: one message per entry of `effects.dm` on the personal topic of the person it names, without that person's id (ids only, never a text). */
+export const dmMessages = (dm: CmEffects['dm']): BroadcastMessage[] =>
+  (dm ?? []).slice(0, 50).map(({ user_id, event, ...rest }) => ({ topic: topicUser(user_id), event, payload: { event, ...rest } satisfies RtDm }));
+
 export interface EffectLoaders {
   /** The redacted row of a message that came back (`restored`). */
   message?(id: Id): Promise<CmMessageOut | null>;
@@ -98,6 +103,7 @@ export async function effectMessages(fx: CmEffects | undefined, loaders: EffectL
   if (loaders.message) for (const r of fx.restored ?? []) { const m = await loaders.message(r.id).catch(() => null); if (m && m.status === 'visible') out.push(msgNew(m)); }
   out.push(...kickMessages(fx.kicks));
   out.push(...pingMessages(fx.pings));
+  out.push(...dmMessages(fx.dm));
   if (loaders.roomState) for (const r of fx.room_state ?? []) { const s = await loaders.roomState(r.channel_id).catch(() => null); if (s) out.push(msgRoomState(s)); }
   return out;
 }

@@ -342,13 +342,53 @@ export function sheetTargetOf(item: CmQueueItem, detail: CmQueueDetail | null, s
     spaceSlug: space.slug,
     channel: item.channel_id !== null && slug ? { id: item.channel_id, slug } : null,
     authorHandle: item.author?.handle ?? null,
-    noun: type === 'message' || type === 'post' || type === 'comment' ? type : type === 'member' ? 'member' : 'item',
+    noun: type === 'message' || type === 'post' || type === 'comment' ? type : (t as string) === 'dm_message' ? 'message' : type === 'member' ? 'member' : 'item',
     excerpt: msg?.body ?? item.excerpt,
     reasons: item.reasons,
     reportCount: item.report_count,
     reportId: item.report_ids[0] ?? null,
     status: item.hidden ? 'hidden' : item.source === 'held' ? 'held' : 'visible',
     sensitive: blurByDefault(item),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// CM-6: a reported or filtered direct message (target type dm_message, CM-DM01). The console shows its words from the report's snapshot, the
+// conversation lines before it when a fan reported it, and "Not delivered" when the recipient never got it (a request between two age bands, or a
+// message the other person cannot see: snapshot.delivered false, CM-DM02). Never an age: the priority alone says how urgent it is.
+
+export const isDmItem = (item: Pick<CmQueueItem, 'target'>): boolean => (item.target.type as string) === 'dm_message';
+
+export interface DmItemFacts {
+  /** "Direct message", "Message request" or "Direct message · not delivered". */
+  label: string;
+  delivered: boolean;
+  body: string | null;
+  sticker: string | null;
+  /** The lines of the conversation before the message (a fan report), oldest first: who wrote it, from the reporter's side. */
+  context: Array<{ key: string; by: 'reporter' | 'reported'; text: string }>;
+}
+
+const str = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : null);
+
+/** What the console shows of a direct message item, from its snapshot. Null for any other item. */
+export function dmItemFacts(item: Pick<CmQueueItem, 'target'>, snapshot: Readonly<Record<string, unknown>> | null | undefined): DmItemFacts | null {
+  if (!isDmItem(item)) return null;
+  const snap = snapshot ?? {};
+  const delivered = snap.delivered !== false;
+  const kind = snap.request === true ? 'Message request' : 'Direct message';
+  const ctx = Array.isArray(snap.context) ? snap.context : [];
+  return {
+    label: delivered ? kind : `${kind} · not delivered`,
+    delivered,
+    body: str(snap.body),
+    sticker: str(snap.sticker),
+    context: ctx.flatMap((c, i) => {
+      if (typeof c !== 'object' || c === null) return [];
+      const o = c as Record<string, unknown>;
+      const text = str(o.body) ?? (str(o.sticker) ? `Sticker: ${String(o.sticker)}` : o.card ? 'A game or share card' : null);
+      return text ? [{ key: `${String(o.id ?? i)}`, by: o.by === 'reporter' ? 'reporter' as const : 'reported' as const, text }] : [];
+    }),
   };
 }
 

@@ -17,7 +17,11 @@ import { notificationTitle } from './notification-text';
 import { STICKERS } from './stickers/catalogue';
 
 const FILTER_LANGS = ['en', 'fr', 'es', 'id', 'pt', 'ko'];
-import { CM_RPC_GRANTS } from './contract.types';
+import { ANY_RPC_GRANTS, CM_DM_RPC_GRANTS } from './contract.types';
+import { FakeDm } from './fake-dm';
+
+import type { AnyRpcName } from './contract.types';
+import type { DmHost } from './fake-dm';
 
 import type {
   AgeBand, AuditTargetType, ChannelKind, CmErrorCode, CmErrorField, FilterCategory, GifBucket,
@@ -32,7 +36,7 @@ import type {
   CmReactionRow, CmReadRow, CmReportRow, CmRequestRow, CmSanctionRow, CmSpaceRequestRow, CmSpaceRow, CmSpaceView,
   CmStaffRow, CmStaffRowView, CmFilterProposalRow, CmFilterProposalView, CmRestDismissalRow, CmDayKpi, CmStaffMessage, CmUserSpace, CmDigestSendRow, CmEventReminderRow, CmMessageEditRow, CmPostEditRow,
   AutomodDecisionIn, AutomodMode, CmAgeRow, CmStatsDailyRow, CmNotificationRow as NotifRow, GifInput, GifStored, Id, Iso, JsonObject, RpcArgs,
-  RpcName, RpcResult, StaffFlair, Uuid,
+  RpcResult, StaffFlair, Uuid,
 } from './contract.types';
 
 /** A person of the world the community sits on (`profiles`, `auth.users`, `editorial_accounts`, quiz plays). */
@@ -150,8 +154,12 @@ export class FakeCommunity {
   /** Plays of a group in the last 90 days, by slug (the site's documented plays query, supplied by the world). */
   readonly plays = new Map<string, number>();
 
+  /** CM-6: direct messages, friends and their requests (fake-dm.ts), on the same rows (profiles, blocks, reports). */
+  readonly dm: FakeDm;
+
   constructor(opts: { start?: number } = {}) {
     this.ms = opts.start ?? FAKE_START;
+    this.dm = new FakeDm(this as unknown as DmHost);
   }
 
   // =========================================================================================
@@ -209,17 +217,19 @@ export class FakeCommunity {
   as(user: Uuid): CmClient { return this.client({ kind: 'user', id: user }); }
   anon(): CmClient { return this.client({ kind: 'anon' }); }
 
-  private dispatch(identity: CmIdentity, name: RpcName, args: Record<string, unknown>): unknown {
+  private dispatch(identity: CmIdentity, name: AnyRpcName, args: Record<string, unknown>): unknown {
     this.expire();
-    const grant = CM_RPC_GRANTS[name];
+    const grant = ANY_RPC_GRANTS[name];
     if (grant === undefined) throw new CmError('not_found');
     if (grant === 'service' && identity.kind !== 'service') throw new CmError('permission_denied');
     if (grant === 'authenticated' && identity.kind !== 'user') throw new CmError('permission_denied');
     const viewer = identity.kind === 'user' ? identity.id : null;
-    const fn = (this as unknown as Record<string, (a: Record<string, unknown>, v: Uuid | null) => unknown>)[`rpc_${name}`];
+    // CM-6: the direct messages live in fake-dm.ts (the same store, its own file).
+    const host = Object.prototype.hasOwnProperty.call(CM_DM_RPC_GRANTS, name) ? this.dm : this;
+    const fn = (host as unknown as Record<string, (a: Record<string, unknown>, v: Uuid | null) => unknown>)[`rpc_${name}`];
     if (typeof fn !== 'function') throw new CmError('not_live');
     // Results leave the store as a copy, like a JSON answer, so a caller cannot mutate a row.
-    return JSON.parse(JSON.stringify(fn.call(this, args, viewer)) ?? 'null');
+    return JSON.parse(JSON.stringify(fn.call(host, args, viewer)) ?? 'null');
   }
 
   // =========================================================================================
