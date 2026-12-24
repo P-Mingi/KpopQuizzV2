@@ -11,6 +11,9 @@ import { COVER_REFUSE_REASONS } from '@/lib/community/covers';
 
 import { CARD, cx, FIELD, MUTED, TOUCH } from './mod-ui';
 
+// A 16:9 box as an inline style, not the Tailwind utility: a new utility class would enter the stylesheet of every page, community off included (parity 24/12).
+const WIDE = { aspectRatio: '16 / 9' } as const;
+
 interface Row { id: number; at: string; url: string | null; author: { handle: string; name: string | null } | null; post: { id: number; title: string; space_id: number; slug: string } }
 
 export const COVERS_COPY = {
@@ -50,8 +53,8 @@ function CoverCard({ r, busy, onApprove, onRefuse }: { r: Row; busy: boolean; on
     <li className={cx(CARD, 'overflow-hidden')} data-testid="cover-card">
       {r.url ? (
         // eslint-disable-next-line @next/next/no-img-element -- a 5 minute signed link of the private bucket, not an optimisable asset
-        <img src={r.url} alt={`Cover photo for the post "${r.post.title}"`} className="block aspect-video w-full bg-[var(--ux-surface)] object-cover" />
-      ) : <div className={cx('grid aspect-video place-items-center bg-[var(--ux-surface)] text-[14px]', MUTED)}>The photo link could not be made</div>}
+        <img src={r.url} alt={`Cover photo for the post "${r.post.title}"`} className="block w-full bg-[var(--ux-surface)] object-cover" style={WIDE} />
+      ) : <div className={cx('grid place-items-center bg-[var(--ux-surface)] text-[14px]', MUTED)} style={WIDE}>The photo link could not be made</div>}
       <div className="p-3">
         <p className="m-0 text-[15px] font-semibold">{r.post.title}</p>
         <p className={cx('m-0 text-[13px]', MUTED)}>{r.author ? `@${r.author.handle}` : 'A fan'}</p>
