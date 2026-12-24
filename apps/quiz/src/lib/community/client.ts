@@ -49,7 +49,7 @@ export function errorText(e: CmErrorBody & { message?: string | null }): string 
     case 'blocked': return 'You cannot do this here.';
     case 'invite_invalid': return 'This code does not work. Check it or ask the person who sent it.';
     case 'invite_required': return 'This space is in beta. Have an invite code?';
-    case 'under_age': return 'The community is for fans 15 and over.';
+    case 'under_age': return 'This part of the site is not open to your account yet.';
     case 'vote_limit': return 'You have 0 votes left. Withdraw one of your 3 votes to vote for another space.';
     case 'not_eligible': return 'You can vote once your account is 7 days old.';
     case 'limit_reached': return 'A space can have 1 open event room.';

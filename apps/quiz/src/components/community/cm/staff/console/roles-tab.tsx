@@ -2,12 +2,12 @@
 
 // Owner console, tab Roles (board S30): applications (interview, accept and appoint, decline with a message), the staff list with
 // probation, actions in 30 days and the reversal rate (coaching above 20%, per moderator from 5 decided appeals), away flags, appoint and
-// revoke, and the global admins. The age band is never shown: only "Eligible for staff". Lane D (CMD).
+// revoke, and the global admins. Lane D (CMD).
 
 import { useEffect, useState } from 'react';
 
 import {
-  APPLICATION_STATUS_LABEL, ROLE_LABEL, SITE_NAME, answerRows, canMakeSpaceAdmin, canRevoke, formatDay, formatLeft, probationBannerText, probationCounts, probationDue, probationGroups,
+  APPLICATION_STATUS_LABEL, ROLE_LABEL, SITE_NAME, answerRows, applicantEligible, canMakeSpaceAdmin, canRevoke, formatDay, formatLeft, probationBannerText, probationCounts, probationDue, probationGroups,
   reversalCounts, reversalView, sortApplications, spaceForTarget, spaceTitle,
 } from '@/lib/community/console-view';
 import { adminApi, modApi } from '@/lib/community/mod-client';
@@ -98,7 +98,7 @@ export function RolesTab({ initial, ask: askIn = null, selected, nowMs }: RolesT
 
   return (
     <div>
-      <Heading sub="Applications, staff and global admins. The age band is never shown: only Eligible for staff, yes or no.">Roles</Heading>
+      <Heading sub="Applications, staff and global admins.">Roles</Heading>
       <Loaded loading={load.loading} error={load.error}>
         {d ? (
           <div className="flex flex-col gap-6">
@@ -160,7 +160,7 @@ export function RolesTab({ initial, ask: askIn = null, selected, nowMs }: RolesT
                       <Chip tone="warn">Answer within 7 days: {formatLeft(new Date(Date.parse(cur.created_at) + 7 * 86_400_000).toISOString(), now || Date.now())}</Chip>
                     </div>
                     <ul className="mt-3 flex flex-wrap gap-2" aria-label="Facts">
-                      <li><Chip tone={cur.adult_confirmed ? 'ok' : 'warn'}>Eligible for staff: {cur.adult_confirmed ? 'yes' : 'no'}</Chip></li>
+                      <li><Chip tone={applicantEligible(cur) ? 'ok' : 'warn'}>Eligible for staff: {applicantEligible(cur) ? 'yes' : 'no'}</Chip></li>
                       <li><Chip>Account {cur.account_age_days >= 60 ? `${Math.floor(cur.account_age_days / 30)} months` : `${cur.account_age_days} days`}</Chip></li>
                       <li><Chip>{SITE_NAME[cur.site_id]}</Chip></li>
                       {cur.plays !== undefined ? <li><Chip tone={cur.plays >= 20 ? 'ok' : 'warn'}>{cur.plays} quiz plays</Chip></li> : null}

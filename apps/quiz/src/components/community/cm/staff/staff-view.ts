@@ -159,7 +159,7 @@ export function canRemove(viewer: { id: string; role: StaffRole }, r: Pick<CmSta
 }
 export const canAppoint = (role: StaffRole): boolean => role === 'owner' || role === 'global_admin' || role === 'space_admin';
 
-/** "Eligible for staff: yes". The RPC is the judge (18+, account age, plays, at most 2 spaces); the screen offers trusted members. */
+/** "Eligible for staff: yes". The RPC is the judge (account seniority, plays, at most 2 spaces, and its own checks); the screen offers trusted members. */
 export const eligibleForStaff = (m: Pick<MemberRowView, 'role' | 'tier'>): boolean => m.role === 'member' && m.tier === 'trusted';
 export const APPOINT_CONFIRM = (handle: string): string => `Appoint @${handle} as moderator?`;
 export const APPOINT_BODY = '30-day probation. The owner is notified and can veto within 7 days.';

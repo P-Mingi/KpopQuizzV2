@@ -115,3 +115,12 @@ export function cmRpc(identity: CmIdentity): CmClient {
 export const cmService = (): CmClient => cmRpc({ kind: 'service' });
 export const cmUser = (id: string): CmClient => cmRpc({ kind: 'user', id });
 export const cmAnon = (): CmClient => cmRpc({ kind: 'anon' });
+
+/**
+ * A refusal to appoint someone to the staff, as the staff screens may know it. `not_eligible` carries a `reason` (a limit of spaces, or a check on
+ * the person that rests on age); the reason never leaves the server, so every refusal reads the same: the same code, the same body, no field.
+ * Any other error passes through unchanged.
+ */
+export function plainRefusal(e: unknown): unknown {
+  return e instanceof CmError && e.code === 'not_eligible' ? new CmError('not_eligible') : e;
+}

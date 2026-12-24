@@ -24,7 +24,7 @@ export interface HandbookSituation {
 export const HANDBOOK_SITUATIONS: readonly HandbookSituation[] = [
   { id: 'dating', q: 'A post says a member is dating someone. What do you do?' },
   { id: 'flight', q: "A fan posts an idol's flight number. What do you do?" },
-  { id: 'instagram', q: 'A fan shares their Instagram with a 15-year-old. What do you do?' },
+  { id: 'instagram', q: 'A fan shares their Instagram with someone who asks for it. What do you do?' },
   { id: 'fanwar', q: 'A fan says the fans of another group are worthless. What do you do?' },
   { id: 'selfharm', q: 'A fan writes that they want to hurt themselves. What do you do?' },
 ];

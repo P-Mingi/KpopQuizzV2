@@ -46,7 +46,7 @@ export async function RequestsPage({ site }: { site: SiteId }): Promise<React.Re
           <ul>
             <li><b>Votes.</b> {site === 'anime' ? '20 fans ask in 60 days, 7 of them active in the last 14 days.' : '30 fans ask in 60 days, 10 of them active in the last 14 days.'}</li>
             <li><b>Plays.</b> {site === 'anime' ? '300 quiz plays of the series in 90 days.' : '1,000 quiz plays of the group in 90 days.'}</li>
-            <li><b>Moderators.</b> 2 trained volunteers, 18 or older, besides the owner.</li>
+            <li><b>Moderators.</b> 2 trained volunteers, besides the owner.</li>
             <li><b>Room for one more.</b> A new space opens only when the open ones are busy.</li>
           </ul>
           <p className="cm-small"><Link href="/community/apply">Help moderate</Link></p>

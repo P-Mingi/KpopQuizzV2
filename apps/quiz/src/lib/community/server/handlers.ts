@@ -16,7 +16,7 @@ import { applyEffects, defer, sendNoticeEmailAfterUndo } from './notify';
 import { mailDecision, notifierOfReport } from './notifier';
 import { buildStatement } from './notices';
 import { dutySet, readCoverage } from './presence';
-import { cmAnon, cmService, cmUser } from './rpc';
+import { cmAnon, cmService, cmUser, plainRefusal } from './rpc';
 import { fail, flagOff, json, notFound, query, run, sameSiteOrigin, toInt } from './route-kit';
 import { any, arr, bool, int, lit, nullable, obj, opt, str } from './shape';
 
@@ -470,7 +470,7 @@ const roleBody = obj({ space: int(1), target: str(8, 64), role: nullable(lit('mo
 export function postRole(req: NextRequest): Promise<NextResponse> {
   return run(req, { ...STAFF_WRITE, parse: roleBody }, async ({ userId, body }) => {
     const r = body.role
-      ? await cmService().call('cm_grant_role', { p_actor: userId, p_space: body.space, p_target: body.target, p_role: body.role })
+      ? await cmService().call('cm_grant_role', { p_actor: userId, p_space: body.space, p_target: body.target, p_role: body.role }).catch((e: unknown) => { throw plainRefusal(e); })
       : await cmService().call('cm_revoke_role', { p_actor: userId, p_space: body.space, p_target: body.target });
     await applyEffects(r.effects);
     return { ok: true, member: r.member };

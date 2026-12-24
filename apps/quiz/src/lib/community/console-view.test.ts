@@ -4,7 +4,7 @@ import {
   CATEGORIES, QUIET_RULE_TEXT, SITE_NAME, canMakeSpaceAdmin, capacityText, checklistMissing, checklistReady, formatAge, formatCount, formatLeft, formatWhen, gateCards, groupTerms,
   hubLoungeCard, initials, isLegalMove, legalMoves, liftAction, maskTerm, nothingReadyText, outcomesFor, parseTab, probationDue, quietLabel, quietWindowsText, restProposals,
   reversalCounts, reversalSummaryText, reversalTotals, reversalView, slaText, slugFromName, slugProblem, sortEscalations, sortUnlockRows, spaceActions, staffCell, moderatorFailText, spaceConfirm, spaceForTarget,
-  threatToLife, unlockRow, unlockSummary, visibleTabs, wizardChecklist, fillMember, removeTermBody, testHead, answerRows,
+  threatToLife, unlockRow, unlockSummary, visibleTabs, wizardChecklist, fillMember, removeTermBody, testHead, answerRows, applicantEligible,
 } from './console-view';
 
 import type { CmAdminSpace, CmFilterTermRow, CmQueueItem, CmStaffRowView } from './contract.types';
@@ -347,5 +347,15 @@ describe('sanctions', () => {
   });
   it('site names', () => {
     expect(SITE_NAME).toEqual({ kpop: 'kpopquiz.org', anime: 'OtakuQuiz', hub: 'bunnyverse.org' });
+  });
+});
+
+describe('Eligible for staff on an application', () => {
+  it('rests on seniority, plays and a clean record only, and a missing count is not held against the applicant', () => {
+    expect(applicantEligible({ account_age_days: 430 })).toBe(true);
+    expect(applicantEligible({ account_age_days: 30, plays: 20, clean_90d: true })).toBe(true);
+    expect(applicantEligible({ account_age_days: 29, plays: 20, clean_90d: true })).toBe(false);
+    expect(applicantEligible({ account_age_days: 430, plays: 19, clean_90d: true })).toBe(false);
+    expect(applicantEligible({ account_age_days: 430, plays: 40, clean_90d: false })).toBe(false);
   });
 });
