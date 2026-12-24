@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { isCronAuthorized, cronForSite } from '@/lib/cron-auth';
 import { runSweep } from '@/lib/community/server/crons';
+import { runCoverSweep } from '@/lib/community/server/covers';
 
 import type { NextRequest } from 'next/server';
 
@@ -13,7 +14,11 @@ export async function GET(req: NextRequest): Promise<NextResponse | Response> {
   const skipped = cronForSite(['kpop']);
   if (skipped) return skipped;
   try {
-    return NextResponse.json(await runSweep());
+    const out = await runSweep();
+    // CM-5: expired and refused cover photos leave the storage (the same hour, never a reason to fail the sweep above).
+    if ('skipped' in out) return NextResponse.json(out); // flag off: exactly the old answer
+    const covers = await runCoverSweep().catch(() => ({ ok: false }));
+    return NextResponse.json({ ...out, covers });
   } catch {
     return NextResponse.json({ ok: false, error: 'run_failed' }, { status: 500 });
   }

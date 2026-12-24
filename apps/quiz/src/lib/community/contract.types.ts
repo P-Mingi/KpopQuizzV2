@@ -120,7 +120,7 @@ export interface CmDoc { type: 'doc'; content: Array<{ type: string; attrs?: Jso
 export interface CmPostRow {
   id: Id; space_id: Id; channel_id: Id; site_id: SiteId; author_id: Uuid | null; author_kind: AuthorKind; title: string; slug: string;
   body: CmDoc | null; body_text: string | null; word_count: number; summary: string | null; flair: string;
-  cover: { kind: 'library'; photo_id: number } | { kind: 'generated' } | null; spoiler_arc_ord: number | null;
+  cover: { kind: 'library'; photo_id: number } | { kind: 'generated'; review?: 'pending' | 'refused' | 'expired' } | { kind: 'upload'; upload_id: number; path?: string } | null; spoiler_arc_ord: number | null;
   /** The series a Lounge post talks about (R-C-1): required with a spoiler arc in the anime Lounge, null elsewhere. Optional in the type, always present in an answer. */ series_group_id?: number | null; status: ContentStatus;
   locked_at: Iso | null; pinned_at: Iso | null; featured_at: Iso | null; featured_by: Uuid | null; search_opt_in: boolean; indexable: boolean;
   heart_count: number; comment_count: number; hot_score: number; last_activity_at: Iso; edited_at: Iso | null; created_at: Iso;
