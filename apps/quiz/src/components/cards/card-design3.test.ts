@@ -184,11 +184,13 @@ describe('the committed assets', () => {
       expect(size(`frames/${r}-95.webp`), `${r} 95`).toBeLessThanOrEqual(20_000);
     }
   });
-  it('commits no photo of a person: only frames, fonts, the stylesheet', () => {
+  it('commits no photo of a person: only frames, maps, fonts, the stylesheet and the light engine', () => {
     const all = (d: string): string[] => fs.readdirSync(new URL(d, PUB), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? all(`${d}${e.name}/`) : [`${d}${e.name}`]));
     const files = all('');
     expect(files.filter((f) => f.startsWith('frames/')).every((f) => /^frames\/(C|U|R|SR|UR|L)-(360|170|95)\.webp$/.test(f))).toBe(true);
-    expect(files.filter((f) => !f.startsWith('frames/') && !f.startsWith('fonts/'))).toEqual(['d3.css']);
+    // D2 (the light of the focused card) adds the engine file and the half size relief and mask maps of the six frames: still no photo.
+    expect(files.filter((f) => f.startsWith('maps/')).every((f) => /^maps\/(C|U|R|SR|UR|L)-(nor|msk)\.webp$/.test(f))).toBe(true);
+    expect(files.filter((f) => !f.startsWith('frames/') && !f.startsWith('fonts/') && !f.startsWith('maps/')).sort()).toEqual(['d3.css', 'foil.js']);
   });
   it('keeps the three OFL licences next to the fonts, and Saira unmodified', () => {
     for (const f of ['OFL-kumar-one.txt', 'OFL-genos.txt', 'OFL-saira-semi-condensed.txt']) expect(size(`fonts/${f}`)).toBeGreaterThan(1000);

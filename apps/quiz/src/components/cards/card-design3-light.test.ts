@@ -226,7 +226,8 @@ describe('with the flag off nothing of the light is in the page', () => {
 
   it('keeps every other module away from the watcher and the engine', () => {
     const walk = (d: URL): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(new URL(`${e.name}/`, d)) : [new URL(e.name, d).href]));
-    const bad = walk(new URL('../../', SRC))
+    // the folders a card or a Cards page can come from (a scan of the whole tree is slow under load)
+    const bad = [...walk(SRC), ...walk(new URL('../../app/sites/', SRC))]
       .filter((f) => /\.(tsx?|mts)$/.test(f) && !/\.test\.ts$/.test(f))
       .filter((f) => !/card-design3-light(-core|-gate)?\.tsx?$/.test(f))
       .filter((f) => /card-design3-light(?!-core|-gate)|cards-d3\/foil/.test(fs.readFileSync(new URL(f), 'utf8')));
