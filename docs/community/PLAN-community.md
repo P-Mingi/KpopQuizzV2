@@ -453,7 +453,7 @@ limit in a few seconds, turns on a temporary slow mode for new members, staff al
    box of the request board.
 2. **Application** (`/community/apply`): target space, timezone, hours a week (minimum 2), languages, why (300 characters),
    three scenario answers chosen from the handbook (a dating-rumour post, a flight number of an idol, a fan sharing their
-   Instagram with a 15-year-old, a fan-war insult, a message about self-harm), confirmation of 18+, acceptance of the
+   Instagram with someone who asks for it, a fan-war insult, a message about self-harm), confirmation of 18+, acceptance of the
    Moderator Code.
 3. **Criteria:** 18+, account 30+ days, 20+ quiz plays or 1 published quiz, no sanction in 90 days, not a Team account,
    at most 2 spaces.
@@ -533,7 +533,7 @@ quiz score, anything." The hint is placeholder text, never posted.
 | Band | Community | What changes |
 |---|---|---|
 | Under 13 | Locked | Locked screen; account goes to the existing passport deletion (7-day cancel window, notice) under COPPA "actual knowledge". Owner question O-2. |
-| 13 to 14 | Locked | Locked screen: "The community is for fans 15 and over. You can keep playing quizzes." The account is not touched by the community (terms mismatch is O-1). Reopens automatically on their 15th birthday month (a notice). |
+| 13 to 14 | Locked | Locked screen: "This part of the site is not open to your account yet. You can keep playing quizzes." The account is not touched by the community (terms mismatch is O-1). Reopens automatically on their 15th birthday month (a notice). |
 | 15 to 17 | Open | Can never be appointed staff; their posts are never indexable; profile card shows no bio and no links; the weekly digest stays opt-in; nothing on any screen reveals the band to others. |
 | 18+ | Open | Eligible for staff, eligible for featured indexing (opt-in). |
 
@@ -729,12 +729,10 @@ in notices.
    voice actors or creators. Music, stages, episodes, quizzes: yes.
 3. **R3 Nothing sasaeng.** No locations, flights, hotels, unofficial schedules, private photos, or "where is X now".
    Official, public announcements only.
-4. **R4 Nothing sexual about real people, nothing sexual involving minors, ever.** Keep everything fine for a 15-year-old
-   to read.
+4. **R4 Nothing sexual about real people, nothing sexual involving minors, ever.** Nothing sexual, ever.
 5. **R5 No fan wars.** Celebrate your fandom without putting other groups, characters or fans down. No ranking members by
    looks.
 6. **R6 Keep it here.** Do not share or ask for contact details, socials or private chats, and do not plan offline meetups.
-   This protects the younger fans among us.
 7. **R7 Only share what is yours to share.** No lyrics, no leaks, no pirated links, no images or files. GIFs only from the GIF
    button. Links only from the allowed list.
 8. **R8 Tag spoilers.** Use spoiler tags for anything from an episode or chapter out less than 2 weeks ago, and respect the
@@ -1722,7 +1720,7 @@ Each entry: name, surface, devices, content, states, key interactions.
 - Interactions: tick spaces, toggle alerts, done lands in #general with the hint.
 
 **S16 Under-15 locked** · shared · phone, desktop
-- Content: "The community is for fans 15 and over." "You can keep playing quizzes and daily games." Buttons: "Play the quiz of
+- Content: "This part of the site is not open to your account yet." "You can keep playing quizzes and daily games." Buttons: "Play the quiz of
   the day", "Back". Small: "Made a mistake? Contact us." For the under-13 variant: "We cannot keep an account for you. Your
   account will be deleted in 7 days. A parent or guardian can contact us." (owner decision O-2).
 - States: 13-14 variant, under-13 variant.

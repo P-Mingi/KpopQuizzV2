@@ -159,7 +159,7 @@ Never repeat the detail anywhere, not even to explain it.
 
 ### R4 Nothing sexual about real people, nothing sexual involving minors, ever.
 
-> Keep everything fine for a 15-year-old to read.
+> Nothing sexual, ever.
 
 Stays:
 - "That concept photo set is gorgeous, the styling team did great."
@@ -194,8 +194,7 @@ First action: warn. In a live fight: temporary slow mode, a 1-hour mute for the 
 
 ### R6 Keep it here.
 
-> Do not share or ask for contact details, socials or private chats, and do not plan offline meetups. This protects the
-> younger fans among us.
+> Do not share or ask for contact details, socials or private chats, and do not plan offline meetups.
 
 Stays:
 - "Join the quiz night in the space on Friday."
@@ -391,7 +390,7 @@ Edit them to fit. Each is under 500 characters.
 | S1 to S3 | "Your message broke the space rule: {short quote of the space rule}." |
 | LAW | "This content broke the law ({short plain description}). We removed it." Never copy the content. |
 
-Reading a notice out loud is a good test. Would a 15-year-old understand it and know what to do? If not, rewrite.
+Reading a notice out loud is a good test. Would any fan understand it at first read and know what to do? If not, rewrite.
 
 ### 4.4 Check the preview
 
@@ -575,7 +574,7 @@ Steps:
 
 If the message was an official announcement ("The label announced the fan signing on Saturday"), it is not sasaeng: Approve.
 
-### Scenario 3: a fan shares their Instagram with a 15-year-old
+### Scenario 3: a fan shares their Instagram with someone who asks for it
 
 Two cases. In both, remember: you cannot see anyone's age. Staff never see the band. Treat any contact attempt toward a
 fan who seems young as a risk to a minor.

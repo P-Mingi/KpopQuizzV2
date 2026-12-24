@@ -80,7 +80,7 @@ Source: plan 7.3, `cm_age`, CONTRACT section 1.
 | Band | Community | What happens |
 |---|---|---|
 | Under 13 | locked | locked screen; the passport deletion starts (7-day cancel window and a clear notice) |
-| 13 to 14 | locked | locked screen "The community is for fans 15 and over"; reopens on their 15th birthday month |
+| 13 to 14 | locked | locked screen "This part of the site is not open to your account yet"; reopens on their 15th birthday month |
 | 15 to 17 | open | can do what a member does; cannot be staff; posts never indexable; profile card shows no bio and no links (the same card for every member); digest opt-in |
 | 18 and over | open | eligible for staff; eligible for featured indexing (opt-in) |
 
