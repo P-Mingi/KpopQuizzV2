@@ -16,7 +16,7 @@ import { useSignIn } from '@/components/ux-v1/sign-in-sheet';
 import { useUxToast } from '@/components/ux-v1/toast';
 import { appHref, call, errorText } from '@/lib/community/client';
 import { CARE_CARD } from '@/lib/community/filters/messages';
-import { agoShort, commentsLabel } from '@/lib/community/floors';
+import { agoShort } from '@/lib/community/floors';
 import { SIZES } from '@/lib/community/limits';
 
 import { ProfileCard } from '../people/profile-card';
@@ -65,9 +65,8 @@ export function CommentTree({ spaceId, gifProvider, postId, initial, locked, ret
 
   return (
     <section className="cm-comments" aria-labelledby="cm-comments-h" data-testid="comment-tree">
-      <div className="cm-row">
-        <h2 id="cm-comments-h" className="cm-h2" style={{ margin: 0 }}>Comments</h2>
-        {commentsLabel(total) ? <span className="cm-muted">{commentsLabel(total)}</span> : null}
+      <div className="cm-row cm-comments-hd">
+        <h2 id="cm-comments-h" className="cm-h2" style={{ margin: 0 }}>Comments{total >= 1 ? ` \u00b7 ${total.toLocaleString('en-GB')}` : ''}</h2>
         <span className="cm-spacer" />
         <div role="group" aria-label="Sort comments" className="cm-row-wrap">
           {(['top', 'new'] as const).map((s) => (

@@ -1,0 +1,43 @@
+/* CM-5: Posts V2 (cards, reading page, comments, cover step), from prototypes/community/community-prototype-v2.html. All rules target .cm-*; colours are --ux-* tokens. */
+.cm-plist { display: flex; flex-direction: column; gap: 12px; padding: 0; }
+.cm-plist > li { border-top: 0; }
+.cm-pc { background: var(--ux-raised); border: 1px solid var(--ux-line); border-radius: 18px; box-shadow: 0 1px 2px rgba(31, 27, 23, .05); overflow: hidden; }
+[data-theme='dark'] .cm-pc, .dark .cm-pc { box-shadow: none; }
+.cm-pc.cm-card-held { border-style: dashed; }
+.cm-pc-hd { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 14px 0; font-size: 13px; color: var(--ux-muted); }
+.cm-pc-hd b { color: var(--ux-ink); font-weight: 700; }
+.cm-pc-tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px 0; }
+.cm-pc-title { margin: 0; padding: 6px 14px 0; }
+.cm-pc-title a { display: block; min-height: 44px; font-size: 19px; line-height: 1.3; font-weight: 800; letter-spacing: -.015em; color: var(--ux-ink); text-decoration: none; }
+.cm-pc-title a:hover { text-decoration: underline; }
+.cm-pc-note { margin: 4px 14px 0; }
+.cm-pc-ex { padding: 8px 14px 0; font-size: 15px; line-height: 1.55; color: var(--ux-ink); }
+.cm-pc-rev, .cm-cover-step .cm-pc-rev { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--ux-warn); background: var(--ux-surface); padding: 3px 8px; border-radius: 6px; margin: 8px 14px 0; }
+.cm-cover-step .cm-pc-rev { margin: 0; align-self: flex-start; }
+.cm-pc-acts { display: flex; align-items: center; gap: 6px; padding: 8px 12px 10px; }
+.cm-pc-pill { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 17px; background: var(--ux-surface); font-size: 14px; font-weight: 700; color: var(--ux-ink); }
+.cm-pc-pill:empty { display: none; }
+.cm-pc-pill:not(.cm-count) { padding: 0 10px; color: var(--ux-muted); }
+
+/* covers: a photo only once approved, the generated cover otherwise */
+.cm-cover-img, .cm-gencv { display: block; width: 100%; aspect-ratio: 16 / 9; margin: 10px 0 0; object-fit: cover; background: var(--ux-surface); }
+.cm-gencv { display: grid; place-items: center; background: var(--ux-pink-soft); }
+.cm-gencv-mark { width: 64px; height: 64px; border-radius: 18px; background: #1f1b17; color: #fff; display: grid; place-items: center; }
+.cm-cover-lg { border-radius: 16px; margin: 12px 0; }
+
+/* reading page and comments */
+.cm-post h1 { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; font-weight: 800; }
+.cm-comments-hd { padding-top: 4px; }
+.cm-comment { padding: 10px 0; }
+.cm-comment[data-depth='1'], .cm-comment[data-depth='2'] { padding-left: 16px; border-left: 2px solid var(--ux-line); }
+.cm-comment[data-depth='1'] { margin-left: 22px; }
+.cm-comment[data-depth='2'] { margin-left: 38px; }
+.cm-comment .cm-heart, .cm-comment .cm-link-btn { min-height: 44px; min-width: 44px; }
+
+/* editor cover step */
+.cm-addph { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 96px; width: 100%; border: 1.5px dashed var(--ux-input); border-radius: 14px; font: inherit; font-weight: 700; color: var(--ux-ink); background: var(--ux-raised); cursor: pointer; }
+.cm-addph:disabled { opacity: .6; cursor: progress; }
+.cm-phsel { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: var(--ux-surface); }
+.cm-phsel img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cm-phsel-rm { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(31, 27, 23, .75); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.cm-callout { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--ux-surface); font-size: 14px; line-height: 1.5; color: var(--ux-ink); }

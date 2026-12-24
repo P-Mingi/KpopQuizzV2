@@ -26,6 +26,8 @@ import { GifBlockTool } from '../gifs/gif-block-tool';
 import { bodyProblem, dailyLimitText } from './post-checks';
 import { postExtensions } from './extensions';
 
+import { CoverStep } from './cover-step';
+
 import type { CmDoc, CmPostFull } from '@/lib/community/contract.types';
 import type { GifProvider } from '@/lib/community/types';
 
@@ -257,14 +259,7 @@ export function PostEditor({ spaces, initialSpaceId, edit, prompt, arcs, seriesC
 
       </div>
       <aside className="cm-editor cm-editor-side" aria-label="Post details">
-      <section className="cm-stack" style={{ gap: 8 }}>
-        <h2 className="cm-h3">Cover <span className="cm-muted">optional</span></h2>
-        <div className="cm-cover-pick">
-          <button type="button" aria-pressed={cover?.kind === 'generated'} onClick={() => setCover({ kind: 'generated' })}>Generated cover</button>
-          {photos.map((p) => <button key={p.id} type="button" aria-pressed={cover?.kind === 'library' && cover.photo_id === p.id} onClick={() => setCover({ kind: 'library', photo_id: p.id })}>Licensed photo of {groupName} {'·'} {p.credit}</button>)}
-        </div>
-        <p className="cm-hint">From the admin photo library only. No upload.</p>
-      </section>
+      <CoverStep value={cover} onChange={setCover} photos={photos} groupName={groupName} reviewing={edit?.cover?.kind === 'generated' ? (edit.cover.review ?? null) : null} />
 
       {space.anime && arcs.length > 0 ? (
         <section className="cm-stack" style={{ gap: 8 }}>

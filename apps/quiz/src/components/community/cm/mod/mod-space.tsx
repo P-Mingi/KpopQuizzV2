@@ -13,6 +13,7 @@ import { AuditLog } from '../staff/audit-log';
 import { MembersTab } from '../staff/members-tab';
 import { SpaceSettings } from '../staff/space-settings';
 import type { RoomThreshold } from '../staff/staff-view';
+import { CoversPanel } from './covers-panel';
 import { ModQueue, READ_ONLY_BANNER } from './mod-queue';
 import { EventsTab } from './events-tab';
 import { StatsTab } from './stats-tab';
@@ -105,6 +106,7 @@ export function ModSpace({ space, channels, viewer, aal, tab: tab0 = 'queue', ba
         {tab === 'queue' ? (
           <ModQueue space={facts} viewer={viewer} spaceRules={rules} channels={slugs} readOnly={readOnly} {...(initialQueue ? { initial: initialQueue } : {})} {...common} />
         ) : null}
+        {tab === 'queue' && !readOnly ? <CoversPanel /> : null}
         {tab === 'members' ? <MembersTab space={space} viewer={viewer} readOnly={readOnly} basePath={basePath} {...common} /> : null}
         {tab === 'log' ? <AuditLog space={space} viewer={viewer} readOnly={readOnly} basePath={basePath} {...common} /> : null}
         {tab === 'settings' ? <SpaceSettings space={space} channels={channels} viewer={viewer} readOnly={readOnly} roomThreshold={roomThreshold} {...common} /> : null}

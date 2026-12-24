@@ -115,8 +115,8 @@ export function Board({ base, query, page, flairs, spaceSlug, spaceName = 'this 
         )
       ) : (
         <>
-          <ul className="cm-list" aria-label="Posts">
-            {page.posts.map((p) => <PostCardView key={p.id} post={p} spaceSlug={spaceSlug} nowMs={nowMs} series={series} {...(seriesMap ? { seriesMap } : {})} />)}
+          <ul className="cm-list cm-plist" aria-label="Posts">
+            {page.posts.map((p) => <PostCardView key={p.id} post={p} spaceSlug={spaceSlug} nowMs={nowMs} series={series} spaceName={spaceName} {...(seriesMap ? { seriesMap } : {})} />)}
           </ul>
           {page.next_cursor ? <div style={{ textAlign: 'center', marginTop: 24 }}><Link className="ux-btn ux-btn-ghost" href={href(base, { ...query, cursor: page.next_cursor })}>Show more posts</Link></div> : null}
         </>

@@ -5,11 +5,14 @@
 import Link from 'next/link';
 
 import { UxAvatar } from '@/components/ux-v1/avatar';
+import { Icon } from '@/components/ux-v1/icon';
+import { coverDraw, reviewLine } from '@/lib/community/covers';
 import { gifProvider } from '@/lib/community/flags';
 import { commentsLabel } from '@/lib/community/floors';
 import { postPath } from '@/lib/community/slugs';
 import { spaceLabel } from '@/lib/community/space-label';
 
+import { CoverTile } from '../board/post-card';
 import { ProfileCard } from '../people/profile-card';
 import { ReportButton } from '../people/report-button';
 import { Banner, Crumbs } from '../ui';
@@ -53,6 +56,8 @@ export function PostView({ post, space, comments, commentsFailed, nowMs, moveTar
   const a = post.author;
   const arcName = series?.arcs.find((x) => x.ord === post.spoiler_arc_ord)?.name ?? null;
   const gated = post.spoiler_arc_ord !== null;
+  const draw = coverDraw(post.cover);
+  const coverReview = draw.mode === 'generated' ? reviewLine(draw.review) : null;
   const body = (
     <>
       {post.summary ? <div className="cm-summary"><b>Summary</b>{post.summary}</div> : null}
@@ -66,6 +71,7 @@ export function PostView({ post, space, comments, commentsFailed, nowMs, moveTar
       {post.status === 'held' ? <Banner icon="clock"><p><b>Waiting for a moderator. Only you can see it.</b></p></Banner> : null}
       <div className="cm-row-wrap">
         <span className="cm-flair">{post.flair}</span>
+        <span className="cm-flair cm-flair-plain">{spaceLabel(space)}</span>
         {post.featured ? <span className="cm-pill cm-pill-pink">Featured</span> : null}
         {post.locked ? <span className="cm-pill">Locked</span> : null}
       </div>
@@ -80,7 +86,8 @@ export function PostView({ post, space, comments, commentsFailed, nowMs, moveTar
         <span className="cm-spacer" />
         <PostMenu postId={post.id} authorId={a?.id ?? null} spaceId={space.id} spaceSlug={space.slug} held={post.status === 'held'} url={url} pinned={post.pinned} locked={post.locked} featured={post.featured} authorHandle={a?.handle ?? null} space={space} {...(moveTargets ? { moveTargets } : {})} />
       </div>
-      {post.cover?.kind === 'generated' ? <div className="cm-cover-gen" data-testid="post-cover" aria-hidden="true" style={{ ...(space.color ? { backgroundColor: space.color } : {}), ...(space.text_color ? { color: space.text_color } : {}) }}><span>{post.title}</span></div> : null}
+      {coverReview ? <span className="cm-pc-rev" role="status"><Icon name="clock" />{coverReview}</span> : null}
+      <CoverTile cover={post.cover} large />
       {gated ? (
         <SpoilerGate postId={post.id} seriesSlug={series?.slug ?? space.slug} groupId={series?.groupId ?? 0} arcOrd={post.spoiler_arc_ord as number} arcName={arcName} arcs={series?.arcs ?? []} returnTo={here}>{body}</SpoilerGate>
       ) : body}

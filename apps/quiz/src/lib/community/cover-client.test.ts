@@ -1,0 +1,20 @@
+// CM-5: the browser side of a cover photo answers with a sentence, never a raw code.
+import { describe, expect, it } from 'vitest';
+
+import { uploadCover } from './cover-client';
+
+const reply = (status: number, body: unknown): typeof fetch => (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
+const blob = new Blob([new Uint8Array([1, 2, 3])], { type: 'image/jpeg' });
+
+describe('uploadCover', () => {
+  it('returns the upload id', async () => { expect(await uploadCover(blob, reply(200, { upload_id: 9 }))).toEqual({ ok: true, uploadId: 9 }); });
+  it('shows the server sentence when there is one', async () => { expect(await uploadCover(blob, reply(422, { error: 'cover_invalid', message: 'This photo cannot be used.' }))).toEqual({ ok: false, message: 'This photo cannot be used.' }); });
+  it('a new account and a busy day each get their own sentence', async () => {
+    expect(await uploadCover(blob, reply(403, { error: 'account_too_new' }))).toMatchObject({ ok: false, message: expect.stringContaining('7 days') });
+    expect(await uploadCover(blob, reply(429, { error: 'rate_limited' }))).toMatchObject({ ok: false, message: expect.stringContaining('3 photos a day') });
+  });
+  it('a network failure is a plain sentence', async () => {
+    const down = (async () => { throw new Error('offline'); }) as unknown as typeof fetch;
+    expect(await uploadCover(blob, down)).toMatchObject({ ok: false });
+  });
+});
