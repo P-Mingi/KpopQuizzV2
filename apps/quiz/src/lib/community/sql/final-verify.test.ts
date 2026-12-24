@@ -1,6 +1,6 @@
 // FINAL-VERIFY: the one read-only check of the community functions of production, proved on PGlite. The live chain (C01 to C07, then the private files 2 to 9 and 11 of RUN-ORDER:
-// AM01, AM01v, AM02c, LC01-v2, CM-ST01, CM-DM01, CM-ST02, AM04, AM03, CM-ST03-alt) and then the pending files 12 to 20 (AM06, CM-SP01, CM-ST04, CM-DM02, CM-PC01, then
-// CM-9: AM05-covers, CM-07-space-proposal, LC03-open-gate, then AM07-thresholds), in this order.
+// AM01, AM01v, AM02c, LC01-v2, CM-ST01, CM-DM01, CM-ST02, AM04, AM03, CM-ST03-alt) and then the pending files 12 to 22 (AM06, CM-SP01, CM-ST04, CM-DM02, CM-PC01, then
+// CM-9: AM05-covers, CM-07-space-proposal, LC03-open-gate, then AM07-thresholds, AM08-appoint and AM09-daily-lounge), in this order.
 // After the last one, the query of FINAL-VERIFY.sql gives expected_functions = matching and wrong = null, and its "-- Verify:" lines give what they say.
 // The SQL files are private (docs/community/sql, never in git): the suite reads them by a repo-relative path (set CM_FV_SQL_DIR to override) and skips when they are absent.
 import { existsSync, readFileSync } from 'node:fs';
@@ -18,7 +18,7 @@ vi.setConfig({ testTimeout: 180_000, hookTimeout: 300_000 });
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const NEEDED = ['FINAL-VERIFY.sql', 'CM-DM01.sql', 'CM-DM02-same-answer.sql', 'CM-PC01-card.sql', 'CM-ST04.sql', 'CM-SP01-pulse.sql', 'AM06-brigade.sql', 'AM04-raid.sql', 'AM03-terms-launch.sql', 'CM-ST03-alt.sql',
-  'CM-ST01.sql', 'CM-ST02.sql', 'AM05-covers.sql', 'CM-07-space-proposal.sql', 'LC03-open-gate.sql', 'AM07-thresholds.sql', '2-AM01-automod.txt', '3-AM01v-validate.txt', '4-AM02c-terms.txt', '5-LC01-v2.txt'];
+  'CM-ST01.sql', 'CM-ST02.sql', 'AM05-covers.sql', 'CM-07-space-proposal.sql', 'LC03-open-gate.sql', 'AM07-thresholds.sql', 'AM08-appoint.sql', 'AM09-daily-lounge.sql', '2-AM01-automod.txt', '3-AM01v-validate.txt', '4-AM02c-terms.txt', '5-LC01-v2.txt'];
 function findDir(): string | null {
   const cands = [process.env.CM_FV_SQL_DIR ?? ''];
   for (let d = HERE, i = 0; i < 12; i++, d = path.dirname(d)) cands.push(path.join(d, 'docs/community/sql'));
@@ -65,7 +65,7 @@ async function c07(d: PGlite): Promise<string> {
 }
 
 const LIVE = ['2-AM01-automod.txt', '3-AM01v-validate.txt', '4-AM02c-terms.txt', '5-LC01-v2.txt', 'CM-ST01.sql', 'CM-DM01.sql', 'CM-ST02.sql', 'AM04-raid.sql', 'AM03-terms-launch.sql', 'CM-ST03-alt.sql'] as const;
-const PENDING = ['AM06-brigade.sql', 'CM-SP01-pulse.sql', 'CM-ST04.sql', 'CM-DM02-same-answer.sql', 'CM-PC01-card.sql', 'AM05-covers.sql', 'CM-07-space-proposal.sql', 'LC03-open-gate.sql', 'AM07-thresholds.sql'] as const;
+const PENDING = ['AM06-brigade.sql', 'CM-SP01-pulse.sql', 'CM-ST04.sql', 'CM-DM02-same-answer.sql', 'CM-PC01-card.sql', 'AM05-covers.sql', 'CM-07-space-proposal.sql', 'LC03-open-gate.sql', 'AM07-thresholds.sql', 'AM08-appoint.sql', 'AM09-daily-lounge.sql'] as const;
 
 interface Fn { f: string; m: string; g: string; d: boolean; c: string }
 /** The same columns as the query of FINAL-VERIFY.sql, for every function of the public schema. */
@@ -76,7 +76,7 @@ async function functions(db: PGlite): Promise<Map<string, Fn>> {
   return new Map(r.map((x) => [x.f, x]));
 }
 
-describe.skipIf(!DIR)('FINAL-VERIFY after the live chain and the pending files 12 to 20', () => {
+describe.skipIf(!DIR)('FINAL-VERIFY after the live chain and the pending files 12 to 22', () => {
   let db: PGlite;
   let live: Map<string, Fn>;
   const FV = read('FINAL-VERIFY.sql');

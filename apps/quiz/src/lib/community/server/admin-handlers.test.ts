@@ -235,13 +235,43 @@ describe('CM-9: the owner names a moderator by handle', () => {
     expect((await go('POST', `spaces/${id}/moderator`, { handle: handleOf('mira') })).status).toBe(404);
   });
 
-  it('a fan who cannot hold the role gets a plain refusal that carries no reason field (no age leaves the server); a Team account is refused too', async () => {
+  it('a fan who cannot hold the role gets a plain refusal that carries no reason field (no age leaves the server); a Team account reads the same', async () => {
     const id = await plannedSpace('seventeen');
     const kai = await go('POST', `spaces/${id}/moderator`, { handle: handleOf('kai') }); // under 18 in the cast: the age rule, answered as a bare not_eligible
     expect([kai.status, kai.body]).toEqual([403, { error: 'not_eligible' }]);
     const team = await go('POST', `spaces/${id}/moderator`, { handle: handleOf('team') });
-    expect([team.status, team.body.error]).toEqual([403, 'team_account']);
+    expect([team.status, team.body]).toEqual([403, { error: 'not_eligible' }]); // the same body as the age refusal: nothing tells the two apart
     expect((await go('GET', 'spaces')).body.spaces.find((s: { id: number }) => s.id === id).staff).toBe(0);
+  });
+});
+
+describe('AM08: the appointment answers one generic refusal, and a non-owner appoints from an approved application', () => {
+  const apply = async (who: string, target: string): Promise<number> => {
+    const r = (await d.call('service', 'cm_apply', { p_actor: d.world.user[who], p_space_target: target, p_site: 'kpop', p_answers: {}, p_adult: true, p_code_accepted: true })) as { application_id: number };
+    return r.application_id;
+  };
+  const approve = (id: number): Promise<unknown> => d.call('service', 'cm_application_decide', { p_actor: d.world.user.mingi, p_application: id, p_status: 'accepted' });
+  const handleOf = (k: string): string => CAST[k]!.handle;
+
+  it('GET me: the owner is the owner, a global admin who is not the owner is not, a fan is not', async () => {
+    expect((await go('GET', 'me')).body).toEqual({ owner: true });
+    await go('POST', 'staff', { user: d.world.user.dawoon, role: 'global_admin' });
+    expect((await go('GET', 'me', undefined, 'dawoon')).body).toEqual({ owner: false });
+    expect((await go('GET', 'me', undefined, 'sol')).body).toEqual({ owner: false });
+  });
+
+  it('a global admin who is not the owner: an adult with no approved application, a 16 year old and a Team account all get the same 403 body; an approved application opens the door', async () => {
+    await go('POST', 'staff', { user: d.world.user.dawoon, role: 'global_admin' });
+    const path = `spaces/${d.world.space.stay}/moderator`;
+    const adult = await go('POST', path, { handle: handleOf('noor') }, 'dawoon');
+    const kai = await go('POST', path, { handle: handleOf('kai') }, 'dawoon');
+    const team = await go('POST', path, { handle: handleOf('team') }, 'dawoon');
+    expect([adult.status, adult.body]).toEqual([403, { error: 'not_eligible' }]);
+    expect(kai).toEqual(adult);
+    expect(team).toEqual(adult);
+    await approve(await apply('noor', 'stray-kids'));
+    const ok = await go('POST', path, { handle: handleOf('noor') }, 'dawoon');
+    expect([ok.status, ok.body]).toEqual([200, { ok: true }]);
   });
 });
 

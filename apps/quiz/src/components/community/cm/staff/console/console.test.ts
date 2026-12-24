@@ -627,3 +627,45 @@ describe('CM-9 naming a moderator in two clicks', () => {
     expect(text(html)).not.toMatch(/\b(age|aged|years)\b/i);
   });
 });
+
+describe('AM08 an admin appoints from the approved applications, the owner also names by handle', () => {
+  const apps = [A(1, 'hanbyul_skz', 'stray-kids', 'submitted'), A(2, 'sol_moa', 'lounge', 'interview'), A(3, 'emi_frieren', 'lounge', 'accepted', 'anime')];
+  const data = { staff: STAFF, applications: apps, spaces: SPACES };
+
+  it('Roles, not the owner: only the approved applications, one Appoint button, no decision and no notes', () => {
+    const html = R(h(RolesTab, { initial: { ...data, owner: false }, nowMs: NOW }));
+    clean(html);
+    const t = text(html);
+    expect(t).toContain('Approved applications');
+    expect(t).toContain('@emi_frieren');
+    expect(t).not.toContain('@hanbyul_skz');
+    expect(t).not.toContain('@sol_moa');
+    expect(html).toContain('>Appoint</button>');
+    for (const b of ['Invite to interview', 'Accept and appoint', 'Decline']) expect(html).not.toContain(`>${b}</button>`);
+    expect(t).not.toContain('Your notes (private, 500)');
+  });
+  it('Roles, not the owner, with no approved application: the empty state says the owner approves them', () => {
+    const t = text(R(h(RolesTab, { initial: { ...data, applications: apps.slice(0, 2), owner: false }, nowMs: NOW })));
+    expect(t).toContain('None pending');
+    expect(t).toContain('No approved application is waiting. The owner approves them.');
+  });
+  it('Roles, the owner: every open application and the three decisions, as before', () => {
+    const html = R(h(RolesTab, { initial: { ...data, owner: true }, nowMs: NOW }));
+    expect(text(html)).toContain('@hanbyul_skz');
+    for (const b of ['Invite to interview', 'Accept and appoint', 'Decline']) expect(html).toContain(`>${b}</button>`);
+  });
+  it('Spaces, not the owner: no Add moderator by name, a line that points to Roles', () => {
+    const html = R(h(SpacesTab, { initial: { spaces: SPACES, pending: [], owner: false }, nowMs: NOW }));
+    clean(html);
+    expect(html).not.toContain('>Add moderator</button>');
+    expect(text(html)).not.toMatch(/Add moderator/);
+  });
+  it('Spaces, not the owner: the dialog that names by handle is never drawn, even when it is asked for', () => {
+    const html = R(h(SpacesTab, { initial: { spaces: SPACES, pending: [], owner: false }, ask: { kind: 'moderator', id: 6 }, nowMs: NOW }));
+    expect(text(html)).not.toContain('Handle of the fan');
+  });
+  it('Spaces, the owner: Add moderator on each live space', () => {
+    const html = R(h(SpacesTab, { initial: { spaces: SPACES, pending: [], owner: true }, nowMs: NOW }));
+    expect(html).toContain('>Add moderator</button>');
+  });
+});

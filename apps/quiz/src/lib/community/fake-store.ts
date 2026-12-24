@@ -2342,12 +2342,25 @@ export class FakeCommunity {
   rpc_cm_grant_role(a: RpcArgs<'cm_grant_role'>): RpcResult<'cm_grant_role'> {
     this.pre(a.p_actor);
     const sp = this.space(a.p_space);
+    if (a.p_role !== 'moderator' && a.p_role !== 'space_admin') throw this.err('action_invalid');
     this.needRank(a.p_actor, sp.id, a.p_role === 'space_admin' ? 'owner' : 'space_admin');
+    const owner = this.globalRole(a.p_actor) === 'owner';
+    const holds = this.members.filter((x) => x.user_id === a.p_target && x.status === 'active' && x.space_id !== sp.id && x.role !== 'member');
+    if (!owner) {
+      // Anyone but the owner appoints from an approved application of the same site and space, and every refusal about the person is one plain error.
+      const slug = sp.slug.toLowerCase();
+      const groupSlug = this.groups.find((g) => g.id === sp.group_id)?.slug.toLowerCase();
+      const approved = this.applications.some((x) => x.user_id === a.p_target && x.site_id === sp.site_id && x.status === 'accepted' && (x.target.toLowerCase() === slug || x.target.toLowerCase() === groupSlug));
+      const ok = !!this.profiles.get(a.p_target) && !this.profiles.get(a.p_target)!.team && !!this.activeMember(sp.id, a.p_target) && !!this.cmProfiles.get(a.p_target)?.onboarded_at
+        && this.cmProfiles.get(a.p_target)?.age_band === '18p' && this.stamps.has(`${sp.site_id}:${a.p_target}`) && approved
+        && (a.p_role === 'moderator' ? holds.length < LIMITS.maxModeratorSpaces : !holds.some((x) => x.role === 'space_admin'));
+      if (!ok) throw this.err('not_eligible');
+    }
     const target = this.must(this.profiles.get(a.p_target), 'not_found');
     if (target.team) throw this.err('team_account');
     let m = this.activeMember(sp.id, a.p_target);
     // Before a space opens its first volunteers are appointed by the owner without a join (the unlock rule needs them first).
-    if (!m && this.globalRole(a.p_actor) === 'owner') {
+    if (!m && owner) {
       const prof = this.cmProfiles.get(a.p_target);
       if (!prof?.onboarded_at) throw this.err('not_onboarded');
       if (prof.age_band !== '18p') throw this.err('not_eligible', { reason: 'age' });
@@ -2362,7 +2375,6 @@ export class FakeCommunity {
     }
     if (!m) throw this.err('not_member');
     if (this.cmProfiles.get(a.p_target)?.age_band !== '18p') throw this.err('not_eligible', { reason: 'age' });
-    const holds = this.members.filter((x) => x.user_id === a.p_target && x.status === 'active' && x.space_id !== sp.id && x.role !== 'member');
     if (a.p_role === 'moderator' && holds.length >= LIMITS.maxModeratorSpaces) throw this.err('not_eligible', { reason: 'max_spaces' });
     if (a.p_role === 'space_admin' && holds.some((x) => x.role === 'space_admin')) throw this.err('not_eligible', { reason: 'max_spaces' });
     m.role = a.p_role;
@@ -3304,7 +3316,8 @@ export class FakeCommunity {
   tryUpdateAudit(): never { throw this.err('forbidden', { reason: 'append_only' }); }
 
   rpc_cm_daily_thread(a: RpcArgs<'cm_daily_thread'>): RpcResult<'cm_daily_thread'> {
-    const lounge = this.spaces.find((s) => s.site_id === a.p_site && s.kind === 'lounge' && s.status === 'open' && a.p_site !== 'hub');
+    // The Lounge itself (kind lounge, slug lounge), never another space of kind lounge: a Lounge that is not open means no thread that day.
+    const lounge = this.spaces.find((s) => s.site_id === a.p_site && s.kind === 'lounge' && s.slug === 'lounge' && s.status === 'open' && a.p_site !== 'hub');
     if (!lounge) return { post_id: null, created: false };
     const ref = `daily:${a.p_site}:${a.p_day}`;
     const ex = this.posts.find((p) => p.legacy_ref === ref);

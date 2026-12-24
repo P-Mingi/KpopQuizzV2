@@ -24,7 +24,8 @@ import type { CmAdminSpace } from '@/lib/community/contract.types';
 
 export interface PendingRules { space: CmAdminSpace; lines: string[] }
 export type SpacesAsk = { kind: Exclude<SpaceActionId, 'access' | 'invite'>; id: number } | { kind: 'access' | 'invite' | 'moderator'; id: number };
-export interface SpacesInitial { spaces: CmAdminSpace[]; pending?: PendingRules[]; hubReady?: boolean }
+/** `owner` is whether the viewer is the owner; a seeded screen that leaves it out reads as the owner's. */
+export interface SpacesInitial { spaces: CmAdminSpace[]; pending?: PendingRules[]; hubReady?: boolean; owner?: boolean }
 
 export interface SpacesTabProps {
   initial?: SpacesInitial;
@@ -38,6 +39,9 @@ export interface SpacesTabProps {
 
 export function SpacesTab({ initial, ask: askIn = null, wizard: wizardIn = null, prefill, nowMs }: SpacesTabProps): React.ReactElement {
   const load = useLoad(() => adminApi.spaces(), initial ? { spaces: initial.spaces } : undefined);
+  // Naming a moderator by handle is the owner's. Until the screen knows who looks at it, nobody is offered it.
+  const me = useLoad(() => adminApi.me(), initial ? { owner: initial.owner ?? true } : undefined);
+  const owner = me.data?.owner === true;
   const [pending, setPending] = useState<PendingRules[]>(initial?.pending ?? []);
   const [hubReady, setHubReady] = useState(initial?.hubReady ?? false);
   const [ask, setAsk] = useState<SpacesAsk | null>(askIn);
@@ -149,7 +153,7 @@ export function SpacesTab({ initial, ask: askIn = null, wizard: wizardIn = null,
                 <td className={tdCls}>
                   <span className="flex flex-col items-start gap-1">
                     {staffCell(s).none ? <span className="text-secondary">{staffCell(s).text}</span> : <span>{staffCell(s).text}</span>}
-                    {staffCell(s).canAdd ? <Btn small aria-label={`Add moderator ${spaceTitle(s)}`} onClick={() => { setError(null); setAsk({ kind: 'moderator', id: s.id }); }}>Add moderator</Btn> : null}
+                    {staffCell(s).canAdd && owner ? <Btn small aria-label={`Add moderator ${spaceTitle(s)}`} onClick={() => { setError(null); setAsk({ kind: 'moderator', id: s.id }); }}>Add moderator</Btn> : null}
                   </span>
                 </td>
                 <td className={tdCls}>
@@ -164,7 +168,7 @@ export function SpacesTab({ initial, ask: askIn = null, wizard: wizardIn = null,
             )),
           )}
         </Table>
-        <p className="mt-3 text-xs text-secondary">Rest, Reopen and Close ask to confirm; Set access switches invite and open. Numbers are exact here: the console is staff-only. Lounges never rest and do not count in the capacity formula.</p>
+        <p className="mt-3 text-xs text-secondary">Rest, Reopen and Close ask to confirm; Set access switches invite and open. Numbers are exact here: the console is staff-only. Lounges never rest and do not count in the capacity formula.{me.data && !owner ? ' Moderators are appointed from the approved applications, in Roles.' : ''}</p>
       </Loaded>
 
       {ask && target && (ask.kind === 'rest' || ask.kind === 'reopen' || ask.kind === 'close' || ask.kind === 'open') ? (
@@ -181,7 +185,7 @@ export function SpacesTab({ initial, ask: askIn = null, wizard: wizardIn = null,
         </Dialog>
       ) : null}
 
-      {ask?.kind === 'moderator' && target ? (
+      {ask?.kind === 'moderator' && target && owner ? (
         <AddModerator
           space={target}
           onClose={() => setAsk(null)}

@@ -1051,8 +1051,12 @@ export const CASES: ContractCase[] = [
       st('service', 'cm_channel_create', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_kind: 'event', p_slug: 'comeback-week', p_name: 'Comeback week', p_starts_at: new Date(c.driver.now()).toISOString(), p_ends_at: new Date(c.driver.now() + 86400_000).toISOString() }), {}),
       st('service', 'cm_channel_create', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_kind: 'event', p_slug: 'second-event', p_name: 'Second', p_starts_at: new Date(c.driver.now()).toISOString(), p_ends_at: new Date(c.driver.now() + 86400_000).toISOString() }), bad('limit_reached', () => ({ limit: 1 }))),
       st('service', 'cm_channel_create', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_kind: 'event', p_slug: 'long', p_name: 'Long', p_starts_at: new Date(c.driver.now()).toISOString(), p_ends_at: new Date(c.driver.now() + 9 * 86400_000).toISOString() }), bad('duration_invalid')),
-      st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target: c.u('kai'), p_role: 'moderator' }), bad('not_eligible', () => ({ reason: 'age' }))),
+      // The owner keeps the detailed reason; what a space admin reads for the same person is the case 'spaces.appointment-needs-an-approved-application'.
+      st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('mingi'), p_space: c.w.space.stay, p_target: c.u('kai'), p_role: 'moderator' }), bad('not_eligible', () => ({ reason: 'age' }))),
       st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target: c.u('mira'), p_role: 'space_admin' }), bad('forbidden')),
+      // A space admin appoints from an application the owner approved.
+      st('service', 'cm_apply', (c) => ({ p_actor: c.u('mira'), p_space_target: 'stray-kids', p_site: 'kpop', p_answers: { why: 'I love the fandom.' }, p_adult: true, p_code_accepted: true }), { save: 'appr' }),
+      st('service', 'cm_application_decide', (c) => ({ p_actor: c.u('mingi'), p_application: (c.v.appr as { application_id: number }).application_id, p_status: 'accepted' }), {}),
       st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target: c.u('mira'), p_role: 'moderator' }), { check: ((r: { member: { probation_until: string } }, c: Ctx) => expect(Math.abs(Date.parse(r.member.probation_until) - c.driver.now() - 30 * DAY)).toBeLessThan(10_000)) as never }),
       st('service', 'cm_revoke_role', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_target: c.u('mira') }), bad('forbidden')),
       st('service', 'cm_revoke_role', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target: c.u('mira') }), {}),
@@ -1835,6 +1839,30 @@ export const CASES: ContractCase[] = [
 ];
 
 export const CASE_IDS: readonly string[] = CASES.map((c) => c.id);
+
+// The appointment cases (AM08). Kept apart from CASES: the SQL runner of CASES applies the C files only, and the rule of the private file AM08 is not in that chain. They run on the
+// fake store (appoint-cases.test.ts) and on the SQL with AM08 applied (sql/am08.test.ts).
+export const APPOINT_CASES: ContractCase[] = [
+  {
+    id: 'spaces.appointment-needs-an-approved-application', title: 'the owner appoints by name; a space admin appoints only from an approved application, and every refusal about the person reads the same',
+    steps: [
+      st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target: c.u('mira'), p_role: 'moderator' }), bad('not_eligible')),
+      st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target: c.u('kai'), p_role: 'moderator' }), bad('not_eligible')),
+      st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target: c.u('team'), p_role: 'moderator' }), bad('not_eligible')),
+      st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('lucie'), p_space: c.w.space.stay, p_target: c.u('mira'), p_role: 'moderator' }), bad('forbidden')),
+      st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('mingi'), p_space: c.w.space.stay, p_target: c.u('kai'), p_role: 'moderator' }), bad('not_eligible', () => ({ reason: 'age' }))),
+      st('service', 'cm_apply', (c) => ({ p_actor: c.u('mira'), p_space_target: 'bts', p_site: 'kpop', p_answers: {}, p_adult: true, p_code_accepted: true }), { save: 'a' }),
+      st('service', 'cm_application_decide', (c) => ({ p_actor: c.u('mingi'), p_application: (c.v.a as { application_id: number }).application_id, p_status: 'accepted' }), {}),
+      // approved for another space: still refused here
+      st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target: c.u('mira'), p_role: 'moderator' }), bad('not_eligible')),
+      st('service', 'cm_application_decide', (c) => ({ p_actor: c.u('mingi'), p_application: (c.v.a as { application_id: number }).application_id, p_status: 'declined' }), {}),
+      st('service', 'cm_apply', (c) => ({ p_actor: c.u('noor'), p_space_target: 'stray-kids', p_site: 'kpop', p_answers: {}, p_adult: true, p_code_accepted: true }), { save: 'b' }),
+      st('service', 'cm_application_decide', (c) => ({ p_actor: c.u('mingi'), p_application: (c.v.b as { application_id: number }).application_id, p_status: 'accepted' }), {}),
+      st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('dawoon'), p_space: c.w.space.stay, p_target: c.u('noor'), p_role: 'moderator' }), { check: ((r: { member: { role: string } }) => expect(r.member.role).toBe('moderator')) as never }),
+      st('service', 'cm_grant_role', (c) => ({ p_actor: c.u('mingi'), p_space: c.w.space.stay, p_target: c.u('mira'), p_role: 'moderator' }), { check: ((r: { member: { role: string } }) => expect(r.member.role).toBe('moderator')) as never }),
+    ],
+  },
+];
 
 // ---------------------------------------------------------------------------------------------
 // COMMUNITY-V2 CM-3c: the sticker cases (CM-ST01 and CM-ST02). Kept apart from CASES on purpose: the SQL runners (sql/contract-cases.test.ts) apply the C files only,

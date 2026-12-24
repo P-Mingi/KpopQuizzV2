@@ -143,6 +143,8 @@ export const adminApi = {
   siteFacts: (site: SiteId, plays: Record<string, number> = {}) =>
     call<{ facts: CmSiteFacts; spaces: CmAdminSpace[]; gates: UnlockGateRow[] }>('GET', `${A}/site-facts${qs({ site, ...Object.fromEntries(Object.entries(plays).map(([k, v]) => [`plays_${k}`, v])) })}`),
   staff: (space?: Id) => call<{ staff: CmStaffRowView[] }>('GET', `${A}/staff${qs({ space })}`),
+  /** Whether the viewer is the owner (the appointment by name is the owner's). */
+  me: () => call<{ owner: boolean }>('GET', `${A}/me`),
   setGlobalAdmin: (user: string, on: boolean, note?: string) => call<{ ok: true }>('POST', `${A}/staff`, { user, role: on ? 'global_admin' : null, ...(note ? { note } : {}) }),
   /** A global admin by handle (`cm_user_by_handle`), with or without the @. */
   setGlobalAdminByHandle: (handle: string, on: boolean, note?: string) => call<{ ok: true }>('POST', `${A}/staff`, { handle, role: on ? 'global_admin' : null, ...(note ? { note } : {}) }),
