@@ -120,7 +120,7 @@ defined in the plan or the stats table (`cm_stats_daily`). The owner decides whe
 | C7 | Link allowlist | a short base list of allowed domains plus owner additions; new members cannot post links | `filters/links.ts`, `limits.ts` | Code |
 | C8 | Contact filter | contact details and invitations to move to another app are found in several languages and blocked for everyone; repeated tries raise a flag for a moderator (exact values are in the internal moderation notes) | `filters/contact.ts`, `defaults.ts` | Code |
 | C9 | Filter engine | normalises disguises; categories abuse, sexual_idol, private_life, sasaeng, contact, self_harm, lyrics, link, spam, gif_term; verdicts block, hold, flag, care; every block writes a hit row with no text (30 days) | `filters/engine.ts` | Code |
-| C10 | Held items | private-life and sasaeng texts are saved but visible only to the author until a moderator decides; a board post by a very new account or by an account with no quiz play is held (exact values are in the internal moderation notes) | `engine.ts`, `tiers.ts` (`postNeedsHold`) | Code and Contract |
+| C10 | Held items | private-life and sasaeng texts are saved but visible only to the author until a moderator decides; some board posts are held for review before they show (rules in the internal moderation notes) | `engine.ts`, `tiers.ts` (`postNeedsHold`) | Code and Contract |
 | C11 | Self-harm care | text is published; the author sees a private card with a link to help resources; P0 flag to staff | `filters/messages.ts` (`CARE_CARD`), engine | Code; helplines page content to confirm |
 | C12 | New-member limits | new members have stricter limits on chat rate, mentions, links and GIFs, and a short wait before the first chat message (exact values are in the internal moderation notes) | `limits.ts`, `tiers.ts` | Code |
 | C13 | Reports | 13 plain reasons, one per fan per item, public notice form for signed-out visitors (with abuse protection); a pause for reporters whose reports are mostly dismissed (exact values are in the internal moderation notes) | `cm_report`, `/community/report` | Contract; routes in lane D |
@@ -185,7 +185,7 @@ Each risk follows the same layout. "Exposed" says who. "Residual" is what stays 
 - Controls: self-harm terms in EN, FR, ES, ID, PT and KO fire the care path: the text is published, the author sees a private help
   card, staff get a P0 flag (C11). Report reason "Someone may hurt themselves" (P0, no auto-hide, on purpose). Staff are trained to
   give no sanction, to hide only replies that mock or messages that give methods, and to escalate (handbook scenario 5).
-- Residual: Known gaps are tracked in the internal moderation notes and reviewed monthly. Staff cover has set hours: the plan sets no overnight cover (to confirm). The helplines page the card links to is chosen by the owner (to confirm).
+- Residual: Known gaps are tracked in the internal moderation notes and reviewed monthly. Staff cover is planned in the internal moderation notes. The helplines page the card links to is chosen by the owner (to confirm).
 
 ### Risk 4: Hate, abuse and bullying
 
@@ -320,7 +320,7 @@ These are drafts for the owner to confirm. Nothing is measured: the plan models 
 |---|---|---|---|---|---|
 | 1 | CSEA content | Low | High | Medium | known gaps (internal notes); provider GIF; staff hours |
 | 2 | Grooming and contact | Medium | High | Medium | known gaps (internal notes); declared ages (Low before direct messages) |
-| 3 | Suicide and self-harm | Medium | High | Medium | known gaps (internal notes); hours of cover |
+| 3 | Suicide and self-harm | Medium | High | Medium | known gaps (internal notes) |
 | 4 | Hate, abuse, bullying | Medium | Medium | Low to Medium | volunteers' time; known gaps (internal notes) |
 | 5 | Doxxing, sasaeng | Medium | High | Medium | known gaps (internal notes) |
 | 6 | Sexual content | Low | Medium | Low | known gaps (internal notes) |
@@ -413,7 +413,7 @@ These are the open points. Tick each one when decided.
 2. [ ] Age: accept self-declared age as the age assurance for a 15 plus community with minors (section 3).
 3. [ ] A count of users by age band for this assessment (none defined in `cm_stats_daily`).
 4. [ ] Helplines page behind the care card: which resources, which countries (plan: "chosen by the owner").
-5. [ ] Overnight cover: the plan sets staff hours (internal moderation notes). Do we accept no staff cover overnight, with automatic protections in place?
+5. [ ] Staff cover: confirm the cover plan in the internal moderation notes.
 6. [ ] On-call roster: the plan says "owner and on-call mods" but no roster or backup contact exists.
 7. [ ] Coverage of further sensitive topics: decided in the internal moderation notes.
 8. [ ] The seed term lists (EN, FR, ES, ID, PT, KO): reviewed in the console test box before launch.
