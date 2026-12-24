@@ -160,10 +160,7 @@ Each risk follows the same layout. "Exposed" says who. "Residual" is what stays 
   idol and character names, and the abuse list (C9). GIFs: rating `g`, query filter, result filter, blocklist (C6). Reports
   "A minor may be at risk" and "Sexual content", P0 or P1, with a fast auto-hide (C13, C14). Hide, ban at once, owner escalation,
   legal hold, report to the authorities (C22). Audit (C18).
-- Residual: text-only explicit content that does not sit near a name and is not in the abuse list can pass until reported. A GIF
-  from the provider could be unsuitable despite the rating. A person sees every cover photo before it shows, in addition to the automated
-  check. To confirm: whether further tools are needed for cover photos, and whether Ofcom expects them for provider GIFs
-  (detailed thresholds are kept in the internal moderation notes).
+- Residual: Known gaps are tracked in the internal moderation notes and reviewed monthly. A person sees every cover photo before it shows, in addition to the automated check. To confirm: whether further tools are needed for cover photos, and whether Ofcom expects them for provider GIFs.
 - Reporting route: France, PHAROS. To confirm: the route for UK-linked CSEA content (the Act sends such reports to the UK
   authority, not named in the plan).
 
@@ -179,9 +176,7 @@ Each risk follows the same layout. "Exposed" says who. "Residual" is what stays 
   fast file and legal hold (C31). Age concern action: a moderator can suspend access pending review (plan 7.3). Rule R6 "Keep it
   here" and the ban-at-once rule for targeting a minor (C26, C22). The server also applies protections that depend on age bands.
   They are not described in this public file; the owner holds the detail. What a member sees never depends on an age.
-- Residual: contact can still happen in public rooms and in private messages; automated filtering is never complete. A private message is not read
-  unless it is reported or flagged, so the first sign is a report. Staff never see ages, so they judge by what they read.
-  Self-declared ages can be false. The likelihood of risk 2 goes from Low to Medium with direct messages: see section 7.
+- Residual: Known gaps are tracked in the internal moderation notes and reviewed monthly. A private message is not read unless it is reported or flagged, so the first sign is a report. Staff never see ages. Ages are declared and not verified. The likelihood of risk 2 goes from Low to Medium with direct messages: see section 7.
 
 ### Risk 3: Suicide, self-harm and eating-disorder content
 
@@ -190,9 +185,7 @@ Each risk follows the same layout. "Exposed" says who. "Residual" is what stays 
 - Controls: self-harm terms in EN, FR, ES, ID, PT and KO fire the care path: the text is published, the author sees a private help
   card, staff get a P0 flag (C11). Report reason "Someone may hurt themselves" (P0, no auto-hide, on purpose). Staff are trained to
   give no sanction, to hide only replies that mock or messages that give methods, and to escalate (handbook scenario 5).
-- Residual: the filter is a term list. A message in a different phrasing is not caught until read. No list exists for
-  eating-disorder language (only reports reach staff); to confirm whether the owner wants one. Staff cover has set hours: the
-  plan sets no overnight cover (to confirm). The helplines page the card links to is chosen by the owner (to confirm).
+- Residual: Known gaps are tracked in the internal moderation notes and reviewed monthly. Staff cover has set hours: the plan sets no overnight cover (to confirm). The helplines page the card links to is chosen by the owner (to confirm).
 
 ### Risk 4: Hate, abuse and bullying
 
@@ -201,8 +194,7 @@ Each risk follows the same layout. "Exposed" says who. "Residual" is what stays 
 - Controls: a curated abuse list blocks (C9). Rules R1 and R5 (C26). Reports "Insult or harassment" and "Hate" are P1
   (C13). Slow mode, raid guard, lockdown (C23). Block and mute (C28). Ladder of sanctions and bans (C16, C19). Reporter
   reliability protects against false reports (C13).
-- Residual: hate without a listed word, coded language or insults in the many languages of K-pop fandoms (the lists cover six
-  languages, not all). Quick escalation of fan wars needs active volunteers.
+- Residual: Known gaps are tracked in the internal moderation notes and reviewed monthly. Quick escalation of fan wars needs active volunteers.
 
 ### Risk 5: Doxxing, stalking and sasaeng
 
@@ -212,8 +204,7 @@ Each risk follows the same layout. "Exposed" says who. "Residual" is what stays 
   near a name (C9, C10). A cover photo is seen by a person before it shows, and a refused reason covers contact details (C34); no photo
   in direct messages. Contact filter covers fans' own details (C8, C30). Rule R3.
   Reports "Location, schedule or private info (sasaeng)" are P0 with a fast hide (C14). Ban at once for R3 information (C22).
-- Residual: addresses of private fans or addresses with no listed word are not caught until reported. An idol's age is not in the
-  data: the plan stores no idol birth date.
+- Residual: Known gaps are tracked in the internal moderation notes and reviewed monthly.
 
 ### Risk 6: Sexual content
 
@@ -223,9 +214,7 @@ Each risk follows the same layout. "Exposed" says who. "Residual" is what stays 
   (C4). R4. Filter `sexual_idol` blocks sexual terms near idol and character names in EN, FR, ES, ID, PT, KO
   (C9). Abuse list. Link allowlist stops porn sites (C7). GIF layers: query filter treats sexual words without a name as blocked
   except 3 ambiguous words (lemon, thirst, thirsty), result filter, strictest rating (C6). Reports P1.
-- Residual: explicit text that does not name an idol and is not in the abuse list. The seed lists are the owner's to review in the
-  console test box before launch (to confirm). Fiction about fictional characters who are minors: caught only near a character
-  name; the rule bans it, the filter helps, reports finish the job.
+- Residual: Known gaps are tracked in the internal moderation notes and reviewed monthly. The seed lists are the owner's to review in the console test box before launch (to confirm).
 
 ### Risk 7: Other priority illegal content (terrorism, fraud, threats, extreme content)
 
@@ -234,7 +223,7 @@ Each risk follows the same layout. "Exposed" says who. "Residual" is what stays 
 - Controls: text-only service with no payments and no ads (design). Link allowlist stops malware and scam links (C7). Spam filter
   (R9). Report reason "Illegal content" (P1, code LAW) and the public notice form for anyone (C13). Threat is P0 (C22). Owner decides
   with authorities; legal hold on evidence (C21).
-- Residual: low. Threats are a judgement call. The owner is the only person who reports.
+- Residual: low. Known gaps are tracked in the internal moderation notes and reviewed monthly. The owner is the only person who reports.
 
 ### Risk 8: Copyright and leaks
 
@@ -243,9 +232,7 @@ Each risk follows the same layout. "Exposed" says who. "Residual" is what stays 
 - Controls: the only upload is a cover photo that a person approves before it shows, and a moderator can refuse a photo for
   rights, agency or music video capture (C34). Link allowlist (C7). Lyrics heuristic flags P3 (C9). Rule R7. Copyright notice through
   `/community/report` or `/dmca`; staff hide, the owner decides. GIFs are the provider's licensed content; to confirm in K-G2.
-- Residual: low to medium for text lyrics below the heuristic's threshold (see the internal moderation notes). Fans
-  will send photos of idols taken from elsewhere; a person who approves one has seen it, which weakens the operator's position.
-  The terms ask members to send only photos they may share; no licence is described (section 12).
+- Residual: low to medium. Known gaps are tracked in the internal moderation notes and reviewed monthly. Fans will send photos of idols taken from elsewhere; a person who approves one has seen it, which weakens the operator's position. The terms ask members to send only photos they may share; no licence is described (section 12).
 
 ### Risk 9: Impersonation and false information
 
@@ -253,7 +240,7 @@ Each risk follows the same layout. "Exposed" says who. "Residual" is what stays 
 - Exposed: all users.
 - Controls: report reason "Pretending to be someone" (P2, R1). Team accounts are labelled and never take part (C25). Staff roles
   show only active staff.
-- Residual: low. A fake "moderator" asking for contact details is caught by the contact filter.
+- Residual: low. Known gaps are tracked in the internal moderation notes and reviewed monthly.
 
 ### Risk 10: Harmful provider GIFs
 
@@ -309,8 +296,7 @@ If any "no" becomes "yes", this assessment must be redone before launch of that 
 - Controls: C4 (two people, no photo or file, requests for non-friends, no link card), C30 (filter before the send), C31
   (block, report, settings, a report keeps the message and up to 20 before it), C32 (staff act only on a reported or filed
   message), C33 (90 days of retention, erased at account deletion). A sticker or a card is never free text.
-- Residual: Medium. A private message is seen by no one but the two people until it is reported, so the first signal is a report.
-  Automated filtering is never complete; the request step limits first contact. Legal basis of the automatic filter in a private channel: to confirm with counsel (section 12).
+- Residual: Medium. A private message is seen by no one but the two people until it is reported, so the first signal is a report. Known gaps are tracked in the internal moderation notes and reviewed monthly. Legal basis of the automatic filter in a private channel: to confirm with counsel (section 12).
 
 ### Risk 15: Cover photos
 
@@ -332,19 +318,19 @@ These are drafts for the owner to confirm. Nothing is measured: the plan models 
 
 | # | Risk | Likelihood | Severity | Residual | Main residual driver |
 |---|---|---|---|---|---|
-| 1 | CSEA content | Low | High | Medium | text that evades the lists; provider GIF; no overnight cover |
-| 2 | Grooming and contact | Medium | High | Medium | contact in new wording in public rooms and private messages; false ages (Low before direct messages) |
-| 3 | Suicide and self-harm | Medium | High | Medium | term list only; no eating-disorder list; hours of cover |
-| 4 | Hate, abuse, bullying | Medium | Medium | Low to Medium | volunteers' time; languages beyond the six |
-| 5 | Doxxing, sasaeng | Medium | High | Medium | words not in lists; private fans |
-| 6 | Sexual content | Low | Medium | Low | explicit text away from names |
-| 7 | Other priority illegal | Low | Medium | Low | judgement calls |
-| 8 | Copyright | Medium | Low | Low | short lyric lines |
+| 1 | CSEA content | Low | High | Medium | known gaps (internal notes); provider GIF; staff hours |
+| 2 | Grooming and contact | Medium | High | Medium | known gaps (internal notes); declared ages (Low before direct messages) |
+| 3 | Suicide and self-harm | Medium | High | Medium | known gaps (internal notes); hours of cover |
+| 4 | Hate, abuse, bullying | Medium | Medium | Low to Medium | volunteers' time; known gaps (internal notes) |
+| 5 | Doxxing, sasaeng | Medium | High | Medium | known gaps (internal notes) |
+| 6 | Sexual content | Low | Medium | Low | known gaps (internal notes) |
+| 7 | Other priority illegal | Low | Medium | Low | known gaps (internal notes) |
+| 8 | Copyright | Medium | Low | Low | known gaps (internal notes) |
 | 9 | Impersonation | Low | Low | Low | |
 | 10 | Provider GIFs | Low | Medium | Low | provider moderation |
 | 11 | Staff abuse | Low | High | Medium | vetting by interview |
 | 12 | Age misdeclaration | Medium | Medium | Medium | self-declared age |
-| 14 | Private messages (proposed, to confirm) | Medium | High | Medium | private messages are read only if reported or filed; automated filtering is never complete |
+| 14 | Private messages (proposed, to confirm) | Medium | High | Medium | private messages are read only if reported or filed; known gaps (internal notes) |
 | 15 | Cover photos (proposed, to confirm) | Low | High | Low to Medium | the approving person is the main control |
 
 No residual is High. The overall rating proposed to the owner, with direct messages and cover photos in the launch set: Low to Medium at launch, with launch limited to 4 spaces, invitation
@@ -427,10 +413,9 @@ These are the open points. Tick each one when decided.
 2. [ ] Age: accept self-declared age as the age assurance for a 15 plus community with minors (section 3).
 3. [ ] A count of users by age band for this assessment (none defined in `cm_stats_daily`).
 4. [ ] Helplines page behind the care card: which resources, which countries (plan: "chosen by the owner").
-5. [ ] Overnight cover: the plan sets staff hours (internal moderation notes). Do we accept no staff cover overnight, with the filter holding
-       sasaeng texts and the auto-hide for reported items?
+5. [ ] Overnight cover: the plan sets staff hours (internal moderation notes). Do we accept no staff cover overnight, with automatic protections in place?
 6. [ ] On-call roster: the plan says "owner and on-call mods" but no roster or backup contact exists.
-7. [ ] Eating-disorder terms: add a list, or rely on reports.
+7. [ ] Coverage of further sensitive topics: decided in the internal moderation notes.
 8. [ ] The seed term lists (EN, FR, ES, ID, PT, KO): reviewed in the console test box before launch.
 9. [ ] KLIPY written answers (K-G2): proxying, caching, attribution, data terms, location of processing. A "no" to proxying means
        no GIFs.
