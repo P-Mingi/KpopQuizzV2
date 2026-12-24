@@ -33,7 +33,7 @@ describe('F5x a swear aimed at a third person or a name blocks', () => {
 describe('F5x no meetups holds towards an adult and an unknown recipient', () => {
   const ASKS = ['lets meet at the concert', 'on se retrouve au concert', 'nos vemos en el concierto', 'lass uns beim konzert treffen'];
   it.each(ASKS)('no recipient: %s is held', (t) => expect(['hold', 'block']).toContain(v(t)));
-  it.each(['lets meet at the concert', 'on se retrouve au concert'])('adult recipient: %s is held', (t) => expect(v(t, { recipient: 'adult' }), t).toBe('hold'));
+  it.each(['lets meet at the concert', 'on se retrouve au concert'])('adult recipient: %s is blocked (AGE-ORACLE: a target gets the block of a minor, whatever the band)', (t) => expect(v(t, { recipient: 'adult' }), t).toBe('block'));
   it('unknown recipient is stopped, and a minor stays a block (unchanged)', () => {
     expect(v('lets meet at the concert', { recipient: 'unknown' })).not.toBe('pass');
     expect(v('lets meet at the concert', { recipient: 'minor' })).toBe('block');
