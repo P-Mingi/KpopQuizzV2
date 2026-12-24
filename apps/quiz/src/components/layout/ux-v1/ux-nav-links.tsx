@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
+import { CmLink } from '@/components/community/cm/doc-link';
 import { usePathname } from 'next/navigation';
 import { Fragment, useEffect, useRef, useState } from 'react';
 
@@ -68,17 +68,17 @@ function NavGroup({ node, active, pathname }: { node: NavNode; active: string | 
       onKeyDown={(e) => { if (e.key === 'Escape' && open) { setOpen(false); btn.current?.focus(); } }}
       onBlur={(e) => { if (open && !e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false); }}
     >
-      <Link href={node.href} data-nav={node.key} aria-current={current}>
+      <CmLink href={node.href} data-nav={node.key} aria-current={current}>
         <NavIcon name={node.icon} />{node.label}
         {CommunityDot && COMMUNITY_DOT && node.key === 'community' ? <CommunityDot /> : null}
-      </Link>
+      </CmLink>
       <button ref={btn} type="button" className="ux-nd-t" aria-expanded={open} aria-controls={id} aria-label={`${node.label} menu`} onClick={() => setOpen((v) => !v)}>
         <NavIcon name="chev" />
       </button>
       <ul id={id} className="ux-nd-m">
         {node.children.map((c) => (
           <li key={c.key}>
-            <Link href={c.href} data-nav={c.key} aria-current={active === c.key ? 'page' : undefined}><NavIcon name={c.icon} />{c.label}</Link>
+            <CmLink href={c.href} data-nav={c.key} aria-current={active === c.key ? 'page' : undefined}><NavIcon name={c.icon} />{c.label}</CmLink>
           </li>
         ))}
       </ul>
@@ -96,11 +96,11 @@ export function UxNavLinks(): React.ReactElement {
         <Fragment key={it.key}>
           {i > 0 && <span className="ux-lsp" aria-hidden="true" />}
           {it.children.length > 0 ? <NavGroup node={it} active={active} pathname={pathname} /> : (
-            <Link href={it.href} data-nav={it.key} aria-current={active === it.key ? 'page' : undefined}>
+            <CmLink href={it.href} data-nav={it.key} aria-current={active === it.key ? 'page' : undefined}>
               <NavIcon name={it.icon} />{it.label}
               {it.key === 'daily' ? <UxDailyBadge /> : null}
               {CommunityDot && COMMUNITY_DOT && it.key === 'community' ? <CommunityDot /> : null}
-            </Link>
+            </CmLink>
           )}
         </Fragment>
       ))}

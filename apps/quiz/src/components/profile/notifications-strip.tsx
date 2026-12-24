@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { CmLink } from '@/components/community/cm/doc-link';
 
 import { formatRelativeDate } from '@/lib/utils';
 
@@ -111,7 +111,7 @@ export function NotificationCard({ notification, onMute, onDismiss, onOpen }: {
   const linked = href
     ? external
       ? <a href={href} target="_blank" rel="noopener noreferrer" aria-label={ariaLabel} {...openProps} className="block flex-1 min-w-0">{inner}</a>
-      : <Link href={href} aria-label={ariaLabel} {...openProps} className="block flex-1 min-w-0">{inner}</Link>
+      : <CmLink href={href} aria-label={ariaLabel} {...openProps} className="block flex-1 min-w-0">{inner}</CmLink>
     : <div className="flex-1 min-w-0">{inner}</div>;
 
   const showMute = onMute && notification.quiz_id;

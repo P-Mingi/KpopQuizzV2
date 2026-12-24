@@ -5,7 +5,7 @@
 // and the comments line "Longer chat? Join the STAY space". A guest who taps Share is asked to sign in and keeps the score. Never for a
 // Team account. Gated by NEXT_PUBLIC_NET_COMMUNITY at the call site (results.tsx).
 
-import Link from 'next/link';
+import { CmLink } from '@/components/community/cm/doc-link';
 import { useState } from 'react';
 
 import { UxButton } from '@/components/ux-v1/button';
@@ -51,7 +51,7 @@ function Inner({ entry, quizTitle, score, max, playId, returnTo }: Props): React
           </div>
         </div>
         <div className="cm-row-wrap">
-          <Link className="ux-btn ux-btn-primary ux-btn-sm" href={talkHref}>{s.lounge ? `Talk about it in the ${s.name}` : `Talk about it with ${s.word ?? s.name}`}</Link>
+          <CmLink className="ux-btn ux-btn-primary ux-btn-sm" href={talkHref}>{s.lounge ? `Talk about it in the ${s.name}` : `Talk about it with ${s.word ?? s.name}`}</CmLink>
           {entry.chat ? <UxButton variant="ghost" size="sm" icon="share" onClick={share}>Share my score</UxButton> : null}
         </div>
       </div>
@@ -74,7 +74,7 @@ export function QuizTalkEntry(props: Props): React.ReactElement {
 export function CommentsChatLine({ entry }: { entry: CommunityEntry }): React.ReactElement {
   return (
     <p className="cm-small" data-testid="comments-chat-line" style={{ margin: '12px 0 0' }}>
-      Longer chat? <Link href={`/community/${entry.space.slug}`}>{`Join the ${entry.space.label}`}</Link>
+      Longer chat? <CmLink href={`/community/${entry.space.slug}`}>{`Join the ${entry.space.label}`}</CmLink>
     </p>
   );
 }
