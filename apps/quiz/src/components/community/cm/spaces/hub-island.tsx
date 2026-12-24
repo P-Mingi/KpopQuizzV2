@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Banner } from '../ui';
 import { JoinButton } from '../home/join-button';
 import { useSignIn } from '@/components/ux-v1/sign-in-sheet';
+import { useUxMe } from '@/components/ux-v1/use-ux-me';
 import { UxButton } from '@/components/ux-v1/button';
 import { appHref, call } from '@/lib/community/client';
 import { useSpacesPulse } from '@/lib/community/spaces-pulse';
@@ -17,6 +18,8 @@ import { activityOf, circleOf, emptyRoomLine, fansOnline, lastLineOfMessages, lo
 import { spaceLabel } from '@/lib/community/space-label';
 
 import { useCmViewer } from '../viewer';
+
+import { MessagesView, useDmUnread } from '../dm/messages-view';
 
 import { Bell } from './bell';
 import { DiscoverRow, FansBand, HotRow, LiveCard, OnlinePanel, RequestRow, SideRow, SpaceRow } from './hub-parts';
@@ -55,6 +58,10 @@ export function HubIsland(p: HubProps): React.ReactElement {
   // CM-SP01: the real counts, signed-in only (one read per load, then at most one a minute). A test hands its own pulse.
   const live = useSpacesPulse('kpop', v.status === 'in' && p.pulse === null);
   const pulse = p.pulse ?? live;
+  // CM-6: Messages sits beside Spaces once the chat is on (NET_COMMUNITY_CHAT); with it off the bar is today's single "Spaces".
+  const [view, setView] = useState<'spaces' | 'msgs'>('spaces');
+  const [dmUnread, refreshDmUnread] = useDmUnread(chatOn);
+  const uxMe = useUxMe();
 
   // The last message of each joined room: one read per room, the same route the room itself uses.
   const roomIds = useMemo(() => p.spaces.filter((s) => joined.has(s.id) && s.chat_channel_id !== null).map((s) => [s.id, s.chat_channel_id!] as const), [p.spaces, joined]);
@@ -92,13 +99,23 @@ export function HubIsland(p: HubProps): React.ReactElement {
   const circle = circleOf(pulse);
   const fans = fansOnline(pulse);
 
+  const topbar = (
+    <div className="cms-topbar">
+      {chatOn ? (
+        <div className="cms-seg" role="tablist" aria-label="Community" onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') setView((x) => (x === 'spaces' ? 'msgs' : 'spaces')); }}>
+          <button type="button" role="tab" aria-selected={view === 'spaces'} tabIndex={view === 'spaces' ? 0 : -1} className={view === 'spaces' ? 'on' : ''} onClick={() => setView('spaces')}>Spaces</button>
+          <button type="button" role="tab" aria-selected={view === 'msgs'} tabIndex={view === 'msgs' ? 0 : -1} className={view === 'msgs' ? 'on' : ''} onClick={() => { setView('msgs'); refreshDmUnread(); }}>Messages{dmUnread ? <span className="cms-badge" aria-label={`${dmUnread} unread`}>{dmUnread}</span> : null}</button>
+        </div>
+      ) : <div className="cms-seg"><span className="on" aria-current="page">Spaces</span></div>}
+      <Bell />
+    </div>
+  );
+  if (chatOn && view === 'msgs') return <MessagesView topbar={topbar} userId={uxMe?.id ?? null} onChanged={refreshDmUnread} />;
+
   return (
     <div className="cms-root has-right" data-testid="spaces-hub" data-state={v.status}>
       <aside className="cms-side" aria-label="Community">
-        <div className="cms-topbar">
-          <div className="cms-seg"><span className="on" aria-current="page">Spaces</span></div>
-          <Bell />
-        </div>
+        {topbar}
         <div className="cms-sidelist">
           {isIn && mine.length > 0 ? (<>
             <div className="cms-slabel">Your spaces</div>

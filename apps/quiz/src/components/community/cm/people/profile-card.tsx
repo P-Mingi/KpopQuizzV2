@@ -2,7 +2,7 @@
 
 // COMMUNITY-1, lane C (CMC). ProfileCard (board S18, plan 8.7): opened from any name or avatar; a popover on desktop, a sheet on a phone (the ux-v1
 // popover and sheet). Avatar, display name, @handle, the staff flair (Owner, Admin, Mod). Actions: View passport, Follow (the existing follow
-// route), Mute, Block (confirm first, network-wide, the fan is not told), Report. The card is the same for every fan: the same buttons, no bio, and
+// route), Message (CM-6, the same button for every fan), Mute, Block (confirm first, network-wide, the fan is not told), Report. The card is the same for every fan: the same buttons, no bio, and
 // nothing on it shows an age band (it is not in the data this component receives). Staff viewers see "Mod tools" (lane D's console).
 // The level chip, "since" line, bias and badges (the bio is never on the card, CM-PC01) come from `cm_profile_card` through GET /api/community/people/{id}/card (R-C-3).
 
@@ -18,6 +18,7 @@ import { useUxToast } from '@/components/ux-v1/toast';
 import { appHref, call, errorText } from '@/lib/community/client';
 import { getLevelInfo } from '@/lib/constants';
 
+import { MessageButton } from '../dm/message-button';
 import { useCmViewer } from '../viewer';
 
 import { ReportButton } from './report-button';
@@ -122,6 +123,7 @@ export function ProfileCard({ author, spaceSlug, spaceId, children }: Props): Re
               {signedIn && !self ? (
                 <>
                   <UxButton size="sm" variant="ghost" aria-pressed={Boolean(following)} onClick={() => void follow()}>{following ? 'Following' : 'Follow'}</UxButton>
+                  <MessageButton user={author} className="ux-btn ux-btn-ghost ux-btn-sm" />
                   <UxButton size="sm" variant="ghost" icon="mute" onClick={() => void setBlock('mute', !muted)}>{muted ? 'Unmute' : 'Mute'}</UxButton>
                   <UxButton size="sm" variant="ghost" onClick={() => (blocked ? void setBlock('block', false) : setConfirm(true))}>{blocked ? 'Unblock' : 'Block'}</UxButton>
                   <ReportButton targetType="member" targetId={author.id} {...(spaceId !== undefined ? { spaceId } : {})} context={{ name: author.name || author.handle, handle: author.handle }} />
