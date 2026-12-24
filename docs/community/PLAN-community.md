@@ -387,8 +387,8 @@ BA space-banned, U15 under 15, TM Team account.
 | Apply to moderate | | | | | | L6 | L6 | N | L6 | N | N | N | N | N |
 | Block or mute another fan | Y | Y | Y | Y | Y | Y | Y | Y | Y | N | Y | Y | Y | N |
 
-L1: new-member rate limits (6.3). L2: allowlisted domains only. L3: 1 post a day; held for a moderator if the account is under
-24 hours old or has never played a quiz, else published. L4: signed-out visitors use the public notice form. L5: account 7+
+L1: new-member rate limits (6.3). L2: allowlisted domains only. L3: 1 post a day; held for a moderator if the account is very new
+or has never played a quiz, else published. L4: signed-out visitors use the public notice form. L5: account 7+
 days old. L6: 18+, account 30+ days, no sanction in 90 days.
 
 **Moderation and administration**
@@ -443,8 +443,8 @@ Every staff action requires an aal2 session (TOTP), checked by the route (the gu
 | Edits | chat 15 min window, comments 60 min, posts any time (history kept) | same | same | same |
 | Duplicate text | refused when the same normalised text was sent in the last 60 s anywhere | same | same | same |
 
-Slow mode values: off, 5 s, 10 s, 30 s, 1 min, 5 min, 15 min. Auto slow mode (raid guard): 10+ new members join a space in 10
-minutes, or a room passes 30 messages in 30 s: slow mode 30 s for new members for 30 minutes, staff alerted.
+Slow mode values: off, 5 s, 10 s, 30 s, 1 min, 5 min, 15 min. Auto slow mode (raid guard): a burst of new members joining a space, or a room passing a message rate
+limit in a few seconds, turns on a temporary slow mode for new members, staff alerted.
 
 ### 6.4 Recruiting and appointing staff
 
@@ -546,9 +546,9 @@ pending review; the member gets a notice that the community is for 15+ and how t
 ### 7.4 Requirements before posting
 
 - Email confirmed (OAuth providers confirm; the kpop email magic link confirms).
-- Account age 10 minutes before the first chat message (Discord's "medium" level uses 5 minutes on Discord; ours is 10).
+- A short account age before the first chat message (Discord's "medium" level uses 5 minutes on Discord; ours is a little longer).
 - New-member limits for 72 hours (6.3).
-- Board posts by an account under 24 hours old or with zero quiz plays are held for a moderator (target: reviewed within 12 h,
+- Board posts by a very new account or one with zero quiz plays are held for a moderator (target: reviewed within 12 h,
   shown to the author as "Waiting for a moderator. Only you can see it.").
 - GIFs unlock with the end of the new-member window (6.3).
 
@@ -763,7 +763,7 @@ box, and cover EN, FR, ES, ID, PT and KO (Hangul and romanised).
 | No sexual content about idols | R4 | `sexual_idol` | abuse list + terms like smut, nsfw, 18+ fic, x reader, lemon, thirst; any of them near an idol or character name of the space (8 tokens) | block | none |
 | No dating, scandal, health, family, private life | R2 | `private_life` | terms like dating, girlfriend, boyfriend, dispatch, rumour, scandal, pregnant, hospital, surgery, rehab, divorce, sibling and parent words, within 8 tokens of a member or character name of the space (`idols`, `characters`) or the group name | hold (author sees it, staff decide) | P2 |
 | Nothing sasaeng | R3 | `sasaeng` | sasaeng, flight, airport, hotel, address, lives in, dorm, apartment, license plate, private number, kakao id, "where is" near a name; any flight-number or plate-like pattern near a name | hold | P0 |
-| Minors safety, no contact exchange | R6 | `contact` | email and phone patterns, discord.gg, t.me, wa.me, snap, insta, ig, tiktok, telegram, kakao followed by a handle, "dm me", "add me" | block for everyone: "Sharing contact details is not allowed here. Keep the chat on Bunnyverse." | 3 hits in 24 h: P1 flag to staff |
+| Minors safety, no contact exchange | R6 | `contact` | email and phone patterns, discord.gg, t.me, wa.me, snap, insta, ig, tiktok, telegram, kakao followed by a handle, "dm me", "add me" | block for everyone: "Sharing contact details is not allowed here. Keep the chat on Bunnyverse." | repeated hits in a short time: P1 flag to staff |
 | Care, self-harm | none | `self_harm` | kill myself, suicide, want to die, self harm, and FR, ES, KO equivalents | publish, show the author a private card with help resources (a helplines page chosen by the owner), P0 flag to staff | P0 |
 | No lyrics | R7 | `lyrics` | heuristic: 4+ consecutive short lines in one message or post body that match a known song title of the space in the post or nearby | flag (published) | P3 |
 | No links outside the list | R7 | `link` | domain not in `cm_link_allow` (base list: kpopquiz.org, bunnyverse.org, youtube.com, youtu.be, open.spotify.com, music.apple.com, weverse.io, wikipedia.org, plus the official sites the owner adds in the console) | block with "This link is not on our list. Ask a moderator to add it." | none |
@@ -787,10 +787,10 @@ A unit suite of at least 60 sentences (30 must pass, 30 must be caught, EN, FR, 
   reported fan. The snapshot keeps the GIF object (provider, id, alt), never a media URL.
 - One report per fan per item. Reporters can see their reports and outcomes in Settings ("You reported 3 things this month;
   2 led to action").
-- **Auto-hide while waiting:** 3 distinct reporters with accounts 7+ days old within 24 hours (trusted reporters count 2)
-  hide the item for everyone pending review. For "A minor may be at risk" and "sasaeng" reasons: 1 trusted reporter or 2
-  members are enough. The author gets an automated statement of reasons ("hidden while a moderator reviews it").
-- **Reporter reliability (DSA art. 23 style):** a fan whose last 10 reports were all dismissed gets a 7-day report pause and a
+- **Auto-hide while waiting:** enough distinct reporters with established accounts, within a recent window (trusted reporters
+  count for more), hide the item for everyone pending review. For "A minor may be at risk" and "sasaeng" reasons fewer
+  reporters are enough. The author gets an automated statement of reasons ("hidden while a moderator reviews it").
+- **Reporter reliability (DSA art. 23 style):** a fan whose recent reports were all dismissed gets a 7-day report pause and a
   short note; their reports stop counting toward auto-hide.
 - **Public notice form** (`/community/report`, no sign-in): URL of the content, why it is illegal or breaks the rules, name
   and email (optional unless they want an answer), a good-faith checkbox. Honeypot and a rate limit per hashed IP
@@ -827,7 +827,7 @@ notification, and an email for the heavy cases (8.9). Its fields follow DSA art.
   hours, until 24 Nov 2026 18:40 UTC.");
 - The facts ("Your message said that a member was dating someone.");
 - What we used ("A moderator decided." or "Our automatic filter held it, then a moderator decided." or "Hidden
-  automatically after 3 reports, waiting for a moderator.");
+  automatically after several reports, waiting for a moderator.");
 - The ground: the rule (R2, linked), or the law when the content was illegal;
 - Your options: "Appeal" (open for 6 months), and "You can also go to court in your country.";
 - The content itself, visible to its author only.
@@ -1074,7 +1074,7 @@ code in `MESSAGE` (`cm:<code>`) that the route maps to JSON.
 | `cm_react(p_actor, p_message, p_reaction, p_on)` | member, can write; not blocked by the author | upsert or delete; returns counts |
 | `cm_pin(p_actor, p_message, p_on)` | staff (not probation); max 5 | pins; audit |
 | `cm_mark_read(p_channel, p_seq)` (authenticated, `auth.uid()`) | member | upsert `cm_reads` (monotonic) |
-| `cm_post_create(...)`, `cm_post_edit`, `cm_post_delete` | member; tier daily cap; flair allowed; poll only trusted or staff; held when new and (account under 24 h or zero plays) or when `p_hold` | insert, poll, counters |
+| `cm_post_create(...)`, `cm_post_edit`, `cm_post_delete` | member; tier daily cap; flair allowed; poll only trusted or staff; held when new and (account very new or zero plays) or when `p_hold` | insert, poll, counters |
 | `cm_comment(..., p_gif)`, `cm_comment_edit`, `cm_comment_delete` | member of the post's space; post visible and not locked; depth rule; the GIF checks of `cm_send` | insert, counts, notification rows |
 | `cm_heart`, `cm_poll_vote` | member; once | counts; vote |
 | `cm_report(p_actor null, ...)` | one per reporter and target; reporter not paused; public notices carry `notifier` and `ip_hash` | snapshot, priority, auto-hide rule (9.3) which calls `cm_mod_apply` as `system` |
@@ -1361,7 +1361,7 @@ of reasons builder), `email.ts`, `cards.ts`, `session.ts` (verified user and aal
 - **SQL (o1-dev, rolled-back transactions, `community/tests/*.sql`):** anon and authenticated cannot execute write RPCs; a
   non-member gets nothing from `cm_history`; a muted or banned member is refused by `cm_send`; each Team account is refused by
   every write RPC (a loop); a probation moderator cannot ban; a moderator cannot sanction a moderator; `cm_mod_actions`
-  refuses UPDATE and DELETE; one report per reporter; auto-hide at 3 and at 1 trusted for sasaeng; slow mode returns
+  refuses UPDATE and DELETE; one report per reporter; auto-hide when enough reporters agree, faster for sasaeng; slow mode returns
   `retry_after`; `seq` strictly increasing under two concurrent sessions; `cm_topic_ok` true and false cases; under 15 cannot
   join; the second `cm_onboard` raises `age_locked`; the rules version is enforced; every file runs twice without change;
   every rollback runs.
@@ -1369,7 +1369,7 @@ of reasons builder), `email.ts`, `cards.ts`, `session.ts` (verified user and aal
   `access invite` test space that exists on o1-dev only):** onboarding (rules, age, look, spaces); the under-15 lock; join and
   send; the second user sees it under 2 s; WebSocket blocked: polling still delivers; reply, reaction, mention, bell; slow
   mode countdown; a new member's link refused; contact details refused; a held sasaeng phrase visible to its author only and
-  approved by a moderator; 3 reports hide; a moderator action opens a notice with its 6 parts, the appeal is reversed by
+  approved by a moderator; enough reports hide; a moderator action opens a notice with its 6 parts, the appeal is reversed by
   another moderator; ban and mute notices; a guest reads the board and sees the chat wall with no message text in the HTML; a
   spoiler cover follows `series_progress`; share score from a results screen; request vote; a resting space is read-only; the
   mod room is invisible to members; axe on every screen, light and dark, 390 and 1440, keyboard-only send.
