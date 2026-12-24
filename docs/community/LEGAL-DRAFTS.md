@@ -28,6 +28,15 @@ Décisions du propriétaire du 13 décembre 2026 : les jeunes de 13 et 14 ans so
 7. Preuve d'escalade (AUTOMOD-1) : quand le filtre refuse un texte qui peut mettre un enfant en danger, une copie du texte et des derniers messages de la même personne dans le même salon (au plus 5, sur 10 minutes) est gardée dans la file des signalements, sous gel légal. Aucune date de fin n'est fixée dans le code. Le conseil dit quand la lever et si un signalement aux autorités s'impose.
 8. Décisions automatisées (AUTOMOD-1) : l'avis dit désormais que la décision a été prise par des moyens automatisés (refus, retenue par le filtre, masquage automatique après signalements). Une personne lit toujours l'appel. Le conseil vérifie la formule au regard de l'article 17 du DSA.
 9. 13 et 14 ans (MOD12) : ils peuvent signaler (lecture seule ne veut pas dire muet). Le conseil confirme que cela reste compatible avec l'accord d'un parent.
+10. Messages privés et filtre avant l'envoi (CM-8) : chaque texte est contrôlé automatiquement avant d'être envoyé, comme l'écran Messages le dit déjà. Le conseil dit si cela est permis (messagerie électronique, règlement (UE) 2026/1881, valable jusqu'au 3 avril 2028, consultation préalable de la CNIL ou non) et sur quelle base (accord des deux membres ou sécurité du service). Si la réponse est non, le paragraphe sur le filtre des messages privés est à réécrire et le filtre à couper en messagerie.
+11. Lecture humaine d'un message privé (CM-8) : un message que le filtre marque sans le refuser part quand même, et une copie est déposée en signalement : un modérateur peut donc le lire sans qu'une personne l'ait signalé. Un refus pour risque pour un enfant garde le texte refusé comme preuve. Le brouillon du plan disait qu'aucun humain ne lit sans signalement : le code fait foi et le texte le dit. Le conseil confirme la formule.
+12. Gel légal des messages privés (CM-8) : pour un signalement de niveau le plus haut (hors automutilation), le message signalé et les 20 qui le précèdent sont gelés. Aucune date de fin n'est fixée dans le code. Le texte le dit. Le conseil propose une durée et une procédure de levée.
+13. Demandes de message (CM-8) : le texte dit qu'une demande peut ne jamais être vue par l'autre personne, comme l'écran. Il ne dit pas pourquoi. Le conseil confirme que cette formule suffit, et le propriétaire décide s'il veut en dire plus.
+14. Photos de couverture (CM-8) : le code ne garde pas le fichier dans certains cas que le texte ne détaille pas (décision à confirmer par le propriétaire, marquée [Supposé] dans le SQL privé). Le texte dit seulement qu'une photo "can wait" dans un stockage privé et qu'une photo non approuvée n'est jamais affichée. Le conseil confirme que cela reste vrai pour tous.
+15. Photos de couverture, conservation (CM-8) : la ligne de chaque photo (compte, post, résultat du contrôle, relecteur, motif, empreinte SHA-256) n'a aucune durée de suppression dans le code, y compris l'empreinte d'une photo refusée. Seuls les fichiers sont balayés (toutes les heures). Le lien avec le compte est coupé à la suppression du compte. Le texte le dit sans inventer de durée. Le conseil propose une durée pour l'empreinte et pour la ligne.
+16. Photos de couverture, droits (CM-8) : le texte interdit d'envoyer une photo sans en avoir le droit, mais ne décrit aucune licence donnée au site sur la photo. Le conseil dit s'il en faut une, et quel risque prend le propriétaire en approuvant une photo d'idole prise ailleurs.
+17. Alertes vers Discord (CM-8) : aucun appel à un webhook Discord n'existe dans le code de cette branche. Le paragraphe prévu est en bas de ce fichier et n'est pas affiché. À ajouter au code des textes quand l'envoi existe, avec Discord dans la liste des prestataires de la page de confidentialité.
+18. Écarts entre les notes de travail et le code, tranchés en faveur du code (CM-8) : le signalement d'un message privé envoie le message et les 20 précédents (les notes disaient 10 avant et 5 après) ; trois signalements d'un même auteur sur des messages privés lèvent une alerte mais ne masquent rien (les notes de lot disaient "3 signalements masquent" pour les posts, le chat et les commentaires seulement).
 
 ## CGU (Terms of Service), les trois sites
 
@@ -71,6 +80,14 @@ _Donne un contact aux parents._
 
 > A parent or legal guardian who has a question about the account of a child can write to {email}.
 
+_Présente les messages privés dans les CGU : privés, ouverts aux membres qui peuvent participer, demande de message, ni photo ni fichier, règles applicables, filtre avant l'envoi._
+
+> Members can also send each other direct messages. They are private between the two people, and they are open only to members who can take part in the community. A message to someone who is not your friend with their agreement is sent as a message request, which the other person may never see. You cannot send photos or files in them. The community rules apply to direct messages too, and our filter checks every text before it is sent.
+
+_Présente la photo de couverture d'un post dans les CGU : relue par un modérateur avant l'affichage, peut être refusée, ce qu'il ne faut pas envoyer. Aucune licence n'est décrite : voir point ouvert 16._
+
+> When you write a post, you can give it a photo of your own as its cover. A moderator looks at the photo before it is shown, and it can be refused. Do not use a photo of someone who did not agree to it, a photo that shows contact details, or a photo that you do not have the right to share.
+
 #### Moderation in the community
 
 _Titre de section (numérotée par la page : KpopQuiz et OtakuQuiz 11 et 12, Bunnyverse 14 et 15, Contact passe en dernier)._
@@ -98,6 +115,14 @@ _Décrit le formulaire de notification ouvert à tous (DSA art. 16)._
 _Nomme les organes de règlement extrajudiciaire de l'article 21 du DSA en termes généraux, et le recours en justice._
 
 > If you disagree with a decision, you can also bring the dispute to an out-of-court dispute settlement body certified under article 21 of the Digital Services Act (Regulation (EU) 2022/2065). The European Commission publishes the list of the certified bodies. You can also go to court in your country.
+
+_Dit comment un message privé arrive à un modérateur, que le signalement ne masque rien seul, que la décision peut faire l'objet d'un appel._
+
+> Direct messages are private, and moderators do not read them. A moderator sees a direct message only if someone reports it, if our filter flags it, or if our filter refuses a text that may put a child at risk. You can report any message and block anyone from a conversation. A report of a direct message does not hide it on its own: a moderator decides, and the decision can be appealed like any other.
+
+_Dit qu'une photo est contrôlée par un outil puis par une personne avant l'affichage, et qu'une photo non approuvée n'est jamais affichée._
+
+> A photo on a post is checked by an automated tool, and then by a moderator, before it is shown. A person decides, and a photo that nobody has approved is never shown.
 
 _Renvoie aux mentions légales pour le point de contact DSA (articles 11 et 12)._
 
@@ -163,9 +188,9 @@ _Dit ce qui est demandé (mois et année), où c'est gardé, les tranches d'âge
 
 > When you first join the community we ask for your month and year of birth, not your day. You give it once, and it covers {sites}. We keep it in a private record, and from it we work out an age group: under 13, 13 or 14, 15 to 17, or 18 and over. The group changes by itself as you get older.
 
-_Dit à quoi sert la tranche d'âge (participer dès 15 ans ; modérateur, bio de carte et recherche dès 18 ans)._
+_Dit à quoi sert la tranche d'âge (participer dès 15 ans ; modérateur et recherche dès 18 ans). CM-8 : la mention de la bio de la fiche est retirée, la fiche n'affiche plus de bio pour personne (CM-PC01)._
 
-> We use the age group to decide who can take part in the community (15 and over), who can be a moderator or show a bio on the profile card (18 and over), and whether a post can be shown by search engines (the author must be 18 or over).
+> We use the age group to decide who can take part in the community (15 and over), who can be a moderator (18 and over), and whether a post can be shown by search engines (the author must be 18 or over).
 
 _Dit que l'âge n'est pas vérifié, ce qui se passe sous 13 ans (suppression du compte) et à 13 ou 14 ans (accord d'un parent, communauté verrouillée, compte et mois de naissance gardés jusqu'aux 15 ans)._
 
@@ -246,6 +271,96 @@ _Mois de naissance, tranche d'âge, profil : tant que le compte existe (C07-dele
 _Suppression du compte : 7 jours pour changer d'avis (lib/passport/deletion/policy.ts ligne 11), puis effacement (C07-deletion.sql lignes 62 à 103)._
 
 > When you delete your account, you have 7 days to change your mind. After that, your memberships, reactions, hearts, blocks, notes about you, notifications, applications, birth month and community profile are deleted. Your messages and comments become empty lines that name no one, and your posts are emptied and marked deleted.
+
+#### The community: direct messages
+
+_Titre de section._
+
+_Décrit les messages privés : texte, sticker, carte ; ni photo ni fichier ; ouverts seulement aux membres qui peuvent participer (donc pas aux comptes verrouillés). Code : lib/community/server/dm-handlers.ts, lib/community/dm-card.ts, CM-DM01.sql (cm_dm_pre)._
+
+> Members of the community can send each other direct messages: private messages between two people. A message is a text, a sticker or a card (the result of a game, or a share of a quiz or a post). You cannot send a photo or a file in a direct message. Direct messages are open only to members who can take part in the community, so not to an account that is locked.
+
+_Décrit la demande de message : un seul texte tant qu'elle n'est pas acceptée, ni sticker ni carte ; la personne peut ne jamais la voir ; une demande supprimée paraît en attente à l'expéditeur. Texte d'écran : "Sent as a request. They may not see it unless you're friends." (CM-DM02-same-answer.sql). Le texte ne dit pas comment une demande peut ne pas arriver : voir point ouvert 13._
+
+> A message to someone who is not your friend with their agreement is sent as a message request. You can send one text message until the other person accepts, with no sticker and no card. A request may never be seen by the other person, who can also turn message requests off, delete a request or block you. A request that is deleted looks like a waiting request to the person who sent it.
+
+_Liste ce qui est gardé pour les messages privés : contenu, réactions, demandes d'ami, réglages, blocages, marque de lecture. Le signal "est en train d'écrire" n'est pas gardé (cm_dm_typing ne fait que diffuser)._
+
+> For each direct message we keep its text, sticker or card, its date and its conversation. We also keep your reactions, your friend requests (they carry no text), your message settings (message requests, friend requests, and whether others see that you read a message), the people you blocked, and a mark of how far you have read each conversation, to show what is new. We do not keep the signal that shows that someone is typing.
+
+_Dit qui peut lire : les deux personnes seulement ; l'équipe ne parcourt pas les conversations ; trois cas d'accès (signalement, message signalé par le filtre, refus d'un texte pouvant mettre un enfant en danger). Voir point ouvert 11 sur le filtre et la lecture humaine._
+
+> Only the two people in a conversation can read it. Our staff cannot browse conversations. A message reaches a moderator only if someone reports it, if our filter flags it, or if our filter refuses a text that may put a child at risk, as the section on moderation records says.
+
+_Dit que le filtre contrôle chaque texte avant l'envoi (comme l'écran Messages), qu'un refus n'est pas enregistré sauf la preuve d'escalade, qu'un message seulement signalé part et peut être déposé comme signalement. Base juridique du filtre en messagerie privée : point ouvert 10 (avocat)._
+
+> Before a direct message is sent, our filter checks the text automatically, for example for contact details, threats and grooming. A refused message is not sent and is not saved, except a refused text that may put a child at risk, which is kept as evidence as the section on moderation records says. A message that the filter only flags is sent, and a copy can also be filed as a report for a moderator to read. The filter decides by automated means.
+
+_Décrit le signalement d'un message privé : le message et jusqu'à 20 messages avant lui (CM-DM01.sql cm_dm_report ; l'écran dit "The team sees this message and the 20 before it") ; aucun masquage par poids ; gel légal pour les signalements les plus graves, sans date de fin (point ouvert 12). Le brouillon DM.md parle de 10 avant et 5 après : le code fait foi._
+
+> You can report any message of the other person and block them from the conversation. A report sends that message and up to 20 messages before it in the conversation to our moderators, with the names of the people who wrote them. They cannot read anything else of the conversation. A report of a direct message hides nothing on its own: a moderator decides. For the most serious reports, the messages are kept under a legal hold, and we have not set an end date for it. The copy in a report is kept as the section on how long we keep it says.
+
+_Durées des messages privés : 90 jours (réglage dm_retention_days, plancher 30), masqué par un modérateur 183 jours puis effacé (plus si appel ouvert), message retiré par son auteur : texte gardé 30 jours, demandes d'ami non acceptées 30 jours (cm_dm_purge, CM-DM01.sql et CM-DM02-same-answer.sql)._
+
+> A direct message is deleted 90 days after it was sent, unless it is under a legal hold or a moderator hid it. When a moderator hides a direct message, its text is erased 183 days later, which is the time you have to appeal, and later if an appeal is still open then. When you unsend a message, it disappears for both people at once and its text is erased 30 days later, so that a report made just before it can still be checked. A friend request that was not accepted is deleted 30 days after it was answered, or after it was sent if nobody answered.
+
+_Suppression du compte : texte, stickers et cartes effacés, réactions supprimées, l'autre personne garde une ligne vide (cm_dm_profiles_before_delete). La copie dans un signalement reste, comme pour les autres contenus._
+
+> When your account is deleted, after the 7 days you have to change your mind, the text, stickers and cards of your direct messages are erased and your reactions are deleted. The other person keeps an empty line that names no one. The copy inside a report stays, as for any other content.
+
+_Export : seulement ce que la personne a écrit, ses demandes d'ami et ses réglages, jamais les mots de l'autre (cm_dm_export, route me/export, avec le drapeau de chat)._
+
+> The export of your community data includes the direct messages you wrote, your friend requests and your message settings. It never includes the words of the other person.
+
+#### The community: photos on posts
+
+_Titre de section._
+
+_Dit ce que peut être la couverture d'un post : générée, bibliothèque, photo envoyée (AM05-covers.sql)._
+
+> When you write a post, its cover can be a picture we generate, a photo from our library or a photo that you upload.
+
+_Décrit le traitement de la photo : réencodage JPEG sur notre serveur (retire l'EXIF, donc le lieu), contrôle automatique de nudité sur notre serveur (nsfwjs, aucun tiers), refus : rien n'est gardé._
+
+> Your photo is shrunk and saved again as a JPEG on our own server, which removes the data hidden in a photo, such as where it was taken. An automated tool on the same server then checks it for nudity. The check does not send your photo to any other service. A photo that the tool refuses is not stored, and we tell you only that the photo cannot be used.
+
+_Décrit l'attente : le post paraît tout de suite avec la couverture générée, la photo attend dans un stockage privé, un modérateur décide, 72 heures sans réponse = jamais affichée, l'auteur peut la reprendre. "Can wait" est voulu : le code ne garde pas le fichier de certains comptes (point ouvert 14)._
+
+> Your post is published at once with a generated cover. If your photo passes the check, it can wait in a private store, which only our server and our moderators can reach, until a moderator looks at it. It is shown only after a moderator approves it, and until then you see "Your photo is being reviewed". If nobody answers within 72 hours, the photo is never shown. You can take your photo back while it waits.
+
+_Dit qu'un modérateur peut refuser, avec des motifs courants, sans dire lequel à l'auteur (motifs du code : personne, selfie, nudité, coordonnées, photo d'agence ou de presse, capture de clip, droits, autre)._
+
+> A moderator can refuse a photo, for example because it shows someone who did not agree to it, shows contact details, or is a photo you may not have the right to share. We do not tell you which reason was chosen.
+
+_Dit ce qui se passe à l'approbation : copie dans un stockage public, nom aléatoire, visible avec le post, ouvrable par quiconque a l'adresse du fichier._
+
+> When a moderator approves a photo, it is copied to a public store, under a name made of random characters, and shown with your post. Anyone who can read the post can see it, and anyone who has the address of the file can open it.
+
+_Dit comment les fichiers disparaissent : balayage toutes les heures (refus, retrait, délai dépassé, plus utilisée, post ou compte supprimé)._
+
+> A photo that is refused, taken back, not reviewed in time or no longer used by a post is deleted from our storage by a sweep that runs every hour. The photo of a post that is deleted, or of an account that is deleted, is deleted in the same way.
+
+_Dit ce que garde la ligne de chaque photo : compte, post, heure, résultat du contrôle, relecteur, motif, empreinte SHA-256 ; l'empreinte d'une photo refusée est gardée pour ne pas la reprendre ; aucune date de fin dans le code (point ouvert 15) ; le lien avec le compte est coupé à la suppression du compte._
+
+> For each photo we keep a record: your account, the post, the time, the result of the automated check, who reviewed it and the reason of a refusal, and a code that identifies the file (a SHA-256 fingerprint). We keep the fingerprint of a refused photo so that the same photo is not accepted again. We have not set an end date for these records. When your account is deleted, the records lose their link to your account.
+
+#### The community: live updates
+
+_Titre de section._
+
+_Dit que l'écran se met à jour en direct par Supabase Realtime (déjà cité comme hébergeur de la base) ; le chat est diffusé aux personnes du salon._
+
+> The community updates your screen as things happen, through Supabase, which hosts our database. Chat messages are delivered live to the people in the room.
+
+_Dit que pour un message privé le signal ne contient que des numéros, jamais le texte, sur un canal que seule la personne concernée écoute (lib/community/server/send.ts dmMessages ; cm_topic_ok)._
+
+> For a direct message, our server sends only a signal made of numbers, the conversation and the message, never the text, on a channel that only the person it is for can listen to. Their screen then asks our server for the text.
+
+## Paragraphes prévus, pas encore dans le code
+
+_Alertes vers Discord (point ouvert 17). NON AFFICHÉ : aucun code n'envoie encore ces alertes. Le paragraphe n'est dans aucun module de texte et aucun test ne le lit. Il décrit le format fermé prévu : référence, motif, espace, salon, niveau, nombre, heure, et jamais un texte, un pseudo ou une image._
+
+> When a report needs a moderator quickly, our team can receive an alert on a private channel of a chat service, Discord. The alert holds a reference number, the reason, the space, the level and the time. It never holds the text of a message, a username, a photo or any other personal data of a member.
 
 ## Point de contact DSA (déjà en ligne dès la fusion)
 

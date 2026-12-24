@@ -57,10 +57,11 @@ describe('the community legal templates', () => {
     expect(fill('{rules_url}', legalNamesFor(REGISTRY.kpop))).toBe('kpopquiz.org/community/rules');
     expect(fill('{email}', legalNamesFor(REGISTRY.hub))).toBe('hello@kpopquiz.org');
   });
-  it('state only the durations of the code: 365, 183, 30, 730, 2, 1 and 7 days, 6 months', () => {
+  it('state only the durations of the code: 365, 183, 90, 30, 730, 2, 1 and 7 days, 6 months', () => {
     // Sources: messages 365 and edit histories 30 (C05-growth.sql cm_daily), hidden message text 183 (C04-safety.sql cm_mod_apply, C05), sanctions, appeals and the moderation log 730,
     // the notice form counters 2 and the other counters 1 (C05), the appeal window 6 months and its answer 7 days (C04-safety.sql cm_appeal, notices.ts), the deletion window 7 days (passport policy).
-    const allowed = new Set(['365 days', '183 days', '30 days', '730 days', '2 days', '1 day', '7 days', '6 months']);
+    // CM-8: 90 days is the direct message retention (cm_dm_purge, setting dm_retention_days, CM-DM01.sql); it may appear only in the direct messages section (see legal-dm-photos.test.ts).
+    const allowed = new Set(['365 days', '183 days', '90 days', '30 days', '730 days', '2 days', '1 day', '7 days', '6 months']);
     const found = new Set<string>();
     for (const t of all) for (const m of t.matchAll(/\b(\d+) (days?|months?)\b/g)) found.add(m[0]);
     for (const d of found) expect(allowed.has(d), `a duration the code does not hold: ${d}`).toBe(true);

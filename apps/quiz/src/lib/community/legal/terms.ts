@@ -26,6 +26,8 @@ export const COMMUNITY_TERMS_SECTIONS: readonly LegalSection[] = [
       'You can take part in the community from the age of 15. People aged 13 or 14 are accepted in a locked community, and only with the agreement of a parent or legal guardian, which you confirm by using it. Locked means that you can read the community but cannot join a space, so you cannot post, comment or chat. You can still report content that breaks the rules. The community is closed to anyone under 13.',
       'When you first join, we ask for your month and year of birth. You give it once and you cannot change it yourself. If it is wrong, write to {email}. If it puts you under 13, we start the deletion of your account.',
       'A parent or legal guardian who has a question about the account of a child can write to {email}.',
+      'Members can also send each other direct messages. They are private between the two people, and they are open only to members who can take part in the community. A message to someone who is not your friend with their agreement is sent as a message request, which the other person may never see. You cannot send photos or files in them. The community rules apply to direct messages too, and our filter checks every text before it is sent.',
+      'When you write a post, you can give it a photo of your own as its cover. A moderator looks at the photo before it is shown, and it can be refused. Do not use a photo of someone who did not agree to it, a photo that shows contact details, or a photo that you do not have the right to share.',
     ],
   },
   {
@@ -37,6 +39,8 @@ export const COMMUNITY_TERMS_SECTIONS: readonly LegalSection[] = [
       'You can appeal a decision against you. Each notice can be appealed once, within 6 months of the decision. Another member of the moderation team, who took no part in the decision, reviews the appeal and is asked to answer within 7 days. When the owner of the sites took the decision, the owner reviews it again, within the same 7 days, and the notice tells you so. If the appeal succeeds, we undo the decision.',
       'Anyone can tell us about content they think is illegal or against the rules, with the notice form at {report_url}. You do not need an account. Explain why, and say that you act in good faith. Your name and your email address are optional. If you give an email address, we confirm that we got your notice and we tell you our decision. A person reads every notice.',
       'If you disagree with a decision, you can also bring the dispute to an out-of-court dispute settlement body certified under article 21 of the Digital Services Act (Regulation (EU) 2022/2065). The European Commission publishes the list of the certified bodies. You can also go to court in your country.',
+      'Direct messages are private, and moderators do not read them. A moderator sees a direct message only if someone reports it, if our filter flags it, or if our filter refuses a text that may put a child at risk. You can report any message and block anyone from a conversation. A report of a direct message does not hide it on its own: a moderator decides, and the decision can be appealed like any other.',
+      'A photo on a post is checked by an automated tool, and then by a moderator, before it is shown. A person decides, and a photo that nobody has approved is never shown.',
       'Our point of contact for the Digital Services Act is named in the legal notice, at {legal_url}.',
     ],
   },
