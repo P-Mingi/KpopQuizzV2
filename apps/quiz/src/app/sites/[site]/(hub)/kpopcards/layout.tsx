@@ -12,6 +12,7 @@ import { notFound } from 'next/navigation';
 import { CardsProvider } from '@/components/cards/cards-provider';
 import { CardsSprite } from '@/components/cards/card-art';
 import { Design3Defs } from '@/components/cards/card-design3';
+import { Design3LightGate } from '@/components/cards/card-design3-light-gate';
 import { KcStateHint } from '@/components/cards/cards-landing';
 import { cardsFace, cardsMono, cardsUi } from '@/components/cards/cards-font';
 import { KcShell } from '@/components/cards/kc-shell';
@@ -39,7 +40,7 @@ export default async function KpopCardsLayout({ children }: { children: React.Re
   const cat = await loadCatalog();
   return (
     <UxPage width="full" padded={false} shell="focus" className={`bvc ${cardsFace.variable} ${cardsMono.variable} ${cardsUi.variable}`}>
-      {design3On() ? <><CardsSprite /><Design3Defs /></> : <CardsSprite />}
+      {design3On() ? <><CardsSprite /><Design3Defs /><Design3LightGate /></> : <CardsSprite />}
       {cat ? (
         <CardsProvider catalog={buildSlim(cat)} fixture={cardsFixtureOn()} demo={cardsFixtureOn() || demoOn()} socialHidden={cardsSocialHidden()} upgrade={upgradeFlags()} {...(design3On() ? { design3: true } : {})}>
           <KcStateHint />
