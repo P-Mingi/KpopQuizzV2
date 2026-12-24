@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { CmLink } from '@/components/community/cm/doc-link';
 
 import { Icon } from './icon';
 
@@ -95,5 +95,5 @@ export function UxRow({ href, lead, title, sub, end, className, prefetch }: UxRo
     </>
   );
   const cls = ['ux-row', className ?? ''].filter(Boolean).join(' ');
-  return href ? <Link href={href} className={cls} {...(prefetch === undefined ? {} : { prefetch })}>{body}</Link> : <div className={cls}>{body}</div>;
+  return href ? <CmLink href={href} className={cls} {...(prefetch === undefined ? {} : { prefetch })}>{body}</CmLink> : <div className={cls}>{body}</div>;
 }

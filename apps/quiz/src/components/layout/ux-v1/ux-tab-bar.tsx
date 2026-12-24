@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { CmLink } from '@/components/community/cm/doc-link';
 import { usePathname } from 'next/navigation';
 
 import { CIcon } from '@/components/ux-v1/c-icon';
@@ -39,7 +39,7 @@ export function UxTabBar(): React.ReactElement {
     <nav className={KPOP_C ? 'ux-tabbar ux-chrome kq-tabbar-c' : 'ux-tabbar ux-chrome'} aria-label="Main mobile">
       <div className="ux-tabbar-in">
         {tabItemsFor().map((t) => (
-          <Link
+          <CmLink
             key={t.key}
             href={t.href}
             className="ux-tab"
@@ -48,7 +48,7 @@ export function UxTabBar(): React.ReactElement {
             <span className="ux-tpill">{KPOP_C && C_ICONS[t.icon] ? <CIcon name={C_ICONS[t.icon]!} size={21} className="ux-ico" /> : <Icon name={t.icon} />}</span>
             {t.label}
             {CommunityDot && COMMUNITY_DOT && t.key === 'community' ? <CommunityDot /> : null}
-          </Link>
+          </CmLink>
         ))}
       </div>
     </nav>

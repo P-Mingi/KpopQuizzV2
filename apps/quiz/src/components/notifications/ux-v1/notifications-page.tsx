@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { CmLink } from '@/components/community/cm/doc-link';
 
 import { Icon } from '@/components/ux-v1/icon';
 import { Segmented } from '@/components/ux-v1/segmented';
@@ -49,7 +50,7 @@ function StreakRow(): React.ReactElement | null {
         <b>{row.title}</b>
         <span>{row.sub}</span>
       </span>
-      {row.action ? <Link href={row.action.href} className="ux-btn ux-btn-primary ux-btn-sm">{row.action.label}</Link> : null}
+      {row.action ? <CmLink href={row.action.href} className="ux-btn ux-btn-primary ux-btn-sm">{row.action.label}</CmLink> : null}
     </div>
   );
 }
@@ -98,7 +99,7 @@ function Row({ n, now, onDismiss, onMute, team = false }: { n: P11Notification; 
   const open = (): void => markOneRead(n);
   let body: React.ReactElement;
   if (t?.external) body = <a className={cls} href={t.href} target="_blank" rel="noopener noreferrer" onClick={open} data-p11-row={n.id}>{inner}</a>;
-  else if (t) body = <Link className={cls} href={t.href} onClick={open} data-p11-row={n.id}>{inner}</Link>;
+  else if (t) body = <CmLink className={cls} href={t.href} onClick={open} data-p11-row={n.id}>{inner}</CmLink>;
   else if (unread) body = <button type="button" className={cls} onClick={open} data-p11-row={n.id}>{inner}</button>;
   else body = <div className={cls} data-p11-row={n.id}>{inner}</div>;
   return (

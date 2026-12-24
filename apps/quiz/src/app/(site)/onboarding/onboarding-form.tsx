@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 import { safeReturnTo } from '@/lib/auth/return-to';
+import { goDocAware } from '@/lib/community/doc-load';
 import { RESERVED_USERNAMES } from '@/lib/constants';
 
 import type { OnboardingWords } from '@/lib/passport-ui/words';
@@ -94,7 +95,7 @@ export function OnboardingForm({ words }: { words?: OnboardingWords | undefined 
         return;
       }
 
-      router.push(returnTo);
+      goDocAware(returnTo, (h) => router.push(h));
     } catch {
       setValidation({ status: 'invalid', message: 'Something went wrong' });
       setSubmitting(false);

@@ -6,6 +6,7 @@
 // for a Team account (the RPCs refuse them).
 
 import Link from 'next/link';
+import { CmLink } from '@/components/community/cm/doc-link';
 import { useCallback, useEffect, useState } from 'react';
 
 import { UxButton } from '@/components/ux-v1/button';
@@ -115,7 +116,7 @@ function Inner(): React.ReactElement | null {
       <h2 className="ux-h2" id="cm-settings-h">Community</h2>
       <h3 className="cm-h3" style={{ margin: '12px 0 4px' }}>Notifications per space</h3>
       {me.spaces.length === 0 ? (
-        <p className="cm-muted">You have not joined a space yet. <Link href="/community">See open spaces</Link></p>
+        <p className="cm-muted">You have not joined a space yet. <CmLink href="/community">See open spaces</CmLink></p>
       ) : me.spaces.map((s) => (
         <div key={s.space_id} className="cm-switch">
           <span className="cm-row"><SpaceInitials space={{ name: s.name, kind: s.slug === 'lounge' ? 'lounge' : 'fandom', color: null, text_color: null }} size={32} /><b>{labelOf(s)}</b></span>
