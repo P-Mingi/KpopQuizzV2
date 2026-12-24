@@ -178,7 +178,7 @@ export function landingQuestions(): readonly LandingQuestion[] {
     {
       id: 'free', q: 'Is KpopCards free?',
       lead: 'Yes, KpopCards is free to play: packs are never sold, and cards cannot be sold or turned into money.',
-      more: [`Sign in to keep your cards. ${ACCOUNT_LINE} KpopCards is for players aged 15 and up.`, adsLine],
+      more: [`Sign in to keep your cards. ${ACCOUNT_LINE}`, adsLine],
     },
     {
       id: 'gacha', q: 'Is it a gacha game?',

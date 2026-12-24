@@ -52,7 +52,8 @@ const EXCEPTIONS: readonly Exception[] = [
   { path: 'components/community/cm/safety/apply-form.tsx', kind: 'file', why: 'moderator application form' },
   { path: 'components/community/cm/safety/apply-model.ts', kind: 'file', why: 'moderator application form' },
   // The age question at sign-up of the email reminder: the box is the age statement the privacy policy relies on (not directed at
-  // children under 15). Kept until the owner decides (24/12): a consent box that silently sends age15 would record a statement nobody made.
+  // children under 15). Kept by decision of 24/12: it is a legal statement, like the age question at sign-up, and a consent box that sent age15
+  // without asking would record a statement nobody made.
   { path: 'components/profile/ux-v1/daily-reminder-setting.tsx', kind: 'file', why: 'the age question at sign-up of the email reminder' },
   // The message to the person whose account is paused for an age check.
   { path: 'components/community/cm/safety/sanction-model.ts', kind: 'file', why: 'message to the person whose account is paused for an age check' },

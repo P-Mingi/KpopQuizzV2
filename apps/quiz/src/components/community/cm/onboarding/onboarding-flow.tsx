@@ -125,7 +125,7 @@ export function OnboardingFlow({ siteName, next, joinSpaceId, joinSpaceName, sug
     return (
       <div className="cm-onboard" data-testid="age-locked" data-band={screen === 'locked-u13' ? 'u13' : '13_14'}>
         <h1 className="cm-h1" style={{ fontSize: 26 }}>Community</h1>
-        <p className="cm-lead">The community is for fans 15 and over.</p>
+        <p className="cm-lead">This part of the site is not open to your account yet.</p>
         {screen === 'locked-13-14' ? (
           <>
             <p>You can keep playing quizzes and daily games.</p>
@@ -173,7 +173,7 @@ export function OnboardingFlow({ siteName, next, joinSpaceId, joinSpaceName, sug
             <label className="cm-stack" style={{ gap: 4, flex: 1 }}><span className="cm-small">Year</span>
               <select className="cm-select" value={year} onChange={(e) => setYear(e.target.value)}><option value="">Year</option>{years.map((y) => <option key={y} value={y}>{y}</option>)}</select></label>
           </div>
-          <p className="cm-hint">We ask once. It keeps the community safe for younger fans.</p>
+          <p className="cm-hint">We ask once.</p>
           {err ? <p className="cm-field-error" role="alert">{err}</p> : null}
           <div className="cm-actions-row"><UxButton variant="primary" disabled={!month || !year} onClick={() => { setErr(''); setScreen('confirm'); }}>Continue</UxButton></div>
         </>
