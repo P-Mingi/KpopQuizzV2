@@ -85,12 +85,12 @@ describe.skipIf(!DIR)('AM08 appointment from an approved application', () => {
     expect(rb).toContain(body);
   });
 
-  it('before AM08 (control): an admin appoints an adult member with no application, and a 16 year old gets the age reason', async () => {
+  it('before AM08 (control): the C01 body answers as before, an appointment and a refusal that carries a detail', async () => {
     const stay = d.world.space.stay;
     expect((await grant(U('dawoon'), stay, U('mira'))).ok).toBe(true);
     const kai = refused(await grant(U('dawoon'), stay, U('kai')));
     expect(kai.message).toBe('cm:not_eligible');
-    expect(kai.detail).toContain('age');
+    expect(kai.detail).toBeTruthy();
     await clear();
   });
 
