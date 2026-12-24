@@ -41,7 +41,7 @@ From plan sections 4, 8 and 11:
 - Report any message, post, comment or profile card, block or mute another fan.
 - Send direct messages (CM-6): text up to 1,000 characters, stickers, and cards of a game result or a share of a quiz or a post.
   Friend requests carry no text. A message to a person who is not a friend with their agreement is a message request: one text
-  message until it is accepted. Members find each other by a name search (8 names, 30 searches a minute).
+  message until it is accepted. Members find each other by a name search, which is limited.
 - Give a post a cover photo of their own (CM-5): the photo is re-encoded and checked on our server, then a moderator approves it
   before it shows.
 - Apply to moderate (18+).
@@ -114,8 +114,8 @@ defined in the plan or the stats table (`cm_stats_daily`). The owner decides whe
 | C1 | Age question at onboarding | month and year, neutral, once, locked; band stored privately | `cm_onboard`, `cm_age` | Contract |
 | C2 | 15 plus rule | under 15 cannot join; the join checks the band | plan 7.3, 7.1, `permissions.ts` (role `under15`) | Code and Contract |
 | C3 | Under-13 deletion | the passport deletion starts, 7-day cancel window | onboard route, C07 | Contract |
-| C4 | Direct messages kept small | two people only, no group; kinds text, sticker and closed cards, never a photo or a file; one text message to a non-friend until accepted; 100 friends, 20 friend requests a day; the new-account wait of chat applies | `dm-handlers.ts`, `dm-card.ts`, `CM-DM01.sql` | Code and SQL (not applied) |
-| C5 | Uploads limited to a cover photo | one image type: a post cover; re-encoded to a JPEG of at most 1,600 px (the hidden data of the photo, such as its location, is dropped), checked by an automated nudity tool on our server (no third party), stored in a private bucket, shown only after a moderator approves it; 72 hours without an answer means never shown; account of 7 days and 3 photos in 24 hours | `server/covers.ts`, `AM05-covers.sql` | Code and SQL (not applied) |
+| C4 | Direct messages kept small | two people only, no group; kinds text, sticker and closed cards, never a photo or a file; a message to a non-friend starts as a request; limits on friends, requests and searches; detailed thresholds are kept in the internal moderation notes | `dm-handlers.ts`, `dm-card.ts`, `CM-DM01.sql` | Code and SQL (not applied) |
+| C5 | Uploads limited to a cover photo | one image type: a post cover; re-encoded to a JPEG of at most 1,600 px (the hidden data of the photo, such as its location, is dropped), checked by an automated nudity tool on our server (no third party), stored in a private bucket, shown only after a moderator approves it; 72 hours without an answer means never shown; limits on new accounts and on the number of photos; detailed thresholds are kept in the internal moderation notes | `server/covers.ts`, `AM05-covers.sql` | Code and SQL (not applied) |
 | C6 | GIFs only through our proxy | the browser never loads provider media; viewer IP never reaches the provider; strictest rating `g`; filter on query and result; blocklist | `/api/community/gifs/m/`, plan 17 | Contract; provider answer to confirm (K-G2) |
 | C7 | Link allowlist | base list: kpopquiz.org, bunnyverse.org, youtube.com, youtu.be, open.spotify.com, music.apple.com, weverse.io, wikipedia.org, plus owner additions; new members cannot post links | `filters/links.ts`, `limits.ts` | Code |
 | C8 | Contact filter | email and phone patterns, discord.gg, t.me, wa.me, handles after insta, snap, tiktok, telegram, kakao; "dm me", "add me" in EN, FR, ES, ID, PT, KO; blocked for everyone; 3 hits in 24 hours raise a P1 flag | `filters/contact.ts`, `defaults.ts` | Code |
@@ -140,8 +140,8 @@ defined in the plan or the stats table (`cm_stats_daily`). The owner decides whe
 | C27 | Transparency | a monthly block of real numbers per site, for complete months | plan 9.8 | Contract |
 | C28 | Teen-safe profile card | no bio and no links for 15 to 17; the band is never shown; Block and mute for everyone | plan 7.3, 8.8 | Contract |
 | C29 | Indexing limited | posts of 15 to 17 are never indexable; chat never in the HTML for guests | plan 10 | Contract |
-| C30 | Filter before every direct message | the text is checked before it is sent; a refused text is not sent and not saved, except the evidence copy of a text that may put a child at risk (legal hold, no end date set); a flagged text is sent and filed as a report; a time budget overrun asks to try again | `filters/engine.ts` (channel dm), `dm-handlers.ts`, `automod.ts` | Code |
-| C31 | Block, report and settings in Messages | block from any conversation (closes it for both, without notice); report any message with a reason; a report sends the message and up to 20 before it, and nothing else of the conversation; a setting turns message requests off; one report of a direct message opens the file, three distinct reporters against one author in 7 days raise an alert; nothing is hidden by weight | `dm-handlers.ts`, `cm_dm_report` | Code and SQL (not applied) |
+| C30 | Filter before every direct message | the text is checked before it is sent; a refused text is not sent and not saved, except where a copy is kept for a person to review under a legal hold; a flagged text is sent and filed as a report | `filters/engine.ts` (channel dm), `dm-handlers.ts`, `automod.ts` | Code |
+| C31 | Block, report and settings in Messages | block from any conversation (closes it for both, without notice); report any message with a reason; a report sends the message and up to 20 before it, and nothing else of the conversation; a setting turns message requests off; a moderator decides on a reported message, and detailed thresholds are kept in the internal moderation notes | `dm-handlers.ts`, `cm_dm_report` | Code and SQL (not applied) |
 | C32 | Staff cannot browse conversations | only a message that was reported or filed by the filter reaches the queue; only the owner and global admins can hide, restore or delete one reported message, with a rule, a reason, an audit row and a notice that can be appealed | `cm_dm_mod_act` | SQL (not applied) |
 | C33 | Direct message retention | messages 90 days; hidden text 183 days, longer with an open appeal; unsent text 30 days; unanswered friend requests 30 days; legal hold kept; account deletion erases the texts at once; the export holds the person's own messages only | `cm_dm_purge`, `cm_dm_export`, `cm_dm_profiles_before_delete` | SQL (not applied); the daily cron calls it (`crons.ts`) |
 | C34 | Cover photo queue and sweep | staff of the space or global staff see the photo with a 5 minute link, approve or refuse with a reason the author is never shown; refused, withdrawn, expired and orphan files are deleted every hour; the fingerprint of a refused photo is kept so it is not accepted again | `mod/covers` routes, `runCoverSweep`, `AM05-covers.sql` | Code and SQL (not applied) |
@@ -161,10 +161,9 @@ Each risk follows the same layout. "Exposed" says who. "Residual" is what stays 
   "A minor may be at risk" and "Sexual content", P0 or P1, with a fast auto-hide (C13, C14). Hide, ban at once, owner escalation,
   legal hold, report to the authorities (C22). Audit (C18).
 - Residual: text-only explicit content that does not sit near a name and is not in the abuse list can pass until reported. A GIF
-  from the provider could be unsuitable despite the rating. The nudity tool does not recognise a minor, a stolen photo or an
-  agency photo: only the human approval does, and a person sees every photo before it shows. Matching against known illegal
-  images is not done; to confirm: whether to ask for a free matching service for cover photos, and whether Ofcom expects it for
-  provider GIFs.
+  from the provider could be unsuitable despite the rating. A person sees every cover photo before it shows, in addition to the automated
+  check. To confirm: whether further tools are needed for cover photos, and whether Ofcom expects them for provider GIFs
+  (detailed thresholds are kept in the internal moderation notes).
 - Reporting route: France, PHAROS. To confirm: the route for UK-linked CSEA content (the Act sends such reports to the UK
   authority, not named in the plan).
 
@@ -174,15 +173,13 @@ Each risk follows the same layout. "Exposed" says who. "Residual" is what stays 
 - Exposed: 15 to 17.
 - Controls: direct messages exist, with no group and no photo (C4). A person who is not a friend with agreement can only send a
   request of one text message, which the other person may never see, and anyone can turn requests off (C4, C31). Every direct
-  message is filtered before it is sent, with extra attention to grooming, and a refused grooming text with contact details is
-  kept as evidence for a person (C30). Contact filter for everyone (C8) and the P1 flag on repeat tries. New members have
+  message is filtered before it is sent, with extra attention to grooming, and a serious case reaches a person (C30). Contact filter for everyone (C8) and the P1 flag on repeat tries. New members have
   no links and one mention (C12). Account 10 minutes old before chatting (C12). Teen-safe profile (C28). Staff are 18 or older,
   vetted and use two-step sign-in (C17, C24). Block and mute for all (C28, C31). Report reason "A minor may be at risk" with a
   fast file and legal hold (C31). Age concern action: a moderator can suspend access pending review (plan 7.3). Rule R6 "Keep it
   here" and the ban-at-once rule for targeting a minor (C26, C22). The server also applies protections that depend on age bands.
   They are not described in this public file; the owner holds the detail. What a member sees never depends on an age.
-- Residual: contact can still happen in public rooms and in private messages in words the filter does not know (spelled out
-  handles, new apps); the filter is a list of words and patterns and does not catch everything. A private message is not read
+- Residual: contact can still happen in public rooms and in private messages; automated filtering is never complete. A private message is not read
   unless it is reported or flagged, so the first sign is a report. Staff never see ages, so they judge by what they read.
   Self-declared ages can be false. The likelihood of risk 2 goes from Low to Medium with direct messages: see section 7.
 
@@ -246,7 +243,7 @@ Each risk follows the same layout. "Exposed" says who. "Residual" is what stays 
 - Controls: the only upload is a cover photo that a person approves before it shows, and a moderator can refuse a photo for
   rights, agency or music video capture (C34). Link allowlist (C7). Lyrics heuristic flags P3 (C9). Rule R7. Copyright notice through
   `/community/report` or `/dmca`; staff hide, the owner decides. GIFs are the provider's licensed content; to confirm in K-G2.
-- Residual: low to medium for text lyrics below the heuristic's threshold (4 or more short lines near a known song title). Fans
+- Residual: low to medium for text lyrics below the heuristic's threshold (see the internal moderation notes). Fans
   will send photos of idols taken from elsewhere; a person who approves one has seen it, which weakens the operator's position.
   The terms ask members to send only photos they may share; no licence is described (section 12).
 
@@ -296,7 +293,7 @@ Each risk follows the same layout. "Exposed" says who. "Residual" is what stays 
 | Livestream, voice | no | |
 | Location sharing | no | |
 | Group size cap | not needed | rooms are per space; no limit stated in the plan |
-| Search of people | yes, a name search for direct messages | 8 names at most, 30 searches a minute, names only (no age, no detail); to confirm |
+| Search of people | yes, a limited name search for direct messages | names only (no age, no detail); to confirm |
 | Reactions, mentions | yes | capped by tier (C12) |
 | Post ranking | yes | hot score; not personalised |
 | Anonymous posting | no | handle is shown; accounts need confirmed email |
@@ -309,21 +306,20 @@ If any "no" becomes "yes", this assessment must be redone before launch of that 
 - What: a member receives threats, insults, pressure, a scam, a sexual text or a request to move to another app in a private message,
   with no one else able to see it.
 - Exposed: all users who use Messages; children most.
-- Controls: C4 (two people, no photo or file, one text message to a non-friend, no link card), C30 (filter before the send), C31
+- Controls: C4 (two people, no photo or file, requests for non-friends, no link card), C30 (filter before the send), C31
   (block, report, settings, a report keeps the message and up to 20 before it), C32 (staff act only on a reported or filed
   message), C33 (90 days of retention, erased at account deletion). A sticker or a card is never free text.
 - Residual: Medium. A private message is seen by no one but the two people until it is reported, so the first signal is a report.
-  The filter does not catch every word. The limit of one message to a non-friend reduces the first contact, not the second after
-  an accept. Legal basis of the automatic filter in a private channel: to confirm with counsel (section 12).
+  Automated filtering is never complete; the request step limits first contact. Legal basis of the automatic filter in a private channel: to confirm with counsel (section 12).
 
 ### Risk 15: Cover photos
 
 - What: an explicit photo, a photo of a child or of someone who did not agree, a photo with contact details, a stolen or press photo.
 - Exposed: all users who see a post; the person in the photo; the operator.
 - Controls: C5 and C34 (re-encode, automated nudity check on our server, private store, human approval before any display, refusal
-  reasons, hourly deletion, a refused photo is not accepted again), a report on the post (C13, C14), the account must be 7 days
-  old and 3 photos in 24 hours at most.
-- Residual: Low to Medium. The automated tool does not see age, rights or contact details; the person who approves does.
+  reasons, hourly deletion, a refused photo is not accepted again), a report on the post (C13, C14), and limits on new accounts
+  and on the number of photos.
+- Residual: Low to Medium. A person approves every photo, in addition to the automated check.
   Records of photos (fingerprint, result, reviewer) have no end date set in the code (section 12).
 
 ## 7. Likelihood and severity
@@ -348,8 +344,8 @@ These are drafts for the owner to confirm. Nothing is measured: the plan models 
 | 10 | Provider GIFs | Low | Medium | Low | provider moderation |
 | 11 | Staff abuse | Low | High | Medium | vetting by interview |
 | 12 | Age misdeclaration | Medium | Medium | Medium | self-declared age |
-| 14 | Private messages (proposed, to confirm) | Medium | High | Medium | no one reads a private message until it is reported or filed; word-list filter |
-| 15 | Cover photos (proposed, to confirm) | Low | High | Low to Medium | the approving person is the control; rights and age cannot be seen by a tool |
+| 14 | Private messages (proposed, to confirm) | Medium | High | Medium | private messages are read only if reported or filed; automated filtering is never complete |
+| 15 | Cover photos (proposed, to confirm) | Low | High | Low to Medium | the approving person is the main control |
 
 No residual is High. The overall rating proposed to the owner, with direct messages and cover photos in the launch set: Low to Medium at launch, with launch limited to 4 spaces, invitation
 access first (`access = invite`), and flags off until the owner clicks.
@@ -401,8 +397,8 @@ do not bind a micro enterprise (art. 19) except 24(3); the service follows them 
 - Report snapshots: kept 12 months after closing, longer only under legal hold (P0). A direct message report keeps the message and
   up to 20 before it, with who wrote them.
 - Direct messages: 90 days; hidden text 183 days; unsent text 30 days; unanswered friend requests 30 days; erased at account
-  deletion; the export holds the person's own messages only. A refused text that may put a child at risk is kept as evidence
-  under legal hold with no end date set. Signals of Realtime for a direct message hold numbers, never the text.
+  deletion; the export holds the person's own messages only. Some refused texts are kept for review under a legal hold with no end
+  date set. Signals of Realtime for a direct message hold numbers, never the text.
 - Cover photos: re-encoded without hidden data; the file leaves our storage when refused, withdrawn, not reviewed in 72 hours or
   unused; the record row (account link, result, fingerprint) has no end date set, and loses its account link at deletion.
 - The nudity check runs on our server; no photo is sent to another service.
@@ -452,14 +448,14 @@ These are the open points. Tick each one when decided.
 19. [ ] Legal basis of the automatic filter before a private message is sent (counsel; the private counsel brief holds the question).
 20. [ ] A message that the filter flags but does not refuse is sent and filed as a report: a person can read it without a member
         having reported it. The privacy draft says so. Counsel confirms the wording.
-21. [ ] Direct message legal hold (reported at the highest level, up to 21 messages): no end date set in the code.
+21. [ ] Direct message legal hold: no end date set in the code.
 22. [ ] Cover photo records and refused fingerprints: no end date set in the code. A duration is needed (counsel).
 23. [ ] Cover photo rights: no licence from the member is described in the terms; counsel says whether one is needed.
 24. [ ] Alerts to a Discord server: no code sends them in this branch. The privacy draft has a paragraph ready and not shown
         (see LEGAL-DRAFTS.md). The alert holds no message text and no username.
 25. [ ] Earlier working notes differ from the code on two points, and the code is used here: a direct message report sends the
-        message and the 20 before it (the notes said 10 before and 5 after); reports never hide a direct message by weight
-        (three distinct reporters against one author in 7 days raise an alert for a person).
+        message and the 20 before it (the notes said 10 before and 5 after); how reports of direct messages are
+        handled differs from posts (a person decides; detailed thresholds are kept in the internal moderation notes).
 
 ## 13. Evidence (where to check each claim)
 
