@@ -52,7 +52,7 @@ export type RtLevel = 'ok' | 'near' | 'full';
 export interface RtState { level: RtLevel; minute: number; day: number; opens: number; dropped: number; refused: number }
 
 export class RealtimeGuard {
-  private minuteKey = -1; private minuteSends = 0; private opens = 0; private perUser = new Map<string, number>();
+  private minuteKey = -1; private minuteSends = 0; private opens = 0; private perUser = new Map<string, number>(); private attempts = new Map<string, number>();
   private dayKey = -1; private daySends = 0;
   private droppedTotal = 0; private refusedTotal = 0;
   constructor(private readonly limits: () => RtLimits = rtLimits, private readonly now: () => number = Date.now) {}
@@ -60,7 +60,7 @@ export class RealtimeGuard {
   private roll(): void {
     const t = this.now();
     const m = Math.floor(t / 60_000);
-    if (m !== this.minuteKey) { this.minuteKey = m; this.minuteSends = 0; this.opens = 0; this.perUser.clear(); }
+    if (m !== this.minuteKey) { this.minuteKey = m; this.minuteSends = 0; this.opens = 0; this.perUser.clear(); this.attempts.clear(); }
     const d = Math.floor(t / 86_400_000);
     if (d !== this.dayKey) { this.dayKey = d; this.daySends = 0; }
   }
@@ -90,6 +90,16 @@ export class RealtimeGuard {
       out.push(m);
     }
     return out;
+  }
+
+  /** Every ticket request of a fan, refused ones included, counted before any database read: 3 times the per fan open cap a minute. Past it (or a full table) the request is refused with no read at all. */
+  admitAttempt(userId: string): boolean {
+    this.roll();
+    const cap = this.limits().opensPerUserPerMinute * 3;
+    const mine = this.attempts.get(userId);
+    if ((mine ?? 0) >= cap || (mine === undefined && this.attempts.size >= MAX_USERS)) return false;
+    this.attempts.set(userId, (mine ?? 0) + 1);
+    return true;
   }
 
   /** May a browser open a new subscription now? Refused near the line, with the seconds to wait for the next minute. */

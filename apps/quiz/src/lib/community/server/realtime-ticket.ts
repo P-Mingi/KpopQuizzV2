@@ -22,6 +22,8 @@ export function useOnboardedReader(r: OnboardedReader | null): void { onboarded 
 export async function ticketHandler(c: RouteCtx<undefined>): Promise<{ open: boolean; retry_after_s: number }> {
   if (!originOk(c.req, c.site, process.env as NetOriginEnv)) throw new CmError('bad_origin');
   if (!c.user) throw new CmError('unauthenticated');
+  // Bounded before the database read, so a refused account cannot load the database by calling again and again.
+  if (!realtimeGuard().admitAttempt(c.user.id)) return { open: false, retry_after_s: 60 };
   let ok = false;
   try { ok = await onboarded(c.user.id, c.site); } catch { ok = false; }
   // Not onboarded: refused before the guard, so it never counts in the instance cap.

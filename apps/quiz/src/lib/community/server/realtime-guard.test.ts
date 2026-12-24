@@ -151,6 +151,18 @@ describe('sendAll and the ticket route', () => {
     expect(await (await make(user(ME))(req())).json()).toMatchObject({ open: true });
   });
 
+  it('kq-security: a fan calling the ticket again and again is cut before the database read, and another fan still gets a ticket', async () => {
+    useRealtimeGuard(new RealtimeGuard(() => ({ ...tiny, opensPerMinute: 100, sendsPerMinute: 100, sendsPerDay: 1000 })));
+    const cap = realtimeGuard()['limits']().opensPerUserPerMinute * 3;
+    let reads = 0;
+    useOnboardedReader(async (id) => { reads += 1; return id === ME; });
+    const other = '22222222-2222-4222-8222-222222222222';
+    for (let i = 0; i < cap + 20; i++) expect(await (await make(user(other))(req())).json()).toMatchObject({ open: false });
+    expect(reads).toBe(cap);
+    expect(await (await make(user(ME))(req())).json()).toMatchObject({ open: true });
+    expect(reads).toBe(cap + 1);
+  });
+
   it('flag off is a 404, no session is a 401, a foreign Origin is a 403', async () => {
     delete process.env.NET_COMMUNITY;
     expect((await make(user(ME))(req())).status).toBe(404);
