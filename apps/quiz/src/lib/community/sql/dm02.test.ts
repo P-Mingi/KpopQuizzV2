@@ -27,7 +27,6 @@ const ST01 = read('CM-ST01.sql');
 const ST04 = read('CM-ST04.sql');
 const DM02 = read('CM-DM02-same-answer.sql');
 const ROLLBACK = read('CM-DM02-same-answer.rollback.sql');
-const FINAL_VERIFY = read('FINAL-VERIFY.sql');
 
 /** Runs a file that carries the 23:50 to 00:30 UTC guard with the clock put just after the window when the real time is inside it. */
 async function run(db: PGlite, sql: string): Promise<void> {
@@ -182,13 +181,13 @@ describe.skipIf(!DIR)('CM-DM02 same answer', () => {
   });
 
   it('CM-DM01 as it is in production: the md5 of the ten functions are those of FINAL-VERIFY, and the leak is there', async () => {
-    if (FINAL_VERIFY) {
-      for (const fn of ['cm_dm_gate', 'cm_dm_send', 'cm_dm_request_answer', 'cm_dm_typing', 'cm_dm_react', 'cm_dm_search', 'cm_dm_inbox', 'cm_dm_history', 'cm_dm_state', 'cm_friend_answer']) {
-        const m = new RegExp(`\\('${fn}\\([^']*\\)', '([0-9a-f]{32})'`).exec(FINAL_VERIFY);
-        expect(m, fn).not.toBeNull();
-        expect(dm01Src[fn], fn).toBe(m![1]);
-      }
-    }
+    // the md5 of the ten functions as production has them today (the CM-DM01 text); FINAL-VERIFY.sql now describes the state after CM-DM02, so they are kept here
+    const LIVE_MD5: Record<string, string> = {
+      cm_dm_gate: '8946578246df5fe3452724caf0bc1437', cm_dm_send: 'fcdacf82348f5b254f9b50c05d54b5ec', cm_dm_request_answer: '2aacfbb4ebde6d8ed7918a9940db8f4a', cm_dm_typing: '0801e2d45318165fce972c4f0d32258f',
+      cm_dm_react: 'b561dbff1608f69209b0804546db0b4a', cm_dm_search: '1cc67e1fe7710c20b702809e1b395329', cm_dm_inbox: '7466426513ddcc15540d91401ffb3418', cm_dm_history: '996098bf8495e39f51bce73a74571543',
+      cm_dm_state: 'dc121458980a08c838895ac5ffd71b38', cm_friend_answer: '68f4b46af65baf85a68bd57ae314fa56',
+    };
+    for (const [fn, md5] of Object.entries(LIVE_MD5)) expect(dm01Src[fn], fn).toBe(md5);
     const a = await user('lk_a', '18p'); const b = await user('lk_b', '18p'); const m = await user('lk_m', '15_17');
     expect(await gate(a, b)).toBe('request');
     expect(await gate(a, m)).toBe('cannot_message');
