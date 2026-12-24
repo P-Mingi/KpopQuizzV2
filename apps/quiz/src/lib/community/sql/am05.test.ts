@@ -282,6 +282,10 @@ describe.skipIf(!DIR)('AM05 post cover uploads', () => {
       const a = await svc<unknown>('select public.cm_cover_retract($1, $2) as r', [U('teo'), idT]);
       const b = await svc<unknown>('select public.cm_cover_retract($1, $2) as r', [U('kai'), idK]);
       expect(b).toEqual(a);
+      // retract never touches purged_at: the not-kept row stays marked as having no file, the kept one is left for the sweep
+      const pu = async (id: number): Promise<string | null> => (await q<{ p: string | null }>('select purged_at::text p from public.cm_cover_uploads where id = $1', [id]))[0]!.p;
+      expect(await pu(minor.upload_id)).not.toBeNull();
+      expect(await pu(adult.upload_id)).toBeNull();
       await db.exec('set role authenticated');
       expect(await failure(db, `select public.cm_cover_retract('${U('teo')}', ${idT})`)).toMatch(/permission denied/);
       await db.exec('reset role');

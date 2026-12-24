@@ -6,6 +6,8 @@
 import { apiUrl } from './client';
 import { COVER_MAX_BYTES, COVER_MAX_EDGE } from './covers';
 
+import type { PostCover } from './covers';
+
 export type CoverUpload = { ok: true; uploadId: number } | { ok: false; message: string };
 
 const NOT_OPEN = 'Cover photos are not open yet. Your post will use a generated cover.';
@@ -45,10 +47,21 @@ export async function uploadCover(blob: Blob, fetchFn: typeof fetch = fetch): Pr
   }
 }
 
-/** The author takes back the photo of their post that waits for a review. true: it is withdrawn (or there was nothing left to withdraw). */
-export async function retractCover(postId: number, fetchFn: typeof fetch = fetch): Promise<boolean> {
+export type Retracted = { state: 'withdrawn' } | { state: 'settled'; cover: PostCover } | { state: 'failed' };
+
+/**
+ * The author takes back the photo of their post that waits for a review. A 404 only says that nothing was waiting any more (a moderator may have answered meanwhile),
+ * so the real cover of the post is read again from the server and returned as it is (published, refused, or the generated one): this never claims the photo is gone.
+ */
+export async function retractCover(postId: number, fetchFn: typeof fetch = fetch): Promise<Retracted> {
   try {
     const res = await fetchFn(apiUrl('/api/community/covers/retract'), { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ post_id: postId }) });
-    return res.ok || res.status === 404;
-  } catch { return false; }
+    if (res.ok) return { state: 'withdrawn' };
+    if (res.status !== 404) return { state: 'failed' };
+    const now = await fetchFn(apiUrl(`/api/community/posts/${postId}`), { credentials: 'same-origin' });
+    if (!now.ok) return { state: 'failed' };
+    const j = (await now.json().catch(() => null)) as { post?: { cover?: PostCover } } | null;
+    if (!j?.post || j.post.cover === undefined) return { state: 'failed' };
+    return { state: 'settled', cover: j.post.cover };
+  } catch { return { state: 'failed' }; }
 }

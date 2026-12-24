@@ -20,14 +20,24 @@ describe('uploadCover', () => {
 });
 
 describe('retractCover', () => {
-  it('posts the post id; success and "nothing waiting" both count as taken back, a network failure does not', async () => {
+  const route = (map: Record<string, Response>): typeof fetch => (async (url: string) => { const k = Object.keys(map).find((x) => String(url).includes(x)); return k ? map[k]!.clone() : new Response('{}', { status: 500 }); }) as unknown as typeof fetch;
+  it('posts the post id; success is withdrawn', async () => {
     let sent: { url: string; body: string } | null = null;
     const spy = (async (url: string, init: RequestInit) => { sent = { url: String(url), body: String(init.body) }; return new Response('{}', { status: 200 }); }) as unknown as typeof fetch;
-    expect(await retractCover(7, spy)).toBe(true);
+    expect(await retractCover(7, spy)).toEqual({ state: 'withdrawn' });
     expect(sent!.body).toBe('{"post_id":7}');
     expect(sent!.url).toContain('/api/community/covers/retract');
-    expect(await retractCover(7, reply(404, { error: 'cover_invalid' }))).toBe(true);
-    expect(await retractCover(7, reply(500, {}))).toBe(false);
-    expect(await retractCover(7, (async () => { throw new Error('net'); }) as unknown as typeof fetch)).toBe(false);
+  });
+  it('a 404 reloads the real cover and returns it: published stays published, never "gone"', async () => {
+    const published = { kind: 'upload', upload_id: 3, path: 'community/covers/a.jpg' };
+    const f = route({ '/covers/retract': new Response('{}', { status: 404 }), '/posts/7': new Response(JSON.stringify({ post: { cover: published } }), { status: 200 }) });
+    expect(await retractCover(7, f)).toEqual({ state: 'settled', cover: published });
+    const gen = route({ '/covers/retract': new Response('{}', { status: 404 }), '/posts/7': new Response(JSON.stringify({ post: { cover: { kind: 'generated', review: 'refused' } } }), { status: 200 }) });
+    expect(await retractCover(7, gen)).toEqual({ state: 'settled', cover: { kind: 'generated', review: 'refused' } });
+  });
+  it('a 404 whose reload fails, other errors and a network failure are failed, never success', async () => {
+    expect(await retractCover(7, route({ '/covers/retract': new Response('{}', { status: 404 }) }))).toEqual({ state: 'failed' });
+    expect(await retractCover(7, reply(500, {}))).toEqual({ state: 'failed' });
+    expect(await retractCover(7, (async () => { throw new Error('net'); }) as unknown as typeof fetch)).toEqual({ state: 'failed' });
   });
 });

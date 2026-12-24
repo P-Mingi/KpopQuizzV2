@@ -7,9 +7,11 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Icon } from '@/components/ux-v1/icon';
 import { shrinkToJpeg, uploadCover } from '@/lib/community/cover-client';
-import { reviewLine } from '@/lib/community/covers';
+import { bareCover, reviewLine } from '@/lib/community/covers';
 
 import type { CmPostFull } from '@/lib/community/contract.types';
+import type { Retracted } from '@/lib/community/cover-client';
+import type { PostCover } from '@/lib/community/covers';
 import type { LibraryPhoto } from './post-editor';
 
 export const COVER_CALLOUT = { strong: 'Photos are checked before they show.', rest: " Until then your post uses a generated cover. No photos of people you don't have the rights to." } as const;
@@ -22,7 +24,7 @@ interface Props {
   /** The review state of the photo the post already has (edit mode), as the author sees it. */
   reviewing?: 'pending' | 'refused' | 'expired' | null;
   /** Edit mode: takes the waiting photo back on the server. Called by the remove actions while a review is waiting. */
-  onRetract?: () => Promise<boolean>;
+  onRetract?: () => Promise<Retracted>;
 }
 
 export function CoverStep({ value, onChange, photos, groupName, reviewing = null, onRetract }: Props): React.ReactElement {
@@ -32,7 +34,9 @@ export function CoverStep({ value, onChange, photos, groupName, reviewing = null
   const [msg, setMsg] = useState<string | null>(null);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
   const [taken, setTaken] = useState(false);
-  const waiting = reviewing === 'pending' && !taken;
+  const [settled, setSettled] = useState<PostCover | undefined>(undefined);
+  const shown = settled !== undefined ? (settled?.kind === 'generated' ? (settled.review ?? null) : null) : reviewing;
+  const waiting = shown === 'pending' && !taken;
   const hasPhoto = value?.kind === 'upload';
 
   async function pick(file: File | undefined): Promise<void> {
@@ -52,15 +56,23 @@ export function CoverStep({ value, onChange, photos, groupName, reviewing = null
     // A photo that waits for a review is taken back for real: choosing the generated cover alone would leave it in the queue.
     if (waiting && !hasPhoto && onRetract) {
       setState('busy');
-      const ok = await onRetract();
+      const r = await onRetract();
       setState('idle');
-      if (!ok) { setMsg('We could not take the photo back. Try again.'); return; }
+      if (r.state === 'failed') { setMsg('We could not take the photo back. Try again.'); return; }
+      if (r.state === 'settled') {
+        // The photo was answered meanwhile: show what the post really has, never say it is gone.
+        setSettled(r.cover);
+        const real = bareCover(r.cover);
+        setMsg(r.cover?.kind === 'upload' ? 'Your photo was already published, so it could not be taken back.' : 'Your photo was not waiting any more.');
+        if (real) onChange(real);
+        return;
+      }
       setTaken(true);
     }
     onChange({ kind: 'generated' });
   }
 
-  const line = hasPhoto ? 'Photo added. It is checked before it shows.' : reviewLine(taken ? null : reviewing);
+  const line = hasPhoto ? 'Photo added. It is checked before it shows.' : reviewLine(taken ? null : shown);
   return (
     <section className="cm-stack cm-cover-step" style={{ gap: 8 }} aria-labelledby="cm-cover-h">
       <h2 id="cm-cover-h" className="cm-h3">Cover photo <span className="cm-muted">(optional)</span></h2>
