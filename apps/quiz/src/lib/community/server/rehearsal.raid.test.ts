@@ -253,6 +253,7 @@ describe.skipIf(!DIR)('raid on the SQL (AM04 levels and the automatic lock, AM06
       try { reps.push((await d.call('service', 'cm_report', { p_actor: id, p_site: 'kpop', p_target_type: 'message', p_target_id: String(mids[n % 3]), p_reason: 'insult' })) as never); } catch { /* a refused report counts as nothing */ }
     }
     for (const id of mids) expect(await one<string>(db, `select status from public.cm_messages where id = $1`, [id])).toBe('visible');
+    expect(reps.length).toBeGreaterThan(5);
     expect(reps.some((r) => r.hidden)).toBe(false);
     const ok = (await d.call('service', 'cm_send', { p_actor: U_(author), p_channel: room(), p_kind: 'text', p_body: uniqueText(author), p_nonce: nonce() })) as { created: boolean };
     expect(ok.created).toBe(true);
