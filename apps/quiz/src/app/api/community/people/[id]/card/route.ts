@@ -12,5 +12,6 @@ export const GET = route({ auth: 'anyone' }, async (c) => {
   const sp = c.req.nextUrl.searchParams.get('space');
   if (sp !== null && !/^[0-9]{1,12}$/.test(sp)) return fail('bad_shape');
   const card = await c.read.call('cm_profile_card', { p_user: id, p_space: sp === null ? null : Number(sp) });
-  return card ? { card } : fail('not_found');
+  // kq-guardian 24/12: the route drops the bio itself, so the card is the same at every age even before CM-PC01-card.sql reaches the database.
+  return card ? { card: { ...card, bio: null } } : fail('not_found');
 });

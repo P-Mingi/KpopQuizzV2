@@ -92,6 +92,16 @@ describe('the age oracle: every public response is the same for every age band o
       expect(c.card.bio).toBeNull();
     }
   });
+
+  it('the route drops the bio even when the database still returns it (the card SQL before CM-PC01)', async () => {
+    const orig = d.store.rpc_cm_profile_card.bind(d.store);
+    const spy = vi.spyOn(d.store, 'rpc_cm_profile_card').mockImplementation((a) => { const r = orig(a); return r ? { ...r, bio: 'ARMY and STAY' } : r; });
+    as(null);
+    const c = (await (await cardGET(req(`/api/community/people/${d.world.user[SUBJECT]}/card`), P(d.world.user[SUBJECT]!))).json()) as { card: Record<string, unknown> };
+    expect(spy).toHaveBeenCalled();
+    expect(c.card.bio).toBeNull();
+    expect(Object.keys(c.card).sort()).toEqual(['author', 'badges', 'bias', 'bio', 'level', 'since']);
+  });
 });
 
 describe('the read path of the passport, the search and the member lists holds no age column', () => {
