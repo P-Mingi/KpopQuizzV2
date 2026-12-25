@@ -19,6 +19,7 @@
 -- Needs: 01 and 04. Not 02, 03 or another batch.
 -- Undo: 05-anime-daily-explanations-2.rollback.sql (this lot only). Undo every batch before 04's rollback: 04's rollback refuses while a batch
 -- has copied rows, and would drop the staged rows of a batch that has copied none.
+-- Rollback order: 05, 04, 03, 02, 01. 04's rollback counts every copy in the log, so it refuses while 05 (or any later batch) is still applied.
 -- Next batches: same generator, next lot and file number (06 = adsense-2-daily-3, ...).
 -- When: outside 23:50 to 00:30 UTC.
 

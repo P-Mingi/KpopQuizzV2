@@ -8,6 +8,7 @@
 -- Refuses: between 23:50 and 00:30 UTC; unless 04 is applied; when lot adsense-2-daily-2 has no staged row (nothing to undo); when the
 -- lot's rows differ from the log.
 -- Note: a daily quiz of this batch set ready and not yet released goes back to pending with ready = false (its value before).
+-- Rollback order: 05, 04, 03, 02, 01. 04's rollback counts every copy in the log, so it refuses while 05 (or any later batch) is still applied.
 -- Undo of this undo: run 05-anime-daily-explanations-2.sql again (its catch-up copies the published rows again).
 
 do $migration$
