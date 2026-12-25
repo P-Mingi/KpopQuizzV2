@@ -96,12 +96,20 @@
       "q_index": 9,
       "question": "In which year did the American Death Note film premiere on Netflix?",
       "answer": "2017",
-      "explanation": "2017 brought the American film, released only on Netflix that August. Japan had already made three live-action films, starting in 2006.",
+      "explanation": "2017 brought the American film, released only on Netflix that August. Japan's own live-action films go back to 2006, when two came out, in June and November.",
       "source_url": "https://en.wikipedia.org/wiki/Death_Note",
       "preuve": "An American film adaptation was released exclusively on Netflix in August 2017 [...] The series was adapted into three live-action films released in Japan in June, November 2006, and February 2008",
       "statut": "PROPOSE",
       "raison": ""
     }
   ],
-  "quiz_fixes": []
+  "quiz_fixes": [
+    {
+      "q_index": 8,
+      "field": "question",
+      "today": "Besides the name, what must the writer picture for the Death Note to kill?",
+      "proposed": "Besides the true name, what must the writer know for the Death Note to kill?",
+      "reason": "Accuracy: the Wikipedia page says the writer must know both the target's true name and face; it does not say picture."
+    }
+  ]
 }

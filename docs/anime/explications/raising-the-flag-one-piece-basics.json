@@ -1,0 +1,107 @@
+{
+  "slug": "raising-the-flag-one-piece-basics",
+  "intro": "Ten easy questions for One Piece newcomers: the creator, the start of the manga, its volumes and sales, a world record, Luffy's goal and rubber body, the live-action series and two anime songs. It stays within the opening premise of the story.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who is the one person behind both the writing and the drawing of the One Piece manga?",
+      "answer": "Eiichiro Oda",
+      "explanation": "Eiichiro Oda writes and illustrates it alone. The title is stylized in all caps, and the story follows Luffy, captain of the Straw Hat Pirates.",
+      "source_url": "https://en.wikipedia.org/wiki/One_Piece",
+      "preuve": "One Piece (stylized in all caps) is a Japanese manga series written and illustrated by Eiichiro Oda. [...] Luffy sets sail as captain of the Straw Hat Pirates",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "In which year did the One Piece manga start in Weekly Shōnen Jump?",
+      "answer": "1997",
+      "explanation": "July 1997 marks its start in Shueisha's Weekly Shōnen Jump. Toei Animation's TV anime followed in October 1999.",
+      "source_url": "https://en.wikipedia.org/wiki/One_Piece",
+      "preuve": "The manga has been serialized in Shueisha's shōnen manga magazine Weekly Shōnen Jump since July 1997 [...] an anime series by Toei Animation, which premiered in October 1999.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "How many collected volumes of the manga had been released by July 2026?",
+      "answer": "115",
+      "explanation": "One hundred fifteen volumes compile the chapters as of July 2026, and volumes 115 and 114 were the two best-selling manga volumes of 2026.",
+      "source_url": "https://en.wikipedia.org/wiki/One_Piece",
+      "preuve": "with its chapters compiled in 115 tankōbon volumes as of July 2026. [...] Volumes 115 and 114 were the best-selling manga volumes of 2026",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "Which group performed ending 17 of the anime, Asu wa Kuru Kara?",
+      "answer": "TVXQ",
+      "explanation": "TVXQ sang it for episodes 256 to 263. The anime's ending theme was later reinstated from episode 1071, after 17 years.",
+      "source_url": "https://en.wikipedia.org/wiki/One_Piece_(1999_TV_series)",
+      "preuve": "Ending theme songs table: 17 | Asu wa Kuru Kara | TVXQ | 256 to 263 [...] Starting with episode 1071, the ending theme has been reinstated after 17 years.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "Luffy sails after a treasure left behind by the late King of the Pirates. What is this treasure named?",
+      "answer": "The One Piece",
+      "explanation": "The One Piece is the ultimate treasure of Gold Roger, the late King of the Pirates, and Luffy wants it so he can take over Roger's title.",
+      "source_url": "https://en.wikipedia.org/wiki/One_Piece",
+      "preuve": "to find the deceased King of the Pirates Gold Roger's ultimate treasure known as the \"One Piece\", and take over his prior title.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "About how many copies of the manga were in worldwide circulation by spring 2026?",
+      "answer": "600 million",
+      "explanation": "Over 600 million copies by March 2026 make it the top-selling manga series of all time, and the top comic series in volume format too.",
+      "source_url": "https://en.wikipedia.org/wiki/One_Piece",
+      "preuve": "By March 2026, it had over 600 million copies in circulation worldwide, making it the best-selling comic series in volume format and the best-selling manga series ever.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "Guinness World Records recognized Oda in 2015 and again in which year?",
+      "answer": "2022",
+      "explanation": "2022 brought the update of Oda's Guinness record for the most copies of one comic series by a single author, once circulation passed 500 million.",
+      "source_url": "https://en.wikipedia.org/wiki/One_Piece",
+      "preuve": "In 2015 and 2022, it set the Guinness World Record for \"most copies published for the same comic book series by a single author\". [...] it updated the record on August 4, 2022, when it reached over 500 million copies in circulation worldwide",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "After Luffy swallowed the Gum-Gum Fruit by mistake, what did his body become?",
+      "answer": "Rubber",
+      "explanation": "Rubber, thanks to the Gum-Gum Fruit, which Oda based on his own laziness. Doraemon's gadgets were his main model for Devil Fruits in general.",
+      "source_url": "https://en.wikipedia.org/wiki/One_Piece",
+      "preuve": "a young man whose body has the properties of rubber after unintentionally eating the Gum-Gum Fruit [...] Oda's primary inspiration for the concept of Devil Fruits was Doraemon [...] the Gum-Gum Fruit being inspired by Oda's laziness.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "In which year did Netflix release a live-action One Piece series?",
+      "answer": "2023",
+      "explanation": "Netflix put out the live-action show in 2023, and Wit Studio is also making a new anime version for Netflix, beginning with the East Blue arc.",
+      "source_url": "https://en.wikipedia.org/wiki/One_Piece",
+      "preuve": "Netflix released a live-action TV series in 2023. [...] it was announced that Wit Studio would be producing an original net animation (ONA) series remake for Netflix, starting from the East Blue story arc",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "Which singer performed the first opening of the anime, We Are!?",
+      "answer": "Hiroshi Kitadani",
+      "explanation": "Hiroshi Kitadani sang We Are! for episodes 1 to 47, and it came back for episode 1000. 4Kids made an English version that went unused.",
+      "source_url": "https://en.wikipedia.org/wiki/One_Piece_(1999_TV_series)",
+      "preuve": "Opening theme songs table: 1 | We Are! | Hiroshi Kitadani | episodes 1 to 47, 1000 [...] Initially, 4Kids originally created an English version of the first opening theme, We Are! by Russell Velazquez.",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": []
+}
