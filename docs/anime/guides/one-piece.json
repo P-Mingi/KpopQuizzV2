@@ -1,0 +1,71 @@
+{
+  "slug": "one-piece",
+  "title": "One Piece: where to start, and what our quizzes ask",
+  "description": "A spoiler-light guide to One Piece: Luffy's goal, whether to start with the anime, manga or live action, and what our two One Piece quizzes ask.",
+  "sections": [
+    {
+      "heading": "What the story is",
+      "paragraphs": [
+        {
+          "text": "One Piece follows Monkey D. Luffy, a young man who wants to become King of the Pirates. To get there he is after the treasure called the One Piece, left behind by the previous king, Gold Roger. His body stretches like rubber because he ate a Devil Fruit, a mysterious fruit that grants a power and takes away the ability to swim.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/One_Piece"
+          ]
+        },
+        {
+          "text": "Luffy sets out from the East Blue sea and gathers a crew, the Straw Hats. The first companions are the swordsman Zoro, the navigator Nami, the sniper Usopp and the cook Sanji. Beyond the East Blue lies the Grand Line.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/One_Piece"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Where to start",
+      "paragraphs": [
+        {
+          "text": "The manga is written and drawn by Eiichiro Oda and has run in Shueisha's Weekly Shonen Jump since July 1997. It had reached 115 collected volumes by July 2026, and Viz Media publishes it in English. Reading from volume one is a simple way in.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/One_Piece"
+          ]
+        },
+        {
+          "text": "Toei Animation's anime started on Fuji Television in October 1999 and has passed 1,100 episodes, so treat it as a long companion and go one arc at a time. Stopping at the end of an arc is perfectly reasonable.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/One_Piece_(1999_TV_series)"
+          ]
+        },
+        {
+          "text": "There are shorter doors in. Netflix released a live-action series in 2023, with a second season in March 2026. A new anime from Wit Studio, titled The One Piece, restarts from the East Blue story and is scheduled to premiere in February 2027.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/One_Piece"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "What our quizzes ask",
+      "paragraphs": [
+        {
+          "text": "Raising the Flag: One Piece Basics asks about the creator, the start of the manga, its volumes and sales, a world record, Luffy's goal and rubber body, the live-action series and two anime songs. It stays within the opening premise, so it is safe for someone who has just begun.",
+          "sources": []
+        },
+        {
+          "text": "Pirate Feast: Meals, Drinks and Sanji's Kitchen in One Piece is all about food: favorite dishes and drinks, the floating restaurant where Sanji cooked, and the eating habits of several crew members. It reaches the Water 7 arc, far past the opening, so wait until you have got there. Nothing from later arcs appears.",
+          "sources": []
+        }
+      ]
+    }
+  ],
+  "quizzes": [
+    {
+      "url": "/anime/q/raising-the-flag-one-piece-basics",
+      "title": "Raising the Flag: One Piece Basics"
+    },
+    {
+      "url": "/anime/q/pirate-feast-meals-drinks-and-sanjis-kitchen-in-one-piece",
+      "title": "Pirate Feast: Meals, Drinks and Sanji's Kitchen in One Piece"
+    }
+  ],
+  "word_count": 333
+}

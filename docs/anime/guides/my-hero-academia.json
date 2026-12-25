@@ -1,0 +1,72 @@
+{
+  "slug": "my-hero-academia",
+  "title": "My Hero Academia: where to start, and what our quizzes ask",
+  "description": "A spoiler-light guide to My Hero Academia: the world of Quirks, how to start the anime or manga, and what our two quizzes ask before you play.",
+  "sections": [
+    {
+      "heading": "What the story is",
+      "paragraphs": [
+        {
+          "text": "My Hero Academia takes place in a world where superpowers, called Quirks, are ordinary. About 80 percent of people have one, and being a hero is a real job with agencies, rankings and public fame. People who misuse their powers are known as villains.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/My_Hero_Academia"
+          ]
+        },
+        {
+          "text": "Izuku Midoriya, nicknamed Deku, was born without a Quirk but still wants to be a hero. After he meets All Might, the world's greatest hero and the person he admires, he gets a chance he did not expect: All Might chooses to pass his own Quirk to him and helps him into U.A. High School, a famous school for heroes in training.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/My_Hero_Academia",
+            "https://en.wikipedia.org/wiki/My_Hero_Academia_(TV_series)"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Where to start",
+      "paragraphs": [
+        {
+          "text": "Kohei Horikoshi wrote and drew the manga, which ran in Shueisha's Weekly Shonen Jump from July 2014 to August 2024 and was collected in 42 volumes. Viz Media publishes it in English, so the whole main story can be read from start to finish.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/My_Hero_Academia"
+          ]
+        },
+        {
+          "text": "The anime was produced by Bones and aired for eight seasons, 170 episodes in all, from April 2016 to December 2025. Season one is the place to begin. It is short, and it introduces the school, the classmates and the rules of Quirks at an easy pace.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/My_Hero_Academia_(TV_series)"
+          ]
+        },
+        {
+          "text": "There are also four animated films: Two Heroes, Heroes Rising, World Heroes' Mission and You're Next. They are side adventures that assume you know the class, so leave them until you are some way into the series. Spin-off manga such as Vigilantes can wait too.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/My_Hero_Academia"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "What our quizzes ask",
+      "paragraphs": [
+        {
+          "text": "Plus Ultra Starter: My Hero Academia Basics is mostly about how the series was made. It asks about the creator, the Japanese title, the years of the manga, the films and a few theme songs, along with the basic premise of Quirks. A new fan can play it without fear of plot spoilers, though the song questions reward people who sit through openings and endings.",
+          "sources": []
+        },
+        {
+          "text": "U.A. Class 1-A Roll Call: Who Is This Hero? shows three clues at a time and asks you to name a student or their teacher. The clues lean on personality and powers, and they stay at the very start of the story. A few episodes of the first season will make the faces familiar.",
+          "sources": []
+        }
+      ]
+    }
+  ],
+  "quizzes": [
+    {
+      "url": "/anime/q/plus-ultra-starter-my-hero-academia-basics",
+      "title": "Plus Ultra Starter: My Hero Academia Basics"
+    },
+    {
+      "url": "/anime/q/u-a-class-1-a-roll-call-who-is-this-hero",
+      "title": "U.A. Class 1-A Roll Call: Who Is This Hero?"
+    }
+  ],
+  "word_count": 361
+}

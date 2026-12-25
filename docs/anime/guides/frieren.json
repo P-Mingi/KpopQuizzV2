@@ -1,0 +1,73 @@
+{
+  "slug": "frieren",
+  "title": "Frieren: where to start, and what our quizzes ask",
+  "description": "A spoiler-light guide to Frieren: what the story is about, whether to read or watch first, and what our two Frieren quizzes ask before you play.",
+  "sections": [
+    {
+      "heading": "What the story is",
+      "paragraphs": [
+        {
+          "text": "Frieren: Beyond Journey's End is a fantasy series that begins where many adventures finish. An elf mage named Frieren was part of the Hero Party, along with the human hero Himmel, the dwarf warrior Eisen and the human priest Heiter. After a ten-year quest they defeated the Demon King and brought peace back.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Frieren"
+          ]
+        },
+        {
+          "text": "The catch is time. Frieren can live for over a thousand years, so a decade with friends feels short to her, while the humans beside her age much faster. The series is about what she learns when she starts to notice that difference. It is a calm story for much of the way, with memories of the old journey woven into the new one.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Frieren_(TV_series)",
+            "https://en.wikipedia.org/wiki/Frieren"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Where to start",
+      "paragraphs": [
+        {
+          "text": "Either the manga or the anime is a fine way in. The manga is written by Kanehito Yamada and drawn by Tsukasa Abe, and it has run in Shogakukan's Weekly Shonen Sunday since April 2020. Viz Media publishes it in English. It has taken breaks, so check where it stands before you catch up.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Frieren"
+          ]
+        },
+        {
+          "text": "The anime is made by Madhouse. The first season, directed by Keiichiro Saito, aired from September 2023 to March 2024. A second season followed from January to March 2026 with Tomoya Kitagawa as director, and a third is set for October 2027. Evan Call composed the music.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Frieren_(TV_series)"
+          ]
+        },
+        {
+          "text": "Start with episode one of the first season. The story opens on the old party's return, and Frieren later travels again with Fern, an orphan Heiter took in, and Stark, a young warrior Eisen trained. The first four episodes premiered together as a two-hour special, so they make a natural first sitting.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Frieren_(TV_series)",
+            "https://en.wikipedia.org/wiki/Frieren"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "What our quizzes ask",
+      "paragraphs": [
+        {
+          "text": "Journey's Beginning: Frieren Basics is the gentle entry. It asks who writes and who draws the manga, where and when it started, who animated it, how the first season ran and what the Japanese title means. It stays within the opening premise, so a newcomer can play it early.",
+          "sources": []
+        },
+        {
+          "text": "Which Name Does Not Belong? Frieren Mages, Demons and Songs is an odd-one-out round: four names, one that does not fit. It covers party members, mages, demons, exam teams, anime staff and theme songs from both seasons. Save it until you have watched them, because it tells you who turns up later.",
+          "sources": []
+        }
+      ]
+    }
+  ],
+  "quizzes": [
+    {
+      "url": "/anime/q/journeys-beginning-frieren-basics",
+      "title": "Journey's Beginning: Frieren Basics"
+    },
+    {
+      "url": "/anime/q/which-name-does-not-belong-frieren-mages-demons-and-songs",
+      "title": "Which Name Does Not Belong? Frieren Mages, Demons and Songs"
+    }
+  ],
+  "word_count": 371
+}

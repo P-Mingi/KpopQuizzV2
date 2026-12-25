@@ -1,0 +1,73 @@
+{
+  "slug": "demon-slayer",
+  "title": "Demon Slayer: where to start, and what our quizzes ask",
+  "description": "A spoiler-light guide to Demon Slayer: what the story is, the order to watch the anime and films, and what our two Demon Slayer quizzes ask.",
+  "sections": [
+    {
+      "heading": "What the story is",
+      "paragraphs": [
+        {
+          "text": "Demon Slayer: Kimetsu no Yaiba is set in Japan's Taisho era. Tanjiro Kamado, a kind boy who sells charcoal to support his family, comes home to find them attacked by a demon. His younger sister Nezuko is the only survivor, and she has been turned into a demon herself.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba"
+          ]
+        },
+        {
+          "text": "Hoping to make her human again, Tanjiro joins the Demon Slayer Corps, a secret group that has fought demons for centuries. Its members are ordinary humans who rely on special breathing techniques, and their blades are made from an alloy called Nichirin.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Where to start",
+      "paragraphs": [
+        {
+          "text": "Koyoharu Gotouge wrote and drew the manga, which ran in Shueisha's Weekly Shonen Jump from February 2016 to May 2020 and is collected in 23 volumes. Viz Media publishes it in English.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba"
+          ]
+        },
+        {
+          "text": "The anime comes from the studio Ufotable. Begin with the first season, 26 episodes shown from April to September 2019.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba",
+            "https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba_(TV_series)"
+          ]
+        },
+        {
+          "text": "Next comes the Mugen Train story, which exists both as a 2020 film and as the first part of season two. Either version works. The series then continues with the Entertainment District arc, a third season in 2023 and a fourth in 2024. A film trilogy covering the Infinity Castle arc began in July 2025, so keep it for after the seasons.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba",
+            "https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba_(TV_series)"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "What our quizzes ask",
+      "paragraphs": [
+        {
+          "text": "Demon Slayer Starter Kit: Corps Basics is for newcomers. It asks about the creator, the meaning of the Japanese title, the manga's run, the studio and the size of the anime, plus a few traits of Tanjiro, Nezuko and Inosuke that you learn early. It stays at the premise and gives away nothing of the plot.",
+          "sources": []
+        },
+        {
+          "text": "Meet the Corps: Name the Demon Slayer gives three clues per round and asks you to name the character. The faces run from the Kamado siblings to senior swordsmen, a few helpers around the Corps and the main enemy, all taken from the first season. Finish that season before you play, then use any misses as a list of who to watch for on a second viewing.",
+          "sources": []
+        }
+      ]
+    }
+  ],
+  "quizzes": [
+    {
+      "url": "/anime/q/demon-slayer-starter-kit-corps-basics",
+      "title": "Demon Slayer Starter Kit: Corps Basics"
+    },
+    {
+      "url": "/anime/q/meet-the-corps-name-the-demon-slayer",
+      "title": "Meet the Corps: Name the Demon Slayer"
+    }
+  ],
+  "word_count": 328
+}

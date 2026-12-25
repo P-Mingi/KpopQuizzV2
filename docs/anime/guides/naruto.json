@@ -1,0 +1,73 @@
+{
+  "slug": "naruto",
+  "title": "Naruto: where to start, and what our quizzes ask",
+  "description": "A spoiler-light guide to Naruto: the story, the manga and the two anime series, where to begin, and what our two Naruto quizzes ask before you play.",
+  "sections": [
+    {
+      "heading": "What the story is",
+      "paragraphs": [
+        {
+          "text": "Naruto is the story of Naruto Uzumaki, a young ninja who is shunned by much of his village. He wants to be recognized by the people around him, and he dreams of becoming Hokage, the leader of the Village Hidden in the Leaves, also called Konoha.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naruto"
+          ]
+        },
+        {
+          "text": "A nine-tailed fox is sealed inside him, which is a large part of why villagers keep their distance. Early on he joins Sasuke Uchiha and Sakura Haruno in Team 7, led by the experienced ninja Kakashi Hatake. The team takes on missions that range from village chores to bodyguard work.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naruto"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Where to start",
+      "paragraphs": [
+        {
+          "text": "The manga by Masashi Kishimoto ran in Shueisha's Weekly Shonen Jump from September 1999 to November 2014 and fills 72 collected volumes. Volumes 1 to 27 cover Naruto's pre-teen years, and the rest follow him as a teenager. Viz Media publishes it in English.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naruto"
+          ]
+        },
+        {
+          "text": "On screen there are two series from Studio Pierrot. The first, called Naruto, has 220 episodes, first broadcast between October 2002 and February 2007. The second, Naruto: Shippuden, is a direct sequel that ran for 500 episodes until March 2017. Begin with the first one.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naruto_(TV_series)"
+          ]
+        },
+        {
+          "text": "If that total looks long, note that the first 135 episodes of the original series adapt the manga, while the remaining 85 are original material made for television. You can use that line to decide how much to watch before moving on. Films and short specials can wait until you know the cast.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naruto"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "What our quizzes ask",
+      "paragraphs": [
+        {
+          "text": "Naruto From Zero: A Friendly Start needs no story knowledge. It asks about the creator, the magazine, how long the manga and the anime ran, the studio and the titles in the franchise. Nothing from the plot is given away, so you can try it before episode one.",
+          "sources": []
+        },
+        {
+          "text": "Faces of Konoha: Who Is This Ninja? is a guessing game. Each round gives three clues about a character, some with the name in Japanese writing, and you pick who it is. The cast comes from the early story: teammates, teachers, rivals and a few opponents. It suits players who have reached the Chunin Exams, the ranking tests Team 7 sits after its first missions.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Naruto"
+          ]
+        }
+      ]
+    }
+  ],
+  "quizzes": [
+    {
+      "url": "/anime/q/naruto-from-zero-the-friendly-start",
+      "title": "Naruto From Zero: A Friendly Start"
+    },
+    {
+      "url": "/anime/q/faces-of-konoha-who-is-this-ninja",
+      "title": "Faces of Konoha: Who Is This Ninja?"
+    }
+  ],
+  "word_count": 351
+}
