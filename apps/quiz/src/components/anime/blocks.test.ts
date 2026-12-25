@@ -85,6 +85,8 @@ describe.each(FIXTURE_SLUGS)('the blocks of the %s fixture', (slug) => {
     expect(sourced).toContain('(i)');
     expect(sourced).toContain('href="https://en.wikipedia.org/wiki/Test"');
     expect(sourced).toContain('rel="nofollow noopener"');
+    // ADSENSE-2 A6: the field names of the data are ours, never printed.
+    expect(sourced).not.toContain('<small>');
   });
 
   it('A2 prints the story map and every quiz under its arc, with the label of the spoiler-free view', () => {
