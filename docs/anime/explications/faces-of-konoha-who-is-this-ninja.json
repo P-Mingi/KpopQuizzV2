@@ -1,6 +1,6 @@
 {
   "slug": "faces-of-konoha-who-is-this-ninja",
-  "intro": "Ten characters from the early Naruto story, nine ninja and one tailed beast, each to be named from three clues, some written in Japanese. It is aimed at fans who know the story up to the Chunin Exams.",
+  "intro": "Nine ninja from the early Naruto story, each to be named from three clues, some written in Japanese. It is aimed at fans who know the story up to the Chunin Exams.",
   "items": [
     {
       "q_index": 0,
@@ -46,9 +46,9 @@
       "q_index": 4,
       "question": "Who is this ninja? Clues: The elderly Third Hokage / A wise and respected leader of Konoha / Known for an enormous range of jutsu",
       "answer": "Hiruzen Sarutobi",
-      "explanation": "Hiruzen Sarutobi, the Third Hokage, has ruled the village longer than any other Hokage. His nickname, The Professor, comes from the claim that he knew every jutsu in Konoha.",
+      "explanation": "Hiruzen Sarutobi, the Third Hokage, has ruled the village longer than any other Hokage. He is one of the few who treat Naruto as a person rather than only as the host of the Nine-Tailed Fox.",
       "source_url": "https://en.wikipedia.org/wiki/List_of_Naruto_characters",
-      "preuve": "Hiruzen Sarutobi, the Third Hokage, has been the longest-ruling Hokage [...] also known as \"The Professor\", as he purportedly knew every jutsu in Konohagakure.",
+      "preuve": "Hiruzen Sarutobi, the Third Hokage, has been the longest-ruling Hokage [...] is one of the few characters to treat Naruto Uzumaki as a person rather than a mere host of Kurama. (Naruto entry: \"he is the host of Kurama, the Nine-Tailed Fox\")",
       "statut": "PROPOSE",
       "raison": ""
     },
@@ -66,9 +66,9 @@
       "q_index": 6,
       "question": "Who is this ninja? Clues: A lazy but brilliant strategist / Fights with shadow techniques / Dislikes effort",
       "answer": "Shikamaru Nara",
-      "explanation": "Shikamaru Nara of Team 10 is so sharp that his leader Asuma never beats him at shogi or go, yet laziness often keeps that brain idle. In a fight he controls his own shadow.",
+      "explanation": "Shikamaru Nara of Team 10 is a genius whose laziness often keeps that brain idle. In a fight he stretches his shadow into an opponent's shadow and forces them to copy his moves.",
       "source_url": "https://en.wikipedia.org/wiki/List_of_Naruto_characters",
-      "preuve": "Shikamaru's intelligence is such that Asuma Sarutobi, Team 10's leader, is never able to defeat Shikamaru at games such as shogi or go [...] In battle, Shikamaru can manipulate his shadow",
+      "preuve": "Shikamaru Nara is a member of Team 10 [...] his easygoing nature despite being a genius [...] However, his laziness frequently prevents him from effectively utilizing his intelligence. [...] In battle, Shikamaru can manipulate his shadow, and, by extending it into another person's shadow, can force the target to mimic his movements.",
       "statut": "PROPOSE",
       "raison": ""
     },
@@ -76,9 +76,9 @@
       "q_index": 7,
       "question": "Who is this ninja? Clues: A missing ninja of the Mist / Called the Demon of the Hidden Mist / His name is written 桃地 再不斬 in Japanese",
       "answer": "Zabuza Momochi",
-      "explanation": "Zabuza Momochi once belonged to the Mist village's Seven Swordsmen, famous for oversized blades, and wields one called Kubikiri Bocho. He is among the first foes Team 7 meets.",
+      "explanation": "Zabuza Momochi is skilled in water techniques, but his real specialty is killing under cover of mist. He is among the first foes Team 7 meets.",
       "source_url": "https://en.wikipedia.org/wiki/List_of_Naruto_characters",
-      "preuve": "Zabuza Momochi (桃地 再不斬) is a former member of Kirigakure's Seven Swordsmen of the Mist, a group of ninja that use particularly large swords in battle. He is one of Team Seven's first opponents.",
+      "preuve": "Zabuza Momochi (桃地 再不斬) [...] He is one of Team Seven's first opponents. [...] Zabuza is skilled in water-based abilities, but his area of expertise is in assassinations in areas covered by mist.",
       "statut": "PROPOSE",
       "raison": ""
     },
@@ -86,7 +86,7 @@
       "q_index": 8,
       "question": "Who is this ninja? Clues: A ninja of the Hidden Sand / Commands sand from a gourd / His name is written 我愛羅 in Japanese",
       "answer": "Gaara",
-      "explanation": "Gaara is the youngest of the three Sand siblings, designed as a foil to Naruto: their backgrounds are alike, but their personalities differ sharply.",
+      "explanation": "Gaara is the youngest of the three Sand siblings. He was created as a foil to Naruto, given a personality about as far from Naruto's as it gets.",
       "source_url": "https://en.wikipedia.org/wiki/List_of_Naruto_characters",
       "preuve": "Gaara (我愛羅) is the youngest of the three siblings, created as a foil to Naruto Uzumaki, with a similar background yet a highly divergent personality.",
       "statut": "PROPOSE",
@@ -99,8 +99,9 @@
       "explanation": "Usually called the Nine-Tails, Kurama is the strongest of the Tailed Beasts. Naruto has carried it in his body since twelve years before the story begins, which is why many villagers shun him.",
       "source_url": "https://en.wikipedia.org/wiki/List_of_Naruto_characters",
       "preuve": "Kurama (九喇嘛), often called the Nine-Tails, is the most powerful of the Tailed Beasts. [...] within their son, Naruto Uzumaki, twelve years before the series' start.",
-      "statut": "PROPOSE",
-      "raison": "Doubt: the name Kurama is only spoken late in the manga; the quiz already uses it as the answer, so the explanation adds no new spoiler."
+      "statut": "RETIRER",
+      "raison": "Owner decision 25/12: the name Kurama is given much later in the story than the Chunin Exams scope of this quiz, so the answer itself is a spoiler."
     }
-  ]
+  ],
+  "quiz_fixes": []
 }

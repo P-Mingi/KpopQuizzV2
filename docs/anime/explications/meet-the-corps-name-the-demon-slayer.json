@@ -1,0 +1,122 @@
+{
+  "slug": "meet-the-corps-name-the-demon-slayer",
+  "intro": "Ten faces from Demon Slayer's first season, from the Kamado siblings to the Hashira and the first demon, each named from three clues. It suits viewers who have finished the first season and goes no further.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who is this? Clues: A kind charcoal seller's son / Trains as a Demon Slayer to cure his sister / His name is written 竈門 炭治郎 in Japanese",
+      "answer": "Tanjiro Kamado",
+      "explanation": "Tanjiro Kamado joins the Corps hoping to turn Nezuko back into a human. His swordsmanship starts from the Water Breathing style he learns in training.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Demon_Slayer:_Kimetsu_no_Yaiba_characters",
+      "preuve": "Tanjiro Kamado (竈門 炭治郎) is the eldest son of a charcoal selling family. [...] he becomes a Demon Slayer to cure her. He trains in the Water Breathing style",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "Who is this? Clues: Tanjiro's younger sister / Turned into a demon yet still protective of people / Often travels in a small wooden box",
+      "answer": "Nezuko Kamado",
+      "explanation": "Nezuko Kamado still sees humans as family and shields them from other demons. The wooden box Tanjiro carries her in was built for her by Sakonji Urokodaki.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Demon_Slayer:_Kimetsu_no_Yaiba_characters",
+      "preuve": "Nezuko Kamado is the younger sister of Tanjiro [...] She retains enough memory to see humans as her kin, protecting them from other demons. [...] she is carried by Tanjiro in a specially designed wooden box made by Sakonji Urokodaki",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "Who is this? Clues: A timid but gifted Demon Slayer / Has exceptionally sharp hearing / A mastery of Thunder Breathing",
+      "answer": "Zenitsu Agatsuma",
+      "explanation": "Zenitsu Agatsuma knows only the first form of Thunder Breathing, yet he has polished it to an extraordinary level. For all his nerves, he still fights well while unconscious.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Demon_Slayer:_Kimetsu_no_Yaiba_characters",
+      "preuve": "Trained in the Thunder Breathing style, he can only use the first form but has mastered it to an exceptional degree. Despite his fearful and anxious demeanor, he fights effectively when unconscious [...] He possesses extremely acute hearing",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "Who is this? Clues: A feral swordsman raised by boars / Wears a boar-head mask / Fights with two serrated blades",
+      "answer": "Inosuke Hashibira",
+      "explanation": "Inosuke Hashibira taught himself his own style, Beast Breathing. His sharp sense of touch lets him feel enemies through vibrations in the air.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Demon_Slayer:_Kimetsu_no_Yaiba_characters",
+      "preuve": "Inosuke Hashibira is a Demon Slayer raised by boars [...] He fights using a self-taught style called Beast Breathing, and wields two serrated, indigo-gray Nichirin swords. He possesses a heightened sense of touch, detecting opponents through vibrations in the air.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "Who is this? Clues: The first demon / The great enemy of the Demon Slayer Corps / Driven to overcome his own weakness to sunlight",
+      "answer": "Muzan Kibutsuji",
+      "explanation": "Muzan Kibutsuji, the original demon, wants to create a demon that sunlight cannot harm, a way past his own weak point. Rui, one of the decoys, belongs to the Twelve Kizuki who serve him.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Demon_Slayer:_Kimetsu_no_Yaiba_characters",
+      "preuve": "Muzan Kibutsuji is the first demon [...] He seeks to create a demon immune to sunlight to overcome his own weakness. [...] The Twelve Kizuki is a special group of demons who serve Muzan",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "Who is this? Clues: The aloof Water Hashira / Spares Nezuko / Sends Tanjiro to his former teacher",
+      "answer": "Giyu Tomioka",
+      "explanation": "Giyu Tomioka is the first Demon Slayer Tanjiro ever meets. He changes his mind about killing Nezuko once he sees her protect her brother from him.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Demon_Slayer:_Kimetsu_no_Yaiba_characters",
+      "preuve": "The Water Hashira and the first Demon Slayer that Tanjiro meets. He initially tries to kill Nezuko but reconsiders after she protects Tanjiro from him, and directs them to his mentor Sakonji Urokodaki",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "Who is this? Clues: A former Water Hashira / Trains Tanjiro and Nezuko / His name is written 鱗滝 左近次 in Japanese",
+      "answer": "Sakonji Urokodaki",
+      "explanation": "Sakonji Urokodaki held the Water Hashira post before Giyu, his successor. At first he worries that Tanjiro is too kind for the work, but he takes him on anyway.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Demon_Slayer:_Kimetsu_no_Yaiba_characters",
+      "preuve": "A former Water Hashira. After his successor Giyu introduces him to Tanjiro and Nezuko, he is initially apprehensive due to Tanjiro's kind nature, but agrees to train him.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "Who is this? Clues: The Insect Hashira / A smiling swordswoman with a butterfly motif / Her cheerful manner hides a deep hatred of demons",
+      "answer": "Shinobu Kocho",
+      "explanation": "Shinobu Kocho takes her butterfly motif from her surname, which means butterfly. Too small to behead demons, she fights them with a thin, stinging blade that injects her own wisteria poison.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Demon_Slayer:_Kimetsu_no_Yaiba_characters",
+      "preuve": "The Insect Hashira [...] Her surname, Kochō (胡蝶), means \"butterfly\", hence her motif. [...] Due to her small frame preventing her from beheading demons, she wields a thin, sting-like Nichirin sword to inject them with a wisteria-based poison she made.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "Who is this? Clues: Shinobu's adopted sister / A Demon Slayer with remarkable eyesight / Settles choices by flipping a coin",
+      "answer": "Kanao Tsuyuri",
+      "explanation": "Kanao Tsuyuri is so emotionally detached that she lets a coin toss make her decisions. Her keen eyesight also gives her a sharp read on any fight.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Demon_Slayer:_Kimetsu_no_Yaiba_characters",
+      "preuve": "Kanao Tsuyuri is a Demon Slayer and the adopted sister of Shinobu Kocho. [...] She was in the same Final Selection as Tanjiro. She possesses enhanced eyesight, granting her exceptional analytical abilities in combat. Due to a traumatic childhood, she initially exhibits profound emotional detachment, relying on a coin flip to make decisions.",
+      "statut": "PROPOSE",
+      "raison": "Keep only with quiz_fixes q_index 8 applied; otherwise RETIRER."
+    },
+    {
+      "q_index": 9,
+      "question": "Who is this? Clues: A hot-headed swordsmith / Forges Tanjiro's blades / Can only be calmed with dango",
+      "answer": "Hotaru Haganezuka",
+      "explanation": "Hotaru Haganezuka is the swordsmith assigned to Tanjiro. So devoted to his craft, he flies into a rage whenever Tanjiro breaks or loses a blade he made.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Demon_Slayer:_Kimetsu_no_Yaiba_characters",
+      "preuve": "One of the swordsmiths who makes swords for the Demon Slayer Corps, and is assigned to forge Tanjiro's sword. He is a hot-headed figure who is extremely dedicated to his work to a fault, angered whenever Tanjiro breaks or loses his sword, and only calming down when he is given dango.",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": [
+    {
+      "q_index": 6,
+      "field": "clues[1]",
+      "today": "Trains Tanjiro and Nezuko",
+      "proposed": "Agrees to train Tanjiro",
+      "reason": "Accuracy: the Wikipedia list page says he trains Tanjiro and grows close to both siblings; Nezuko is not trained."
+    },
+    {
+      "q_index": 8,
+      "field": "clues[0]",
+      "today": "Shinobu's adopted sister",
+      "proposed": "Passed the same Final Selection as Tanjiro",
+      "reason": "Spoiler risk: her adoption into the Kocho family is told later than this quiz's first-season scope. The new clue is stated on the Wikipedia list page."
+    }
+  ]
+}

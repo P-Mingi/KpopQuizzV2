@@ -40,7 +40,7 @@
       "source_url": "https://en.wikipedia.org/wiki/List_of_My_Hero_Academia_characters",
       "preuve": "His Quirk Half-Cold Half-Hot enables him to generate ice from the right side of his body and fire from the left. [...] He is the youngest child of Endeavor",
       "statut": "PROPOSE",
-      "raison": ""
+      "raison": "Keep only with quiz_fixes q_index 3 applied (clue 2 hints at a family link revealed later); otherwise RETIRER."
     },
     {
       "q_index": 4,
@@ -101,6 +101,29 @@
       "preuve": "Toshinori Yagi is the eighth holder of the Quirk One For All and the world's greatest hero, also known as the Symbol of Peace. [...] He was inspired by a combination of Superman and Captain America.",
       "statut": "PROPOSE",
       "raison": ""
+    }
+  ],
+  "quiz_fixes": [
+    {
+      "q_index": 2,
+      "field": "clues[2]",
+      "today": "His name is written 麗日 お茶子 in Japanese",
+      "proposed": "Her name is written 麗日 お茶子 in Japanese",
+      "reason": "Ochaco is a girl: wrong pronoun."
+    },
+    {
+      "q_index": 3,
+      "field": "clues[1]",
+      "today": "Comes from a famous hero family",
+      "proposed": "Got into U.A. through the recommendation exam",
+      "reason": "Spoiler: his father is the hero Endeavor, a family link the story spells out later (the Wikipedia list page tells it with Sports Festival events, citing episode 23), beyond this quiz's opening scope. The new clue is stated on List_of_My_Hero_Academia_characters."
+    },
+    {
+      "q_index": 6,
+      "field": "clues[2]",
+      "today": "His name is written 八百万 百 in Japanese",
+      "proposed": "Her name is written 八百万 百 in Japanese",
+      "reason": "Momo is a girl: wrong pronoun."
     }
   ]
 }

@@ -1,0 +1,129 @@
+{
+  "slug": "tokyo-jujutsu-high-roll-call",
+  "intro": "Ten sorcerers and curses from Jujutsu Kaisen, from Tokyo and Kyoto Jujutsu High, each named from three clues, some written in Japanese. It is aimed at fans who have watched up to the Shibuya Incident.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who is this? Clues: A high school student of extraordinary strength / The vessel of a legendary curse / His name is written 虎杖 悠仁 in Japanese",
+      "answer": "Yuji Itadori",
+      "explanation": "Yuji Itadori swallowed one of Sukuna's fingers to protect his friends, and that made him the curse's vessel. He now studies at Tokyo Jujutsu High with his death sentence on hold.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Jujutsu_Kaisen_characters",
+      "preuve": "Yuji Itadori (虎杖 悠仁) is a high school student who inadvertently becomes the vessel for the powerful Curse Ryomen Sukuna after consuming one of his fingers to protect his friends. Recruited by Satoru Gojo, he enrolls at Tokyo Jujutsu High under a suspended death sentence",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "Who is this sorcerer? Clues: A cheerful instructor at Tokyo Jujutsu High / Takes Yuji in and trains the first-years / His name is written 五条 悟 in Japanese",
+      "answer": "Satoru Gojo",
+      "explanation": "Satoru Gojo is a Special Grade sorcerer seen by many as the strongest alive. His Six Eyes let him use cursed energy with near perfect efficiency.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Jujutsu_Kaisen_characters",
+      "preuve": "Satoru Gojo (五条 悟) is a renowned Special Grade Jujutsu Sorcerer and teacher at Tokyo Jujutsu High, widely regarded as the world's strongest sorcerer. His abilities include the Six Eyes, which optimizes Cursed Energy usage",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "Who is this first-year? Clues: Calls up shikigami from his shadow / Meets Yuji while retrieving a cursed finger / His name is written 伏黒 恵 in Japanese",
+      "answer": "Megumi Fushiguro",
+      "explanation": "Megumi Fushiguro fights with the Ten Shadows Technique, calling shikigami out of shadows. He is also the one who argues for sparing Yuji once Sukuna has taken hold of him.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Jujutsu_Kaisen_characters",
+      "preuve": "Megumi Fushiguro (伏黒 恵) is a first-year student at Tokyo Jujutsu High, trained by Satoru Gojo. He encounters Yuji Itadori while retrieving a cursed object and later advocates sparing Yuji after Sukuna's possession. [...] Megumi wields the Ten Shadows Technique, summoning shikigami from shadows",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "Who is this first-year? Clues: A bold sorcerer from the countryside / Fights with a hammer and nails / Uses a straw-doll technique",
+      "answer": "Nobara Kugisaki",
+      "explanation": "Nobara Kugisaki left a rural village for Tokyo. Her Straw Doll Technique has two main tricks: Resonance, whose strikes reach a target's body or soul, and Hairpin, which blows up her nails.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Jujutsu_Kaisen_characters",
+      "preuve": "She wields the Straw Doll Technique, attacking with nails and a hammer to channel two primary abilities: Resonance, which links her strikes to a target's body or soul, and Hairpin, which detonates her nails with Cursed Energy. Originally from a rural village",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "Who is this? Clues: A legendary sorcerer called the King of Curses / His power lives on in twenty indestructible fingers / His name is written 両面 宿儺 in Japanese",
+      "answer": "Ryomen Sukuna",
+      "explanation": "Ryomen Sukuna, the King of Curses, was a legendary sorcerer of the Heian era. His power lives on in 20 indestructible fingers, and Yuji is tasked with gathering the rest.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Jujutsu_Kaisen_characters",
+      "preuve": "Ryomen Sukuna (両面 宿儺), the \"King of Curses\", is a legendary Heian-era sorcerer who reincarnates through 20 indestructible fingers. [...] (Yuji entry) tasked with collecting Sukuna's remaining fingers.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "Who is this second-year? Clues: Has no cursed energy of her own / Fights with cursed tools / Sharp physical skill",
+      "answer": "Maki Zen'in",
+      "explanation": "Maki Zen'in was born into the Zen'in clan with no cursed energy. A Heavenly Restriction gives her a superhuman body instead, but she needs special glasses to see curses.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Jujutsu_Kaisen_characters",
+      "preuve": "Maki Zen'in is a second-year student at Tokyo Jujutsu High. Born into the Zen'in clan without Cursed Energy, she compensates with superhuman physical abilities granted by her Heavenly Restriction, requiring special glasses to perceive Curses.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "Who is this second-year? Clues: His Cursed Speech forces others to obey / Speaks only in rice-ball ingredients / His name is written 狗巻 棘 in Japanese",
+      "answer": "Toge Inumaki",
+      "explanation": "Toge Inumaki keeps his mouth covered and sticks to rice ball fillings when he talks, because his cursed power is packed into his voice.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Jujutsu_Kaisen_characters",
+      "preuve": "Inumaki's Cursed Technique is Cursed Speech. He keeps his mouth covered and speaks only in various ingredients of rice balls. This is due to his cursed power concentrated in his voice",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "Who is this second-year? Clues: A sentient Cursed Corpse / Made by the school's principal / His name is written パンダ in Japanese",
+      "answer": "Panda",
+      "explanation": "Panda is not a real animal but a Cursed Corpse built by principal Masamichi Yaga. At the Sister School Exchange Event he makes friends with Mechamaru after the two fight.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Jujutsu_Kaisen_characters",
+      "preuve": "Panda is a sentient Cursed Corpse and second-year student at Tokyo Jujutsu High, created by principal Masamichi Yaga. [...] During the Sister School Exchange Event, he befriends Mechamaru after their match.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "Who is this third-year? Clues: Studies at Kyoto Jujutsu High / Has exceptional fighting skill and an unorthodox personality / Picks a fight with Megumi",
+      "answer": "Aoi Todo",
+      "explanation": "Aoi Todo, a Kyoto third-year, pairs brute fighting skill with a very odd personality. His Boogie Woogie technique swaps positions instantly each time he claps.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Jujutsu_Kaisen_characters",
+      "preuve": "Aoi Todo is a formidable third-year sorcerer from Kyoto Jujutsu High, renowned for his exceptional combat skills and unorthodox personality. His signature technique, Boogie Woogie, allows instantaneous spatial swapping through clapping.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "Who is this sorcerer? Clues: A calm, disciplined Grade 1 sorcerer / Back in jujutsu after an office career / His name is written 七海 建人 in Japanese",
+      "answer": "Kento Nanami",
+      "explanation": "Kento Nanami came back to jujutsu after a corporate job and ends up mentoring Yuji. His Ratio Technique creates a weak point by splitting a target along a 7:3 line.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Jujutsu_Kaisen_characters",
+      "preuve": "Kento Nanami (七海 建人) is a methodical Grade 1 sorcerer who mentors Yuji Itadori after returning from a corporate career. His Ratio Technique creates weak points by dividing targets into 7:3 ratios",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": [
+    {
+      "q_index": 0,
+      "field": "clues[0]",
+      "today": "A high school student of extraordinary strength",
+      "proposed": "A high school student who eats a cursed finger to protect his friends",
+      "reason": "Not proven by the cited list page; the new clue is stated there (Yuji entry)."
+    },
+    {
+      "q_index": 1,
+      "field": "clues[0]",
+      "today": "A cheerful instructor at Tokyo Jujutsu High",
+      "proposed": "A Special Grade sorcerer who teaches at Tokyo Jujutsu High",
+      "reason": "'Cheerful' is not on the cited list page; the new clue is stated there (Gojo entry)."
+    },
+    {
+      "q_index": 8,
+      "field": "clues[2]",
+      "today": "Picks a fight with Megumi",
+      "proposed": "Swaps positions instantly with a clap of his hands",
+      "reason": "Not proven by the cited list page; the new clue (Boogie Woogie) is stated there (Todo entry)."
+    }
+  ]
+}

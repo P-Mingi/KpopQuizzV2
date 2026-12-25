@@ -1,0 +1,115 @@
+{
+  "slug": "ready-set-spike-haikyu-basics",
+  "intro": "Ten easy questions on how Haikyu!! was made: the creator, the magazine, the publisher, the studio and the size of the TV anime. No story knowledge is needed and nothing about the plot is given away.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who is the single creator behind Haikyu!!, handling both story and art?",
+      "answer": "Haruichi Furudate",
+      "explanation": "Haruichi Furudate both writes and draws the series. It began as a one-shot in Jump Next!, out on January 8, 2011, before the weekly run.",
+      "source_url": "https://en.wikipedia.org/wiki/Haikyu!!",
+      "preuve": "Written and illustrated by Haruichi Furudate, Haikyu!! was initially published as a one-shot in Shueisha's seasonal Jump Next! on January 8, 2011.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "In which magazine did the manga run from February 2012?",
+      "answer": "Weekly Shōnen Jump",
+      "explanation": "Weekly Shōnen Jump ran Haikyu!! from February 2012 to July 2020. A second one-shot had already appeared in that magazine on April 25, 2011.",
+      "source_url": "https://en.wikipedia.org/wiki/Haikyu!!",
+      "preuve": "It was serialized in Shueisha's shōnen manga magazine Weekly Shōnen Jump from February 2012 to July 2020 [...] A second one-shot was published in the shōnen manga magazine Weekly Shōnen Jump on April 25, 2011.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "Which Japanese company published the Haikyu!! manga?",
+      "answer": "Shueisha",
+      "explanation": "Shueisha is the Japanese publisher, while Viz Media holds the North American license. In 2016 the manga also won the 61st Shogakukan Manga Award for shōnen.",
+      "source_url": "https://en.wikipedia.org/wiki/Haikyu!!",
+      "preuve": "In North America, the manga has been licensed by Viz Media [...] In 2016, Haikyu!! won the 61st Shogakukan Manga Award for the shōnen category.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "How many volumes does the collected edition of the manga have?",
+      "answer": "45",
+      "explanation": "Forty-five tankōbon volumes collect the chapters. More than 75 million copies were circulating by December 2025, which puts it among the best-selling manga of all time.",
+      "source_url": "https://en.wikipedia.org/wiki/Haikyu!!",
+      "preuve": "with its chapters collected in 45 tankōbon volumes. [...] By December 2025, the manga had over 75 million copies in circulation, making it one of the best-selling manga series of all time.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "Which studio made the TV anime?",
+      "answer": "Production I.G",
+      "explanation": "Production I.G made the anime, whose first season aired on MBS and other JNN stations from April to September 2014. Crunchyroll streamed it with English subtitles.",
+      "source_url": "https://en.wikipedia.org/wiki/Haikyu!!",
+      "preuve": "An anime television series produced by Production I.G aired from April 6 to September 21, 2014, on MBS, other JNN stations, and with English subtitles on Crunchyroll.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "How many episodes does the first season have?",
+      "answer": "25",
+      "explanation": "Twenty-five episodes made up the first season, and the second season, which ran from October 2015 to March 2016, had 25 as well.",
+      "source_url": "https://en.wikipedia.org/wiki/Haikyu!!",
+      "preuve": "An anime television series adaptation produced by Production I.G, aired on MBS from April to September 2014, with 25 episodes. A second season aired from October 2015 to March 2016, with 25 episodes.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "How many episodes does the whole TV anime have?",
+      "answer": "85",
+      "explanation": "Eighty-five episodes make up the whole TV run, which used fourteen credit songs in all: seven openings and seven endings.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Haikyu!!_episodes",
+      "preuve": "Recently, the anime series ran for 85 episodes overall. The series uses fourteen different songs for credits music: seven opening themes and seven ending themes.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "Over how many seasons does the TV anime run?",
+      "answer": "Four",
+      "explanation": "Four seasons in all. The last one, To The Top, was split in two, and the COVID-19 pandemic pushed its second half back until it aired from October to December 2020.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Haikyu!!_episodes",
+      "preuve": "The fourth season premiered on January 11, 2020 [...] It was later announced that the fourth season would be split-cour, with the second cour supposedly to air in July 2020 but was delayed due to the COVID-19 pandemic. The second cour aired from October 3 to December 19, 2020.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "The Japanese title comes from the kanji 排球, an old word for which sport?",
+      "answer": "Volleyball",
+      "explanation": "Volleyball is what the kanji 排球 mean. The katakana title ハイキュー!! is read Haikyū!!.",
+      "source_url": "https://en.wikipedia.org/wiki/Haikyu!!",
+      "preuve": "Haikyu!! (ハイキュー!!, Haikyū!!; from the kanji 排球, 'volleyball')",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "At which event was the first OVA episode shown on November 9, 2014?",
+      "answer": "Jump Festa",
+      "explanation": "Titled The Arrival of Haiba Lev, the first OVA came out on March 4, 2015 as a limited-edition DVD packed with the 15th edition of the manga.",
+      "source_url": "https://en.wikipedia.org/wiki/Haikyu!!",
+      "preuve": "The first, \"The Arrival of Haiba Lev\", premiered at the Jump Festa on November 9, 2014, and was released on March 4, 2015, in a limited-edition DVD release of the anime Haikyu!!, along with the 15th edition of the manga",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": [
+    {
+      "q_index": 8,
+      "field": "question",
+      "today": "The Japanese title comes from the kanji 排球, an old word for which sport?",
+      "proposed": "The Japanese title comes from the kanji 排球, which means which sport?",
+      "reason": "Accuracy: the Wikipedia series page gives 排球 as 'volleyball' but does not say it is an old word."
+    }
+  ]
+}
