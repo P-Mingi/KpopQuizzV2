@@ -11,6 +11,7 @@ import { fetchAllRows } from '@/lib/db/fetch-all';
 import { pgList, teamIdsToExclude } from '@/lib/db/queries/profiles';
 import { getTeamIds } from '@/lib/editorial/accounts';
 import { teamCacheKey } from '@/lib/editorial/surfaces/team';
+import { listed, quizPage } from '@/lib/anime/release/state';
 import { getBrowseQuizzes, getMostLikedQuizzes, getQuizOfTheDay } from '@/lib/db/queries/quizzes';
 import { createPublicReadClient } from '@/lib/supabase/server';
 import { groupPhotoUrl } from '@/lib/ux-v1/a0/group-photos';
@@ -94,11 +95,16 @@ async function readQotdPick(today: string): Promise<QotdSource | null> {
   const db = createPublicReadClient();
   const todayRes = must(await forSite(db.from('quizzes').select(QOTD_COLS)).eq('status', 'published')
     .eq('is_quiz_of_the_day', true).eq('quiz_of_the_day_date', today).limit(2), 'qotd today');
-  const picked = (todayRes.data ?? []) as QotdSource[];
+  const picked = await listed((todayRes.data ?? []) as QotdSource[]);
   if (picked.length === 1) return picked[0]!;
   const poolRes = must(await forSite(db.from('quizzes').select(QOTD_COLS)).eq('status', 'published')
     .not('quiz_of_the_day_date', 'is', null).order('quiz_of_the_day_date', { ascending: true }), 'qotd pool');
-  const pool = (poolRes.data ?? []) as QotdSource[];
+  let pool = await listed((poolRes.data ?? []) as QotdSource[]);
+  if (pool.length === 0 && (poolRes.data ?? []).length > 0) {
+    // ADSENSE-2: the same rotation over the released catalog as getQuizOfTheDay.
+    const all = await quizPage<QotdSource>(forSite(db.from('quizzes').select(QOTD_COLS)).eq('status', 'published').order('id', { ascending: true }), 0, 1000);
+    pool = all.data ?? [];
+  }
   if (pool.length === 0) return null;
   const days = Math.max(0, Math.floor((Date.parse(`${today}T00:00:00Z`) - REPLAY_ANCHOR_MS) / 86_400_000));
   return pool[days % pool.length] ?? null;

@@ -6,6 +6,7 @@ import { forSite } from '@/lib/site/scope';
 import { createPublicReadClient } from '@/lib/supabase/server';
 
 import { ratingFor, QUIZ_SELECT, must, isListable } from './util';
+import { listed } from '@/lib/anime/release/state';
 
 import type { QuizRow } from './util';
 import type { HubSite } from './types';
@@ -16,7 +17,7 @@ export type Db = ReturnType<typeof createPublicReadClient>;
 export async function loadCatalog(db: Db, site: HubSite): Promise<QuizRow[]> {
   const rows = await fetchAllRows<QuizRow>(() =>
     forSite(db.from('quizzes').select(QUIZ_SELECT), site).eq('status', 'published').order('id'));
-  return rows.filter(isListable);
+  return (await listed(rows)).filter(isListable);
 }
 
 const TIER_RANK: Readonly<Record<string, number>> = { A: 0, B: 1, C: 2 };

@@ -24,6 +24,8 @@ const net = vi.hoisted(() => {
   return { sent, record };
 });
 
+// ADSENSE-2: the anime release read is not one of the reads counted here (lib/anime/release has its own tests).
+vi.mock('@/lib/anime/release/source', () => ({ pendingRows: async () => [] }));
 vi.mock('next/cache', () => ({ unstable_cache: <T extends (...a: never[]) => unknown>(fn: T) => fn }));
 vi.mock('@/lib/supabase/server', async () => {
   const { createClient } = await import('@supabase/supabase-js');

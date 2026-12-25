@@ -48,8 +48,8 @@ function SeriesRow({ row }: { row: SeriesDirectoryRow }): React.ReactElement {
           <span className="gdir-name">{group.name}</span>
           <span className="gdir-meta anime-c1-quiet anime-o2-art-meta">
             <ManhwaTag type={row.seriesType} />
-            {quizzes} {quizzes === 1 ? 'quiz' : 'quizzes'}
-            {group.total_plays > 0 && showPlays(group.total_plays) && <> · {formatCount(group.total_plays)} plays</>}
+            {quizzes > 0 ? <>{quizzes} {quizzes === 1 ? 'quiz' : 'quizzes'}</> : null}
+            {group.total_plays > 0 && showPlays(group.total_plays) && <>{quizzes > 0 ? ' · ' : ''}{formatCount(group.total_plays)} plays</>}
           </span>
         </span>
       </Link>

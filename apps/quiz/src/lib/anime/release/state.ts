@@ -6,6 +6,7 @@
 
 import { SITE_ID } from '@/lib/site/registry';
 
+import { internalPath, PATHS_WITH_CLICKS } from './pages';
 import { pendingRows } from './source';
 
 import type { PendingRow as Row } from './source';
@@ -21,7 +22,10 @@ export interface Pending {
 
 export const NOTHING_PENDING: Pending = { ids: new Set(), slugs: new Set(), perGroup: new Map() };
 
-export function pendingFrom(rows: readonly Row[]): Pending {
+export function pendingFrom(all: readonly Row[], clicked: ReadonlySet<string> = PATHS_WITH_CLICKS): Pending {
+  // A quiz page with Google clicks is never cut, released or not.
+  const kept = new Set([...clicked].map(internalPath));
+  const rows = kept.size === 0 ? all : all.filter((r) => !kept.has(`/q/${r.slug}`));
   const perGroup = new Map<number, number>();
   for (const r of rows) if (r.group_id != null) perGroup.set(r.group_id, (perGroup.get(r.group_id) ?? 0) + 1);
   return { ids: new Set(rows.map((r) => r.quiz_id)), slugs: new Set(rows.map((r) => r.slug)), perGroup };
@@ -75,16 +79,46 @@ function answer<T>(p: Pending, res: unknown): Answer<T> {
   return p.ids.size === 0 || !out.data ? out : { data: releasedOnly(p, out.data), error: out.error };
 }
 
+const PAGE = 1000;
+
+/** A PostgREST builder keeps its request in `url`, and a filter changes it in place: a copy lets the read be done again without it. */
+interface Built { url?: URL }
+
+/** The code filter: the query read page by page without the column, the pending rows dropped here. */
+async function filteredHere<T>(p: Pending, query: Ranged, unfiltered: URL, offset: number, limit: number): Promise<Answer<T>> {
+  const kept: (T & { id?: string; slug?: string })[] = [];
+  for (let from = 0; kept.length < offset + limit; from += PAGE) {
+    (query as unknown as Built).url = new URL(unfiltered);
+    const { data, error } = await query.range(from, from + PAGE - 1);
+    if (error) return { data: null, error };
+    const rows = (data ?? []) as (T & { id?: string; slug?: string })[];
+    kept.push(...releasedOnly(p, rows));
+    if (rows.length < PAGE) break;
+  }
+  return { data: kept.slice(offset, offset + limit), error: null };
+}
+
+/** One read with the database filter; if it fails (the column missing, say), the list is filtered here instead. */
+async function readReleased<T>(query: object, offset: number, limit: number, read: () => PromiseLike<unknown>): Promise<Answer<T>> {
+  const p = await getPendingQuizzes();
+  if (p.ids.size === 0) return (await read()) as Answer<T>;
+  const url = (query as Built).url;
+  const unfiltered = url instanceof URL ? new URL(url) : null;
+  withoutPending(p, query);
+  const out = answer<T>(p, await read());
+  if (!out.error || !unfiltered) return out;
+  console.error('[anime release] filtered read failed, filtering here:', (out.error as { message?: string }).message ?? out.error);
+  return filteredHere<T>(p, query as Ranged, unfiltered, offset, limit);
+}
+
 /** An ordered quiz query read as query.range(offset, offset + limit - 1), the pending quizzes not counted. */
 export async function quizPage<T = unknown>(query: Ranged, offset: number, limit: number): Promise<Answer<T>> {
-  const p = await getPendingQuizzes();
-  return answer<T>(p, await withoutPending(p, query).range(offset, offset + limit - 1));
+  return readReleased<T>(query, offset, limit, () => query.range(offset, offset + limit - 1));
 }
 
 /** An ordered quiz query read as query.limit(limit), the pending quizzes not counted. */
 export async function quizTop<T = unknown>(query: { limit(n: number): PromiseLike<unknown> }, limit: number): Promise<Answer<T>> {
-  const p = await getPendingQuizzes();
-  return answer<T>(p, await withoutPending(p, query).limit(limit));
+  return readReleased<T>(query, 0, limit, () => query.limit(limit));
 }
 
 /** The rows of a list read, without the pending quizzes. */

@@ -8,6 +8,8 @@ import { recordingDb } from './test-recorder';
 import type { RecordedQuery } from './test-recorder';
 
 const state = vi.hoisted(() => ({ db: null as unknown }));
+// ADSENSE-2: the anime release read is not one of the reads counted here (lib/anime/release has its own tests).
+vi.mock('@/lib/anime/release/source', () => ({ pendingRows: async () => [] }));
 vi.mock('next/cache', () => ({ unstable_cache: <T extends (...a: never[]) => unknown>(fn: T) => fn }));
 vi.mock('@/lib/supabase/server', () => ({
   createPublicReadClient: () => state.db,
