@@ -38,6 +38,7 @@ describe('oq_creator_NN', () => {
 
   it('the admin edit gives it to no other account, and keeps it on the one that holds it', async () => {
     expect((await rename('oq_creator_99')).status).toBe(400);
+    expect((await rename(' OQ_Creator_99 ')).status).toBe(400);
     expect(state.updates).toEqual([]);
     state.current = 'oq_creator_14';
     expect((await rename('oq_creator_14')).status).toBe(200);

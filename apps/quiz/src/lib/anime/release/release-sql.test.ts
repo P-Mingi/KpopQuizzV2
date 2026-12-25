@@ -8,6 +8,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { checkVerify } from '@/lib/daily-bank/verify-lines';
 import { freshDb, MIGRATIONS, one, rows } from '@/lib/dle/pglite-harness';
 
+import { internalPath, PATHS_WITH_CLICKS } from './pages';
 import { dueSlot, parisTime, slotMinutes } from './slots';
 import { pendingFrom, releasedOnly } from './state';
 
@@ -68,11 +69,14 @@ describe('the SQL file', () => {
 
   it('applies: 40 released, the other Team quizzes pending, the member untouched, Verify lines, a second run', async () => {
     await db.exec(UP);
-    await checkVerify(db, UP, 'release up', 4);
+    // The look-alike account of the fixture is what the last Verify line is there to find.
+    expect(await one(db, `select count(*)::int from public.profiles p where starts_with(p.username, 'oq_creator_') and not exists (select 1 from public.editorial_accounts a where a.user_id = p.id)`)).toBe(1);
+    await db.exec(`update public.profiles set username = 'renamed_member' where username = 'oq_creator_99'`);
+    await checkVerify(db, UP, 'release up', 5);
     expect(await one(db, `select count(*)::int from public.anime_quiz_release where released_at is null`)).toBe(80);
     expect(await one(db, `select count(*)::int from public.anime_quiz_release r join public.quizzes q on q.id = r.quiz_id where q.slug in ('by-a-member', 'by-a-lookalike')`)).toBe(0);
     await db.exec(UP);
-    await checkVerify(db, UP, 'release up again', 4);
+    await checkVerify(db, UP, 'release up again', 5);
     expect(await one(db, `select count(*)::int from public.anime_quiz_release`)).toBe(120);
   });
 
@@ -99,6 +103,12 @@ describe('the SQL file', () => {
     await db.exec(`update public.quiz_explanations set status = 'verified', question = 'another question' where q_index = 1`);
     expect(await next(db, ...at)).toBeNull(); // verified on a question the quiz no longer asks
     await db.exec(`update public.quiz_explanations set question = 'two' where q_index = 1`);
+  });
+
+  it('a quiz whose questions are not a list is skipped, without an error', async () => {
+    await db.exec(`update public.quizzes set questions = '{"question": "one"}' where slug like 'p-%'`);
+    expect(await next(db, '2027-01-04T09:00:00Z', '2027-01-04T09:00:05Z')).toBeNull();
+    await db.exec(`update public.quizzes set questions = '[{"question": "one"}, {"question": "two"}]' where slug like 'p-%'`);
   });
 
   it('releases once per slot, at least 90 minutes apart, one per series, 5 a day, and never twice', async () => {
@@ -140,12 +150,22 @@ describe('the SQL file', () => {
     await db.exec('reset role');
   });
 
+  it('every quiz with Google clicks starts released', () => {
+    for (const p of [...PATHS_WITH_CLICKS].map(internalPath)) if (p.startsWith('/q/')) expect(KEPT.map((k) => internalPath(k).replace('/q/', ''))).toContain(p.slice(3));
+  });
+
   it('rollback drops it all and is idempotent', async () => {
     await db.exec(DOWN);
     await checkVerify(db, DOWN, 'release down', 3);
     await db.exec(DOWN);
     await checkVerify(db, DOWN, 'release down again', 3);
   });
+
+  it('takes a kept entry written as Search Console gives it', async () => {
+    const bare = await setup();
+    await bare.exec(UP.replace(`'${KEPT[0]}',`, `'https://bunnyverse.org/anime/q/${KEPT[0]}/?utm=x',`).replace(`'${KEPT[1]}',`, `'/anime/q/${KEPT[1]}',`));
+    expect(await one(bare, `select count(*)::int from public.anime_quiz_release where origin = 'initial'`)).toBe(40);
+  }, 60_000);
 
   it('refuses when the 40 kept quizzes are not all there, and applies nothing', async () => {
     const bare = await setup();

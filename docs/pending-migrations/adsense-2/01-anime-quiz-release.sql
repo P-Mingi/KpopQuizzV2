@@ -8,11 +8,14 @@
 -- The releases only take a quiz whose every question has a verified explanation, on top of the ready flag.
 -- Before running: add to v_keep below any quiz that has Google clicks (Search Console), with the same entry in PATHS_WITH_CLICKS
 -- (apps/quiz/src/lib/anime/release/pages.ts). The first Verify then expects the length of that list.
+-- An entry of v_keep may be a slug or the URL as Search Console gives it.
+-- The last Verify must be 0: an account named oq_creator_ that is not a Team account is a look-alike to rename first.
 -- Undo: 01-anime-quiz-release.rollback.sql
 -- Verify: select count(*) from public.anime_quiz_release where origin = 'initial';   expect 40
 -- Verify: select paused from public.anime_release_settings;   expect false
 -- Verify: select count(*) from public.quizzes q join public.profiles p on p.id = q.creator_id where q.site_id = 'anime' and q.status = 'published' and p.username ~ '^oq_creator_[0-9]+$' and exists (select 1 from public.editorial_accounts a where a.user_id = q.creator_id and a.site_id = 'anime') and not exists (select 1 from public.anime_quiz_release r where r.quiz_id = q.id);   expect 0
 -- Verify: select count(*) from public.anime_quiz_release r join public.quizzes q on q.id = r.quiz_id where r.released_at is null and not exists (select 1 from public.editorial_accounts a where a.user_id = q.creator_id and a.site_id = 'anime');   expect 0
+-- Verify: select count(*) from public.profiles p where starts_with(p.username, 'oq_creator_') and not exists (select 1 from public.editorial_accounts a where a.user_id = p.id);   expect 0
 do $migration$
 declare
   v_t time := (now() at time zone 'UTC')::time;
@@ -59,6 +62,7 @@ declare
     'which-name-does-not-belong-frieren-mages-demons-and-songs',
     'the-alchemists-first-lesson-fma-basics',
     'which-one-is-not-a-homunculus-fullmetal-alchemist-odd-one-out'];
+  v_slugs text[];
 begin
   perform set_config('lock_timeout', '5s', true);
   if v_t >= time '23:50' or v_t < time '00:30' then
@@ -113,12 +117,15 @@ begin
       join public.quizzes q on q.id = r.quiz_id
      where r.released_at is null and r.ready and q.status = 'published' and q.site_id = 'anime'
        -- Ready for real: every question still in the quiz has its verified explanation, checked on that question.
-       and jsonb_array_length(q.questions) > 0
-       and not exists (
-         select 1 from jsonb_array_elements(q.questions) with ordinality as asked(item, n)
-          where not exists (
-            select 1 from public.quiz_explanations x
-             where x.quiz_id = q.id and x.q_index = asked.n - 1 and x.status = 'verified' and x.question = asked.item ->> 'question'))
+       -- CASE, so that anything but a list is never read as one.
+       and case when jsonb_typeof(q.questions) = 'array' then
+             jsonb_array_length(q.questions) > 0
+             and not exists (
+               select 1 from jsonb_array_elements(q.questions) with ordinality as asked(item, n)
+                where not exists (
+                  select 1 from public.quiz_explanations x
+                   where x.quiz_id = q.id and x.q_index = asked.n - 1 and x.status = 'verified' and x.question = asked.item ->> 'question'))
+           else false end
        and not exists (
          select 1 from public.anime_quiz_release r2 join public.quizzes q2 on q2.id = r2.quiz_id
           where r2.origin = 'cron' and q2.group_id = q.group_id and (r2.released_at at time zone 'Europe/Paris')::date = v_day)
@@ -143,19 +150,22 @@ begin
   revoke all on function public.anime_quiz_pending(public.quizzes) from public;
   grant execute on function public.anime_quiz_pending(public.quizzes) to anon, authenticated, service_role;
 
+  -- A slug, a path or a full URL: the slug.
+  v_slugs := array(select distinct regexp_replace(regexp_replace(regexp_replace(k, '[?#].*$', ''), '/+$', ''), '^.*/', '') from unnest(v_keep) as k);
+
   -- The starting state: the 40 quizzes kept released, every other published Team quiz of the anime site pending.
   insert into public.anime_quiz_release (quiz_id, ready, released_at, origin)
   select q.id, kept.yes, case when kept.yes then now() end, case when kept.yes then 'initial' end
     from public.quizzes q
     join public.profiles p on p.id = q.creator_id
-    cross join lateral (select q.slug = any (v_keep) as yes) kept
+    cross join lateral (select q.slug = any (v_slugs) as yes) kept
    where q.site_id = 'anime' and q.status = 'published' and p.username ~ '^oq_creator_[0-9]+$'
      and exists (select 1 from public.editorial_accounts a where a.user_id = q.creator_id and a.site_id = 'anime')
   on conflict (quiz_id) do nothing;
 
   select count(*) into v_released from public.anime_quiz_release where origin = 'initial';
-  if v_released <> cardinality(v_keep) then
-    raise exception 'adsense-2 release: % of the % kept quizzes found, nothing is applied', v_released, cardinality(v_keep);
+  if v_released <> cardinality(v_slugs) then
+    raise exception 'adsense-2 release: % of the % kept quizzes found, nothing is applied', v_released, cardinality(v_slugs);
   end if;
 end
 $migration$;

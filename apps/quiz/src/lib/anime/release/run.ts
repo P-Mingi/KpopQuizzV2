@@ -14,6 +14,9 @@ import { createServiceRoleClient } from '@/lib/supabase/server';
 import { dueSlot } from './slots';
 
 export const ANNOUNCE_AFTER_MS = 90 * 60_000;
+/** The budget of one run: two pages a quiz at most, so ANNOUNCE_BATCH * 2 * FETCH_TIMEOUT_MS = 50 s of fetches in the worst case. */
+export const ANNOUNCE_BATCH = 5;
+export const FETCH_TIMEOUT_MS = 5_000;
 
 export interface ReleaseAnswer { released: string | null; announced: number; reason: string }
 
@@ -30,7 +33,7 @@ export const saysNoindex = (html: string): boolean => /<meta[^>]+name="robots"[^
 
 export async function fetchIndexable(url: string): Promise<boolean> {
   try {
-    const res = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(10_000) });
+    const res = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
     return res.ok && !saysNoindex(await res.text());
   } catch {
     return false;
@@ -59,7 +62,9 @@ async function announce(now: number, d: ReleaseDeps): Promise<number> {
   const { data, error } = await d.db.from('anime_quiz_release')
     .select('quiz_id, quizzes!inner(slug, status, groups(slug))')
     .eq('origin', 'cron').is('announced_at', null).eq('quizzes.status', 'published')
-    .lte('released_at', new Date(now - ANNOUNCE_AFTER_MS).toISOString()).limit(10);
+    .lte('released_at', new Date(now - ANNOUNCE_AFTER_MS).toISOString())
+    // Newest first: a page that stays noindex for good never keeps the later ones waiting.
+    .order('released_at', { ascending: false }).limit(ANNOUNCE_BATCH);
   if (error) return 0;
   const rows = (data ?? []) as { quiz_id: string; quizzes: { slug: string; groups: { slug: string } | null } }[];
   if (rows.length === 0) return 0;

@@ -15,8 +15,11 @@ vi.mock('next/cache', () => ({ unstable_cache: (fn: (...a: unknown[]) => unknown
 vi.mock('@/lib/supabase/server', () => ({ createServiceRoleClient: () => ({ from: query }), createPublicReadClient: () => ({ from: query }) }));
 vi.mock('@/lib/indexnow', () => ({ pingIndexNow: vi.fn() }));
 
+import { createClient } from '@supabase/supabase-js';
+
+import { internalPath, isClicked, PATHS_WITH_CLICKS } from './pages';
 import { getPendingQuizzes, isPending, pendingFrom, releasedCount, PENDING_COLUMN, quizPage, quizTop, releasedOnly } from './state';
-import { runReleaseLane, saysNoindex } from './run';
+import { ANNOUNCE_BATCH, FETCH_TIMEOUT_MS, runReleaseLane, saysNoindex } from './run';
 
 import type { ReleaseDeps } from './run';
 
@@ -49,6 +52,45 @@ describe('what is pending', () => {
     expect(releasedOnly(p, rows).map((r) => r.slug)).toEqual(['a', 'b']);
     expect(releasedCount(p, 3, 4)).toBe(3);
     expect(releasedCount(p, 9, 4)).toBe(4);
+  });
+
+  it.each(['/anime/q/pending-one', 'https://bunnyverse.org/anime/q/pending-one', '/q/pending-one', 'https://bunnyverse.org/anime/q/pending-one/?x=1'])('the entry %s protects the quiz', (entry) => {
+    expect(isPending(pendingFrom([{ quiz_id: 'p1', slug: 'pending-one', group_id: 3 }], new Set([entry])), { id: 'p1' })).toBe(false);
+  });
+
+  it('every entry with clicks normalises to a quiz, a hub or a trivia page', () => {
+    const shape = /^\/q\/[a-z0-9-]+$|^\/[a-z0-9-]+-(quiz|trivia)$/;
+    const forms = ['https://bunnyverse.org/anime/naruto-quiz', '/anime/naruto-trivia', '/anime-mix-quiz', 'https://bunnyverse.org/anime/q/a-b'];
+    for (const entry of [...PATHS_WITH_CLICKS, ...forms]) expect(internalPath(entry), entry).toMatch(shape);
+    expect(forms.map(internalPath)).toEqual(['/naruto-quiz', '/naruto-trivia', '/anime-mix-quiz', '/q/a-b']);
+    expect(isClicked('/naruto-quiz', new Set([forms[0]!]))).toBe(true);
+  });
+
+  /** The real PostgREST builder over a fake server that does not know the pending column. */
+  it('a failed database filter falls back to the filter in code', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const urls: string[] = [];
+    const client = createClient('http://db.test', 'key', {
+      global: {
+        fetch: async (input: RequestInfo | URL) => {
+          const url = new URL(String(input));
+          urls.push(url.search);
+          return url.searchParams.has(PENDING_COLUMN)
+            ? new Response(JSON.stringify({ code: '42703', message: 'column does not exist' }), { status: 400 })
+            : new Response(JSON.stringify(['a', 'pending-one', 'b', 'c'].map((slug) => ({ slug }))), { status: 200, headers: { 'content-type': 'application/json' } });
+        },
+      },
+    });
+    const query = (): never => client.from('quizzes').select('slug').order('slug') as never;
+    expect((await quizPage<{ slug: string }>(query(), 1, 2)).data?.map((r) => r.slug)).toEqual(['b', 'c']);
+    expect((await quizTop<{ slug: string }>(query(), 2)).data?.map((r) => r.slug)).toEqual(['a', 'b']);
+    expect(urls).toHaveLength(4);
+    expect(urls.filter((u) => u.includes(PENDING_COLUMN))).toHaveLength(2);
+  });
+
+  it('never cuts a quiz page with Google clicks', () => {
+    const rows = [{ quiz_id: 'p1', slug: 'pending-one', group_id: 3 }];
+    expect(isPending(pendingFrom(rows, new Set(['/q/pending-one'])), { id: 'p1' })).toBe(false);
   });
 
   /** A query that filters the pending column as the database does and records its reads. */
@@ -97,7 +139,7 @@ describe('the release lane', () => {
         rpc: async () => over.rpcError ? { data: null, error: { message: 'no function' } } : { data: over.released ? [{ quiz_slug: over.released }] : [], error: null },
         from: () => {
           const q: Record<string, unknown> = {};
-          for (const m of ['select', 'is', 'eq']) q[m] = () => q;
+          for (const m of ['select', 'is', 'eq', 'order']) q[m] = () => q;
           q.lte = (_c: string, v: string) => { before.push(v); return q; };
           q.limit = async () => ({ data: due, error: null });
           q.update = () => ({ in: async (_c: string, ids: string[]) => { marked.push(...ids); return { error: null }; } });
@@ -140,6 +182,10 @@ describe('the release lane', () => {
     const d = deps({ released: 'new-one', pingThrows: true, due: [{ quiz_id: 'q1', quizzes: { slug: 'old-one', groups: null } }] });
     expect(await runReleaseLane(NOW, d)).toEqual({ released: 'new-one', announced: 0, reason: 'released' });
     expect(d.marked).toEqual([]);
+  });
+
+  it('one run stays inside its budget of fetches', () => {
+    expect(ANNOUNCE_BATCH * 2 * FETCH_TIMEOUT_MS).toBeLessThanOrEqual(50_000);
   });
 
   it('reads the robots tag of a page', () => {
