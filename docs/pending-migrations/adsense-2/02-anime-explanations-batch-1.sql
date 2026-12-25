@@ -12,10 +12,12 @@
 --   1. Checks the quiz: found by slug on the anime site, published, created by an anime editorial account, its questions a
 --      list of the expected length, and at every index the question text and the right answer are still the ones the files call
 --      "today" (and so is every field a fix changes). A quiz edited since is refused: nothing at all is applied.
---   2. Copies the quiz's questions jsonb and its ready flag into public.anime_explanations_backup_batch1 (RLS on, no policy, no grant).
+--   2. Copies the quiz's questions jsonb, its question_count and its ready flag into public.anime_explanations_backup_batch1 (RLS on, no policy,
+--      no grant).
 --   3. Applies the agreed quiz_fixes (44 fixes, 50 field changes on 13 quizzes: question text, clues, options,
 --      right answer, source_url), then removes the RETIRER questions (1: faces-of-konoha-who-is-this-ninja q9, the last
---      one, so no other question moves).
+--      one, so no other question moves; removals run highest index first). question_count becomes the length of the new list
+--      on every target quiz (Konoha 10 to 9; cards and the average score read it).
 --   4. Inserts one quiz_explanations row per remaining question (218 rows, status verified, lot adsense-2-b1), keyed on the
 --      final q_index and the final question text, then sets ready = true on the quiz's anime_quiz_release row.
 --   5. Checks the result: every question of every target quiz has its verified explanation on the same text and answer.
@@ -25,7 +27,7 @@
 -- Refuses: between 23:50 and 00:30 UTC; without public.anime_quiz_release or public.quiz_explanations; when the backup table
 -- exists (a second run changes nothing); when any target quiz already has a quiz_explanations row (none is overwritten).
 -- After it: revalidate the cache tags 'quiz-explanations' and 'quizzes' (or wait for their TTL) so the pages show the rows.
--- Undo: 02-anime-explanations-batch-1.rollback.sql (restores the exact questions jsonb and the ready flag, deletes the rows of
+-- Undo: 02-anime-explanations-batch-1.rollback.sql (restores the exact questions jsonb, question_count and the ready flag, deletes the rows of
 -- lot adsense-2-b1, drops the backup table; it refuses a quiz whose questions changed after this file).
 do $migration$
 declare
@@ -718,6 +720,7 @@ declare
   v_creator uuid;
   v_q jsonb;
   v_ready boolean;
+  v_qc int;
   v_n int;
   v_path text[];
   v_cur jsonb;
@@ -745,6 +748,7 @@ begin
     quiz_id         uuid primary key references public.quizzes(id) on delete cascade,
     slug            text not null,
     questions       jsonb not null,
+    question_count  integer,
     ready           boolean not null,
     questions_after jsonb,
     backed_up_at    timestamptz not null default now()
@@ -758,7 +762,7 @@ begin
     if v_n <> 1 then
       raise exception 'adsense-2 batch 1: % anime quizzes with slug %, nothing is applied', v_n, p ->> 'slug';
     end if;
-    select q.id, q.status, q.creator_id, q.questions into v_id, v_status, v_creator, v_q
+    select q.id, q.status, q.creator_id, q.questions, q.question_count into v_id, v_status, v_creator, v_q, v_qc
       from public.quizzes q where q.slug = p ->> 'slug' and q.site_id = 'anime' for update;
     if v_status is distinct from 'published' then
       raise exception 'adsense-2 batch 1: % is %, not published, nothing is applied', p ->> 'slug', v_status;
@@ -795,7 +799,7 @@ begin
     end loop;
 
     -- 2. The backup.
-    insert into public.anime_explanations_backup_batch1 (quiz_id, slug, questions, ready) values (v_id, p ->> 'slug', v_q, v_ready);
+    insert into public.anime_explanations_backup_batch1 (quiz_id, slug, questions, question_count, ready) values (v_id, p ->> 'slug', v_q, v_qc, v_ready);
 
     -- 3. The fixes, then the RETIRER questions (highest index first).
     for o in select x from jsonb_array_elements(p -> 'ops') as t(x) loop
@@ -805,15 +809,14 @@ begin
         raise exception 'adsense-2 batch 1: % field % did not take its new value, nothing is applied', p ->> 'slug', array_to_string(v_path, '.');
       end if;
     end loop;
-    for g in select x from jsonb_array_elements(p -> 'remove') as t(x) loop
+    for g in select x from jsonb_array_elements(p -> 'remove') as t(x) order by (x #>> '{}')::int desc loop
       v_q := v_q - (g #>> '{}')::int;
     end loop;
     if jsonb_array_length(v_q) <> (p ->> 'n_after')::int or jsonb_array_length(p -> 'explanations') <> (p ->> 'n_after')::int then
       raise exception 'adsense-2 batch 1: % would have % questions, not %, nothing is applied', p ->> 'slug', jsonb_array_length(v_q), p ->> 'n_after';
     end if;
-    if v_q is distinct from (select q.questions from public.quizzes q where q.id = v_id) then
-      update public.quizzes q set questions = v_q where q.id = v_id;
-    end if;
+    update public.quizzes q set questions = v_q, question_count = jsonb_array_length(v_q)
+     where q.id = v_id and (q.questions is distinct from v_q or q.question_count is distinct from jsonb_array_length(v_q));
     update public.anime_explanations_backup_batch1 b set questions_after = v_q where b.quiz_id = v_id;
 
     -- 4. One verified explanation per remaining question, then ready.
@@ -845,7 +848,9 @@ begin
     raise exception 'adsense-2 batch 1: % questions without their matching explanation, nothing is applied', v_n;
   end if;
   if (select count(*) from public.quiz_explanations x where x.lot = c_lot) <> 218
-     or (select count(*) from public.anime_quiz_release r join public.anime_explanations_backup_batch1 b on b.quiz_id = r.quiz_id where r.ready) <> 22 then
+     or (select count(*) from public.anime_quiz_release r join public.anime_explanations_backup_batch1 b on b.quiz_id = r.quiz_id where r.ready) <> 22
+     or exists (select 1 from public.quizzes q join public.anime_explanations_backup_batch1 b on b.quiz_id = q.id
+                 where q.question_count is distinct from jsonb_array_length(q.questions) or q.questions is distinct from b.questions_after) then
     raise exception 'adsense-2 batch 1: the counts read back are wrong, nothing is applied';
   end if;
 end
@@ -857,5 +862,7 @@ $migration$;
 -- Verify: select count(*) from public.quizzes q join public.anime_explanations_backup_batch1 b on b.quiz_id = q.id cross join lateral jsonb_array_elements(q.questions) with ordinality as a(item, n) where not exists (select 1 from public.quiz_explanations x where x.quiz_id = q.id and x.q_index = a.n - 1 and x.status = 'verified' and x.question = a.item ->> 'question');   expect 0
 -- Verify: select count(*) from public.quizzes q join public.anime_explanations_backup_batch1 b on b.quiz_id = q.id where q.questions is distinct from b.questions_after;   expect 0
 -- Verify: select jsonb_array_length(questions) from public.quizzes where slug = 'faces-of-konoha-who-is-this-ninja' and site_id = 'anime';   expect 9
+-- Verify: select question_count from public.quizzes where slug = 'faces-of-konoha-who-is-this-ninja' and site_id = 'anime';   expect 9
+-- Verify: select count(*) from public.quizzes q join public.anime_explanations_backup_batch1 b on b.quiz_id = q.id where q.question_count is distinct from jsonb_array_length(q.questions);   expect 0
 -- Verify: select relrowsecurity from pg_class where oid = 'public.anime_explanations_backup_batch1'::regclass;   expect true
 -- Verify: select has_table_privilege('anon', 'public.anime_explanations_backup_batch1', 'select') or has_table_privilege('authenticated', 'public.anime_explanations_backup_batch1', 'select');   expect false
