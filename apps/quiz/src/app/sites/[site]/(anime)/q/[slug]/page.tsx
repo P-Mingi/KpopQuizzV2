@@ -38,6 +38,7 @@ import { arcName, hasTriviaPage as seriesHasTrivia, quizSpoilerLevel, shieldArcs
 import { maskTaggedQuestions, withoutTaggedQuestions } from '@/lib/anime/spoilers';
 
 import { isTeamQuizCreator } from '@/lib/editorial/accounts';
+import { deskByline } from '@/lib/anime/desks';
 import { quizAuthorJsonLd, quizDescription, quizTitle, TEAM_BYLINE } from '@/lib/seo/quiz-meta';
 
 import type { Metadata } from 'next';
@@ -140,7 +141,7 @@ export async function generateMetadata({ params }: QuizPageProps): Promise<Metad
   const creatorNote = sanitizeCreatorNote(quiz.settings?.creator_note);
   const description = quizDescription({
     title: quiz.title, difficulty: quiz.difficulty, questionCount: questionLen, groupName: quiz.group_name,
-    creator: quiz.creator_username, creatorIsTeam: await isTeamQuizCreator((quiz as { creator_id?: string }).creator_id), plays: quiz.play_count, creatorNote: creatorNote ?? null,
+    creator: quiz.creator_username, creatorIsTeam: await isTeamQuizCreator((quiz as { creator_id?: string }).creator_id), teamByline: deskByline(quiz.creator_username, quiz.group_slug) ?? undefined, plays: quiz.play_count, creatorNote: creatorNote ?? null,
   });
   const title = quizTitle(quiz.title, questionLen);
   const ogImageUrl = `/api/og/${slug}`;
@@ -244,7 +245,9 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
   // otherwise the underlying rows do not match "perfect" as a user reads it.
   const introPerfCount = perQuestionScore ? extraStats.perfectScoreCount : 0;
   const teamQuiz = await isTeamQuizCreator((quiz as { creator_id?: string }).creator_id);
-  const base = `Test your ${quiz.group_name} knowledge with this ${quiz.difficulty} ${questionCount}-question quiz by ${teamQuiz ? TEAM_BYLINE : quiz.creator_username}.`;
+  const desk = deskByline(quiz.creator_username, quiz.group_slug);
+  const byline = desk ?? (teamQuiz ? TEAM_BYLINE : quiz.creator_username);
+  const base = `Test your ${quiz.group_name} knowledge with this ${quiz.difficulty} ${questionCount}-question quiz by ${byline}.`;
   let socialProof: string;
   if (plays === 0) {
     // Branch A: brand new
@@ -403,7 +406,7 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
     '@context': 'https://schema.org',
     '@type': 'Quiz',
     name: quiz.title,
-    description: `A ${quiz.group_name} quiz created by ${teamQuiz ? TEAM_BYLINE : quiz.creator_username} on OtakuQuiz`,
+    description: `A ${quiz.group_name} quiz created by ${byline} on OtakuQuiz`,
     educationalAlignment: {
       '@type': 'AlignmentObject',
       alignmentType: 'educationalSubject',
@@ -412,7 +415,7 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
     educationalLevel: quiz.difficulty,
     assesses: quiz.group_name,
     keywords: `${quiz.group_name}, anime, ${quiz.difficulty} quiz`,
-    author: quizAuthorJsonLd(quiz.creator_username, teamQuiz),
+    author: quizAuthorJsonLd(quiz.creator_username, teamQuiz || desk !== null, desk ?? undefined),
     dateCreated: quiz.created_at,
     // Not updated_at: record_play bumps it on every play (a play is not an edit).
     dateModified: quiz.created_at,

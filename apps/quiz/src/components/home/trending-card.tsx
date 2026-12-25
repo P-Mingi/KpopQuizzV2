@@ -5,6 +5,7 @@ import { QuizTypeIcon } from '@/components/quiz/quiz-type-icon';
 import { GroupLogo } from '@/components/ui/group-logo';
 import { formatCount } from '@/lib/utils';
 import { avgScorePct } from '@/lib/quiz/scoring';
+import { deskByline } from '@/lib/anime/desks';
 
 import type { QuizCardData } from '@/lib/db/types';
 
@@ -84,7 +85,7 @@ export function TrendingCard({ quiz, priority = false }: Props) {
         <p className="text-[13px] font-semibold text-primary line-clamp-2 leading-tight">
           {quiz.title}
         </p>
-        <p className="text-[10px] text-tertiary mt-[3px] truncate">by {quiz.creator_username}</p>
+        <p className="text-[10px] text-tertiary mt-[3px] truncate">by {deskByline(quiz.creator_username, quiz.group_slug) ?? quiz.creator_username}</p>
       </div>
     </Link>
   );

@@ -133,6 +133,8 @@ export interface QuizDescriptionInput {
   creator: string;
   /** True for an editorial (Team) account: the byline reads "the KpopQuiz Team", never the handle (audit 04 P0-2). */
   creatorIsTeam?: boolean;
+  /** The Team byline to print instead of the site's one (the desk of an anime Team quiz). */
+  teamByline?: string | undefined;
   plays: number;
   creatorNote: string | null;
   /** quizzes.quiz_type, for the wording of the questions ("odd-one-out"); absent = plain "questions". */
@@ -143,10 +145,10 @@ export interface QuizDescriptionInput {
 export { TEAM_AUTHOR_NAME, TEAM_BYLINE };
 
 /** The JSON-LD author of a quiz: the Team as an Organization (link to /about), else the fan creator as a Person. */
-export function quizAuthorJsonLd(creator: string, creatorIsTeam: boolean): Record<string, unknown> {
+export function quizAuthorJsonLd(creator: string, creatorIsTeam: boolean, teamName: string = TEAM_AUTHOR_NAME): Record<string, unknown> {
   return creatorIsTeam
     // SEO-2 S11: the Team is the editorial team of the site (its Organization by @id), so it is read as that and never as a fan.
-    ? { '@type': 'Organization', name: TEAM_AUTHOR_NAME, url: `${SITE.url}/about`, parentOrganization: { '@id': organizationId(SITE) } }
+    ? { '@type': 'Organization', name: teamName, url: `${SITE.url}/about`, parentOrganization: { '@id': organizationId(SITE) } }
     : { '@type': 'Person', name: creator, url: `${SITE.url}/u/${creator}` };
 }
 
@@ -168,7 +170,7 @@ export function quizDescription(q: QuizDescriptionInput): string {
   const note = q.creatorNote ? clean(q.creatorNote) : '';
   if (note.length >= NOTE_MIN) return clipWords(note, DESCRIPTION_MAX);
   const n = q.questionCount;
-  const by = q.creatorIsTeam ? TEAM_BYLINE : `fan creator ${q.creator}`;
+  const by = q.teamByline ?? (q.creatorIsTeam ? TEAM_BYLINE : `fan creator ${q.creator}`);
   const title = collapsePunctuation(q.title);
   const noun = q.quizType ? TYPE_NOUN[q.quizType] : undefined;
   const kind = noun && noun !== 'multiple-choice' ? `${noun} ` : '';
