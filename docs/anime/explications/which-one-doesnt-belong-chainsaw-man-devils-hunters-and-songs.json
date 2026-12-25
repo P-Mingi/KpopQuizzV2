@@ -1,0 +1,135 @@
+{
+  "slug": "which-one-doesnt-belong-chainsaw-man-devils-hunters-and-songs",
+  "intro": "Ten odd-one-out rounds on Chainsaw Man: devils and their contracts, the fears that give devils life, Public Safety hunters, Tatsuki Fujimoto's works and the anime's songs. It covers the story up to the Reze arc and the start of the international assassins arc, with no deaths or later twists.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Three of these are devils. Which one is a human Devil Hunter?",
+      "answer": {
+        "label": "Kobeni Higashiyama"
+      },
+      "explanation": "Kobeni Higashiyama is a 20-year-old hunter in Makima's experimental squad, working to support her nine siblings. Timid as she is, she is fast and deadly with a knife.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+      "preuve": "A 20-year-old Devil Hunter conscripted into Makima's experimental squad to support her nine siblings. Despite her timid nature, she demonstrates exceptional speed and knife proficiency.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "Three of these characters work for Makima's Public Safety team. Which one comes from the yakuza?",
+      "answer": {
+        "label": "Katana Man"
+      },
+      "explanation": "Katana Man's grandfather is the yakuza boss who had Denji's death ordered. This hybrid carries the heart of the Katana Devil and changes form by pulling out his left hand.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+      "preuve": "The unnamed Katana Hybrid, grandson of the yakuza boss who ordered Denji's execution. As a human-devil hybrid containing the Katana Devil's heart, he transforms by removing his left hand.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "Three of these devils are born from the fear of an animal. Which one is born from the fear of something else?",
+      "answer": {
+        "label": "Eternity Devil"
+      },
+      "explanation": "Eternity is the fear behind this devil. It seizes the Morin Hotel and traps everyone who enters on a never-ending eighth floor.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+      "preuve": "A devil embodying the fear of eternity. He takes over Morin Hotel, trapping anyone who tries to enter in an endless eighth floor.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "Three of these songs feature Kenshi Yonezu. Which one is by another artist?",
+      "answer": {
+        "label": "Chainsaw Blood"
+      },
+      "explanation": "Chainsaw Blood is a song by Vaundy, used as the ending of episode 1, Dog & Chainsaw.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_episodes",
+      "preuve": "Episode 1, Dog & Chainsaw [...] Aux3 = Chainsaw Blood by Vaundy",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "Three of these are Shueisha outlets for the manga. Which one is the company behind the English print edition?",
+      "answer": {
+        "label": "Viz Media"
+      },
+      "explanation": "Viz Media holds the English license in North America and publishes the manga both in print and digitally.",
+      "source_url": "https://en.wikipedia.org/wiki/Chainsaw_Man",
+      "preuve": "In North America, the manga is licensed in English by Viz Media, for both print and digital release",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "Three of these are works by Tatsuki Fujimoto. Which one is a film that inspired Chainsaw Man?",
+      "answer": {
+        "label": "The Texas Chain Saw Massacre"
+      },
+      "explanation": "The Texas Chain Saw Massacre, a 1974 film, inspired Fujimoto to create the series. Goodbye, Eri, by contrast, is his own 200-page one-shot from 2022.",
+      "source_url": "https://en.wikipedia.org/wiki/Tatsuki_Fujimoto",
+      "preuve": "Fujimoto was inspired by the 1974 film The Texas Chain Saw Massacre to create Chainsaw Man. [...] Fujimoto published Goodbye, Eri, a 200-page one-shot, on Shōnen Jump+ on April 11, 2022.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "Three of these devils struck a deal with Aki. Which one lends its power to Himeno?",
+      "answer": {
+        "label": "Ghost Devil"
+      },
+      "explanation": "Ghost Devil, born of the fear of ghosts, lets Himeno grab objects with invisible arms. Aki's contracts are with the Fox and Curse Devils, then the Future Devil.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+      "preuve": "A devil embodying the fear of ghosts. It had a contract with Himeno, allowing her to grab objects with invisible arms [...] Initially contracted with the Fox and Curse Devils, he later acquires future sight through the Future Devil.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "Three of these hunters serve in Tokyo Special Division 4. Which one comes from Kyoto?",
+      "answer": {
+        "label": "Michiko Tendo"
+      },
+      "explanation": "Michiko Tendo belongs to Kyoto Division 1 and is transferred to Tokyo to train the hunters of Special Division 4.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+      "preuve": "Michiko Tendo: A devil hunter from Kyoto Division 1, whose life was ruined by the Gun Devil. She is transferred to Tokyo to help train the members of Tokyo Special Division 4.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "Three of these devils have a contract with Kishibe. Which one made its deal with the yakuza instead?",
+      "answer": {
+        "label": "Zombie Devil"
+      },
+      "explanation": "Zombie Devil, the embodiment of the fear of zombies, is the one the yakuza use to try to kill Denji. Kishibe is the organization's most experienced hunter.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+      "preuve": "A devil embodying the fear of zombies who formed a contract with the yakuza to have Denji killed. [...] Kishibe [...] He maintains contracts with multiple devils including the Knife, Needle, and Claw Devils.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "Three of these are Fiends, devils that live in a body. Which one is a devil of its own?",
+      "answer": {
+        "label": "Angel Devil"
+      },
+      "explanation": "Angel Devil embodies angelic fear and can drain a lifespan by touch, though he bears humans no ill will. Beam, Galgali and Power are the Shark, Violence and Blood Fiends.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+      "preuve": "Angel Devil: A humanoid embodiment of angelic fear, appears as an androgynous youth capable of draining lifespans through touch. Despite his dangerous ability, he harbors no ill will toward humans [...] Beam: The Shark Fiend [...] Galgali: The Violence Fiend [...] Power: A Blood Fiend",
+      "statut": "PROPOSE",
+      "raison": "Keep only with quiz_fixes q_index 9 applied; otherwise RETIRER."
+    }
+  ],
+  "quiz_fixes": [
+    {
+      "q_index": 9,
+      "field": "question",
+      "today": "Three of these are Fiends, devils that live in a body. Which one is a devil of its own?",
+      "proposed": "Three of these are Fiends. Which one is a Devil?",
+      "reason": "Sourcing: the Wikipedia character list names Beam, Galgali and Power as Fiends and the Angel Devil as a devil, but it never defines a Fiend as a devil living in a body."
+    }
+  ]
+}

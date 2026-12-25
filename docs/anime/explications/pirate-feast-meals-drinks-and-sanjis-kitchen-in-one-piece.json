@@ -103,5 +103,13 @@
       "raison": ""
     }
   ],
-  "quiz_fixes": []
+  "quiz_fixes": [
+    {
+      "q_index": 1,
+      "field": "question",
+      "today": "Zoro never gets drunk, and one drink is his favourite, almost like Luffy's love of meat. Which drink?",
+      "proposed": "Zoro never gets drunk, and he likes one drink almost as much as Luffy likes meat. Which drink?",
+      "reason": "Accuracy: the Wikipedia Zoro page says he likes sake almost as much as Luffy likes meat; it never calls it his favourite."
+    }
+  ]
 }

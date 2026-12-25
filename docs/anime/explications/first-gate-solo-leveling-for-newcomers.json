@@ -1,0 +1,107 @@
+{
+  "slug": "first-gate-solo-leveling-for-newcomers",
+  "intro": "Ten easy questions for Solo Leveling newcomers: the author, the platforms, the webtoon, the Korean title, the anime studio, its episodes and its awards. Only the opening premise is touched: Sung Jin-woo and the System.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who wrote the web novel that started the story?",
+      "answer": "Chugong",
+      "explanation": "Chugong wrote the web novel, and the webtoon version was drawn by Jang Sung-rak, known as Dubu.",
+      "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+      "preuve": "a South Korean fantasy web novel written by Chugong. [...] it was illustrated by Jang Sung-rak (Dubu)",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "Into how many seasons was the comic version split?",
+      "answer": "Two",
+      "explanation": "Two seasons: the first ended on March 19, 2020, and the second ran from August 1, 2020, to December 29, 2021, closing with chapter 179.",
+      "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+      "preuve": "the webtoon's first season concluded on March 19, 2020 [...] its second season began on August 1, 2020, concluding on December 29, 2021 with its 179th chapter.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "Which studio animated the anime?",
+      "answer": "A-1 Pictures",
+      "explanation": "A-1 Pictures made the anime, and it is also the studio behind the announced sequel film Beyond the System, directed by Tao Tajima.",
+      "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+      "preuve": "An anime television series adaptation produced by A-1 Pictures [...] Solo Leveling: Beyond the System | director = Tao Tajima | studio = A-1 Pictures",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "In which year was the web novel first posted?",
+      "answer": "2016",
+      "explanation": "2016, on July 25. From November 4 that year, D&C Media also published it under its Papyrus label.",
+      "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+      "preuve": "was serialized in Kakao's digital comic and fiction platform KakaoPage beginning on July 25, 2016, and was later published by D&C Media under their Papyrus label since November 4, 2016.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "How is the Korean title of Solo Leveling written in Revised Romanization?",
+      "answer": "Na Honjaman Rebereop",
+      "explanation": "Na Honjaman Rebereop is the romanized form of 나 혼자만 레벨업. In Japanese, the title is Ore dake Reberuappu na Ken.",
+      "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+      "preuve": "Solo Leveling, also alternatively translated as Only I Level Up (나 혼자만 레벨업, Na Honjaman Rebereop) [...] kanji = 俺だけレベルアップな件 | romaji = Ore dake Reberuappu na Ken",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "What is the game-like power that picks Sung Jin-woo called?",
+      "answer": "The System",
+      "explanation": "The System, a mysterious program, makes him its only player after he barely survives a rare double dungeon. It lets him grow stronger, which no other hunter can do.",
+      "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+      "preuve": "One day, after narrowly surviving an overwhelmingly powerful and rare double dungeon that nearly wipes out his entire party, a mysterious program called The System chooses him as its sole player and in turn, gives him the unique ability to level up in strength",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "Which platform first hosted the web novel?",
+      "answer": "KakaoPage",
+      "explanation": "KakaoPage, Kakao's platform for digital comics and fiction, also launched the webtoon adaptation on March 4, 2018.",
+      "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+      "preuve": "was serialized in Kakao's digital comic and fiction platform KakaoPage beginning on July 25, 2016 [...] A webtoon adaptation of Solo Leveling was first serialized in KakaoPage on March 4, 2018",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "Which of these is another English title of the story?",
+      "answer": "Only I Level Up",
+      "explanation": "Only I Level Up is the title Webnovel used for its English release, released between December 21, 2018, and June 24, 2019.",
+      "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+      "preuve": "The novel was licensed in English by Webnovel under the title Only I Level Up and released from December 21, 2018, to June 24, 2019.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "How many episodes does the anime count over its two seasons?",
+      "answer": "25",
+      "explanation": "Twenty-five episodes in all: the first season aired from January to March 2024, and Arise from the Shadow from January to March 2025.",
+      "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+      "preuve": "episodes = 25 [...] An anime television series adaptation produced by A-1 Pictures aired from January to March 2024. A second season, subtitled Arise from the Shadow, aired from January to March 2025.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "Which top prize did the anime win at the 9th Crunchyroll Anime Awards in 2025?",
+      "answer": "Anime of the Year",
+      "explanation": "Anime of the Year was one of its wins at the 9th Crunchyroll Anime Awards, together with Best New Series and Best Action.",
+      "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+      "preuve": "9th Crunchyroll Anime Awards | Anime of the Year | won | Best New Series | won | Best Action | won",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": []
+}
