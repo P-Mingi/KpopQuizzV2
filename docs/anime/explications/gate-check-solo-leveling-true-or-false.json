@@ -1,0 +1,107 @@
+{
+  "slug": "gate-check-solo-leveling-true-or-false",
+  "intro": "Ten true or false statements on Solo Leveling: the web novel, its print editions, the webtoon's two seasons and the anime's staff, music and episode count. Written for newcomers, it touches nothing beyond the opening premise of the story.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "The webtoon opened on KakaoPage in March 2018.",
+      "answer": "True",
+      "explanation": "Kakao's KakaoPage ran it first. In Japan it later launched on Piccoma, which picked it as the No. 1 webtoon of its Best of 2019.",
+      "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+      "preuve": "In Japan, Solo Leveling launched in Kakao Japan's digital comic service Piccoma, and has accumulated over 650 million cumulative readership. It was also selected as the No. 1 webtoon in Piccoma's \"Best of 2019\".",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "The webtoon wrapped up its run in December 2019.",
+      "answer": "False",
+      "explanation": "Wrong year: the webtoon ran until December 2021. Webnovel and Tappytoon had begun publishing it digitally in English in May and June 2020.",
+      "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+      "preuve": "first = 2018, firstmo = March 4, last = 2021, lastmo = December 29 [...] The webtoon has been published digitally in English by Webnovel and Tappytoon since May 7 and June 4, 2020, respectively.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "In print, the novel has been available starting in November 2016.",
+      "answer": "True",
+      "explanation": "Print came from D&C Media's fantasy label Papyrus, which put out 14 volumes in the first edition and 10 in the second.",
+      "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+      "preuve": "later published by D&C Media under their fantasy fiction label \"Papyrus\" in 14 volumes in its first edition and in 10 in second.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "The second season of the comic ran from August 2020 until December 2022.",
+      "answer": "False",
+      "explanation": "Off by a year: season two ended in December 2021. A spin-off webtoon, Solo Leveling: Ragnarok, came later, in July 2024.",
+      "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+      "preuve": "its second season began on August 1, 2020, concluding on December 29, 2021 with its 179th chapter. [...] Additionally, a spin-off webtoon Solo Leveling: Ragnarok premiered in July 2024.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "Noboru Kimura directed the anime.",
+      "answer": "False",
+      "explanation": "Noboru Kimura wrote the scripts. The director is Shunsuke Nakashige, and Tomoko Sudo designed the characters.",
+      "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling_season_1",
+      "preuve": "It is produced by A-1 Pictures and directed by Shunsuke Nakashige, with Noboru Kimura writing the scripts, Tomoko Sudo designing the characters",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "Hiroyuki Sawano composed the music of the anime.",
+      "answer": "True",
+      "explanation": "Hiroyuki Sawano also co-performs the opening, Level, as SawanoHiroyuki[nZk] with Tomorrow X Together. Krage sings the ending, Request.",
+      "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling_season_1",
+      "preuve": "and Hiroyuki Sawano composing the music. [...] The opening theme song is \"Level\" performed by SawanoHiroyuki[nZk]: Tomorrow X Together, while the ending theme song is \"Request\" performed by Krage.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "The anime adaptation was first announced at Comic-Con in 2022.",
+      "answer": "False",
+      "explanation": "Anime Expo 2022 was where the anime was announced. It was first planned for 2023, then delayed until January 2024.",
+      "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+      "preuve": "An anime television series adaptation was announced at Anime Expo 2022. [...] It was originally scheduled for 2023, but was later delayed and eventually aired from January 7 to March 31, 2024",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "The first season of the comic wrapped up in March 2020.",
+      "answer": "True",
+      "explanation": "Correct, and its first collected volume had come out from D&C Media on September 26, 2019.",
+      "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+      "preuve": "and concluded its first season on March 19, 2020 [...] Its first collected volume was released by D&C Media on September 26, 2019.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "The print edition of the novel comes from the publisher Kodansha.",
+      "answer": "False",
+      "explanation": "D&C Media, not Kodansha, published the novel in print in Korea, and Yen Press brought out its second edition in English.",
+      "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+      "preuve": "later published by D&C Media under their fantasy fiction label Papyrus [...] The second edition of the novel was published in English by Yen Press [...] publisher = D&C Media (Korean), Webnovel (English), Yen Press (English)",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "The anime counts 25 episodes over its two seasons.",
+      "answer": "True",
+      "explanation": "Twenty-five is right. A compilation film of season one, ReAwakening, was screened in Japan together with the first two episodes of season two.",
+      "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+      "preuve": "episodes = 25 [...] A compilation film of the first season, titled Solo Leveling: ReAwakening, was screened along with the first two episodes of the second season in Japan from November 29 to December 12, 2024.",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": []
+}

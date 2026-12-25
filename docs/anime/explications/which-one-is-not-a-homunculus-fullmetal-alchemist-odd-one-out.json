@@ -1,0 +1,127 @@
+{
+  "slug": "which-one-is-not-a-homunculus-fullmetal-alchemist-odd-one-out",
+  "intro": "Ten odd-one-out rounds on Fullmetal Alchemist: homunculi, State Alchemists, soldiers, people of Xing, souls bound to armor, automail, places and the live-action films. It names characters from across the story but reveals no deaths, no twists and nothing of the ending.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Three of these are homunculi, the artificial beings named after deadly sins. Which one is a human alchemist?",
+      "answer": {
+        "label": "Kimblee"
+      },
+      "explanation": "Solf J. Kimblee, the Crimson Alchemist, turns whatever he touches into a bomb with circles tattooed on his palms. Homunculi bear an Ouroboros tattoo somewhere on the body.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters",
+      "preuve": "Major Solf J. Kimblee, the \"Crimson Lotus Alchemist\" or \"Crimson Alchemist\" [...] Using transmutation circles tattooed into the palms of his hands, Kimblee can make a bomb out of anything he comes into contact with [...] Homunculi [...] each named after one of the seven deadly sins and identified through an Ouroboros tattoo",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "Three of these are animals. Which one is a soldier?",
+      "answer": {
+        "label": "Maria Ross"
+      },
+      "explanation": "Maria Ross is a second lieutenant who takes her job seriously. Black Hayate is Riza's dog, Alexander a Pyrenean Mountain Dog and Xiao Mei May Chang's panda.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters",
+      "preuve": "Sergeant Denny Brosh and Second Lieutenant Maria Ross [...] While Brosh is rather nosy and lazy, Ross is serious about her job. [...] Black Hayate (Riza's dog) [...] his pet Pyrenean Mountain Dog Alexander [...] Xiao Mei is May Chang's small pet panda.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "Three of these characters are State Alchemists. Which one works in military intelligence instead?",
+      "answer": {
+        "label": "Maes Hughes"
+      },
+      "explanation": "Maes Hughes, a lieutenant colonel in military intelligence, spends much of his time phoning his old friend Roy Mustang to brag about his family.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters",
+      "preuve": "Lieutenant Colonel Maes Hughes is an old friend of Roy Mustang. He works in the military's intelligence division but spends much of his time using the military phone lines to brag to Mustang about his family.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "Three of these come from the faraway country of Xing. Which one is an Ishbalan?",
+      "answer": {
+        "label": "Scar"
+      },
+      "explanation": "Scar, an Ishbalan warrior priest, is named for the scar across his face. May Chang is a princess of Xing, and Lan Fan is one of Lin Yao's bodyguards.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters",
+      "preuve": "Scar is one of the survivors of the Ishbalan Extermination Campaign, and named for the scar across his face. Depicted as an Ishbalan warrior priest [...] May Chang is the seventeenth princess of Xing [...] Lin Yao is the twelfth [...] his bodyguards, Lan Fan and Fu",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "Three of these men serve in Roy Mustang's squadron. Which one was sent to guard Edward?",
+      "answer": {
+        "label": "Denny Brosh"
+      },
+      "explanation": "Sergeant Denny Brosh is sent with Maria Ross to protect Edward. In Mustang's team, Breda goes by the chess code name The Rook and Havoc by The Knight.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters",
+      "preuve": "Sergeant Denny Brosh and Second Lieutenant Maria Ross are introduced when they are assigned to protect Edward Elric. [...] Heymans Breda is one of Roy Mustang's most trusted subordinates. His chess code name is \"The Rook\". [...] Jean Havoc [...] His chess code name is \"The Knight\".",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "Three of these are whole countries. Which one is a small town?",
+      "answer": {
+        "label": "Resembool"
+      },
+      "explanation": "Resembool is a town in the eastern region of Amestris, where Pinako Rockbell works as a surgeon, weaponsmith and automail engineer.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters",
+      "preuve": "Pinako Rockbell [...] a surgeon and weaponsmith living and working in the town of Resembool in the eastern region of Amestris.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "Three of these have their souls bound to armor. Which one is a researcher with no armor at all?",
+      "answer": {
+        "label": "Tim Marcoh"
+      },
+      "explanation": "Tim Marcoh, once the Crystal Alchemist, led the military's Philosopher's Stone research. He now lives in a small country town, where he heals the sick.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters",
+      "preuve": "Tim Marcoh, formerly the \"Crystal Alchemist\", was the leading researcher in the military's Philosopher's Stone creation project. [...] He settled down in a small country town where he uses his stones to heal the sick.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "Three of these characters wear automail. Which one builds it for a living?",
+      "answer": {
+        "label": "Winry Rockbell"
+      },
+      "explanation": "Winry Rockbell, a gifted automail mechanic, designs and maintains Edward's prosthetics, and she has many loyal customers in Rush Valley.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters",
+      "preuve": "Winry is a practicing and gifted automail mechanic; a prodigy following in her grandmother's footsteps, continually designing and maintaining Edward Elric's automail prosthetics. She is well known for working in Rush Valley as a promising engineer with many loyal customers.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "Three of these were animated by studio Bones. Which one is a live-action film?",
+      "answer": {
+        "label": "The Revenge of Scar"
+      },
+      "explanation": "The Revenge of Scar is one of two live-action sequels from 2022, along with The Last Transmutation, following the first live-action film of 2017.",
+      "source_url": "https://en.wikipedia.org/wiki/Fullmetal_Alchemist",
+      "preuve": "A live-action film based on the series was released in 2017, with two sequels in 2022. [...] Live-action film: Fullmetal Alchemist (2017), Fullmetal Alchemist: The Revenge of Scar (2022), Fullmetal Alchemist: The Last Transmutation (2022)",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "Three of these characters come from the manga. Which one was borrowed from a light novel for the first anime?",
+      "answer": {
+        "label": "Russell Tringham"
+      },
+      "explanation": "Russell Tringham and his brother Fletcher were taken by the first anime from a light novel, The Land of Sand, rather than from the manga. They pose as the Elric brothers.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters",
+      "preuve": "Russell Tringham and his younger brother Fletcher are the sons of the famed alchemist Nash Tringham. Their characters are adapted by the first anime from the light novel The Land of Sand, not the manga. [...] they impersonate the Elric brothers",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": []
+}

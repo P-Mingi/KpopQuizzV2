@@ -1,0 +1,107 @@
+{
+  "slug": "journeys-beginning-frieren-basics",
+  "intro": "Ten easy questions for Frieren newcomers: the two creators, the magazine, the volumes, the studio, the first anime season, Frieren's age and the meaning of the Japanese title. It stays within the opening premise of the story.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who writes the Frieren manga?",
+      "answer": "Kanehito Yamada",
+      "explanation": "Kanehito Yamada writes it. He also supervised Prelude, a prequel novel by Mei Hachimoku released on April 17, 2024.",
+      "source_url": "https://en.wikipedia.org/wiki/Frieren",
+      "preuve": "a Japanese manga series written by Kanehito Yamada [...] A prequel novel, Frieren: Beyond Journey's End -Prelude-, written by Mei Hachimoku with supervision by Yamada, was released on April 17, 2024.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "Who draws the Frieren manga?",
+      "answer": "Tsukasa Abe",
+      "explanation": "Tsukasa Abe illustrates it. The cover of volume one shows Heiter, Frieren, Himmel and Eisen side by side.",
+      "source_url": "https://en.wikipedia.org/wiki/Frieren",
+      "preuve": "illustrated by Tsukasa Abe [...] First tankōbon volume cover, featuring (from left to right) Heiter, Frieren, Himmel, and Eisen",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "In which magazine did the manga begin?",
+      "answer": "Weekly Shōnen Sunday",
+      "explanation": "Weekly Shōnen Sunday, Shogakukan's shōnen magazine, has carried it from the start, and the volumes appear under the Shōnen Sunday Comics imprint.",
+      "source_url": "https://en.wikipedia.org/wiki/Frieren",
+      "preuve": "It has been serialized in Shogakukan's shōnen manga magazine Weekly Shōnen Sunday since April 2020 [...] imprint = Shōnen Sunday Comics",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "Frieren first appeared in a magazine in which year?",
+      "answer": "2020",
+      "explanation": "2020, on April 28. Less than a year later, by March 2021, over two million copies were in circulation.",
+      "source_url": "https://en.wikipedia.org/wiki/Frieren",
+      "preuve": "first = April 28, 2020 [...] By March 2021, over two million copies of the manga were in circulation",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "How many collected volumes were out by the end of 2025?",
+      "answer": "Fifteen",
+      "explanation": "Fifteen tankōbon volumes were out as of December 2025, and circulation passed 35 million copies by January 2026.",
+      "source_url": "https://en.wikipedia.org/wiki/Frieren",
+      "preuve": "its chapters have been collected in 15 tankōbon volumes as of December 2025. [...] By January 2026, it had over 35 million copies in circulation.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "In which month of 2024 did the first anime season finish airing?",
+      "answer": "March",
+      "explanation": "March 22, 2024 brought the season one finale. It had started on September 29, 2023, as the first show of Nippon TV's Friday Anime Night block.",
+      "source_url": "https://en.wikipedia.org/wiki/Frieren_(TV_series)",
+      "preuve": "The series premiered as the inaugural program of Nippon Television's Friday Anime Night programming block on September 29, 2023, with a special two-hour cut of the first four episodes, and concluded its first season on March 22, 2024.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "Which studio made the first anime season?",
+      "answer": "Madhouse",
+      "explanation": "Madhouse animates it. Toho Animation later gathered season one into seven Blu-ray and DVD sets, released from January to July 2024.",
+      "source_url": "https://en.wikipedia.org/wiki/Frieren_(TV_series)",
+      "preuve": "studio = Madhouse [...] Toho Animation compiled the episodes into seven Blu-ray and DVD sets, which were released from January 24 to July 17, 2024.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "How many episodes did the first anime season run?",
+      "answer": "28",
+      "explanation": "Twenty-eight episodes make up season one. A second season followed in 2026, between January 16 and March 27, and a third is planned for October 2027.",
+      "source_url": "https://en.wikipedia.org/wiki/Frieren_(TV_series)",
+      "preuve": "Haru by Yorushika (Season 1, Episodes 17-28) [...] A second season aired from January 16 to March 27, 2026. A third season is set to premiere in October 2027.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "How old is Frieren, the elf?",
+      "answer": "More than a thousand years",
+      "explanation": "More than a thousand years old, the elf was once in the Hero Party that beat the Demon King, and her long life makes her sense time differently from humans.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Frieren_characters",
+      "preuve": "Over a thousand years old, Frieren is a former member of the Hero Party that defeated the Demon King. Her long lifespan gives her a different perception of time than her human companions.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "What does the Japanese title literally mean?",
+      "answer": "Frieren at the Funeral",
+      "explanation": "Frieren at the Funeral comes from 葬 (funeral) and 送 (to see someone off). Read another way, the same title can also mean Frieren the Slayer.",
+      "source_url": "https://en.wikipedia.org/wiki/Frieren",
+      "preuve": "葬 (sō, funeral, bury) and 送 (sō, to send, escort, to see someone off) read together as 'attending a funeral', but can also be read in kun'yomi [...] as 'Frieren the Slayer'.",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": []
+}

@@ -1,0 +1,127 @@
+{
+  "slug": "which-name-does-not-belong-frieren-mages-demons-and-songs",
+  "intro": "Ten odd-one-out rounds on Frieren: the old Hero Party, mages, demons, teams in the first-class mage exam, the anime's staff and its theme songs. It covers both anime seasons, so it spoils who takes part in the exam, but says nothing about who dies.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Three of these were members of the old party that beat the Demon King. Which one was not?",
+      "answer": {
+        "label": "Fern"
+      },
+      "explanation": "Fern is Frieren's apprentice, a war orphan from a southern country whom Heiter rescued and began training in magic. Heiter, Himmel and Eisen made up the party.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Frieren_characters",
+      "preuve": "Fern: A powerful young mage and Frieren's apprentice. She is a war orphan from a southern country [...] when Heiter rescued her. As a child, she began training in magic under Heiter's tutelage",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "Three of these cast spells. Which one is a warrior who fights with weapons?",
+      "answer": {
+        "label": "Stark"
+      },
+      "explanation": "Stark is a young warrior raised by Eisen. He fights on the front line, a role that mages like Frieren and Fern are not suited for.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Frieren_characters",
+      "preuve": "Stark: A young warrior who Eisen raised, who serves as a replacement for him on Frieren's adventure. [...] Stark steps up to be the frontline fighter in battles, a role that Frieren and Fern, being magicians, are unsuited for.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "Three of these are demons. Which one is an elf?",
+      "answer": {
+        "label": "Serie"
+      },
+      "explanation": "Serie is an ancient elf mage and Flamme's mentor. She founded the Continental Magic Association fifty years before the story begins.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Frieren_characters",
+      "preuve": "Serie is an ancient elf mage who has existed since time immemorial [...] As Flamme's mentor [...] Fifty years before current events, she established the Continental Magic Association",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "Three of these demons are on Aura's side. Which one is a demon the Hero Party sealed away?",
+      "answer": {
+        "label": "Qual"
+      },
+      "explanation": "Qual, the Elder Sage of Corruption, was too strong to beat, so the Hero Party sealed him. He created Zoltraak, which later became the standard attack spell of mages.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Frieren_characters",
+      "preuve": "Qual: Also Known as the \"Elder Sage of Corruption\", the Hero Party sealed him away as he was too strong to defeat. [...] Qual is the creator of \"Zoltraak\", a powerful offensive magic which becomes the mages' standard attack spell",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "Three of these mages took the first-class exam as candidates. Which one ran part of it as a proctor?",
+      "answer": {
+        "label": "Genau"
+      },
+      "explanation": "Genau is already a first-class mage, and he serves as proctor of the First Exam. Land, Übel and Wirbel take part as candidates.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Frieren_characters",
+      "preuve": "Genau: A first-class mage and the proctor of the First Exam in First-Class Mage Examination.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "Three of these were opening songs of the anime. Which one was an ending?",
+      "answer": {
+        "label": "The Story of Us"
+      },
+      "explanation": "The Story of Us, sung by Milet, is the second season's ending, while Mrs. Green Apple's Lulu. opens that season.",
+      "source_url": "https://en.wikipedia.org/wiki/Frieren_(TV_series)",
+      "preuve": "For the second season, the opening theme song is \"Lulu.\", performed by Mrs. Green Apple, while the ending theme song is \"The Story of Us\", performed by Milet.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "Three of these people worked on the anime. Which one draws the manga?",
+      "answer": {
+        "label": "Tsukasa Abe"
+      },
+      "explanation": "Tsukasa Abe draws the manga. On the anime, Keiichirō Saitō directed season one, Tomoya Kitagawa season two, and Evan Call composes the music.",
+      "source_url": "https://en.wikipedia.org/wiki/Frieren_(TV_series)",
+      "preuve": "written by Kanehito Yamada and illustrated by Tsukasa Abe. The first season is directed by Keiichirō Saitō, while Tomoya Kitagawa directed the second [...] The music is composed by Evan Call.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "Three of these mages are second-class. Which one is only third-class?",
+      "answer": {
+        "label": "Kanne"
+      },
+      "explanation": "Kanne is a timid third-class mage who controls water, and she is on Frieren's team in the exam. Ehre, Scharf and Edel are second-class.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Frieren_characters",
+      "preuve": "Kanne: A timid third-class mage who can control water and is one of Frieren's teammates during the First-Class Mage Examination. [...] Ehre: A powerful second-class mage [...] Scharf: A second-class mage [...] Edel: A level-headed second-class mage",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "Three of these mages teamed up with Denken in the exam. Which one belongs to Wirbel's team?",
+      "answer": {
+        "label": "Ehre"
+      },
+      "explanation": "Ehre, a second-class mage whose magic controls rocks, is on Wirbel's team alongside Scharf.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Frieren_characters",
+      "preuve": "Ehre: A powerful second-class mage who is in Wirbel's team with Scharf, whose specialized magic allows her to control rocks. [...] Methode later teamed up with Denken [...] Laufen: A second-class mage in Denken's team [...] Richter: Denken's teammate",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "Three of these songs are by Milet. Which one is by Yoasobi?",
+      "answer": {
+        "label": "Yūsha"
+      },
+      "explanation": "Yūsha, whose title means Hero, is Yoasobi's song and the first opening. Bliss by Milet was a special ending used only for the four-episode premiere.",
+      "source_url": "https://en.wikipedia.org/wiki/Frieren_(TV_series)",
+      "preuve": "For the four-episode premiere broadcast only, the special ending theme song is \"Bliss\", performed by Milet. The first opening theme song is Yūsha (勇者, lit. Hero), performed by Yoasobi",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": []
+}
