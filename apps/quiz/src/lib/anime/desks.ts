@@ -1,4 +1,4 @@
-// ADSENSE-2 A4: how the Team accounts of the anime site (oq_creator_N) are signed: "OtakuQuiz Team, <desk>", the desk of the
+// ADSENSE-2 A4: how the Team accounts of the anime site (oq_creator_N and otakuquiz_team) are signed: "OtakuQuiz Team, <desk>", the desk of the
 // series of the quiz. Computed here (the owner's desks.json, copied as data), nothing stored. These accounts have no public
 // profile to link and nobody to follow. Null for everyone else and on the kpop build.
 
@@ -21,7 +21,7 @@ const DESK_OF = new Map(Object.entries(DESKS).flatMap(([desk, series]) => series
 
 /** True for one of the Team accounts of the anime site, by its handle. */
 export function isDeskAccount(username: string | null | undefined): boolean {
-  return SITE_ID !== 'kpop' && /^oq_creator_[0-9]+$/.test(username ?? '');
+  return SITE_ID !== 'kpop' && /^(oq_creator_[0-9]+|otakuquiz_team)$/.test(username ?? '');
 }
 
 /** The byline of a Team quiz of this series, or null when the account is not a Team account of the anime site. */

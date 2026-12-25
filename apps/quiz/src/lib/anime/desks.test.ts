@@ -16,11 +16,17 @@ describe('desk bylines', () => {
     expect(deskByline('oq_creator_01', 'a-new-series')).toBe('OtakuQuiz Team, Anime mix desk');
     expect(deskByline('mina', 'naruto')).toBeNull();
     expect(deskByline('oq_creator_fan', 'naruto')).toBeNull();
+    // The account of the daily quiz: the desk of the series too, the mix desk without one.
+    expect(deskByline('otakuquiz_team', 'naruto')).toBe('OtakuQuiz Team, Shonen action desk');
+    expect(deskByline('otakuquiz_team', 'anime-mix')).toBe('OtakuQuiz Team, Anime mix desk');
+    expect(deskByline('otakuquiz_team', null)).toBe('OtakuQuiz Team, Anime mix desk');
+    expect(deskByline('otakuquiz_team_fan', 'naruto')).toBeNull();
   });
 
   it('names OtakuQuiz on the hub build and says nothing on kpop', async () => {
     expect((await load('hub')).deskByline('oq_creator_01', 'naruto')).toBe('OtakuQuiz Team, Shonen action desk');
     expect((await load('kpop')).deskByline('oq_creator_01', 'naruto')).toBeNull();
+    expect((await load('kpop')).deskByline('otakuquiz_team', 'naruto')).toBeNull();
   });
 
   it('is what the JSON-LD author and the description print', async () => {
