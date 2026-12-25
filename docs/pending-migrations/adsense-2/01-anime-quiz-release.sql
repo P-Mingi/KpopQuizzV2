@@ -1,8 +1,11 @@
 -- READ FIRST
--- ADSENSE-2 lot A: release state of the Team quizzes of the anime site. Additive: two new tables and two functions, no change to
+-- ADSENSE-2 lot A: release state of the Team quizzes of the anime site. Additive: two new tables and three functions, no change to
 -- an existing table, row or policy. Needs public.editorial_accounts and public.quiz_explanations (seo-quiz-explanations.sql). Run it once in the Supabase SQL Editor (one DO block), with the code of lot A or after it.
 -- Before it runs the site behaves as before. After it runs: 40 Team quizzes are released, every other published Team quiz is
 -- pending (noindex, out of lists and sitemap, still playable by its link). A member's quiz has no row and is never concerned.
+-- A Team quiz is one whose creator is in editorial_accounts for the anime site, whatever its username (otakuquiz_team too).
+-- Expected on 2026-12-25: 585 Team quizzes, 40 released and 545 pending. Later days have more pending (one daily quiz a day).
+-- A Team quiz published after this file is held by anime_release_hold(), called by the code (daily publish and release cron).
 -- Pause the releases:   update public.anime_release_settings set paused = true;    Resume: ... set paused = false;
 -- Mark a quiz ready:    update public.anime_quiz_release set ready = true where quiz_id in (select id from public.quizzes where slug in ('...'));
 -- The releases only take a quiz whose every question has a verified explanation, on top of the ready flag.
@@ -13,7 +16,8 @@
 -- Undo: 01-anime-quiz-release.rollback.sql
 -- Verify: select count(*) from public.anime_quiz_release where origin = 'initial';   expect 40
 -- Verify: select paused from public.anime_release_settings;   expect false
--- Verify: select count(*) from public.quizzes q join public.profiles p on p.id = q.creator_id where q.site_id = 'anime' and q.status = 'published' and p.username ~ '^oq_creator_[0-9]+$' and exists (select 1 from public.editorial_accounts a where a.user_id = q.creator_id and a.site_id = 'anime') and not exists (select 1 from public.anime_quiz_release r where r.quiz_id = q.id);   expect 0
+-- Verify: select count(*) from public.quizzes q where q.site_id = 'anime' and q.status = 'published' and exists (select 1 from public.editorial_accounts a where a.user_id = q.creator_id and a.site_id = 'anime') and not exists (select 1 from public.anime_quiz_release r where r.quiz_id = q.id);   expect 0
+-- Verify: select 'pending: ' || count(*) from public.anime_quiz_release where released_at is null;   expect pending: 545 (or the day's count)
 -- Verify: select count(*) from public.anime_quiz_release r join public.quizzes q on q.id = r.quiz_id where r.released_at is null and not exists (select 1 from public.editorial_accounts a where a.user_id = q.creator_id and a.site_id = 'anime');   expect 0
 -- Verify: select count(*) from public.profiles p where starts_with(p.username, 'oq_creator_') and not exists (select 1 from public.editorial_accounts a where a.user_id = p.id);   expect 0
 do $migration$
@@ -150,6 +154,23 @@ begin
   revoke all on function public.anime_quiz_pending(public.quizzes) from public;
   grant execute on function public.anime_quiz_pending(public.quizzes) to anon, authenticated, service_role;
 
+  -- A published Team quiz of the anime site with no row is held pending (never a member's quiz, never a change to a row).
+  create or replace function public.anime_release_hold()
+  returns integer
+  language sql security definer set search_path = public
+  as $fn$
+    with held as (
+      insert into public.anime_quiz_release (quiz_id)
+      select q.id from public.quizzes q
+       where q.site_id = 'anime' and q.status = 'published'
+         and exists (select 1 from public.editorial_accounts a where a.user_id = q.creator_id and a.site_id = 'anime')
+      on conflict (quiz_id) do nothing
+      returning 1)
+    select count(*)::int from held
+  $fn$;
+  revoke all on function public.anime_release_hold() from public, anon, authenticated;
+  grant execute on function public.anime_release_hold() to service_role;
+
   -- A slug, a path or a full URL: the slug.
   v_slugs := array(select distinct regexp_replace(regexp_replace(regexp_replace(k, '[?#].*$', ''), '/+$', ''), '^.*/', '') from unnest(v_keep) as k);
 
@@ -157,9 +178,8 @@ begin
   insert into public.anime_quiz_release (quiz_id, ready, released_at, origin)
   select q.id, kept.yes, case when kept.yes then now() end, case when kept.yes then 'initial' end
     from public.quizzes q
-    join public.profiles p on p.id = q.creator_id
     cross join lateral (select q.slug = any (v_slugs) as yes) kept
-   where q.site_id = 'anime' and q.status = 'published' and p.username ~ '^oq_creator_[0-9]+$'
+   where q.site_id = 'anime' and q.status = 'published'
      and exists (select 1 from public.editorial_accounts a where a.user_id = q.creator_id and a.site_id = 'anime')
   on conflict (quiz_id) do nothing;
 

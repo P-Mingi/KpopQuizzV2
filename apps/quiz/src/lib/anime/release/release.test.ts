@@ -149,6 +149,17 @@ describe('the release lane', () => {
     };
   }
 
+  it('catches up a Team quiz with no row before the release, at any hour', async () => {
+    for (const [at, held] of [[NOW, 1], [Date.parse('2027-01-15T23:00:00Z'), 0]] as const) {
+      const calls: string[] = [];
+      const d = deps();
+      d.db.rpc = async (name: string) => { calls.push(name); return { data: name === 'anime_release_hold' ? held : [], error: null }; };
+      await runReleaseLane(at, d);
+      expect(calls[0]).toBe('anime_release_hold');
+      expect(vi.mocked(d.expire).mock.calls.length).toBe(held);
+    }
+  });
+
   it('releases one quiz and expires the lists', async () => {
     const d = deps({ released: 'new-one' });
     expect(await runReleaseLane(NOW, d)).toEqual({ released: 'new-one', announced: 0, reason: 'released' });

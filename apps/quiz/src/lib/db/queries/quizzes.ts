@@ -579,8 +579,8 @@ const getPublishedQotdForDate = unstable_cache(
       .eq('quiz_of_the_day_date', today)
       .maybeSingle();
     if (error) console.error('[getQuizOfTheDay]', error.message);
-    const [pick] = data ? await listed([data as unknown as RawQuizRow]) : [];
-    return pick ? toQuizCardData(pick) : null;
+    // ADSENSE-2: today's own pick is served even while it waits for its release: the daily quiz is played as the quiz of the day.
+    return data ? toQuizCardData(data as unknown as RawQuizRow) : null;
   },
   ['db:quizzes:getPublishedQotd:v1'],
   { revalidate: CACHE_TTL.stats, tags: ['quizzes'] },

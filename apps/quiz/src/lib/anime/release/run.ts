@@ -11,6 +11,7 @@ import { pingIndexNow } from '@/lib/indexnow';
 import { REGISTRY } from '@/lib/site/registry';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 
+import { holdTeamQuizzes } from './hold';
 import { dueSlot } from './slots';
 
 export const ANNOUNCE_AFTER_MS = 90 * 60_000;
@@ -91,6 +92,8 @@ export async function runReleaseLane(now: number, deps?: ReleaseDeps): Promise<R
   let out: { slug: string | null; reason: string };
   try {
     d = deps ?? live();
+    // The catch-up: a Team quiz with no row yet is held pending before anything else.
+    if ((await holdTeamQuizzes(d.db)) > 0) d.expire();
     out = await release(now, d);
   } catch (err) {
     console.error('[anime release] lane failed:', err instanceof Error ? err.message : err);

@@ -19,7 +19,16 @@ const UP = read('01-anime-quiz-release.sql');
 const DOWN = read('01-anime-quiz-release.rollback.sql');
 const KEPT = [...UP.slice(UP.indexOf('v_keep constant text[] := array[')).split('];')[0]!.matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]!);
 
-/** 20 series: each has 2 kept quizzes and 4 others of the Team; series 1 also has a quiz of two members, one under a look-alike name. */
+/** The pending count line says the day's count for the owner: run apart, on the count of the fixture. */
+const PENDING_LINE = UP.split('\n').find((l) => l.startsWith("-- Verify: select 'pending: '"))!;
+const checkUp = async (db: PGlite, label: string, pending: number): Promise<void> => {
+  await checkVerify(db, UP.replace(`${PENDING_LINE}\n`, ''), label, 5);
+  expect(PENDING_LINE).toContain("expect pending: 545 (or the day's count)");
+  expect(await one(db, PENDING_LINE.slice('-- Verify: '.length, PENDING_LINE.indexOf(';   expect')))).toBe(`pending: ${pending}`);
+};
+
+/** 20 series: each has 2 kept quizzes and 4 others of the Team; series 1 also has 2 quizzes of the Team account otakuquiz_team
+ *  (no oq_creator_ name) and a quiz of two members, one under a look-alike name. */
 async function setup(): Promise<PGlite> {
   const db = await freshDb([]);
   await db.exec(`
@@ -30,13 +39,15 @@ async function setup(): Promise<PGlite> {
     create table public.editorial_accounts (user_id uuid primary key references public.profiles(id), site_id text not null default 'kpop');
     create table public.quiz_explanations (quiz_id uuid not null references public.quizzes(id), q_index smallint not null, question text not null,
       status text not null default 'verified', primary key (quiz_id, q_index));
-    insert into public.profiles (username) values ('oq_creator_01'), ('mina'), ('oq_creator_99');
+    insert into public.profiles (username) values ('oq_creator_01'), ('mina'), ('oq_creator_99'), ('otakuquiz_team');
     insert into public.groups (name, slug) select 'S' || n, 's' || n from generate_series(1, 20) n;
   `);
   const team = await one<string>(db, `select id from public.profiles where username = 'oq_creator_01'`);
   const member = await one<string>(db, `select id from public.profiles where username = 'mina'`);
   const lookalike = await one<string>(db, `select id from public.profiles where username = 'oq_creator_99'`);
-  await db.query(`insert into public.editorial_accounts (user_id, site_id) values ($1, 'anime')`, [team]);
+  const daily = await one<string>(db, `select id from public.profiles where username = 'otakuquiz_team'`);
+  await db.query(`insert into public.editorial_accounts (user_id, site_id) values ($1, 'anime'), ($2, 'anime')`, [team, daily]);
+  for (const slug of ['p-1-daily-a', 'p-1-daily-b']) await db.query('insert into public.quizzes (slug, group_id, creator_id) values ($1, 1, $2)', [slug, daily]);
   for (const [i, slug] of KEPT.entries()) await db.query('insert into public.quizzes (slug, group_id, creator_id) values ($1, $2, $3)', [slug, (i % 20) + 1, team]);
   for (let g = 1; g <= 20; g++) for (let n = 0; n < 4; n++) await db.query('insert into public.quizzes (slug, group_id, creator_id) values ($1, $2, $3)', [`p-${g}-${n}`, g, team]);
   await db.query(`insert into public.quizzes (slug, group_id, creator_id) values ('by-a-member', 1, $1)`, [member]);
@@ -72,12 +83,26 @@ describe('the SQL file', () => {
     // The look-alike account of the fixture is what the last Verify line is there to find.
     expect(await one(db, `select count(*)::int from public.profiles p where starts_with(p.username, 'oq_creator_') and not exists (select 1 from public.editorial_accounts a where a.user_id = p.id)`)).toBe(1);
     await db.exec(`update public.profiles set username = 'renamed_member' where username = 'oq_creator_99'`);
-    await checkVerify(db, UP, 'release up', 5);
-    expect(await one(db, `select count(*)::int from public.anime_quiz_release where released_at is null`)).toBe(80);
+    await checkUp(db, 'release up', 82);
+    expect(await one(db, `select count(*)::int from public.anime_quiz_release r join public.quizzes q on q.id = r.quiz_id where r.released_at is null and q.slug like 'p-1-daily-%'`)).toBe(2);
     expect(await one(db, `select count(*)::int from public.anime_quiz_release r join public.quizzes q on q.id = r.quiz_id where q.slug in ('by-a-member', 'by-a-lookalike')`)).toBe(0);
     await db.exec(UP);
-    await checkVerify(db, UP, 'release up again', 5);
-    expect(await one(db, `select count(*)::int from public.anime_quiz_release`)).toBe(120);
+    await checkUp(db, 'release up again', 82);
+    expect(await one(db, `select count(*)::int from public.anime_quiz_release`)).toBe(122);
+  });
+
+  it('a Team quiz published later is held pending once; a member quiz, a draft and a released quiz never change', async () => {
+    const held = (): Promise<unknown> => one(db, 'select public.anime_release_hold()');
+    expect(await held()).toBe(0);
+    await db.exec(`insert into public.quizzes (slug, group_id, creator_id, status) select s.slug, 1, p.id, s.status from public.profiles p,
+      (values ('new-daily', 'otakuquiz_team', 'published'), ('a-draft', 'otakuquiz_team', 'draft'), ('new-by-mina', 'mina', 'published')) s(slug, who, status)
+      where p.username = s.who`);
+    expect(await held()).toBe(1);
+    expect(await held()).toBe(0);
+    expect(await one(db, `select (r.released_at is null and not r.ready and r.origin is null) from public.anime_quiz_release r join public.quizzes q on q.id = r.quiz_id where q.slug = 'new-daily'`)).toBe(true);
+    expect(await one(db, `select count(*)::int from public.anime_quiz_release r join public.quizzes q on q.id = r.quiz_id where q.slug in ('a-draft', 'new-by-mina', 'by-a-member')`)).toBe(0);
+    expect(await one(db, `select count(*)::int from public.anime_quiz_release where released_at is not null`)).toBe(40);
+    await db.exec(`delete from public.quizzes where slug in ('new-daily', 'a-draft', 'new-by-mina')`);
   });
 
   it('the public reads the released rows only, writes nothing and cannot call the function', async () => {
@@ -85,6 +110,7 @@ describe('the SQL file', () => {
     expect(await one(db, `select count(*)::int from public.anime_quiz_release`)).toBe(40);
     await expect(db.exec(`update public.anime_quiz_release set released_at = now()`)).rejects.toThrow(/permission denied/);
     await expect(db.exec(`select * from public.anime_release_next(now(), now())`)).rejects.toThrow(/permission denied/);
+    await expect(db.exec(`select public.anime_release_hold()`)).rejects.toThrow(/permission denied/);
     await expect(db.exec(`select * from public.anime_release_settings`)).rejects.toThrow(/permission denied/);
     await db.exec('reset role');
   });
@@ -156,9 +182,9 @@ describe('the SQL file', () => {
 
   it('rollback drops it all and is idempotent', async () => {
     await db.exec(DOWN);
-    await checkVerify(db, DOWN, 'release down', 3);
+    await checkVerify(db, DOWN, 'release down', 4);
     await db.exec(DOWN);
-    await checkVerify(db, DOWN, 'release down again', 3);
+    await checkVerify(db, DOWN, 'release down again', 4);
   });
 
   it('takes a kept entry written as Search Console gives it', async () => {

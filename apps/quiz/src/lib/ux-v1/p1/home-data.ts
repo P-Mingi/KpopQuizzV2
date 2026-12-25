@@ -95,7 +95,8 @@ async function readQotdPick(today: string): Promise<QotdSource | null> {
   const db = createPublicReadClient();
   const todayRes = must(await forSite(db.from('quizzes').select(QOTD_COLS)).eq('status', 'published')
     .eq('is_quiz_of_the_day', true).eq('quiz_of_the_day_date', today).limit(2), 'qotd today');
-  const picked = await listed((todayRes.data ?? []) as QotdSource[]);
+  // ADSENSE-2: as getQuizOfTheDay, today's own pick is served even while it waits for its release.
+  const picked = (todayRes.data ?? []) as QotdSource[];
   if (picked.length === 1) return picked[0]!;
   const poolRes = must(await forSite(db.from('quizzes').select(QOTD_COLS)).eq('status', 'published')
     .not('quiz_of_the_day_date', 'is', null).order('quiz_of_the_day_date', { ascending: true }), 'qotd pool');
