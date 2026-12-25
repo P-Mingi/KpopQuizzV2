@@ -1,7 +1,7 @@
 {
   "slug": "naruto",
-  "title": "Naruto: where to start, and what our quizzes ask",
-  "description": "A spoiler-light guide to Naruto: the story, the manga and the two anime series, where to begin, and what our two Naruto quizzes ask before you play.",
+  "title": "New to Naruto? The story and both anime series",
+  "description": "Meet Naruto without heavy spoilers: the story, the manga, the two anime series, where to begin and what our two Naruto quizzes ask.",
   "sections": [
     {
       "heading": "What the story is",
@@ -24,7 +24,7 @@
       "heading": "Where to start",
       "paragraphs": [
         {
-          "text": "The manga by Masashi Kishimoto ran in Shueisha's Weekly Shonen Jump from September 1999 to November 2014 and fills 72 collected volumes. Volumes 1 to 27 cover Naruto's pre-teen years, and the rest follow him as a teenager. Viz Media publishes it in English.",
+          "text": "Masashi Kishimoto's manga ran in Shueisha's Weekly Shonen Jump from September 1999 to November 2014 and fills 72 collected volumes. Volumes 1 to 27 cover Naruto's pre-teen years, and the rest follow him as a teenager. Viz Media publishes it in English.",
           "sources": [
             "https://en.wikipedia.org/wiki/Naruto"
           ]
@@ -69,5 +69,5 @@
       "title": "Faces of Konoha: Who Is This Ninja?"
     }
   ],
-  "word_count": 351
+  "word_count": 349
 }

@@ -1,7 +1,7 @@
 {
   "slug": "one-piece",
-  "title": "One Piece: where to start, and what our quizzes ask",
-  "description": "A spoiler-light guide to One Piece: Luffy's goal, whether to start with the anime, manga or live action, and what our two One Piece quizzes ask.",
+  "title": "Getting into One Piece without feeling lost at sea",
+  "description": "Luffy's goal, the choice between anime, manga and live action, and what our two One Piece quizzes ask. Plot surprises stay hidden.",
   "sections": [
     {
       "heading": "What the story is",
@@ -24,7 +24,7 @@
       "heading": "Where to start",
       "paragraphs": [
         {
-          "text": "The manga is written and drawn by Eiichiro Oda and has run in Shueisha's Weekly Shonen Jump since July 1997. It had reached 115 collected volumes by July 2026, and Viz Media publishes it in English. Reading from volume one is a simple way in.",
+          "text": "Readers can go straight to the source: Eiichiro Oda writes and draws a manga that has run in Shueisha's Weekly Shonen Jump since July 1997. It had reached 115 collected volumes by July 2026, and Viz Media publishes it in English. Reading from volume one is a simple way in.",
           "sources": [
             "https://en.wikipedia.org/wiki/One_Piece"
           ]
@@ -67,5 +67,5 @@
       "title": "Pirate Feast: Meals, Drinks and Sanji's Kitchen in One Piece"
     }
   ],
-  "word_count": 333
+  "word_count": 338
 }

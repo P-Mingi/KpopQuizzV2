@@ -1,7 +1,7 @@
 {
   "slug": "frieren",
-  "title": "Frieren: where to start, and what our quizzes ask",
-  "description": "A spoiler-light guide to Frieren: what the story is about, whether to read or watch first, and what our two Frieren quizzes ask before you play.",
+  "title": "Frieren guide: the long road after the Demon King",
+  "description": "What Frieren is about, whether to read or watch it first, and what our two Frieren quizzes ask. Light on spoilers, made for newcomers.",
   "sections": [
     {
       "heading": "What the story is",
@@ -25,7 +25,7 @@
       "heading": "Where to start",
       "paragraphs": [
         {
-          "text": "Either the manga or the anime is a fine way in. The manga is written by Kanehito Yamada and drawn by Tsukasa Abe, and it has run in Shogakukan's Weekly Shonen Sunday since April 2020. Viz Media publishes it in English. It has taken breaks, so check where it stands before you catch up.",
+          "text": "Frieren works well both on the page and on screen. The manga is written by Kanehito Yamada and drawn by Tsukasa Abe, and it has run in Shogakukan's Weekly Shonen Sunday since April 2020. Viz Media publishes it in English. It has taken breaks, so check where it stands before you catch up.",
           "sources": [
             "https://en.wikipedia.org/wiki/Frieren"
           ]
@@ -69,5 +69,5 @@
       "title": "Which Name Does Not Belong? Frieren Mages, Demons and Songs"
     }
   ],
-  "word_count": 371
+  "word_count": 370
 }

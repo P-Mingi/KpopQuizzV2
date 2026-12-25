@@ -1,7 +1,7 @@
 {
   "slug": "my-hero-academia",
-  "title": "My Hero Academia: where to start, and what our quizzes ask",
-  "description": "A spoiler-light guide to My Hero Academia: the world of Quirks, how to start the anime or manga, and what our two quizzes ask before you play.",
+  "title": "A starter's guide to My Hero Academia and its Quirks",
+  "description": "New to the world of Quirks? See how to start My Hero Academia on screen or in print, and what our two quizzes ask before you play.",
   "sections": [
     {
       "heading": "What the story is",
@@ -25,7 +25,7 @@
       "heading": "Where to start",
       "paragraphs": [
         {
-          "text": "Kohei Horikoshi wrote and drew the manga, which ran in Shueisha's Weekly Shonen Jump from July 2014 to August 2024 and was collected in 42 volumes. Viz Media publishes it in English, so the whole main story can be read from start to finish.",
+          "text": "If you like to read, Kohei Horikoshi wrote and drew the manga, which ran in Shueisha's Weekly Shonen Jump from July 2014 to August 2024 and was collected in 42 volumes. Viz Media publishes it in English, so the whole main story can be read from start to finish.",
           "sources": [
             "https://en.wikipedia.org/wiki/My_Hero_Academia"
           ]
@@ -68,5 +68,5 @@
       "title": "U.A. Class 1-A Roll Call: Who Is This Hero?"
     }
   ],
-  "word_count": 361
+  "word_count": 366
 }

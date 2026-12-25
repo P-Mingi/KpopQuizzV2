@@ -1,13 +1,13 @@
 {
   "slug": "demon-slayer",
-  "title": "Demon Slayer: where to start, and what our quizzes ask",
-  "description": "A spoiler-light guide to Demon Slayer: what the story is, the order to watch the anime and films, and what our two Demon Slayer quizzes ask.",
+  "title": "In what order should you watch Demon Slayer?",
+  "description": "The premise of Demon Slayer, the order to watch its seasons and films, and a preview of our two Demon Slayer quizzes, kept light on spoilers.",
   "sections": [
     {
       "heading": "What the story is",
       "paragraphs": [
         {
-          "text": "Demon Slayer: Kimetsu no Yaiba is set in Japan's Taisho era. Tanjiro Kamado, a kind boy who sells charcoal to support his family, comes home to find them attacked by a demon. His younger sister Nezuko is the only survivor, and she has been turned into a demon herself.",
+          "text": "Demon Slayer: Kimetsu no Yaiba is set in Japan's Taisho era. Tanjiro Kamado, a kind boy who sells charcoal to support his family, comes home to find them attacked by a demon. Only one relative survives, a younger sister named Nezuko, and the attack has turned her into a demon.",
           "sources": [
             "https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba"
           ]
@@ -24,7 +24,7 @@
       "heading": "Where to start",
       "paragraphs": [
         {
-          "text": "Koyoharu Gotouge wrote and drew the manga, which ran in Shueisha's Weekly Shonen Jump from February 2016 to May 2020 and is collected in 23 volumes. Viz Media publishes it in English.",
+          "text": "On paper, Demon Slayer is by Koyoharu Gotouge, who wrote and drew a manga that ran in Shueisha's Weekly Shonen Jump from February 2016 to May 2020 and is collected in 23 volumes. Viz Media publishes it in English.",
           "sources": [
             "https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba"
           ]
@@ -69,5 +69,5 @@
       "title": "Meet the Corps: Name the Demon Slayer"
     }
   ],
-  "word_count": 328
+  "word_count": 336
 }

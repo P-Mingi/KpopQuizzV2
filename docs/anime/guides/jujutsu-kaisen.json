@@ -1,0 +1,73 @@
+{
+  "slug": "jujutsu-kaisen",
+  "title": "Curses and sorcerers: getting started with Jujutsu Kaisen",
+  "description": "Yuji's story, the order of seasons and the prequel film, plus a preview of our two Jujutsu Kaisen quizzes. No big reveals.",
+  "sections": [
+    {
+      "heading": "What the story is",
+      "paragraphs": [
+        {
+          "text": "Jujutsu Kaisen, by Gege Akutami, is a supernatural dark fantasy series. Negative human emotions produce Cursed Energy, and when it piles up it gives rise to Curses, hostile spirits that often look like monsters. Sorcerers are people who can control that energy and use it to fight back.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jujutsu_Kaisen"
+          ]
+        },
+        {
+          "text": "Yuji Itadori is a high school student who swallows a preserved finger belonging to Ryomen Sukuna, an ancient and extremely powerful figure. Yuji becomes Sukuna's host and joins a secret organization of sorcerers. His task is to find the rest of the fingers.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jujutsu_Kaisen_(TV_series)",
+            "https://en.wikipedia.org/wiki/Jujutsu_Kaisen"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Where to start",
+      "paragraphs": [
+        {
+          "text": "MAPPA's first season is the entry point, and its 24 episodes aired from October 2020 to March 2021. The second season ran from July to December 2023 and the third from January to March 2026. A fourth is set for October 2027.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jujutsu_Kaisen"
+          ]
+        },
+        {
+          "text": "There is also a film, Jujutsu Kaisen 0, released in Japan in December 2021. It is set before the main story and adapts a prequel manga. You can see it after the first season, when the school and its sorcerers already feel familiar.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jujutsu_Kaisen_(TV_series)",
+            "https://en.wikipedia.org/wiki/Jujutsu_Kaisen"
+          ]
+        },
+        {
+          "text": "On the page, the main manga ran in Shueisha's Weekly Shonen Jump from March 2018 to September 2024 and is collected in 30 volumes. Viz Media publishes it in English. A short spin-off sequel, Jujutsu Kaisen Modulo, is best left until you have finished.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jujutsu_Kaisen"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "What our quizzes ask",
+      "paragraphs": [
+        {
+          "text": "First Steps into Jujutsu Kaisen is the easy entry. It asks who created the manga, where and when it ran, how many volumes it has, which studio animated it and how long the TV series is, plus the basic setup around Yuji, Gojo and the fingers. You need nothing past the opening chapters.",
+          "sources": []
+        },
+        {
+          "text": "Tokyo Jujutsu High Roll Call is a guessing round with three clues per question, some written in Japanese. You name sorcerers and curses from the Tokyo and Kyoto schools. It is aimed at fans who have watched up to the Shibuya Incident, so hold it until you have reached that point. The clues lean on techniques and habits more than looks.",
+          "sources": []
+        }
+      ]
+    }
+  ],
+  "quizzes": [
+    {
+      "url": "/anime/q/first-steps-into-jujutsu-kaisen",
+      "title": "First Steps into Jujutsu Kaisen"
+    },
+    {
+      "url": "/anime/q/tokyo-jujutsu-high-roll-call",
+      "title": "Tokyo Jujutsu High Roll Call"
+    }
+  ],
+  "word_count": 334
+}
