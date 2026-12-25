@@ -1,0 +1,97 @@
+{
+  "slug": "asterisk-to-mask-bleach-staff-songs-and-films",
+  "intro": "Nine questions on the people and the music behind the Bleach anime: the directors, the fifteen openings, the thirty endings and the four films. No story knowledge is needed and nothing about the plot is given away.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who directed the first Bleach anime?",
+      "answer": "Noriyuki Abe",
+      "explanation": "Noriyuki Abe directed the original series at Studio Pierrot. Its run on TV Tokyo lasted from October 2004 until March 2012.",
+      "source_url": "https://en.wikipedia.org/wiki/Bleach_(TV_series)",
+      "preuve": "It was produced by Studio Pierrot and directed by Noriyuki Abe. The series aired on TV Tokyo and its TXN affiliates from October 2004 to March 2012, spanning 366 episodes.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "Who took over as director for the sequel series Thousand-Year Blood War?",
+      "answer": "Tomohisa Taguchi",
+      "explanation": "Tomohisa Taguchi replaced Abe as director at Pierrot, and he also oversaw the scripts together with Masaki Hiramatsu.",
+      "source_url": "https://en.wikipedia.org/wiki/Bleach_(TV_series)",
+      "preuve": "Tomohisa Taguchi replaced Noriyuki Abe as the series director at Pierrot. Taguchi oversaw the series scripts alongside Masaki Hiramatsu",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "Which band sings the first opening, Asterisk?",
+      "answer": "Orange Range",
+      "explanation": "Orange Range's Asterisk opened episodes 1 to 25, before UVERworld's D-tecnoLife took over from episode 26.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Bleach_soundtracks",
+      "preuve": "Asterisk [...] Used as opening theme for episodes 1-25 | Orange Range [...] D-tecnoLife [...] Used as opening theme for episodes 26-51 | UVERworld",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "How many opening songs did the original anime use?",
+      "answer": "Fifteen",
+      "explanation": "Fifteen openings were used across the series, and both Aqua Timez and SCANDAL provided two of them.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Bleach_soundtracks",
+      "preuve": "Opening themes table: fifteen rows, from episodes 1-25 to episodes 343-366. Alones (episodes 121-143) and the opening for episodes 190-214: Aqua Timez. Shōjo S (episodes 215-242) and the opening for episodes 343-366: SCANDAL.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "Who sings the fifth opening, Rolling Star?",
+      "answer": "Yui",
+      "explanation": "Yui's Rolling Star was the opening for episodes 98 to 120, and she had already sung an ending, Life, for episodes 53 to 63.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Bleach_soundtracks",
+      "preuve": "Rolling Star [...] Used as opening theme for episodes 98-120 | Yui [...] Life [...] Used as ending theme for episodes 53-63 | Yui",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "Who sings the first ending, Life Is Like a Boat?",
+      "answer": "Rie fu",
+      "explanation": "Rie fu's Life Is Like a Boat closed episodes 1 to 13, and Home Made Kazoku took over the ending from episode 14.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Bleach_soundtracks",
+      "preuve": "Life Is Like a Boat [...] Used as ending theme for episodes 1-13 | Rie fu [...] Used as ending theme for episodes 14-25 | Home Made Kazoku",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "How many ending songs did the original anime use?",
+      "answer": "Thirty",
+      "explanation": "Thirty endings were used, and SunSet Swish and RSP are among the acts that provided two of them.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Bleach_soundtracks",
+      "preuve": "Ending themes table: thirty rows. SunSet Swish (episodes 64-74 and 243-255); RSP (episodes 154-167 and 256-265).",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "Which band performs Mask, the last ending of the original anime?",
+      "answer": "Aqua Timez",
+      "explanation": "Aqua Timez's MASK closed episodes 355 to 366, and the band was used for numerous theme songs over the production.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Bleach_soundtracks",
+      "preuve": "MASK [...] Used as ending theme for episodes 355-366 | Aqua Timez [...] Aqua Timez in particular was used for numerous theme songs throughout the course of the production.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "Which of the four films came out in December 2010?",
+      "answer": "Hell Verse",
+      "explanation": "Hell Verse, the fourth and final film, came out on December 4, 2010. The first film, Memories of Nobody, had opened in Japan in December 2006.",
+      "source_url": "https://en.wikipedia.org/wiki/Bleach_(TV_series)",
+      "preuve": "The first film, Bleach: Memories of Nobody, was released in Japan on December 16, 2006 [...] The fourth and final film, Bleach: Hell Verse, was released on December 4, 2010.",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": []
+}

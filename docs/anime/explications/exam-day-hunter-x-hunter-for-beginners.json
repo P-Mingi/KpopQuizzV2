@@ -1,0 +1,122 @@
+{
+  "slug": "exam-day-hunter-x-hunter-for-beginners",
+  "intro": "Ten easy questions on who created Hunter x Hunter, where it is printed and how the 2011 anime relates to the 1999 one. No story knowledge is needed and nothing about the plot is given away.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who created the Hunter x Hunter manga?",
+      "answer": "Yoshihiro Togashi",
+      "explanation": "Yoshihiro Togashi writes and draws the manga. His hobby of collecting objects led him to plan a manga about collecting, at first under the working title (something) Hunter.",
+      "source_url": "https://en.wikipedia.org/wiki/Hunter_%C3%97_Hunter",
+      "preuve": "Hunter × Hunter (pronounced \"hunter hunter\") is a Japanese manga series written and illustrated by Yoshihiro Togashi. [...] Author Yoshihiro Togashi stated that his hobby of collecting various objects inspired him to create a manga about collecting, initially conceptualized under the title \"(something) Hunter\".",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "Which magazine has carried the manga since 1998?",
+      "answer": "Weekly Shōnen Jump",
+      "explanation": "Weekly Shōnen Jump is its home, though since 2006 the series has often stopped for extended hiatuses, with long gaps between chapters.",
+      "source_url": "https://en.wikipedia.org/wiki/Hunter_%C3%97_Hunter",
+      "preuve": "It has been serialized in Shueisha's shōnen manga magazine Weekly Shōnen Jump since March 1998, although the manga has frequently gone on extended hiatuses since 2006. [...] with long intervals between chapter releases.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "Which publisher is behind the magazine that prints the manga?",
+      "answer": "Shueisha",
+      "explanation": "Shueisha publishes it in Japan, while Viz Media has published the English edition in North America since April 2005.",
+      "source_url": "https://en.wikipedia.org/wiki/Hunter_%C3%97_Hunter",
+      "preuve": "It has been serialized in Shueisha's shōnen manga magazine Weekly Shōnen Jump [...] The manga has been licensed for English release in North America by Viz Media. [...] In April 2005, Viz Media began publishing the manga in English in North America.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "In which year did the manga start?",
+      "answer": "1998",
+      "explanation": "1998 also brought a short film adaptation, shown on that year's Jump Super Anime Tour next to One Piece, before any TV anime existed.",
+      "source_url": "https://en.wikipedia.org/wiki/Hunter_%C3%97_Hunter",
+      "preuve": "Before the first anime television series was created, a short film adaptation of Hunter × Hunter was shown as part of the 1998 \"Jump Super Anime Tour\" alongside similar adaptations of Seikimatsu Leader den Takeshi! and One Piece.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "As of July 2026, how many volumes does the collected edition have?",
+      "answer": "39",
+      "explanation": "Thirty-nine volumes were out in Japan as of July 3, 2026, while the North American edition had reached 37 by October 3, 2023.",
+      "source_url": "https://en.wikipedia.org/wiki/Hunter_%C3%97_Hunter",
+      "preuve": "As of July 3, 2026, 39 volumes have been released. [...] Thirty-seven volumes have been released in North America as of October 3, 2023.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "In which month did the manga start in Weekly Shōnen Jump in 1998?",
+      "answer": "March",
+      "explanation": "March 3, 1998 is the exact start date. The first TV anime followed on Fuji TV in October 1999.",
+      "source_url": "https://en.wikipedia.org/wiki/Hunter_%C3%97_Hunter",
+      "preuve": "first = March 3, 1998 [...] It has been serialized in Shueisha's shōnen manga magazine Weekly Shōnen Jump since March 1998",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "Which studio made the second anime, from 2011?",
+      "answer": "Madhouse",
+      "explanation": "Madhouse made it, with Hiroshi Kōjina directing, after the 1999 version by Nippon Animation.",
+      "source_url": "https://en.wikipedia.org/wiki/Hunter_%C3%97_Hunter",
+      "preuve": "A second anime television series adaptation, produced by Madhouse and directed by Hiroshi Kōjina, was broadcast for 148 episodes on Nippon TV",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "How many episodes does the 2011 anime count?",
+      "answer": "148",
+      "explanation": "One hundred forty-eight episodes ran on Nippon TV between 2011 and 2014, while the 1999 series had 62.",
+      "source_url": "https://en.wikipedia.org/wiki/Hunter_%C3%97_Hunter",
+      "preuve": "A second anime television series adaptation, produced by Madhouse and directed by Hiroshi Kōjina, was broadcast for 148 episodes on Nippon TV from October 2, 2011, to September 23, 2014. [...] A 62-episode anime television series adaptation, produced by Nippon Animation",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "How does the 2011 anime relate to the 1999 series?",
+      "answer": "It restarts the story with no link",
+      "explanation": "Restarting from the very beginning of the manga, the 2011 version has no connection to the 1999 series. It was announced on July 24, 2011.",
+      "source_url": "https://en.wikipedia.org/wiki/Hunter_%C3%97_Hunter_(2011_TV_series)",
+      "preuve": "The series was announced on July 24, 2011. It is a complete reboot starting from the beginning of the original manga, with no connection to the first 1999 anime television series adaptation.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "What sits between the two words of the Japanese title?",
+      "answer": "A multiplication sign",
+      "explanation": "Silent: the title is read hunter hunter. Togashi came up with it while watching the variety show Downtown, whose hosts often repeat phrases for comedic effect.",
+      "source_url": "https://en.wikipedia.org/wiki/Hunter_%C3%97_Hunter",
+      "preuve": "Hunter × Hunter (pronounced \"hunter hunter\") [...] The final title, Hunter × Hunter, was conceived while Togashi watched the television variety show Downtown, where hosts often repeat phrases for comedic effect. The \"×\" in the title is silent.",
+      "statut": "PROPOSE",
+      "raison": "Written for the q9 quiz_fix question; keep only with that fix applied, otherwise RETIRER."
+    }
+  ],
+  "quiz_fixes": [
+    {
+      "q_index": 9,
+      "field": "question+options+correct",
+      "today": "What sits between the two words of the Japanese title? / options A star, A heart, A hyphen, A multiplication sign / correct A multiplication sign",
+      "proposed": "How is the × in the title pronounced? / options It is silent, As times, As cross, As by / correct It is silent",
+      "reason": "Accuracy: the Wikipedia page never names the sign; it says the × in the title is silent."
+    },
+    {
+      "q_index": 9,
+      "field": "explanation answer",
+      "today": "A multiplication sign",
+      "proposed": "It is silent",
+      "reason": "Follows the q9 fix."
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "slug": "which-one-is-not-a-shinigami-death-note-odd-one-out",
+  "intro": "Ten rounds of four Death Note names where one does not belong, from the Shinigami and the FBI to Wammy's House and characters who exist only in a film or a novel. It reveals who held the notebook up to Part II but leaves the ending out.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Three of these are Shinigami, the death gods of the story. Which one is a human?",
+      "answer": {
+        "label": "Watari"
+      },
+      "explanation": "Watari is L's assistant and, on the surface, the famous inventor Quillsh Wammy, who founded Wammy's House. Ryuk, Sidoh and Rem are all Shinigami.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Death_Note_characters",
+      "preuve": "Watari is L's assistant, providing logistics to the investigation team. [...] On the surface, he is Quillsh Wammy, a famous inventor and founder of Wammy's House, an orphanage for gifted children in Winchester, England.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "Three of these are executives of the Yotsuba Group. Which one runs a television station instead?",
+      "answer": {
+        "label": "Hitoshi Demegawa"
+      },
+      "explanation": "Hitoshi Demegawa is a publicity hound who directs Sakura TV. Takahashi, Namikawa and Mido are all vice presidents in the Yotsuba Group.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Death_Note_characters",
+      "preuve": "Hitoshi Demegawa is a publicity hound and director of Sakura TV. [...] Eiichi Takahashi is the Vice President of Yotsuba Material Planning Division [...] Reiji Namikawa is the Vice President of Sales [...] Shingo Mido, the Vice President of Corporate Strategy",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "Three of these characters are known for a favourite food. Which one is known for a different habit?",
+      "answer": {
+        "label": "Matt"
+      },
+      "explanation": "Matt is a chain smoker who loves video games. L eats sweets, Mello is rarely without a chocolate bar and Ryuk has a weakness for apples.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Death_Note_characters",
+      "preuve": "He is a chain smoker with a fondness for video games. [...] an obsessive consumption of sweets [...] rarely seen without a bar of chocolate [...] He has an affinity for apples.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "Three of these characters are tied to the FBI. Which one serves in the Japanese police?",
+      "answer": {
+        "label": "Soichiro Yagami"
+      },
+      "explanation": "Soichiro Yagami is Light's father and holds the rank of detective superintendent in Japan's National Police Agency. Naomi Misora and Raye Penber are FBI agents, and Steve Mason heads the FBI.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Death_Note_characters",
+      "preuve": "Soichiro Yagami is Light's father and detective superintendent of Japan's National Police Agency. [...] A former first rate FBI agent, Naomi [...] Raye Penber is an American investigator from the FBI [...] Steve Mason is the head of the Federal Bureau of Investigation.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "Three of these characters work in Near's SPK team. Which one sits on the Japanese task force instead?",
+      "answer": {
+        "label": "Kanzo Mogi"
+      },
+      "explanation": "Kanzo Mogi rarely speaks but proves a particularly good detective on the Kira investigation team, and Misa nicknames him Motchi. Gevanni, Lidner and Rester work for Near.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Death_Note_characters",
+      "preuve": "Kanzo Mogi is one of the most dedicated members of the Kira investigation team, but also one of the most reserved. [...] he has shown himself to be a particularly good detective. [...] she nicknames him 'Motchi'. [...] works for Near as part of his investigation team.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "Three of these task force members appear in the manga. Which one was invented for the live-action films?",
+      "answer": {
+        "label": "Sanami"
+      },
+      "explanation": "Sanami exists only in the live-action films, where she is the one woman on the Task Force; in the manga and anime the team is all male.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Death_Note_characters",
+      "preuve": "Sanami is a character exclusive to the Death Note film series. She is a member of the Task Force. [...] She is the only female member of the Task Force, which differs from the all-male team in the manga and anime.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "Three of these characters appear in the manga itself. Which one comes only from the prequel novel?",
+      "answer": {
+        "label": "Beyond Birthday"
+      },
+      "explanation": "Beyond Birthday, nicknamed BB, comes only from the prequel novel, set in August 2002, one year before Light turned into Kira.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Death_Note_characters",
+      "preuve": "Beyond Birthday, nicknamed BB, is a character exclusive to the prequel novel [...] The novel takes place in August 2002, a year before Light became Kira.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "Three of these are Death Note films. Which one is a prose novel?",
+      "answer": {
+        "label": "Death Note Another Note"
+      },
+      "explanation": "Nisio Isin wrote Another Note, a light novel that Shueisha released on August 1, 2006 as a prequel to the manga. The other three are live-action films.",
+      "source_url": "https://en.wikipedia.org/wiki/Death_Note",
+      "preuve": "A light novel adaptation of the series has been written by Nisio Isin, called Death Note Another Note: The Los Angeles BB Murder Cases. The novel was released by Shueisha on August 1, 2006. It serves as a prequel to the manga series",
+      "statut": "PROPOSE",
+      "raison": "Note: L: Change the World is a film that was also adapted into a novel; the round still holds because the option names the film."
+    },
+    {
+      "q_index": 8,
+      "question": "Three of these characters took a turn as Kira. Which one never did?",
+      "answer": {
+        "label": "Soichiro Yagami"
+      },
+      "explanation": "Misa Amane is the second Kira, Kyosuke Higuchi the third and Teru Mikami the fourth, while Soichiro first leads the police team hunting Kira.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Death_Note_characters",
+      "preuve": "As a Death Note owner and the second Kira [...] Kyosuke Higuchi is the third \"Kira\" [...] Light uses his intuition alone to select Mikami to become the fourth Kira. [...] He initially leads the Kira investigation team that later joins with L.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "Three of these characters grew up in Wammy's House. Which one did not?",
+      "answer": {
+        "label": "Aiber"
+      },
+      "explanation": "Aiber is a professional con man working for L, playing one of L's detective aliases, Eraldo Coil. Mello, Matt and Near all lived in Wammy's House.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Death_Note_characters",
+      "preuve": "Aiber, real name Thierry Morello, is a professional con man in the employ of L. He plays the role of Eraldo Coil, one of L's detective aliases [...] Like L, Mello, Matt and Near, he lived in Wammy's House",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": []
+}

@@ -1,0 +1,107 @@
+{
+  "slug": "the-notebook-hits-the-ground-death-note-basics",
+  "intro": "Ten easy questions on the people, numbers and small details behind Death Note: the artist, the publisher, the episode and chapter counts, the sales, Ryuk's apples, L's sweets and the American film. It touches only the opening premise of the story.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who draws the Death Note manga?",
+      "answer": "Takeshi Obata",
+      "explanation": "Takeshi Obata draws the manga and Tsugumi Ohba writes it. The same pair made the one-shot Death Note: a-Kira, published in Jump Square in 2020.",
+      "source_url": "https://en.wikipedia.org/wiki/Death_Note",
+      "preuve": "written by Tsugumi Ohba and illustrated by Takeshi Obata [...] Death Note: a-Kira | author Tsugumi Ohba | illustrator Takeshi Obata | magazine Jump Square | published February 4, 2020",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "Which company published the Death Note manga in Weekly Shōnen Jump?",
+      "answer": "Shueisha",
+      "explanation": "Shueisha ran it in Weekly Shōnen Jump and then collected the chapters into 12 tankōbon volumes.",
+      "source_url": "https://en.wikipedia.org/wiki/Death_Note",
+      "preuve": "It was serialized in Shueisha's shōnen manga magazine Weekly Shōnen Jump from December 2003 to May 2006, with its chapters collected in 12 tankōbon volumes.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "What does the detective L eat without end?",
+      "answer": "Sweets",
+      "explanation": "Sweets are one of L's eccentric habits, along with crouching instead of sitting. Despite his scrawny look, he is a brilliant strategist.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Death_Note_characters",
+      "preuve": "Despite his disheveled and scrawny appearance and eccentric habits, such as crouching instead of sitting and an obsessive consumption of sweets, he is a brilliant strategist.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "By spring 2015, how many copies of the Death Note manga had passed in circulation?",
+      "answer": "More than 30 million",
+      "explanation": "Over 30 million copies were in circulation by April 2015, which places it among the best-selling manga series.",
+      "source_url": "https://en.wikipedia.org/wiki/Death_Note",
+      "preuve": "By April 2015, the Death Note manga had over 30 million copies in circulation, making it one of the best-selling manga series.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "How many episodes does the Death Note TV anime have?",
+      "answer": "37",
+      "explanation": "Thirty-seven episodes were made by Madhouse under director Tetsurō Araki, and they aired on Nippon TV between October 2006 and June 2007.",
+      "source_url": "https://en.wikipedia.org/wiki/Death_Note",
+      "preuve": "A 37-episode anime television series, directed by Tetsurō Araki and animated by Madhouse, premiered on Nippon TV on October 4, 2006, and finished its run on June 27, 2007.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "In which year did the Death Note manga start in Weekly Shōnen Jump?",
+      "answer": "2003",
+      "explanation": "2003 is the start year: the first chapter ran on December 1, and the series ended on May 15, 2006.",
+      "source_url": "https://en.wikipedia.org/wiki/Death_Note",
+      "preuve": "Death Note, written by Tsugumi Ohba and illustrated by Takeshi Obata, was serialized in Shueisha's shōnen manga magazine Weekly Shōnen Jump from December 1, 2003, to May 15, 2006.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "How many weekly chapters does the Death Note manga have?",
+      "answer": "108",
+      "explanation": "One hundred eight chapters make up the series, and they fill twelve collected volumes.",
+      "source_url": "https://en.wikipedia.org/wiki/Death_Note",
+      "preuve": "Its 108 chapters were collected into twelve tankōbon volumes",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "What does the Shinigami Ryuk have a weakness for?",
+      "answer": "Apples",
+      "explanation": "Apples are Ryuk's weakness. A bored Shinigami, he drops his Death Note into the human world just to have some fun.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Death_Note_characters",
+      "preuve": "Ryuk is a bored Shinigami that drops a Death Note [...] into the human world in order to have fun. [...] He has an affinity for apples.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "Besides the name, what must the writer picture for the Death Note to kill?",
+      "answer": "The victim's face",
+      "explanation": "Face and true name are both needed: with them, the notebook can end anyone's life in seconds.",
+      "source_url": "https://en.wikipedia.org/wiki/Death_Note",
+      "preuve": "a mysterious black notebook with rules that can end anyone's life in seconds if their name is written in it, as long as the writer knows both the target's true name and face.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "In which year did the American Death Note film premiere on Netflix?",
+      "answer": "2017",
+      "explanation": "2017 brought the American film, released only on Netflix that August. Japan had already made three live-action films, starting in 2006.",
+      "source_url": "https://en.wikipedia.org/wiki/Death_Note",
+      "preuve": "An American film adaptation was released exclusively on Netflix in August 2017 [...] The series was adapted into three live-action films released in Japan in June, November 2006, and February 2008",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": []
+}

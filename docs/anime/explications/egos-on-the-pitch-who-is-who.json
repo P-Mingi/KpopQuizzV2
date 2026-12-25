@@ -76,9 +76,9 @@
       "q_index": 7,
       "question": "Who is the director of the program?",
       "answer": "Jinpachi Ego",
-      "explanation": "Jinpachi Ego built the Blue Lock program together with Noel Noa. He wants to remake Japan's national teams by raising strikers driven by ego and individual ambition.",
+      "explanation": "Jinpachi Ego built the Blue Lock program together with Noel Noa. His long-term goal is to overhaul Japan's national teams with a generation of strikers who pair technical skill with relentless self-belief.",
       "source_url": "https://en.wikipedia.org/wiki/List_of_Blue_Lock_characters",
-      "preuve": "is a football strategist who co-developed the Blue Lock program alongside Noel Noa. His philosophy centers on cultivating elite strikers through ego-driven individualism [...] Ego's long-term objective is to overhaul Japan's national teams",
+      "preuve": "is a football strategist who co-developed the Blue Lock program alongside Noel Noa. His philosophy centers on cultivating elite strikers through ego-driven individualism [...] Ego's long-term objective is to overhaul Japan's national teams [...] by producing a generation of strikers who combine technical excellence with relentless self-belief.",
       "statut": "PROPOSE",
       "raison": ""
     },
@@ -104,6 +104,13 @@
     }
   ],
   "quiz_fixes": [
+    {
+      "q_index": 0,
+      "field": "question",
+      "today": "Who is the protagonist striker?",
+      "proposed": "Which player did Jinpachi Ego personally choose for the Blue Lock program?",
+      "reason": "Accuracy: the Wikipedia list page never calls Isagi the protagonist, a striker or a forward; it says Ego personally chose him for the program."
+    },
     {
       "q_index": 1,
       "field": "question",

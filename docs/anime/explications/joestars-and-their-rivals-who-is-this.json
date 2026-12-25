@@ -1,0 +1,102 @@
+{
+  "slug": "joestars-and-their-rivals-who-is-this",
+  "intro": "Eight heroes, rivals and travelers from Parts 1 to 3 of JoJo's Bizarre Adventure, each to be named from three clues, the last one often in Japanese. It covers the story up to Stardust Crusaders and leaves out every Stand detail and every death.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who is this hero? Clues: The hero of Part 1 / The honorable heir of a family in Victorian England / His name is written ジョナサン・ジョースター in Japanese",
+      "answer": "Jonathan Joestar",
+      "explanation": "Jonathan Joestar strives to be a true gentleman who never breaks his code of honor. To get even with Dio, he learns Hamon from Will A. Zeppeli.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_JoJo%27s_Bizarre_Adventure_characters",
+      "preuve": "Jonathan is the son of George Joestar I who carries his surname with pride while striving to be a gentleman who never betrays his code of honor [...] This motivates Jonathan to learn how to utilize Hamon energy from Will A. Zeppeli to settle the score with Dio",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "Who is this schemer? Clues: Jonathan's adopted brother / Schemes to take over the household / His name is written ディオ・ブランドー in Japanese",
+      "answer": "Dio Brando",
+      "explanation": "Dio Brando joins the Joestar household planning to inherit it. When Jonathan catches him poisoning George Joestar, Dio turns himself into a vampire with the Stone Mask.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_JoJo%27s_Bizarre_Adventure_characters",
+      "preuve": "becoming a member of the Joestar household with the intent of inheriting it for himself. When this ultimately fails after Jonathan catches him in the act of poisoning George Joestar, Dio uses the Stone Mask to transform himself into a vampire",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "Who is this hero? Clues: The hero of Part 2 / Jonathan's grandson / His name is written ジョセフ・ジョースター in Japanese",
+      "answer": "Joseph Joestar",
+      "explanation": "Joseph Joestar was raised by his grandmother Erina and Speedwagon and is rougher than his grandfather, though noble at heart. He wins with mind games, predicting even what a foe will say.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_JoJo%27s_Bizarre_Adventure_characters",
+      "preuve": "Having been brought up by his grandmother Erina and Speedwagon, he developed a coarser and more rebellious attitude than that of his gentlemanly grandfather, but he still has a noble heart. [...] relies more on mind games rather than brute strength in fights, employing his uncanny ability to predict his opponent's actions down to what they say.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "Who is this Hamon user? Clues: A suave Hamon user / Paired with the Part 2 hero against the Pillar Men / His name is written シーザー・アントニオ・ツェペリ in Japanese",
+      "answer": "Caesar Anthonio Zeppeli",
+      "explanation": "Caesar Anthonio Zeppeli, grandson of Will A. Zeppeli, channels Hamon into soap bubbles made with special gloves. He and Joseph slowly grow into an unbeatable duo.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_JoJo%27s_Bizarre_Adventure_characters",
+      "preuve": "Caesar Zeppeli is a suave ladies' man and the grandson of Will A. Zeppeli. [...] Joseph starts to grow on him so much that he is able to understand his strange thought patterns and they form an unbeatable duo. He infuses the Hamon into soap bubbles he creates with his specially-made gloves.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "Who leads the Pillar Men? Clues: Leader of the Pillar Men / Creator of the Stone Masks / His name is written カーズ in Japanese",
+      "answer": "Kars",
+      "explanation": "Kars wants to become the Ultimate Being, and he wiped out his own people when they called that goal madness. His Light Mode grows glowing, saw-bladed limbs from his body.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_JoJo%27s_Bizarre_Adventure_characters",
+      "preuve": "He is intelligent and ruthless, and single minded in his dedication to become the Ultimate Being. This led to Kars wiping out his own people when they deemed his intention as sheer madness. [...] Kars developed a Light Mode, which allows him to produce saw-bladed appendages from his body which produce a radiant glow.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "Who is this hero? Clues: The hero of Part 3 / A rough delinquent with a kind heart / His name is written 空条 承太郎 in Japanese",
+      "answer": "Jotaro Kujo",
+      "explanation": "Jotaro Kujo is Joseph's grandson through Holly and travels to Egypt to defeat Dio and save his mother. He rarely shows emotion, which helps him keep calm in a crisis.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_JoJo%27s_Bizarre_Adventure_characters",
+      "preuve": "the grandson of Joseph Joestar through Holly. He is depicted as a rough delinquent with a kind heart as he journeys to Egypt with his grandfather and allies to defeat Dio and save his mother's life. Jotaro tends to have an introverted mindset, rarely showing emotion. However, he uses this to his advantage to keep calm",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "Who is this fortune teller? Clues: A fortune teller from Egypt / Joins the road trip to Egypt / His name is written モハメド・アヴドゥル in Japanese",
+      "answer": "Mohammed Avdol",
+      "explanation": "Mohammed Avdol comes from Cairo. He narrowly escaped Dio and later helped Joseph understand Stands.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_JoJo%27s_Bizarre_Adventure_characters",
+      "preuve": "An Egyptian ally of Joseph and Jotaro Kujo from Cairo, a fortune teller who narrowly escaped from Dio and helped Joseph understand Stands.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "Who is this traveler? Clues: A French traveler / Chivalrous but goofy / His name is written ジャン・ピエール・ポルナレフ in Japanese",
+      "answer": "Jean Pierre Polnareff",
+      "explanation": "Jean Pierre Polnareff first attacks Jotaro's group in Hong Kong while under Dio's control. Once reformed, he joins the hunt for Dio to find his sister's murderer.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_JoJo%27s_Bizarre_Adventure_characters",
+      "preuve": "A French traveler initially under Dio's control, Polnareff attacks Jotaro's group during their stay in Hong Kong before being defeated by Avdol. After reforming, he joins them on the hunt for Dio in order to find his sister's murderer",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": [
+    {
+      "q_index": 0,
+      "field": "clues[1]",
+      "today": "The honorable heir of a family in Victorian England",
+      "proposed": "The honorable son of George Joestar in 1880s England",
+      "reason": "Accuracy: the Wikipedia character list sets Part 1 in England in the 1880s and calls Jonathan the son of George Joestar I; it never says Victorian or heir."
+    },
+    {
+      "q_index": 6,
+      "field": "clues[0]",
+      "today": "A fortune teller from Egypt",
+      "proposed": "A fortune teller from Cairo",
+      "reason": "Wording: the character list says an Egyptian fortune teller from Cairo; the new clue also stops the first two clues from both naming Egypt."
+    }
+  ]
+}

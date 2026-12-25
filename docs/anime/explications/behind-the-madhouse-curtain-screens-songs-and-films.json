@@ -1,0 +1,115 @@
+{
+  "slug": "behind-the-madhouse-curtain-screens-songs-and-films",
+  "intro": "Ten questions on the screen side of Hunter x Hunter: the channels, the songs and run of the 2011 anime, and the two films of 2013. No story knowledge is needed and nothing about the plot is given away.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "In which year did the 2011 anime finish its run?",
+      "answer": "2014",
+      "explanation": "September 2014 is when the run ended, after 148 episodes that had started in October 2011.",
+      "source_url": "https://en.wikipedia.org/wiki/Hunter_%C3%97_Hunter",
+      "preuve": "A second anime television series by Madhouse aired on Nippon Television from October 2011 to September 2014, totaling 148 episodes",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "Who sings the opening of the 2011 anime?",
+      "answer": "Masatoshi Ono",
+      "explanation": "Masatoshi Ono sings both versions of the opening, the original and a second version that the series alternates with it.",
+      "source_url": "https://en.wikipedia.org/wiki/Hunter_%C3%97_Hunter_(2011_TV_series)",
+      "preuve": "The series's opening theme is alternated between the song \"Departure!\" and an alternate version titled \"Departure! -Second Version-\", both performed by Masatoshi Ono.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "What is the title of the opening used by the 2011 anime?",
+      "answer": "Departure!",
+      "explanation": "Departure! is the opening theme, used alongside an alternate version. Yoshihisa Hirano wrote the background music and soundtrack.",
+      "source_url": "https://en.wikipedia.org/wiki/Hunter_%C3%97_Hunter_(2011_TV_series)",
+      "preuve": "The background music and soundtrack for the series was composed by Yoshihisa Hirano. The series's opening theme is alternated between the song \"Departure!\" and an alternate version",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "How many different endings did the 2011 anime use?",
+      "answer": "Five",
+      "explanation": "Five ending songs were used over the run, and three of them come from the duo Yuzu.",
+      "source_url": "https://en.wikipedia.org/wiki/Hunter_%C3%97_Hunter_(2011_TV_series)",
+      "preuve": "Five pieces of music were used as the ending theme; [...] Reason, performed by the duo Yuzu (episodes 59-75); Nagareboshi Kirari, performed by Yuzu (episodes 76-98); and Hyōri Ittai, also performed by Yuzu (episodes 99-146).",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "Which ending of the 2011 anime plays from episode 99 to the finale?",
+      "answer": "Hyōri Ittai",
+      "explanation": "Hyōri Ittai, by Yuzu, translates as Two Sides of the Same Coin. It follows Nagareboshi Kirari, which covered episodes 76 to 98.",
+      "source_url": "https://en.wikipedia.org/wiki/Hunter_%C3%97_Hunter_(2011_TV_series)",
+      "preuve": "Nagareboshi Kirari, performed by Yuzu (episodes 76-98); and Hyōri Ittai (lit. Two Sides of the Same Coin), also performed by Yuzu (episodes 99-146).",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "Which of these is one of the two animated films that reached cinemas in 2013?",
+      "answer": "Phantom Rouge",
+      "explanation": "Phantom Rouge, the first animated film, got its own prequel: Kurapika's Memories, a two-part manga Togashi wrote for Weekly Shōnen Jump in December 2012.",
+      "source_url": "https://en.wikipedia.org/wiki/Hunter_%C3%97_Hunter",
+      "preuve": "Kurapika's Memories, a two-part manga Togashi wrote to act as a prequel to the first animated film, Phantom Rouge, was published in the December 3 and 10, 2012 issues of Weekly Shōnen Jump.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "Which channel aired the earlier anime from 1999?",
+      "answer": "Fuji TV",
+      "explanation": "Fuji TV showed the 62-episode Nippon Animation version, directed by Kazuhiro Furuhashi, from October 1999 to March 2001.",
+      "source_url": "https://en.wikipedia.org/wiki/Hunter_%C3%97_Hunter",
+      "preuve": "A 62-episode anime television series adaptation, produced by Nippon Animation and directed by Kazuhiro Furuhashi, was broadcast on Fuji TV from October 16, 1999, to March 31, 2001.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "For which channel did Madhouse make the 2011 anime?",
+      "answer": "Nippon TV",
+      "explanation": "Nippon TV first aired it on Sunday mornings, then moved it to a 1:29 a.m. Wednesday slot from episode 99 in October 2013.",
+      "source_url": "https://en.wikipedia.org/wiki/Hunter_%C3%97_Hunter_(2011_TV_series)",
+      "preuve": "It began airing on Sunday mornings on Nippon TV on October 2, 2011. Starting with episode 99, the series switched to airing at 1:29 a.m. on Wednesdays from October 9, 2013, onward.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "Which ending was sung by Galneryus?",
+      "answer": "Hunting for Your Dream",
+      "explanation": "Hunting for Your Dream by Galneryus was the second ending, used for episodes 27 to 58.",
+      "source_url": "https://en.wikipedia.org/wiki/Hunter_%C3%97_Hunter_(2011_TV_series)",
+      "preuve": "\"Hunting for Your Dream\", performed by Galneryus (episodes 27-58)",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "Which band sang the first ending, Just Awake?",
+      "answer": "Fear, and Loathing in Las Vegas",
+      "explanation": "Fear, and Loathing in Las Vegas performed Just Awake, the ending of the first 26 episodes.",
+      "source_url": "https://en.wikipedia.org/wiki/Hunter_%C3%97_Hunter_(2011_TV_series)",
+      "preuve": "\"Just Awake\", performed by the band Fear, and Loathing in Las Vegas (episodes 1-26)",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": [
+    {
+      "q_index": 4,
+      "field": "question",
+      "today": "Which ending of the 2011 anime plays from episode 99 to the finale?",
+      "proposed": "Which ending of the 2011 anime plays from episode 99 to episode 146?",
+      "reason": "Accuracy: the Wikipedia 2011 series page gives Hyōri Ittai for episodes 99 to 146, while the series has 148 episodes."
+    }
+  ]
+}
