@@ -1,0 +1,106 @@
+{
+  "slug": "demon-slayer-starter-kit-corps-basics",
+  "intro": "Ten easy questions on Demon Slayer's creator, its manga run, the Ufotable anime and the signature traits of Tanjiro, Nezuko and Inosuke. Made for newcomers, it stays at the premise and spoils nothing of the plot.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who both wrote and drew the Demon Slayer manga?",
+      "answer": "Koyoharu Gotouge",
+      "explanation": "Koyoharu Gotouge wrote and drew it alone, and has named JoJo's Bizarre Adventure, Naruto and Bleach as the three biggest influences on the series.",
+      "source_url": "https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba",
+      "preuve": "Demon Slayer: Kimetsu no Yaiba is a Japanese manga series written and illustrated by Koyoharu Gotouge. [...] According to Gotouge, the series' three biggest influences are JoJo's Bizarre Adventure, Naruto, and Bleach.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "The Japanese title Kimetsu no Yaiba can be roughly translated as what?",
+      "answer": "Blade of Demon Destruction",
+      "explanation": "Kimetsu no Yaiba, written 鬼滅の刃, loosely means Blade of Demon Destruction. Kimetsu is a made-up word, while yaiba points to a Japanese sword.",
+      "source_url": "https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba",
+      "preuve": "鬼滅の刃, Hepburn: Kimetsu no Yaiba, rough translation 'Blade of Demon Destruction' [...] Although it is a made-up word, 鬼滅 \"kimetsu\" seemed easy to understand [...] the word 刃 yaiba (lit. blade) implies a Japanese sword.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "The Demon Slayer manga was gathered into how many collected volumes?",
+      "answer": "23",
+      "explanation": "Shueisha released the 23 tankobon volumes between June 2016 and December 2020, finishing several months after the last chapter ran in May 2020.",
+      "source_url": "https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba",
+      "preuve": "Shueisha collected its chapters in 23 individual tankōbon volumes, released from June 3, 2016, to December 4, 2020.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "Which studio produced the Demon Slayer TV anime?",
+      "answer": "Ufotable",
+      "explanation": "Ufotable made the TV anime, with Haruo Sotozaki as director. Weekly Shonen Jump announced the studio's adaptation in June 2018.",
+      "source_url": "https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba_(TV_series)",
+      "preuve": "Demon Slayer: Kimetsu no Yaiba is a Japanese anime television series produced by Ufotable [...] The anime was directed by Haruo Sotozaki and produced by Hikaru Kondo.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "In which year did the Demon Slayer TV anime launch?",
+      "answer": "2019",
+      "explanation": "April 6, 2019 saw the premiere on Tokyo MX. That first season covered 26 episodes and ended on September 28 of the same year.",
+      "source_url": "https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba_(TV_series)",
+      "preuve": "The series ran for 26 episodes, from April 6 to September 28, 2019, on Tokyo MX and other networks.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "Counting only the main TV series, how many episodes does Demon Slayer have in 4 seasons?",
+      "answer": "63",
+      "explanation": "Across its 4 seasons the TV series reaches 63 episodes. The 26 option is only the first season, and the films are counted separately.",
+      "source_url": "https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba_(TV_series)",
+      "preuve": "Infobox: num_seasons = 4, num_episodes = 63.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "In which magazine did the Demon Slayer manga run?",
+      "answer": "Weekly Shonen Jump",
+      "explanation": "Weekly Shonen Jump, published by Shueisha, ran the series from February 2016 until May 2020, a little over four years.",
+      "source_url": "https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba",
+      "preuve": "Demon Slayer: Kimetsu no Yaiba was serialized in Shueisha's shōnen manga magazine Weekly Shōnen Jump from February 15, 2016, to May 18, 2020.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "Which sense helps Tanjiro track demons and sense how other people feel?",
+      "answer": "Sense of smell",
+      "explanation": "Tanjiro, the eldest son of a family of charcoal sellers, has an unusually keen nose. It lets him follow a demon's trail and pick up on what the people around him feel.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Demon_Slayer:_Kimetsu_no_Yaiba_characters",
+      "preuve": "Tanjiro Kamado is the eldest son of a charcoal selling family. [...] He possesses a heightened sense of smell, which aids in tracking demons and sensing emotions",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "How does Nezuko keep up her strength instead of feeding on people?",
+      "answer": "By sleeping",
+      "explanation": "Nezuko, Tanjiro's younger sister, was turned into a demon. Instead of feeding on humans, she keeps herself going by sleeping.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Demon_Slayer:_Kimetsu_no_Yaiba_characters",
+      "preuve": "Nezuko Kamado is the younger sister of Tanjiro, transformed into a demon [...] Instead of consuming humans, she sustains herself by sleeping.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "What does Inosuke usually wear as a mask?",
+      "answer": "The head of a boar",
+      "explanation": "Inosuke Hashibira was raised by boars, which explains both his wild, aggressive manner and the boar head he wears over his face.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Demon_Slayer:_Kimetsu_no_Yaiba_characters",
+      "preuve": "Inosuke Hashibira is a Demon Slayer raised by boars, resulting in a feral and aggressive personality. [...] He typically wears the head of his deceased boar mother as a mask.",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ]
+}

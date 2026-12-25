@@ -1,0 +1,106 @@
+{
+  "slug": "u-a-class-1-a-roll-call-who-is-this-hero",
+  "intro": "A ten-question roll call of My Hero Academia's Class 1-A and the hero who teaches them, each named from three clues. It is made for newcomers and casual fans, and it stays at the very start of the story with no plot given away.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who is this? Clues: A timid, selfless boy / Born without a Quirk / Still dreams of becoming a hero",
+      "answer": "Izuku Midoriya",
+      "explanation": "Izuku Midoriya is the series lead. Having no Quirk never stops him studying heroes: he writes notes on their Quirks, a habit that helps him form complex battle plans quickly.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_My_Hero_Academia_characters",
+      "preuve": "The main protagonist of the series, Izuku, is a timid, selfless, and Quirkless teenager from a place near Shizuoka Prefecture who dreams of becoming a superhero.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "Who is this? Clues: Explosive and fiercely competitive / A childhood acquaintance of Izuku / Determined to be the number one hero",
+      "answer": "Katsuki Bakugo",
+      "explanation": "Katsuki Bakugo is Izuku's childhood friend turned archrival. His Quirk, Explosion, ignites a nitroglycerin-like sweat from his hands, a good match for his temper.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_My_Hero_Academia_characters",
+      "preuve": "Izuku's high-tempered childhood friend turned archrival and classmate in Class 1-A [...] His Quirk is Explosion. Also on https://en.wikipedia.org/wiki/Katsuki_Bakugo: \"Katsuki begins the series as an intelligent student with aspirations of being the world's greatest hero\".",
+      "statut": "PROPOSE",
+      "raison": "Clue 3 (number one hero) is proved on the Katsuki Bakugo article, not on the list page."
+    },
+    {
+      "q_index": 2,
+      "question": "Who is this? Clues: A cheerful, down-to-earth classmate / Can make things weightless / His name is written 麗日 お茶子 in Japanese",
+      "answer": "Ochaco Uraraka",
+      "explanation": "Ochaco Uraraka floats things with Zero Gravity by touching them with the pads on her fingertips. The catch: pushing the Quirk too far leaves her badly nauseous.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_My_Hero_Academia_characters",
+      "preuve": "Ochaco is a bubbly and cheerful girl whose Quirk, Zero Gravity, enables her to make any object weightless by touching it with the extended pads on her fingertips.",
+      "statut": "PROPOSE",
+      "raison": "Quiz text issue: clue 3 says 'His name' for a girl; it should read 'Her name'. Not edited."
+    },
+    {
+      "q_index": 3,
+      "question": "Who is this? Clues: A calm, talented classmate / Comes from a famous hero family / Has a powerful ice-based Quirk",
+      "answer": "Shoto Todoroki",
+      "explanation": "Shoto Todoroki is the cool, distant student whose right side produces ice. He is also one of the few in his year who got into U.A. through the recommendation exam instead of the regular one.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_My_Hero_Academia_characters",
+      "preuve": "His Quirk Half-Cold Half-Hot enables him to generate ice from the right side of his body and fire from the left. [...] He is the youngest child of Endeavor",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "Who is this? Clues: The strict, earnest class representative / Belongs to Class 1-A / His Quirk makes him very fast",
+      "answer": "Tenya Ida",
+      "explanation": "Tenya Ida owes his speed to Engine, a Quirk built around jet engines in his calves that also powers huge kicks. He treats his class president role with total seriousness.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_My_Hero_Academia_characters",
+      "preuve": "Tenya Ida is the strait-laced president of Class 1-A, who is from Tokyo. His Quirk Engine gives him super speed and superhuman kicking strength from the jet engines in his calves.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "Who is this? Clues: A hot-blooded, loyal classmate / His Quirk hardens his body / Tough as rock",
+      "answer": "Eijiro Kirishima",
+      "explanation": "Eijiro Kirishima's Hardening Quirk makes his body rock hard, though it fades over time and wears down his stamina. He loves sorting things into 'manly' and 'unmanly'.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_My_Hero_Academia_characters",
+      "preuve": "His Quirk Hardening enables him to harden his body; however, there is a limit to how much damage his hardened body can withstand, and the Hardening itself slowly dissipates.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "Who is this? Clues: A refined, brilliant classmate / Can create objects from her own body / His name is written 八百万 百 in Japanese",
+      "answer": "Momo Yaoyorozu",
+      "explanation": "Momo Yaoyorozu builds objects out of the fat stored in her body, but only items whose molecular makeup she understands. She is also the class vice president.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_My_Hero_Academia_characters",
+      "preuve": "Her Quirk Creation allows her to create any non-biological object from the lipids stored in her body as long as she knows its molecular structure.",
+      "statut": "PROPOSE",
+      "raison": "Quiz text issue: clue 3 says 'His name' for a girl; it should read 'Her name'. Not edited."
+    },
+    {
+      "q_index": 7,
+      "question": "Who is this? Clues: A blunt, frog-like classmate / Always says whatever she is thinking / Asks to be called Tsu",
+      "answer": "Tsuyu Asui",
+      "explanation": "Tsuyu Asui's Frog Quirk gives her a long tongue, big jumps and wall climbing. Horikoshi first planned the character as a boy, then switched because Class 1-A had too few girls.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_My_Hero_Academia_characters",
+      "preuve": "She prefers to be called \"Tsu\", but only by those she views as friends. [...] She was originally going to be male, but Horikoshi made her female because of the lack of girls in Class 1-A.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "Who is this? Clues: A calm, bird-headed classmate / Works with a living shadow / Calls the shadow Dark Shadow",
+      "answer": "Fumikage Tokoyami",
+      "explanation": "Fumikage Tokoyami has a crow's head and a Quirk named Dark Shadow, a living shadow creature under his command. Horikoshi has said he finds this character hard to draw.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_My_Hero_Academia_characters",
+      "preuve": "Fumikage Tokoyami is a stoic crow-head student in Class 1-A from Shizuoka Prefecture. His Quirk Dark Shadow allows him to manifest and control a sentient shadow monster",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "Who is this? Clues: The Symbol of Peace / The greatest hero in the world / Becomes a teacher at U.A. and mentors Izuku",
+      "answer": "All Might",
+      "explanation": "All Might is the world's top hero, the Symbol of Peace, and Horikoshi mixed Superman with Captain America to design him. Shota Aizawa, a tempting pick, is Class 1-A's homeroom teacher.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_My_Hero_Academia_characters",
+      "preuve": "Toshinori Yagi is the eighth holder of the Quirk One For All and the world's greatest hero, also known as the Symbol of Peace. [...] He was inspired by a combination of Superman and Captain America.",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ]
+}

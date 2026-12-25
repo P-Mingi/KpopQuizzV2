@@ -1,0 +1,106 @@
+{
+  "slug": "plus-ultra-starter-my-hero-academia-basics",
+  "intro": "Ten easy questions on how My Hero Academia was made: its creator, its Japanese title, the manga's run, the films and a few anime theme songs. It suits a first-time fan and only touches the opening premise of the story.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who wrote and drew every chapter of the My Hero Academia manga himself?",
+      "answer": "Kohei Horikoshi",
+      "explanation": "Kohei Horikoshi handled both story and art. He built the series from an older one-shot of his, titled My Hero, which had appeared in Akamaru Jump.",
+      "source_url": "https://en.wikipedia.org/wiki/My_Hero_Academia",
+      "preuve": "My Hero Academia (僕のヒーローアカデミア, Boku no Hīrō Akademia) is a Japanese manga series written and illustrated by Kōhei Horikoshi.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "How is My Hero Academia titled in Japan, written in Latin letters?",
+      "answer": "Boku no Hīrō Akademia",
+      "explanation": "Written 僕のヒーローアカデミア in Japanese, the title reads Boku no Hīrō Akademia. Its opening words echo Boku no Hīrō, the earlier one-shot that became the base of the series.",
+      "source_url": "https://en.wikipedia.org/wiki/My_Hero_Academia",
+      "preuve": "My Hero Academia (僕のヒーローアカデミア, Boku no Hīrō Akademia) [...] he revisited a one-shot he previously published in Akamaru Jump, titled My Hero (僕のヒーロー, Boku no Hīrō).",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "In which year did the My Hero Academia manga begin?",
+      "answer": "2014",
+      "explanation": "Weekly Shonen Jump started running the manga in July 2014, and Shueisha's magazine kept it going until 2024, a full decade.",
+      "source_url": "https://en.wikipedia.org/wiki/My_Hero_Academia",
+      "preuve": "It was serialized in Shueisha's shōnen manga magazine Weekly Shōnen Jump from July 2014 to August 2024, with its chapters collected in 42 tankōbon volumes.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "The My Hero Academia manga reached its finale in August of which year?",
+      "answer": "2024",
+      "explanation": "August 2024 brought the final chapter, ten years after the launch. The complete run fills 42 tankobon volumes.",
+      "source_url": "https://en.wikipedia.org/wiki/My_Hero_Academia",
+      "preuve": "It was serialized in Shueisha's shōnen manga magazine Weekly Shōnen Jump from July 2014 to August 2024, with its chapters collected in 42 tankōbon volumes.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "Which company has a live-action My Hero Academia film in development?",
+      "answer": "Legendary Entertainment",
+      "explanation": "Legendary Entertainment secured the live-action rights back in October 2018, and the film is still listed as in development.",
+      "source_url": "https://en.wikipedia.org/wiki/My_Hero_Academia",
+      "preuve": "In October 2018, Legendary Entertainment acquired the rights to produce a live action adaptation of the series. [...] A fifth animated film and a live-action film by Legendary Entertainment are in development.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "Which band performed the season 6 opening Hitamuki?",
+      "answer": "Super Beaver",
+      "explanation": "Hitamuki, roughly Single-Minded in English, opened the first 13 episodes of season 6. Super Beaver sang it, and Kiro Akiyama's Sketch closed those same episodes.",
+      "source_url": "https://en.wikipedia.org/wiki/My_Hero_Academia_(TV_series)",
+      "preuve": "For the first 13 episodes of the sixth season, the opening theme is \"Hitamuki\" (ひたむき, lit. Single-Minded) by Super Beaver, while the ending theme is \"Sketch\" by Kiro Akiyama.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "Which band performed Ashiato, an ending of season 5?",
+      "answer": "the Peggies",
+      "explanation": "Ashiato means Footprints. The Peggies' song closed the first 13 episodes of season 5, a stretch that opened with No.1 by Dish.",
+      "source_url": "https://en.wikipedia.org/wiki/My_Hero_Academia_(TV_series)",
+      "preuve": "For the first 13 episodes of the fifth season, the opening theme is \"No.1\" by Dish, while the ending theme is \"Ashiato\" (足跡, lit. Footprints) by the Peggies.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "Roughly how many people in the world of My Hero Academia have a superpower called a Quirk?",
+      "answer": "About 80 percent",
+      "explanation": "Roughly four people in five carry a Quirk in this setting, which the story puts down to recent human evolution. Quirks can also be passed on from parent to child.",
+      "source_url": "https://en.wikipedia.org/wiki/My_Hero_Academia",
+      "preuve": "My Hero Academia is set in a world where about 80% of the human population has gained superpowers called \"Quirks\" as a result of recent human evolution. Quirks vary widely and have the possibility of being genetically inherited.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "What does Izuku start the story with, as a boy who still dreams of becoming a hero?",
+      "answer": "No Quirk at all",
+      "explanation": "Izuku Midoriya starts out with no power at all, yet he still wants to become a hero. His idol is All Might, the No. 1 Hero in Japan.",
+      "source_url": "https://en.wikipedia.org/wiki/My_Hero_Academia",
+      "preuve": "the story follows Izuku Midoriya, a boy who was born without a Quirk but still dreams of becoming a superhero himself. [...] idolizing Japan's No. 1 Hero All Might.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "Which film is the first of the four animated My Hero Academia films?",
+      "answer": "Two Heroes",
+      "explanation": "Two Heroes came first and premiered in Los Angeles at Anime Expo on July 5, 2018. The later films are Heroes Rising, then World Heroes' Mission, then You're Next.",
+      "source_url": "https://en.wikipedia.org/wiki/My_Hero_Academia",
+      "preuve": "It has also spawned four animated films, subtitled Two Heroes, Heroes Rising, World Heroes' Mission, and You're Next [...] An animated film, titled My Hero Academia: Two Heroes, had its world premiere at Anime Expo in Los Angeles on July 5, 2018",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ]
+}

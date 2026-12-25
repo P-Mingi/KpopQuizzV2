@@ -1,0 +1,106 @@
+{
+  "slug": "faces-of-konoha-who-is-this-ninja",
+  "intro": "Ten characters from the early Naruto story, nine ninja and one tailed beast, each to be named from three clues, some written in Japanese. It is aimed at fans who know the story up to the Chunin Exams.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who is this ninja? Clues: A loud, determined young ninja of Konoha / Dreams of becoming Hokage / His name is written うずまき ナルト in Japanese",
+      "answer": "Naruto Uzumaki",
+      "explanation": "Naruto Uzumaki wants to become Hokage so the villagers who avoid him will finally respect him. His English catchphrase 'Believe it!' comes from the Japanese 'dattebayo'.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Naruto_characters",
+      "preuve": "Naruto Uzumaki (うずまき ナルト, Uzumaki Naruto) is the titular character and main protagonist of the Naruto franchise. [...] In particular, Naruto has ambitions of becoming Hokage, the strongest ninja leader of Konohagakure",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "Who is this ninja? Clues: Naruto's gifted teammate and rival / A cool and serious member of the Uchiha clan / His name is written うちは サスケ in Japanese",
+      "answer": "Sasuke Uchiha",
+      "explanation": "Kishimoto created Sasuke Uchiha as a 'cool genius', since he felt a rivalry with Naruto needed that kind of figure on the other side.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Naruto_characters",
+      "preuve": "Sasuke Uchiha (うちは サスケ) is Naruto Uzumaki's main rival and best friend. He was designed by Kishimoto as a \"cool genius\" since he felt this was an integral part of an ideal rivalry.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "Who is this ninja? Clues: The relaxed leader of Team 7 / A veteran jonin famous for copying techniques / A mask covers most of his face",
+      "answer": "Kakashi Hatake",
+      "explanation": "Kakashi Hatake leads Team 7, made up of Naruto, Sasuke and Sakura, and is known for being relaxed and often late. Might Guy, a decoy option, leads a different squad.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Naruto_characters",
+      "preuve": "Kakashi Hatake is the easygoing, tardy, smart leader of Team 7, consisting of Naruto Uzumaki, Sasuke Uchiha and Sakura Haruno.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "Who is this ninja? Clues: A caring teacher at the ninja academy / Believes in Naruto from the start / His name is written うみの イルカ in Japanese",
+      "answer": "Iruka Umino",
+      "explanation": "Iruka Umino teaches at the Ninja Academy and is the first person to truly accept Naruto. Kishimoto's early design gave him harsher, 'evil' eyes before a softer look won out.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Naruto_characters",
+      "preuve": "Iruka Umino (うみの イルカ) is a Konohagakure chunin and instructor at the Ninja Academy [...] Iruka became the first person who acknowledged Naruto",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "Who is this ninja? Clues: The elderly Third Hokage / A wise and respected leader of Konoha / Known for an enormous range of jutsu",
+      "answer": "Hiruzen Sarutobi",
+      "explanation": "Hiruzen Sarutobi, the Third Hokage, has ruled the village longer than any other Hokage. His nickname, The Professor, comes from the claim that he knew every jutsu in Konoha.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Naruto_characters",
+      "preuve": "Hiruzen Sarutobi, the Third Hokage, has been the longest-ruling Hokage [...] also known as \"The Professor\", as he purportedly knew every jutsu in Konohagakure.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "Who is this ninja? Clues: A Leaf ninja who cannot use ninjutsu or genjutsu / Trains relentlessly in taijutsu / His name is written ロック・リー in Japanese",
+      "answer": "Rock Lee",
+      "explanation": "Rock Lee makes up for having no ninjutsu or genjutsu with pure taijutsu. He is Might Guy's favorite student and even copies his teacher's outfit.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Naruto_characters",
+      "preuve": "Rock Lee (ロック・リー) is a member of Team Guy and the favorite student of team leader Might Guy. In the ninja academy, Rock Lee was unable to use ninjutsu or genjutsu techniques",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "Who is this ninja? Clues: A lazy but brilliant strategist / Fights with shadow techniques / Dislikes effort",
+      "answer": "Shikamaru Nara",
+      "explanation": "Shikamaru Nara of Team 10 is so sharp that his leader Asuma never beats him at shogi or go, yet laziness often keeps that brain idle. In a fight he controls his own shadow.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Naruto_characters",
+      "preuve": "Shikamaru's intelligence is such that Asuma Sarutobi, Team 10's leader, is never able to defeat Shikamaru at games such as shogi or go [...] In battle, Shikamaru can manipulate his shadow",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "Who is this ninja? Clues: A missing ninja of the Mist / Called the Demon of the Hidden Mist / His name is written 桃地 再不斬 in Japanese",
+      "answer": "Zabuza Momochi",
+      "explanation": "Zabuza Momochi once belonged to the Mist village's Seven Swordsmen, famous for oversized blades, and wields one called Kubikiri Bocho. He is among the first foes Team 7 meets.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Naruto_characters",
+      "preuve": "Zabuza Momochi (桃地 再不斬) is a former member of Kirigakure's Seven Swordsmen of the Mist, a group of ninja that use particularly large swords in battle. He is one of Team Seven's first opponents.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "Who is this ninja? Clues: A ninja of the Hidden Sand / Commands sand from a gourd / His name is written 我愛羅 in Japanese",
+      "answer": "Gaara",
+      "explanation": "Gaara is the youngest of the three Sand siblings, designed as a foil to Naruto: their backgrounds are alike, but their personalities differ sharply.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Naruto_characters",
+      "preuve": "Gaara (我愛羅) is the youngest of the three siblings, created as a foil to Naruto Uzumaki, with a similar background yet a highly divergent personality.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "Who is this being? Clues: A giant fox with nine tails / Sealed inside Naruto / Resents its captivity",
+      "answer": "Kurama",
+      "explanation": "Usually called the Nine-Tails, Kurama is the strongest of the Tailed Beasts. Naruto has carried it in his body since twelve years before the story begins, which is why many villagers shun him.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Naruto_characters",
+      "preuve": "Kurama (九喇嘛), often called the Nine-Tails, is the most powerful of the Tailed Beasts. [...] within their son, Naruto Uzumaki, twelve years before the series' start.",
+      "statut": "PROPOSE",
+      "raison": "Doubt: the name Kurama is only spoken late in the manga; the quiz already uses it as the answer, so the explanation adds no new spoiler."
+    }
+  ]
+}

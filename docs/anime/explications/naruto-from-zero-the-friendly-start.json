@@ -1,0 +1,106 @@
+{
+  "slug": "naruto-from-zero-the-friendly-start",
+  "intro": "Ten beginner questions about Naruto as a franchise: who created it, where the manga ran and how long the two TV anime lasted. No story knowledge is needed and nothing from the plot is revealed.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who wrote and drew the Naruto manga?",
+      "answer": "Masashi Kishimoto",
+      "explanation": "Masashi Kishimoto wrote and drew Naruto himself. The series grew out of a 1997 one-shot for Akamaru Jump about a boy able to turn into a fox.",
+      "source_url": "https://en.wikipedia.org/wiki/Naruto",
+      "preuve": "Naruto is a Japanese manga series written and illustrated by Masashi Kishimoto. [...] Kishimoto then developed a one-shot for the summer 1997 issue of Akamaru Jump, based on an idea of a boy who could transform into a fox.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "In which magazine did the Naruto manga run?",
+      "answer": "Weekly Shonen Jump",
+      "explanation": "Shueisha's Weekly Shonen Jump carried Naruto, and its 700 chapters were later gathered into 72 tankobon volumes.",
+      "source_url": "https://en.wikipedia.org/wiki/Naruto",
+      "preuve": "Naruto was serialized in Shueisha's shōnen manga magazine Weekly Shōnen Jump from September 1999 to November 2014, with its 700 chapters collected in 72 tankōbon volumes.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "For about how many years did the Naruto manga run in Weekly Shonen Jump?",
+      "answer": "Fifteen years",
+      "explanation": "From September 1999 until November 2014 the story appeared week after week, a run of about fifteen years.",
+      "source_url": "https://en.wikipedia.org/wiki/Naruto",
+      "preuve": "Written and illustrated by Masashi Kishimoto, Naruto was serialized for a 15-year run in Shueisha's magazine, Weekly Shōnen Jump from September 21, 1999,",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "Which studio animated the Naruto TV anime?",
+      "answer": "Studio Pierrot",
+      "explanation": "Studio Pierrot animated both Naruto TV series, with Aniplex as producer. Pierrot also made 11 animated films and 12 OVAs for the franchise.",
+      "source_url": "https://en.wikipedia.org/wiki/Naruto",
+      "preuve": "Both anime series were animated by Studio Pierrot, produced by Aniplex, and licensed by Viz Media in North America. Besides the anime television series, Pierrot also developed 11 animated films and 12 original video animations.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "How many episodes does the first TV series, simply called Naruto, have?",
+      "answer": "220",
+      "explanation": "TV Tokyo aired 220 episodes of the first series from October 2002 to February 2007. The 500 choice belongs to the sequel, Naruto: Shippuden.",
+      "source_url": "https://en.wikipedia.org/wiki/Naruto_(TV_series)",
+      "preuve": "The first anime series aired on TV Tokyo and ran for 220 episodes from October 2002 to February 2007. The second series, Naruto: Shippuden, also aired on TV Tokyo and ran for 500 episodes",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "In which year did the Naruto manga start in Weekly Shonen Jump?",
+      "answer": "1999",
+      "explanation": "September 1999 marks the debut in Weekly Shonen Jump, roughly three years before the first anime arrived in October 2002.",
+      "source_url": "https://en.wikipedia.org/wiki/Naruto",
+      "preuve": "Naruto was serialized for a 15-year run in Shueisha's magazine, Weekly Shōnen Jump from September 21, 1999,",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "In which year did the first Naruto anime begin airing in Japan?",
+      "answer": "2002",
+      "explanation": "October 3, 2002 is when the first anime premiered in Japan, with Hayato Date as director. It wrapped up on February 8, 2007.",
+      "source_url": "https://en.wikipedia.org/wiki/Naruto_(TV_series)",
+      "preuve": "The first Naruto anime series, directed by Hayato Date, and produced by Studio Pierrot and TV Tokyo, aired in Japan from October 3, 2002, to February 8, 2007.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "What is the title of the second Naruto anime series?",
+      "answer": "Naruto: Shippuden",
+      "explanation": "Naruto: Shippuden, which roughly means Hurricane Chronicles, picks up straight after the first series and adapts Part II of the manga.",
+      "source_url": "https://en.wikipedia.org/wiki/Naruto",
+      "preuve": "The second anime television series, titled Naruto: Shippuden (NARUTO 疾風伝, Naruto Shippūden, lit. Naruto: Hurricane Chronicles) [...] serves as a direct sequel to the first Naruto anime series, corresponding to Part II of the manga.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "Which of these titles belongs to the Naruto franchise?",
+      "answer": "Boruto: Two Blue Vortex",
+      "explanation": "Boruto: Two Blue Vortex sits in the title list of the official Naruto website, next to Naruto, Naruto: Shippuden and Boruto: Naruto Next Generations.",
+      "source_url": "https://naruto-official.com/en",
+      "preuve": "The official site's title list reads: NARUTO / BORUTO -NARUTO NEXT GENERATIONS- / BORUTO -TWO BLUE VORTEX-",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "In which year did Naruto: Shippuden finish its run on TV?",
+      "answer": "2017",
+      "explanation": "Shippuden began on February 15, 2007, one week after the first series ended, and closed on March 23, 2017 after 500 episodes.",
+      "source_url": "https://en.wikipedia.org/wiki/Naruto_(TV_series)",
+      "preuve": "It aired on TV Tokyo from February 15, 2007, to March 23, 2017.",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ]
+}
