@@ -100,7 +100,7 @@ export const COPY = {
   'trivia.h1': '{name} trivia and fun facts',
   'trivia.sourcesTitle': 'Where these facts come from',
   'trivia.subline': '{count} facts about {name}, each with a source.',
-  'trivia.cta': 'Put your {name} knowledge to the test with fan-made quizzes.',
+  'trivia.cta': 'Put your {name} knowledge to the test with quizzes.',
   'trivia.play': 'Play {name} quizzes',
   'trivia.cat.history': 'Story and production',
   'trivia.cat.members': 'About the {memberPlural}',

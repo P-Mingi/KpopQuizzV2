@@ -69,7 +69,7 @@ export async function generateMetadata(
 
   return {
     // SEO (owner, 2026-10-14): within 60 characters with the suffix (", Every Group" dropped).
-    title: `Anime Quizzes: ${countLabel}Free Fan-Made Tests`,
+    title: `Anime Quizzes: ${countLabel}Free Tests`,
     description:
       `Browse ${countLabel}free anime quizzes made by fans. Filter by series or type, sort by trending, newest, or most played, and test your oshi knowledge now.`,
     openGraph: {
