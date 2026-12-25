@@ -1,7 +1,10 @@
 // ADSENSE-2 A1 and A2: the shared definition (pending rows, fail to today) and the release lane of the cron.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ result: { data: [] as unknown[] | null, error: null as null | { message: string } }, reads: 0 }));
+const h = vi.hoisted(() => {
+  process.env.NEXT_PUBLIC_SITE_ID = 'anime';
+  return { result: { data: [] as unknown[] | null, error: null as null | { message: string } }, reads: 0 };
+});
 const query = (): Record<string, unknown> => {
   const q: Record<string, unknown> = {};
   for (const m of ['select', 'is', 'eq', 'order']) q[m] = () => q;
@@ -12,8 +15,8 @@ vi.mock('next/cache', () => ({ unstable_cache: (fn: (...a: unknown[]) => unknown
 vi.mock('@/lib/supabase/server', () => ({ createServiceRoleClient: () => ({ from: query }), createPublicReadClient: () => ({ from: query }) }));
 vi.mock('@/lib/indexnow', () => ({ pingIndexNow: vi.fn() }));
 
-import { getPendingQuizzes, isPending, pendingFrom, releasedCount, releasedOnly, releasedPage } from './state';
-import { runReleaseLane } from './run';
+import { getPendingQuizzes, isPending, pendingFrom, releasedCount, PENDING_COLUMN, quizPage, quizTop, releasedOnly } from './state';
+import { runReleaseLane, saysNoindex } from './run';
 
 import type { ReleaseDeps } from './run';
 
@@ -48,29 +51,54 @@ describe('what is pending', () => {
     expect(releasedCount(p, 9, 4)).toBe(4);
   });
 
-  it('pages a list as if the pending quizzes did not exist', async () => {
-    const p = pendingFrom([{ quiz_id: 'p1', slug: 'pending-one', group_id: 3 }]);
-    const all = ['a', 'pending-one', 'b', 'c', 'd'].map((slug) => ({ slug }));
-    const q = { range: async (from: number, to: number) => ({ data: all.slice(from, to + 1), error: null }) };
-    expect((await releasedPage<{ slug: string }>(p, q, 1, 2)).data?.map((r) => r.slug)).toEqual(['b', 'c']);
+  /** A query that filters the pending column as the database does and records its reads. */
+  function listQuery(slugs: string[]): { calls: string[]; q: never } {
+    const calls: string[] = [];
+    let rows = slugs.map((slug) => ({ slug }));
+    const q = {
+      is: (column: string, value: boolean) => { calls.push(`is ${column} ${value}`); rows = rows.filter((r) => r.slug !== 'pending-one'); return q; },
+      range: async (from: number, to: number) => { calls.push(`range ${from} ${to}`); return { data: rows.slice(from, to + 1), error: null }; },
+      limit: async (n: number) => { calls.push(`limit ${n}`); return { data: rows.slice(0, n), error: null }; },
+    };
+    return { calls, q: q as never };
+  }
+  const SLUGS = ['a', 'pending-one', 'b', 'c', 'd'];
+
+  it('leaves the pending quizzes out in the database, one read of the size asked', async () => {
+    const page = listQuery(SLUGS);
+    expect((await quizPage<{ slug: string }>(page.q, 1, 2)).data?.map((r) => r.slug)).toEqual(['b', 'c']);
+    expect(page.calls).toEqual([`is ${PENDING_COLUMN} false`, 'range 1 2']);
+    const top = listQuery(SLUGS);
+    expect((await quizTop<{ slug: string }>(top.q, 2)).data?.map((r) => r.slug)).toEqual(['a', 'b']);
+    expect(top.calls).toEqual([`is ${PENDING_COLUMN} false`, 'limit 2']);
+  });
+
+  it('nothing pending: the query is the caller\'s, untouched', async () => {
+    h.result = { data: [], error: null };
+    const page = listQuery(SLUGS);
+    await quizPage(page.q, 0, 20);
+    expect(page.calls).toEqual(['range 0 19']);
   });
 });
 
 describe('the release lane', () => {
   const NOW = Date.parse('2027-01-15T20:45:00Z'); // 21:45 Paris, the latest possible slot
-  function deps(over: { released?: string | null; rpcError?: boolean; due?: unknown[] } = {}): ReleaseDeps & { pinged: string[][]; marked: string[] } {
+  function deps(over: { released?: string | null; rpcError?: boolean; due?: unknown[]; noindex?: string[]; pingThrows?: boolean } = {}): ReleaseDeps & { pinged: string[][]; marked: string[]; before: string[] } {
+    const before: string[] = [];
     const pinged: string[][] = [];
     const marked: string[] = [];
     const due = over.due ?? [];
     return {
-      pinged, marked,
+      pinged, marked, before,
+      warm: async (url) => !(over.noindex ?? []).includes(url),
       expire: vi.fn(),
-      ping: async (urls) => { pinged.push(urls); },
+      ping: async (urls) => { if (over.pingThrows) throw new Error('indexnow down'); pinged.push(urls); },
       db: {
         rpc: async () => over.rpcError ? { data: null, error: { message: 'no function' } } : { data: over.released ? [{ quiz_slug: over.released }] : [], error: null },
         from: () => {
           const q: Record<string, unknown> = {};
-          for (const m of ['select', 'is', 'eq', 'lt']) q[m] = () => q;
+          for (const m of ['select', 'is', 'eq']) q[m] = () => q;
+          q.lte = (_c: string, v: string) => { before.push(v); return q; };
           q.limit = async () => ({ data: due, error: null });
           q.update = () => ({ in: async (_c: string, ids: string[]) => { marked.push(...ids); return { error: null }; } });
           return q;
@@ -96,5 +124,26 @@ describe('the release lane', () => {
     expect((await runReleaseLane(NOW, d)).announced).toBe(1);
     expect(d.pinged).toEqual([['https://bunnyverse.org/anime/q/old-one', 'https://bunnyverse.org/anime/naruto-quiz']]);
     expect(d.marked).toEqual(['q1']);
+  });
+
+  it('announces only what was released 90 minutes ago or more and no longer says noindex', async () => {
+    const due = [{ quiz_id: 'q1', quizzes: { slug: 'old-one', groups: { slug: 'naruto' } } }, { quiz_id: 'q2', quizzes: { slug: 'stale-one', groups: { slug: 'bleach' } } }];
+    const d = deps({ due, noindex: ['https://bunnyverse.org/anime/q/stale-one'] });
+    expect((await runReleaseLane(NOW, d)).announced).toBe(1);
+    expect(d.before).toEqual([new Date(NOW - 90 * 60_000).toISOString()]);
+    expect(d.pinged).toEqual([['https://bunnyverse.org/anime/q/old-one', 'https://bunnyverse.org/anime/naruto-quiz']]);
+    expect(d.marked).toEqual(['q1']);
+  });
+
+  it('a release is reported even when the announcement fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const d = deps({ released: 'new-one', pingThrows: true, due: [{ quiz_id: 'q1', quizzes: { slug: 'old-one', groups: null } }] });
+    expect(await runReleaseLane(NOW, d)).toEqual({ released: 'new-one', announced: 0, reason: 'released' });
+    expect(d.marked).toEqual([]);
+  });
+
+  it('reads the robots tag of a page', () => {
+    expect(saysNoindex('<meta name="robots" content="noindex, follow"/>')).toBe(true);
+    expect(saysNoindex('<meta name="robots" content="index, follow"/>')).toBe(false);
   });
 });

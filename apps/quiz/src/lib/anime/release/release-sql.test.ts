@@ -9,34 +9,47 @@ import { checkVerify } from '@/lib/daily-bank/verify-lines';
 import { freshDb, MIGRATIONS, one, rows } from '@/lib/dle/pglite-harness';
 
 import { dueSlot, parisTime, slotMinutes } from './slots';
+import { pendingFrom, releasedOnly } from './state';
 
 import type { PGlite } from '@electric-sql/pglite';
 
 const read = (f: string): string => readFileSync(path.join(MIGRATIONS, '..', 'adsense-2', f), 'utf8');
 const UP = read('01-anime-quiz-release.sql');
 const DOWN = read('01-anime-quiz-release.rollback.sql');
-const KEPT = [...UP.slice(UP.indexOf('q.slug = any (array[')).split(']')[0]!.matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]!);
+const KEPT = [...UP.slice(UP.indexOf('v_keep constant text[] := array[')).split('];')[0]!.matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]!);
 
-/** 20 series: each has 2 kept quizzes and 4 others of the Team; series 1 also has a quiz of a member. */
+/** 20 series: each has 2 kept quizzes and 4 others of the Team; series 1 also has a quiz of two members, one under a look-alike name. */
 async function setup(): Promise<PGlite> {
   const db = await freshDb([]);
   await db.exec(`
     create table public.profiles (id uuid primary key default gen_random_uuid(), username text not null);
     create table public.quizzes (id uuid primary key default gen_random_uuid(), slug text not null unique, group_id integer references public.groups(id),
-      creator_id uuid references public.profiles(id), status text not null default 'published', site_id text not null default 'anime');
-    insert into public.profiles (username) values ('oq_creator_01'), ('mina');
+      creator_id uuid references public.profiles(id), status text not null default 'published', site_id text not null default 'anime',
+      questions jsonb not null default '[{"question": "one"}, {"question": "two"}]', play_count int not null default 0);
+    create table public.editorial_accounts (user_id uuid primary key references public.profiles(id), site_id text not null default 'kpop');
+    create table public.quiz_explanations (quiz_id uuid not null references public.quizzes(id), q_index smallint not null, question text not null,
+      status text not null default 'verified', primary key (quiz_id, q_index));
+    insert into public.profiles (username) values ('oq_creator_01'), ('mina'), ('oq_creator_99');
     insert into public.groups (name, slug) select 'S' || n, 's' || n from generate_series(1, 20) n;
   `);
   const team = await one<string>(db, `select id from public.profiles where username = 'oq_creator_01'`);
   const member = await one<string>(db, `select id from public.profiles where username = 'mina'`);
+  const lookalike = await one<string>(db, `select id from public.profiles where username = 'oq_creator_99'`);
+  await db.query(`insert into public.editorial_accounts (user_id, site_id) values ($1, 'anime')`, [team]);
   for (const [i, slug] of KEPT.entries()) await db.query('insert into public.quizzes (slug, group_id, creator_id) values ($1, $2, $3)', [slug, (i % 20) + 1, team]);
   for (let g = 1; g <= 20; g++) for (let n = 0; n < 4; n++) await db.query('insert into public.quizzes (slug, group_id, creator_id) values ($1, $2, $3)', [`p-${g}-${n}`, g, team]);
   await db.query(`insert into public.quizzes (slug, group_id, creator_id) values ('by-a-member', 1, $1)`, [member]);
+  await db.query(`insert into public.quizzes (slug, group_id, creator_id) values ('by-a-lookalike', 1, $1)`, [lookalike]);
+  await db.exec('grant select on public.quizzes to anon');
   return db;
 }
 
 const next = async (db: PGlite, slot: string, now: string): Promise<string | null> =>
   (await rows<{ quiz_slug: string }>(db, 'select * from public.anime_release_next($1, $2)', [slot, now]))[0]?.quiz_slug ?? null;
+
+/** Every question of every quiz gets its verified explanation. */
+const explain = (db: PGlite): Promise<unknown> => db.exec(`insert into public.quiz_explanations (quiz_id, q_index, question)
+  select q.id, n - 1, item ->> 'question' from public.quizzes q, jsonb_array_elements(q.questions) with ordinality as a(item, n) on conflict do nothing`);
 
 let db: PGlite;
 beforeAll(async () => { db = await setup(); }, 60_000);
@@ -57,7 +70,7 @@ describe('the SQL file', () => {
     await db.exec(UP);
     await checkVerify(db, UP, 'release up', 4);
     expect(await one(db, `select count(*)::int from public.anime_quiz_release where released_at is null`)).toBe(80);
-    expect(await one(db, `select count(*)::int from public.anime_quiz_release r join public.quizzes q on q.id = r.quiz_id where q.slug = 'by-a-member'`)).toBe(0);
+    expect(await one(db, `select count(*)::int from public.anime_quiz_release r join public.quizzes q on q.id = r.quiz_id where q.slug in ('by-a-member', 'by-a-lookalike')`)).toBe(0);
     await db.exec(UP);
     await checkVerify(db, UP, 'release up again', 4);
     expect(await one(db, `select count(*)::int from public.anime_quiz_release`)).toBe(120);
@@ -74,6 +87,18 @@ describe('the SQL file', () => {
 
   it('nothing ready: nothing is released', async () => {
     expect(await next(db, '2027-01-05T09:00:00Z', '2027-01-05T09:00:10Z')).toBeNull();
+  });
+
+  it('a ready quiz is released only when every question has its verified explanation, checked on that question', async () => {
+    await db.exec(`update public.anime_quiz_release set ready = true where released_at is null`);
+    const at = ['2027-01-04T09:00:00Z', '2027-01-04T09:00:05Z'] as const;
+    expect(await next(db, ...at)).toBeNull(); // no explanation at all
+    await explain(db);
+    await db.exec(`update public.quiz_explanations set status = 'retired' where q_index = 1`);
+    expect(await next(db, ...at)).toBeNull(); // one question is not verified
+    await db.exec(`update public.quiz_explanations set status = 'verified', question = 'another question' where q_index = 1`);
+    expect(await next(db, ...at)).toBeNull(); // verified on a question the quiz no longer asks
+    await db.exec(`update public.quiz_explanations set question = 'two' where q_index = 1`);
   });
 
   it('releases once per slot, at least 90 minutes apart, one per series, 5 a day, and never twice', async () => {
@@ -103,11 +128,23 @@ describe('the SQL file', () => {
     expect(await next(db, '2027-01-09T07:00:00Z', '2027-01-09T07:00:05Z')).toBeNull();
   });
 
+  it('the lists filtered by the database give the rows of the filter in code, one page at a time', async () => {
+    const all = await rows<{ id: string; slug: string }>(db, `select id, slug from public.quizzes q order by play_count desc, slug`);
+    const pending = pendingFrom((await rows<{ quiz_id: string; slug: string; group_id: number }>(db,
+      `select r.quiz_id, q.slug, q.group_id from public.anime_quiz_release r join public.quizzes q on q.id = r.quiz_id where r.released_at is null`)));
+    await db.exec('set role anon');
+    for (const [offset, limit] of [[0, 10], [10, 10], [40, 100]] as const) {
+      const bySql = await rows<{ slug: string }>(db, `select slug from public.quizzes q where public.anime_quiz_pending(q) is false order by play_count desc, slug offset ${offset} limit ${limit}`);
+      expect(bySql.map((r) => r.slug)).toEqual(releasedOnly(pending, all).slice(offset, offset + limit).map((r) => r.slug));
+    }
+    await db.exec('reset role');
+  });
+
   it('rollback drops it all and is idempotent', async () => {
     await db.exec(DOWN);
-    await checkVerify(db, DOWN, 'release down', 2);
+    await checkVerify(db, DOWN, 'release down', 3);
     await db.exec(DOWN);
-    await checkVerify(db, DOWN, 'release down again', 2);
+    await checkVerify(db, DOWN, 'release down again', 3);
   });
 
   it('refuses when the 40 kept quizzes are not all there, and applies nothing', async () => {

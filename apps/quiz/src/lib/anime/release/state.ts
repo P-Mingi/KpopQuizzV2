@@ -54,36 +54,37 @@ export function releasedCount(p: Pending, groupId: number, published: number): n
   return Math.max(0, published - (p.perGroup.get(groupId) ?? 0));
 }
 
-const PAGE = 1000;
+interface Answer<T> { data: T[] | null; error: any } // eslint-disable-line @typescript-eslint/no-explicit-any -- PostgREST error object
+interface Ranged { range(from: number, to: number): PromiseLike<{ data: unknown; error: any }> } // eslint-disable-line @typescript-eslint/no-explicit-any -- as above
 
-interface Ranged { range(from: number, to: number): PromiseLike<{ data: unknown; error: any }> } // eslint-disable-line @typescript-eslint/no-explicit-any -- PostgREST error object
+/** The computed column of quizzes (docs/pending-migrations/adsense-2) that the database filters on. */
+export const PENDING_COLUMN = 'anime_quiz_pending';
 
 /**
- * Rows offset .. offset + limit of an ordered quiz query, counted without the pending quizzes. Used only when something is
- * pending: the caller keeps its own query otherwise, so nothing changes on a site with no pending quiz.
+ * The query with the pending quizzes left out by the database itself, so a page of a list is one read of its own size. Used
+ * only when something is pending, and then the SQL that made the column is applied: with nothing pending the caller's query
+ * is untouched.
  */
-export async function releasedPage<T = unknown>(p: Pending, query: Ranged, offset: number, limit: number): Promise<{ data: T[] | null; error: any }> { // eslint-disable-line @typescript-eslint/no-explicit-any -- as above
-  const kept: T[] = [];
-  for (let from = 0; kept.length < offset + limit; from += PAGE) {
-    const { data, error } = await query.range(from, from + PAGE - 1);
-    if (error) return { data: null, error };
-    const rows = (data ?? []) as (T & { id?: string; slug?: string })[];
-    kept.push(...releasedOnly(p, rows));
-    if (rows.length < PAGE) break;
-  }
-  return { data: kept.slice(offset, offset + limit), error: null };
+function withoutPending<Q extends object>(p: Pending, query: Q): Q {
+  return p.ids.size === 0 ? query : (query as unknown as { is(column: string, value: boolean): Q }).is(PENDING_COLUMN, false);
+}
+
+/** The same rows once more by id and slug: the database already left them out. */
+function answer<T>(p: Pending, res: unknown): Answer<T> {
+  const out = res as Answer<T & { id?: string; slug?: string }>;
+  return p.ids.size === 0 || !out.data ? out : { data: releasedOnly(p, out.data), error: out.error };
 }
 
 /** An ordered quiz query read as query.range(offset, offset + limit - 1), the pending quizzes not counted. */
-export async function quizPage<T = unknown>(query: Ranged, offset: number, limit: number): Promise<{ data: T[] | null; error: any }> { // eslint-disable-line @typescript-eslint/no-explicit-any -- PostgREST error object
+export async function quizPage<T = unknown>(query: Ranged, offset: number, limit: number): Promise<Answer<T>> {
   const p = await getPendingQuizzes();
-  return p.ids.size === 0 ? ((await query.range(offset, offset + limit - 1)) as { data: T[] | null; error: any }) : releasedPage<T>(p, query, offset, limit); // eslint-disable-line @typescript-eslint/no-explicit-any -- as above
+  return answer<T>(p, await withoutPending(p, query).range(offset, offset + limit - 1));
 }
 
 /** An ordered quiz query read as query.limit(limit), the pending quizzes not counted. */
-export async function quizTop<T = unknown>(query: Ranged & { limit(n: number): PromiseLike<unknown> }, limit: number): Promise<{ data: T[] | null; error: any }> { // eslint-disable-line @typescript-eslint/no-explicit-any -- as above
+export async function quizTop<T = unknown>(query: { limit(n: number): PromiseLike<unknown> }, limit: number): Promise<Answer<T>> {
   const p = await getPendingQuizzes();
-  return p.ids.size === 0 ? ((await query.limit(limit)) as { data: T[] | null; error: any }) : releasedPage<T>(p, query, 0, limit); // eslint-disable-line @typescript-eslint/no-explicit-any -- as above
+  return answer<T>(p, await withoutPending(p, query).limit(limit));
 }
 
 /** The rows of a list read, without the pending quizzes. */
