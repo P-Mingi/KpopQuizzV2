@@ -103,5 +103,31 @@
       "raison": ""
     }
   ],
-  "quiz_fixes": []
+  "quiz_fixes": [],
+  "quiz_overlaps": [
+    {
+      "q_index": 8,
+      "other_quiz": "gate-check-solo-leveling-true-or-false",
+      "other_q_index": 9,
+      "overlap": "Same fact asked: the anime has 25 episodes over two seasons."
+    },
+    {
+      "q_index": 6,
+      "other_quiz": "gate-check-solo-leveling-true-or-false",
+      "other_q_index": 0,
+      "overlap": "This explanation's fact (webtoon launched on KakaoPage in March 2018) is the gate-check q0 statement."
+    },
+    {
+      "q_index": 3,
+      "other_quiz": "gate-check-solo-leveling-true-or-false",
+      "other_q_index": 2,
+      "overlap": "This explanation's fact (D&C Media print from November 2016) is the gate-check q2 statement."
+    },
+    {
+      "q_index": 1,
+      "other_quiz": "gate-check-solo-leveling-true-or-false",
+      "other_q_index": 1,
+      "overlap": "This explanation's webtoon season dates are what gate-check q1, q3 and q7 test."
+    }
+  ]
 }

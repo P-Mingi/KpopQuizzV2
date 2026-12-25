@@ -103,5 +103,13 @@
       "raison": ""
     }
   ],
-  "quiz_fixes": []
+  "quiz_fixes": [],
+  "quiz_overlaps": [
+    {
+      "q_index": 1,
+      "other_quiz": "which-name-does-not-belong-frieren-mages-demons-and-songs",
+      "other_q_index": 6,
+      "overlap": "Both questions turn on the same fact: Tsukasa Abe draws the manga."
+    }
+  ]
 }

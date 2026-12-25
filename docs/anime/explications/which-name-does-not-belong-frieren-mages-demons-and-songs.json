@@ -8,7 +8,7 @@
       "answer": {
         "label": "Fern"
       },
-      "explanation": "Fern is Frieren's apprentice, a war orphan from a southern country whom Heiter rescued and began training in magic. Heiter, Himmel and Eisen made up the party.",
+      "explanation": "Fern is Frieren's apprentice, a war orphan from a southern country whom Heiter rescued and began training in magic. Heiter, Himmel and Eisen were in the party with Frieren.",
       "source_url": "https://en.wikipedia.org/wiki/List_of_Frieren_characters",
       "preuve": "Fern: A powerful young mage and Frieren's apprentice. She is a war orphan from a southern country [...] when Heiter rescued her. As a child, she began training in magic under Heiter's tutelage",
       "statut": "PROPOSE",
@@ -123,5 +123,13 @@
       "raison": ""
     }
   ],
-  "quiz_fixes": []
+  "quiz_fixes": [],
+  "quiz_overlaps": [
+    {
+      "q_index": 6,
+      "other_quiz": "journeys-beginning-frieren-basics",
+      "other_q_index": 1,
+      "overlap": "Both questions turn on the same fact: Tsukasa Abe draws the manga."
+    }
+  ]
 }
