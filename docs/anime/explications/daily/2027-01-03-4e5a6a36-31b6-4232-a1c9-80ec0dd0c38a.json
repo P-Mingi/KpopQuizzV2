@@ -1,0 +1,89 @@
+{
+  "bank_id": "4e5a6a36-31b6-4232-a1c9-80ec0dd0c38a",
+  "scheduled_date": "2027-01-03",
+  "title": "Naruto Behind the Scenes: Fact or Fiction",
+  "intro": "Eight true or false statements on how Naruto was made: Kishimoto's early work, the real places and monsters behind the setting, the sequel manga and the anime music. Each explanation gives the fact behind the answer from the cited page, with no plot spoilers.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Masashi Kishimoto's one-shot Karakuri was published by Shueisha in 1995.",
+      "answer": "True",
+      "explanation": "Karakuri won Kishimoto an honorable mention in Shueisha's Hop Step Award in 1996. A 10th anniversary fan book later reprinted it, next to an interview between Kishimoto and Yoshihiro Togashi.",
+      "source_url": "https://en.wikipedia.org/wiki/Naruto",
+      "preuve": "Karakuri (1995), which earned Kishimoto an honorable mention in Shueisha's monthly Hop Step Award the following year [...] another fan book was released to commemorate the series' 10th anniversary, including [...] Kishimoto's one-shot titled Karakuri, and an interview between Kishimoto and Yoshihiro Togashi.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384634084."
+    },
+    {
+      "q_index": 1,
+      "question": "The fictional monster King Kong inspired the mythological beasts in Naruto.",
+      "answer": "False",
+      "explanation": "Godzilla, not King Kong, inspired the tailed beasts and their monster designs. Kishimoto also worried that chakra might make the series feel too Japanese.",
+      "source_url": "https://en.wikipedia.org/wiki/Naruto",
+      "preuve": "Although Kishimoto was concerned that the use of chakra might make the series overly Japanese, he believed it remained engaging. Inspired by Godzilla, Kishimoto incorporated the tailed beasts mythology to include monster designs.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384634084."
+    },
+    {
+      "q_index": 2,
+      "question": "Boruto: Naruto Next Generations was illustrated by Masashi Kishimoto himself.",
+      "answer": "False",
+      "explanation": "Mikio Ikemoto, his chief assistant on Naruto, draws Boruto, and Ukyō Kodachi writes it. Kishimoto only supervises the monthly series.",
+      "source_url": "https://en.wikipedia.org/wiki/Naruto",
+      "preuve": "began serialization in the Japanese and English editions of Weekly Shōnen Jump in early 2016, illustrated by Mikio Ikemoto and written by Ukyō Kodachi, with supervision by Kishimoto. Ikemoto was Kishimoto's chief assistant during the run of the original Naruto series",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384634084."
+    },
+    {
+      "q_index": 3,
+      "question": "The design of Konoha Village drew on the scenery of Kishimoto's hometown in Okayama Prefecture.",
+      "answer": "True",
+      "explanation": "Konoha's look came to him spontaneously from that hometown scenery. Leaving the era vague let him add convenience stores, while vehicles and projectile weapons stayed out.",
+      "source_url": "https://en.wikipedia.org/wiki/Naruto",
+      "preuve": "The design of Konoha was conceived spontaneously, drawing from the scenery of Kishimoto's hometown in Okayama. The unspecified time period allowed the inclusion of modern elements such as convenience stores, though projectile weapons and vehicles were excluded.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384634084."
+    },
+    {
+      "q_index": 4,
+      "question": "Toshio Masuda produced the soundtracks of Naruto: Shippuden.",
+      "answer": "False",
+      "explanation": "Yasuharu Takanashi and his musical unit Yaiba produced the Shippuden soundtracks. Toshio Masuda composed and arranged the first series' music with Musashi Project.",
+      "source_url": "https://en.wikipedia.org/wiki/Naruto_(TV_series)",
+      "preuve": "Musashi Project and Toshio Masuda composed and arranged the Naruto soundtracks. [...] The soundtracks of Naruto: Shippuden were produced by Yasuharu Takanashi and his musical unit, Yaiba",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1383210738."
+    },
+    {
+      "q_index": 5,
+      "question": "The hand signs used in Naruto derive from the Chinese zodiac.",
+      "answer": "True",
+      "explanation": "Kishimoto drew on the Chinese zodiac, a tradition with a long history in Japan. One early concept even made Naruto a chef, though that version was never published.",
+      "source_url": "https://en.wikipedia.org/wiki/Naruto",
+      "preuve": "Kishimoto incorporated the Chinese zodiac tradition, which has a significant history in Japan; the hand signs used in the series derive from this. [...] An early concept featured Naruto as a chef, but this version was never published.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384634084."
+    },
+    {
+      "q_index": 6,
+      "question": "The title Naruto: Shippuden means Hurricane Chronicles.",
+      "answer": "True",
+      "explanation": "Naruto Shippūden is the Japanese reading of that title. Part II of the manga, set in Naruto's teens, spans volumes 28 to 72.",
+      "source_url": "https://en.wikipedia.org/wiki/Naruto",
+      "preuve": "Naruto: Shippuden, NARUTO 疾風伝, Naruto Shippūden, lit. Naruto: Hurricane Chronicles [...] the second in his teens (volumes 28 to 72)",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384634084."
+    },
+    {
+      "q_index": 7,
+      "question": "The spin-off comedy manga about Rock Lee by Kenji Taira ran in Weekly Shonen Jump.",
+      "answer": "False",
+      "explanation": "Saikyō Jump carried Kenji Taira's Rock Lee comedy from December 3, 2010, until July 4, 2014. Studio Pierrot adapted it into an anime that began on TV Tokyo on April 3, 2012.",
+      "source_url": "https://en.wikipedia.org/wiki/Naruto",
+      "preuve": "It ran in Shueisha's Saikyō Jump magazine from December 3, 2010, to July 4, 2014, and was made into an anime series, produced by Studio Pierrot and premiering on TV Tokyo on April 3, 2012.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384634084."
+    }
+  ],
+  "quiz_fixes": []
+}

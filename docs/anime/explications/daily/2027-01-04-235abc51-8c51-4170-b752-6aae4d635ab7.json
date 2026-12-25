@@ -1,0 +1,89 @@
+{
+  "bank_id": "235abc51-8c51-4170-b752-6aae4d635ab7",
+  "scheduled_date": "2027-01-04",
+  "title": "One Thousand Years and a Quiet Apprentice",
+  "intro": "Voices, awards and the old Hero Party in eight easy questions about Frieren: Beyond Journey's End. Each explanation adds one more detail from the cited Wikipedia page and stays within the opening premise.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who voices Frieren in the Japanese version of the anime?",
+      "answer": "Atsumi Tanezaki",
+      "explanation": "Atsumi Tanezaki voices her. The role earned her a Best VA Performance (Japanese) nomination at the 9th Crunchyroll Anime Awards.",
+      "source_url": "https://en.wikipedia.org/wiki/Frieren_(TV_series)",
+      "preuve": "| Frieren | Atsumi Tanezaki | Mallorie Rodak [...] 9th Crunchyroll Anime Awards [...] Best VA Performance (Japanese) | Atsumi Tanezaki as Frieren | Nominated",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384453379."
+    },
+    {
+      "q_index": 1,
+      "question": "Who voices Himmel, the hero of the old party, in the Japanese version of the anime?",
+      "answer": "Nobuhiko Okamoto",
+      "explanation": "Nobuhiko Okamoto is his Japanese voice and Clifford Chapin his English one. His name is German for heaven, and he calls himself a handsome man.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Frieren_characters",
+      "preuve": "Himmel (efn: The name is German for \"heaven\") Voiced by: Nobuhiko Okamoto, Clifford Chapin. A human member of the Hero Party. He was the hero of the group and a self-proclaimed handsome man.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1372941223."
+    },
+    {
+      "q_index": 2,
+      "question": "What is the name of the meteor shower that the hero party watches together once every fifty years?",
+      "answer": "Era Meteors",
+      "explanation": "Era Meteors is the name. Frieren agrees to meet the group again when the shower next returns, even though she knows humans like Himmel live far shorter lives than elves.",
+      "source_url": "https://en.wikipedia.org/wiki/Frieren",
+      "preuve": "Before they part, they observe the Era Meteors, a meteor shower that occurs once every fifty years. Even though she knows that humans like Himmel have shorter lifespans than elves like herself or dwarves like Eisen, Frieren agrees to see the group again for the next occurrence of the Era Meteors.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1381436923."
+    },
+    {
+      "q_index": 3,
+      "question": "The Frieren manga won the New Creator Prize of which award in 2021?",
+      "answer": "Tezuka Osamu Cultural Prize",
+      "explanation": "Tezuka Osamu Cultural Prize: its 25th edition gave the manga the New Creator Prize in 2021, the year it also won the 14th Manga Taishō. The 69th Shogakukan Manga Award followed in 2024.",
+      "source_url": "https://en.wikipedia.org/wiki/Frieren",
+      "preuve": "The manga won the 14th Manga Taishō and the 25th annual Tezuka Osamu Cultural Prize's New Creator Prize in 2021, and the 69th Shogakukan Manga Award and the 48th Kodansha Manga Award (in the shōnen category) in 2024.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1381436923."
+    },
+    {
+      "q_index": 4,
+      "question": "How long did the quest of the hero party last before they defeated the Demon King?",
+      "answer": "Ten years",
+      "explanation": "Ten years of questing ended with the Demon King's defeat and harmony restored to the world. A one-shot spin-off, The Adventures of the Hero Himmel by Ren Miura, appeared on Sunday Webry on May 23, 2023.",
+      "source_url": "https://en.wikipedia.org/wiki/Frieren",
+      "preuve": "a party of adventurers who defeated the Demon King and restored harmony to the world after a ten-year quest. [...] The Adventures of the Hero Himmel by Ren Miura (May 23)",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1381436923."
+    },
+    {
+      "q_index": 5,
+      "question": "Which category did the Frieren anime win at the 9th Crunchyroll Anime Awards?",
+      "answer": "Best Drama",
+      "explanation": "Best Drama was one of its wins that night, along with Best Background Art and Best Supporting Character for Fern.",
+      "source_url": "https://en.wikipedia.org/wiki/Frieren_(TV_series)",
+      "preuve": "9th Crunchyroll Anime Awards [...] Best Drama | Won [...] Best Background Art | Won [...] Best Supporting Character | Fern | Won",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384453379."
+    },
+    {
+      "q_index": 6,
+      "question": "Which company announced in August 2025 that it had licensed the prequel novel Frieren: Beyond Journey's End -Prelude- for English release?",
+      "answer": "Yen Press",
+      "explanation": "Yen Press put the English edition out on March 24, 2026. The book gathers five original short stories centered on characters such as Fern, Stark, Kanne and Aura.",
+      "source_url": "https://en.wikipedia.org/wiki/Frieren",
+      "preuve": "In August 2025, Yen Press announced that it had licensed the novel and was released on March 24, 2026. [...] The novel includes five original short stories centered around Frieren, Fern, Stark, Kanne, Lawine, and Aura.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1381436923."
+    },
+    {
+      "q_index": 7,
+      "question": "Who voices Frieren in the English dub of the anime?",
+      "answer": "Mallorie Rodak",
+      "explanation": "Mallorie Rodak plays her in English. In the same dub, Jill Harris voices her apprentice Fern and Jason Douglas voices the priest Heiter.",
+      "source_url": "https://en.wikipedia.org/wiki/Frieren_(TV_series)",
+      "preuve": "| Frieren | Atsumi Tanezaki | Mallorie Rodak | Fern | Kana Ichinose | Jill Harris [...] | Heiter | Hiroki Tōchi | Jason Douglas",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384453379."
+    }
+  ],
+  "quiz_fixes": []
+}

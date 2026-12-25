@@ -1,0 +1,89 @@
+{
+  "bank_id": "d5ddfa36-f303-4790-b14c-3ccaa040ff37",
+  "scheduled_date": "2026-12-27",
+  "title": "Behind Dragon Ball: Directors, Composers and Crossovers",
+  "intro": "Eight harder questions on the staff, voices and side projects of Dragon Ball. Each explanation adds a behind-the-scenes detail from the cited Wikipedia page, with no plot spoilers.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who composed the music of the Dragon Ball Daima anime?",
+      "answer": "Kosuke Yamashita",
+      "explanation": "Kosuke Yamashita wrote the score. Nippon Columbia put about 70 of his tracks from the show on its original soundtrack album, released on March 19, 2025.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball_Daima",
+      "preuve": "The music in Dragon Ball Daima was composed by Kosuke Yamashita. Nippon Columbia released approximately 70 of his tracks from the anime as the show's original soundtrack album on March 19, 2025.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1382291508."
+    },
+    {
+      "q_index": 1,
+      "question": "Who adapted Akira Toriyama's character designs for animation on Dragon Ball Daima?",
+      "answer": "Katsuyoshi Nakatsuru",
+      "explanation": "Katsuyoshi Nakatsuru had worked on Dragon Ball, Z and GT before. Toriyama himself was credited with designing many of Daima's vehicles, monsters and background characters.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball_Daima",
+      "preuve": "Katsuyoshi Nakatsuru, who previously worked on Dragon Ball, Dragon Ball Z, and Dragon Ball GT, adapted Toriyama's character designs for animation. [...] A press release also credited him with creating the designs for many of the vehicles, monsters, and background characters",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1382291508."
+    },
+    {
+      "q_index": 2,
+      "question": "Toriyama said the Muscle Tower of the Red Ribbon Army storyline was inspired by which video game?",
+      "answer": "Kung-Fu Master (Spartan X in Japan)",
+      "explanation": "Kung-Fu Master, called Spartan X in Japan, sends foes one after another as the player climbs a tower. The game itself drew on two films, Wheels on Meals with Jackie Chan and Game of Death with Bruce Lee.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball",
+      "preuve": "He said that Muscle Tower in the Red Ribbon Army storyline was inspired by the video game Spartan X (known as Kung-Fu Master in the West), in which enemies appear in quick succession as the player ascends a tower (the game was in turn inspired by Jackie Chan's Wheels on Meals and Bruce Lee's Game of Death).",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384608321."
+    },
+    {
+      "q_index": 3,
+      "question": "Who directed the Dragon Ball GT anime?",
+      "answer": "Osamu Kasai",
+      "explanation": "Osamu Kasai is the credited director. Toriyama came up with the name GT, short for Grand Tour, because the characters travel through the universe.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball_GT",
+      "preuve": "| director = Osamu Kasai [...] Toriyama did, however, come up with the Dragon Ball GT name, which stands for \"Grand Tour\", in reference to the series having the characters travel through the universe",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1373475551."
+    },
+    {
+      "q_index": 4,
+      "question": "In which magazine was the three-chapter manga Dragon Ball: Episode of Bardock published in 2011?",
+      "answer": "V Jump",
+      "explanation": "V Jump, a monthly magazine, ran it from August to October 2011. Naho Ōishi wrote it, and a short anime version was screened at the Jump Festa 2012 event that December.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball",
+      "preuve": "Another manga penned by Ōishi, the three-chapter Dragon Ball: Episode of Bardock [...] was published in the monthly magazine V Jump from August to October 2011. [...] A short animated adaptation of Naho Ōishi's Bardock spinoff manga, Dragon Ball: Episode of Bardock, was shown on December 17 to 18, 2011, at the Jump Festa 2012 event.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384608321."
+    },
+    {
+      "q_index": 5,
+      "question": "Which manga joined Dragon Ball Z and One Piece in the 2013 crossover TV special Dream 9?",
+      "answer": "Toriko",
+      "explanation": "Toriko completed the trio. The special came in two parts, an hour long in all, and aired on April 7, 2013.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball",
+      "preuve": "A two-part hour-long crossover special between Dragon Ball Z, One Piece and Toriko, referred to as Dream 9 Toriko & One Piece & Dragon Ball Z Super Collaboration Special!! aired on April 7, 2013.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384608321."
+    },
+    {
+      "q_index": 6,
+      "question": "Who voices Beerus in the Japanese version of the Dragon Ball Super anime?",
+      "answer": "Koichi Yamadera",
+      "explanation": "Koichi Yamadera returned as Beerus, and Masakazu Morita came back as Whis. Masako Nozawa again voiced Goku, Gohan and Goten in Dragon Ball Super.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball",
+      "preuve": "Masako Nozawa reprised her roles as Goku, Gohan, and Goten. Most of the original cast reprised their roles as well. Koichi Yamadera and Masakazu Morita also reprise their roles, as Beerus and Whis, respectively.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384608321."
+    },
+    {
+      "q_index": 7,
+      "question": "Which of the two directors of Dragon Ball Daima had earlier directed the One Piece TV anime?",
+      "answer": "Aya Komaki",
+      "explanation": "Aya Komaki shared the director credit with Yoshitaka Yashima, animation director on Dragon Ball Super. Toei Animation first revealed Daima on October 12, 2023, during its panel at New York Comic Con.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball_Daima",
+      "preuve": "Yoshitaka Yashima, animation director of Dragon Ball Super, and Aya Komaki, director of One Piece, both served as directors of the anime [...] Toei Animation announced at their New York Comic Con panel on October 12, 2023, that a new anime titled Dragon Ball Daima would be released",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1382291508."
+    }
+  ],
+  "quiz_fixes": []
+}

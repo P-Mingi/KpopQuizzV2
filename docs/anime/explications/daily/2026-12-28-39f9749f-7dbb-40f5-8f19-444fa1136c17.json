@@ -1,0 +1,89 @@
+{
+  "bank_id": "39f9749f-7dbb-40f5-8f19-444fa1136c17",
+  "scheduled_date": "2026-12-28",
+  "title": "Hum It, Name It: Which Series Opens With This Song?",
+  "intro": "Eight opening themes, one per series. Each explanation adds another theme song or a credit from the same show, taken from its Wikipedia page, with no plot spoilers.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Which series has the opening theme Butter-Fly, sung by Kōji Wada?",
+      "answer": "Digimon Adventure",
+      "explanation": "Digimon Adventure opened every episode aired in Japan with it. Toei Animation produced the series, which ran for 54 episodes on Fuji TV from March 7, 1999.",
+      "source_url": "https://en.wikipedia.org/wiki/Digimon_Adventure_(1999_TV_series)",
+      "preuve": "Digimon Adventure was produced by Toei Animation and ran for 54 episodes on Fuji TV between March 7, 1999, and March 26, 2000. The main opening theme for all episodes aired in Japan is \"Butter-Fly\" by Kōji Wada",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384665438."
+    },
+    {
+      "q_index": 1,
+      "question": "Which series opens its first episodes with Crossing Field, sung by LiSA?",
+      "answer": "Sword Art Online",
+      "explanation": "Sword Art Online switched openings at episode 15, where Innocence by Eir Aoi took over. Haruka Tomatsu sang Yume Sekai, the ending paired with Crossing Field.",
+      "source_url": "https://en.wikipedia.org/wiki/Sword_Art_Online_(TV_series)",
+      "preuve": "From episodes 1 until 14 episodes of Season 1, the opening theme song is \"Crossing Field\" by Lisa , and the ending theme song is \"Yume Sekai\" by Haruka Tomatsu. From episode 15 onwards, the opening theme is \"Innocence\" by Eir Aoi",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1383851012."
+    },
+    {
+      "q_index": 2,
+      "question": "Which series opens its first fifteen episodes with Sirius, sung by Eir Aoi?",
+      "answer": "Kill la Kill",
+      "explanation": "Kill la Kill paired it with the ending Gomen ne, Iiko ja Irarenai by Miku Sawai. Sirius placed second for best theme song at the 4th Newtype Anime Awards.",
+      "source_url": "https://en.wikipedia.org/wiki/Kill_la_Kill",
+      "preuve": "For the first fifteen episodes, the opening theme is \"Sirius\" by Eir Aoi, while the ending theme is Gomen ne, Iiko ja Irarenai by Miku Sawai. [...] It placed second for Best Theme Song (\"Sirius\")",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1382024285."
+    },
+    {
+      "q_index": 3,
+      "question": "Which series has an opening theme called 99?",
+      "answer": "Mob Psycho 100",
+      "explanation": "Mob Choir performs 99 on the first season. At the fourth Crunchyroll Anime Awards, in 2020, Best Opening Sequence went to the second season's opening 99.9, by Mob Choir featuring Sajou no Hana.",
+      "source_url": "https://en.wikipedia.org/wiki/Mob_Psycho_100",
+      "preuve": "The opening theme song, \"99\", is performed by Mob Choir [...] The opening theme for the second season is \"99.9\" by Mob Choir feat. Sajou no Hana. [...] At the 4th Crunchyroll Anime Awards in 2020, the second season of the anime also won two awards: Best Animation and Best Opening Sequence for \"99.9\"",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1380373905."
+    },
+    {
+      "q_index": 4,
+      "question": "Which series opens with Flyers, sung by Bradio?",
+      "answer": "Death Parade",
+      "explanation": "Yuzuru Tachikawa created, wrote and directed Death Parade, and Yuki Hayashi composed its music. Its ending theme is Last Theater by NoisyCell.",
+      "source_url": "https://en.wikipedia.org/wiki/Death_Parade",
+      "preuve": "the series is created, written and directed by Yuzuru Tachikawa, with Shinichi Kurita designing the characters and Yuki Hayashi composing the music. The opening theme is \"Flyers\" by Bradio while the ending theme is \"Last Theater\" by NoisyCell.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1373389988."
+    },
+    {
+      "q_index": 5,
+      "question": "Which series has Inferno, by Mrs. Green Apple, as its first opening theme?",
+      "answer": "Fire Force",
+      "explanation": "Fire Force, made by David Production, paired it with Veil by Keina Suda as the first ending. The second opening was Mayday by Coldrain feat. Ryo from Crystal Lake.",
+      "source_url": "https://en.wikipedia.org/wiki/Fire_Force",
+      "preuve": "The first opening theme song is \"Inferno\", performed by Mrs. Green Apple, while the first ending theme song is \"Veil\", performed by Keina Suda. The second opening theme song is \"Mayday\", performed by Coldrain feat. Ryo from Crystal Lake",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1380392050."
+    },
+    {
+      "q_index": 6,
+      "question": "Which series opens with Cagayake! Girls in its first season?",
+      "answer": "K-On!",
+      "explanation": "K-On! credits it to the Sakura High School Light Music Club, sung by cast members such as Aki Toyosaki as Yui Hirasawa. The single debuted fourth on the Oricon weekly chart.",
+      "source_url": "https://en.wikipedia.org/wiki/K-On!",
+      "preuve": "The first season anime's opening theme is \"Cagayake! Girls\" by the Sakura High School Light Music Club (Yui Hirasawa (Aki Toyosaki) with Mio Akiyama (Yōko Hikasa) [...] The single for the first anime's opening theme, \"Cagayake! Girls\", debuted at fourth in the ranking on the Oricon weekly singles chart",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1374276551."
+    },
+    {
+      "q_index": 7,
+      "question": "Which series has Pre-Parade as its first opening theme?",
+      "answer": "Toradora!",
+      "explanation": "Toradora! has Rie Kugimiya, Eri Kitamura and Yui Horie on Pre-Parade. Horie alone sings both the second opening, Silky Heart, and the first ending, Vanilla Salt.",
+      "source_url": "https://en.wikipedia.org/wiki/Toradora!",
+      "preuve": "The first opening theme is \"Pre-Parade\" by Rie Kugimiya, Eri Kitamura, and Yui Horie. The first ending theme is \"Vanilla Salt\" by Horie. The second opening is \"Silky Heart\" by Horie",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1373729757."
+    }
+  ],
+  "quiz_fixes": []
+}

@@ -1,0 +1,89 @@
+{
+  "bank_id": "9351a5f1-9375-4d2c-8f72-f1fdb90a1572",
+  "scheduled_date": "2026-12-26",
+  "title": "Demon Slayer Sound Test: Songs, Credits and Prizes",
+  "intro": "Eight questions on the songs of the Demon Slayer anime. Each explanation adds a credit, a date or a prize from the cited Wikipedia page, with no plot spoilers.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Gurenge is on which studio album by LiSA?",
+      "answer": "Leo-Nine",
+      "explanation": "Leo-Nine, her fifth studio album, includes it. Out digitally on April 22, 2019, it became the first single by a female artist to pass one million downloads on the Oricon Digital Single Chart.",
+      "source_url": "https://en.wikipedia.org/wiki/Gurenge",
+      "preuve": "is a song by Japanese pop singer Lisa from her fifth studio album Leo-Nine. It was released as her fifteenth single digitally on April 22, 2019 [...] \"Gurenge\" became the first single by female artist to surpass 1 million downloads in the history of Oricon Digital Single Chart.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1372196624."
+    },
+    {
+      "q_index": 1,
+      "question": "Which song won the grand prize at the 62nd Japan Record Awards in 2020?",
+      "answer": "Homura",
+      "explanation": "Homura, the Mugen Train film's theme, also took the 43rd Anime Grand Prix for best theme song. That made Lisa the first artist in 20 years with back-to-back wins in that category.",
+      "source_url": "https://en.wikipedia.org/wiki/Homura_(song)",
+      "preuve": "It serves as the theme song for the film Demon Slayer: Kimetsu no Yaiba The Movie: Mugen Train (2020). \"Homura\" won the grand prize at the 62nd Japan Record Awards in 2020, and the 43th Anime Grand Prix in Best Theme Song category (By doing so, Lisa became the first artist in 20 years to win the Anime Grand Prix in Best Theme Song category for two consecutive years",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1374274295."
+    },
+    {
+      "q_index": 2,
+      "question": "Which Aimer song is the ending theme of the Entertainment District Arc?",
+      "answer": "Asa ga Kuru",
+      "explanation": "Asa ga Kuru closes the Entertainment District Arc, while Zankyōsanka opens it, and Aimer sings both. Toonami later aired the arc's English dub from January 14 to March 24, 2024.",
+      "source_url": "https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba_season_2",
+      "preuve": "For the Entertainment District Arc, the opening theme is \"Zankyōsanka\" while the ending theme is \"Asa ga Kuru\", both performed by Aimer. [...] A month later, it was confirmed that Entertainment District Arc would also air which broadcast from January 14 to March 24, 2024.",
+      "statut": "PROPOSE",
+      "raison": "Source changed from the bank row's Zankyosanka/Asa ga Kuru single page, which never says which track is the ending; the season 2 page at pinned revision 1381383275 states it."
+    },
+    {
+      "q_index": 3,
+      "question": "Which singer is featured on Go Shiina's Kamado Tanjiro no Uta?",
+      "answer": "Nami Nakagawa",
+      "explanation": "Nami Nakagawa sings it, and her voice is also heard as a chorus in many scenes of the anime. Ufotable wrote the lyrics of this insert song, released on August 30, 2019.",
+      "source_url": "https://en.wikipedia.org/wiki/Kamado_Tanjiro_no_Uta",
+      "preuve": "is a song by Japanese composer Go Shiina featuring Nami Nakagawa, released on August 30, 2019. [...] Nami Nakagawa, who is in charge of vocals, participates as a chorus in various scenes in the animation [...] The lyrics were written by Ufotable.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1347912050."
+    },
+    {
+      "q_index": 4,
+      "question": "The music video for Kizuna no Kiseki mainly takes place atop which landmark?",
+      "answer": "Tokyo Tower",
+      "explanation": "Tokyo Tower is where most of the video happens. Yasuhiro Arafune directed it, and it was released on April 17, 2023; the song itself had reached digital stores on April 10.",
+      "source_url": "https://en.wikipedia.org/wiki/Kizuna_no_Kiseki",
+      "preuve": "On April 10, \"Kizuna no Kiseki\" was released to digital stores. [...] A music video for \"Kizuna no Kieski\" was released on April 17, 2023. Directed by Yasuhiro Arafune, the music video primarily takes place atop the Tokyo Tower.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1374871723."
+    },
+    {
+      "q_index": 5,
+      "question": "Who is credited as the writer of Kizuna no Kiseki, the opening of season 3?",
+      "answer": "Jean-Ken Johnny",
+      "explanation": "Jean-Ken Johnny holds the writer credit. Man with a Mission and Milet had already teamed up in 2019 on Reiwa, a track from the band's album Dark Crow.",
+      "source_url": "https://en.wikipedia.org/wiki/Kizuna_no_Kiseki",
+      "preuve": "| writer = Jean-Ken Johnny [...] Man with a Mission and Milet have previously collaborated in 2019 with the song \"Reiwa\" from Man with a Mission's 2019 studio album Dark Crow.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1374871723."
+    },
+    {
+      "q_index": 6,
+      "question": "An instrumental version of Gurenge was played at the closing ceremony of which event?",
+      "answer": "The 2020 Summer Olympics",
+      "explanation": "At the 2020 Tokyo Olympics closing ceremony, an instrumental version was played. Gurenge had also won the Newtype Anime Awards prize for best theme song of 2019.",
+      "source_url": "https://en.wikipedia.org/wiki/Gurenge",
+      "preuve": "An instrumental rendition of the song was featured during the closing ceremony of the 2020 Tokyo Olympics. [...] \"Gurenge\" won a Newtype Anime Awards for 2019 best theme song",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1372196624."
+    },
+    {
+      "q_index": 7,
+      "question": "Which song shares a double A-side single with Akeboshi, the opening of the Mugen Train Arc?",
+      "answer": "Shirogane",
+      "explanation": "Shirogane, the arc's ending theme, shared the double A-side single released on November 17, 2021. The Akeboshi video mixes in Alive Painting liquid images by painter Akiko Nakayama.",
+      "source_url": "https://en.wikipedia.org/wiki/Akeboshi_(song)",
+      "preuve": "with \"Akeboshi\" as the opening theme and \"Shirogane\" as the ending theme. Both songs were released as a double A-side single on November 17, 2021. [...] mixing with images of liquids called \"Alive Painting\" created by painter Akiko Nakayama.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1355968066."
+    }
+  ],
+  "quiz_fixes": []
+}

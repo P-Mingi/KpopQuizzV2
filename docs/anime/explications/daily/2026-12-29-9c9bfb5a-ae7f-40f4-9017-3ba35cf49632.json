@@ -1,0 +1,89 @@
+{
+  "bank_id": "9c9bfb5a-ae7f-40f4-9017-3ba35cf49632",
+  "scheduled_date": "2026-12-29",
+  "title": "Grand Line Trivia: Songs, Films and Origins",
+  "intro": "A theme song, a film, the Netflix series and the manga's early days: eight questions on One Piece. Each explanation adds a date, a number or a credit from the cited Wikipedia page, with no plot spoilers.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Eiichiro Oda worked as an assistant to which manga artist when he began writing One Piece?",
+      "answer": "Nobuhiro Watsuki",
+      "explanation": "Nobuhiro Watsuki had him as an assistant in 1996. Takanori Asada, the series' first editor, later said Weekly Shōnen Jump turned the manga down three times before agreeing to run it.",
+      "source_url": "https://en.wikipedia.org/wiki/One_Piece",
+      "preuve": "While working as an assistant to Nobuhiro Watsuki, Oda began writing One Piece in 1996. [...] Takanori Asada, the original editor of One Piece, revealed that the manga was rejected by Weekly Shōnen Jump three times before they agreed to publish the series.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1383040207."
+    },
+    {
+      "q_index": 1,
+      "question": "The first Romance Dawn one-shot by Oda, published in August 1996, appeared in which magazine?",
+      "answer": "Akamaru Jump",
+      "explanation": "Akamaru Jump, a Shueisha title, carried it. A second Romance Dawn followed in September 1996, in issue 41 of Weekly Shōnen Jump, and both featured Luffy.",
+      "source_url": "https://en.wikipedia.org/wiki/One_Piece",
+      "preuve": "The first of these short stories was published in August 1996 in Shueisha's Akamaru Jump [...] The second was published in the 41st issue of Weekly Shōnen Jump in September 1996",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1383040207."
+    },
+    {
+      "q_index": 2,
+      "question": "Which opening is a team-up between Hiroshi Kitadani and the group Kishidan?",
+      "answer": "We Can!",
+      "explanation": "We Can! is the 19th opening, used for episodes 747 to 806. On episodes 753 to 756 it came with a special opening movie that used scenes from the film One Piece Film: Gold.",
+      "source_url": "https://en.wikipedia.org/wiki/One_Piece_(1999_TV_series)",
+      "preuve": "| 19 | \"We Can!\" | Kishidan and Hiroshi Kitadani | 747 to 806 (From episodes 753 to 756, the special opening movie, featuring scenes from \"One Piece Film: Gold\", was not licensed.) | 60",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384511323."
+    },
+    {
+      "q_index": 3,
+      "question": "Who directed the 2022 film One Piece Film: Red?",
+      "answer": "Gorō Taniguchi",
+      "explanation": "Gorō Taniguchi had directed the first animated One Piece, the 1998 OVA Take Down! The Pirate Ganzak!, made at Production I.G, so Oda credited him as the first to animate Luffy.",
+      "source_url": "https://en.wikipedia.org/wiki/One_Piece_Film:_Red",
+      "preuve": "Gorō Taniguchi previously directed the 1998 OVA, One Piece: Take Down! The Pirate Ganzak!, at Production I.G when he was employed at the studio. It was the first animated adaptation of the One Piece manga [...] Oda stated that Taniguchi was \"the first person to ever animate Luffy\".",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1382814259."
+    },
+    {
+      "q_index": 4,
+      "question": "Which singer provided the singing voice of Uta in One Piece Film: Red?",
+      "answer": "Ado",
+      "explanation": "Ado sang Uta's songs, including the theme New Genesis, produced by score composer Yasutaka Nakata. New Genesis became the first Japanese song to top Apple Music's Global Top 100.",
+      "source_url": "https://en.wikipedia.org/wiki/One_Piece_Film:_Red",
+      "preuve": "the theme song for the film is \"New Genesis\" performed by Ado and produced by Nakata. [...] these songs are also featured in the movie as the singing voice for character Uta. [...] \"New Genesis\" by Ado, topped Apple Music's Global Top 100 charts, making it the first for a Japanese song",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1382814259."
+    },
+    {
+      "q_index": 5,
+      "question": "Which pair developed the live-action One Piece series for Netflix?",
+      "answer": "Matt Owens and Steven Maeda",
+      "explanation": "Matt Owens and Steven Maeda were also co-showrunners when production resumed in 2021 under the codename Project Roger. Oda serves as a creative consultant on the show.",
+      "source_url": "https://en.wikipedia.org/wiki/One_Piece_(2023_TV_series)",
+      "preuve": "is a fantasy adventure television series developed by Matt Owens and Steven Maeda for Netflix. [...] Eiichiro Oda, who also serves as a creative consultant. [...] In 2021, production resumed under the codename Project Roger, Steven Maeda and Matt Owens were serving as co-showrunners.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1382222953."
+    },
+    {
+      "q_index": 6,
+      "question": "Which company licensed the One Piece anime for an English-language release in April 2007?",
+      "answer": "Funimation",
+      "explanation": "Funimation took the license on April 13, 2007, and re-dubbed the episodes 4Kids had already dubbed. Its first uncut, bilingual DVD box set came out on May 27, 2008.",
+      "source_url": "https://en.wikipedia.org/wiki/One_Piece_(1999_TV_series)",
+      "preuve": "On April 13, 2007, Funimation (later Crunchyroll, LLC) licensed the series and started production on an English-language release of One Piece which also included re-dubbing the episodes previously dubbed by 4Kids. [...] Funimation released its first uncut, bilingual DVD box set [...] on May 27, 2008",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384511323."
+    },
+    {
+      "q_index": 7,
+      "question": "Which publisher released the first English volumes of the One Piece manga in the United Kingdom, starting in March 2006?",
+      "answer": "Gollancz Manga",
+      "explanation": "Gollancz Manga kept the UK editions until Viz Media took over after volume 14. Viz had started its own collected English volumes on June 30, 2003.",
+      "source_url": "https://en.wikipedia.org/wiki/One_Piece",
+      "preuve": "In the United Kingdom, the volumes were published by Gollancz Manga, starting in March 2006, until Viz Media took it over after the fourteenth volume. [...] started releasing the collected volumes on June 30, 2003.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1383040207."
+    }
+  ],
+  "quiz_fixes": []
+}
