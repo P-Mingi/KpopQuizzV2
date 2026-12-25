@@ -1,6 +1,7 @@
 // ADSENSE-2 A1 and A3: the quiz page, the sitemap and the lists agree on a released and a pending quiz; a member's quiz is
 // never concerned; a failed read changes nothing.
 
+import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { recordingDb } from '@/lib/site/test-recorder';
@@ -53,24 +54,24 @@ async function onAnime(pending: boolean, down = false, rows?: Array<{ quiz_id: s
 afterEach(() => { vi.unstubAllEnvs(); vi.doUnmock('@/lib/db/queries/quizzes'); vi.restoreAllMocks(); state.down = false; });
 
 describe('a released, a pending and a member quiz', () => {
-  it('the sitemap and the lists leave the pending one out; the hubs keep the rule of today while the cut is off', async () => {
+  it('the sitemap and the lists leave the pending one out; the hubs follow the kept list', async () => {
     const { sitemap, listed } = await onAnime(true);
     expect(listed).toEqual(['kept-quiz', 'member-1', 'member-2', 'member-3']);
     expect(sitemap).toContain('/q/kept-quiz');
     expect(sitemap).toContain('/q/member-1');
     expect(sitemap).not.toContain('/q/pending-quiz');
-    // death-note has 2 published quizzes (under the floor), black-clover 3: the same hubs as with nothing pending.
-    expect(sitemap).not.toContain('/death-note-quiz');
-    expect(sitemap).toContain('/black-clover-quiz');
+    // The cut is on: death-note (a kept series, one released) is listed, black-clover (not kept, no guide) is not.
+    expect(sitemap).toContain('/death-note-quiz');
+    expect(sitemap).not.toContain('/black-clover-quiz');
   });
 
-  it('a series with every quiz pending keeps its trivia page, its hub and its row for /trivia', async () => {
+  it('a series with every quiz pending leaves the sitemap with its trivia page; /trivia and its row stay', async () => {
     const all = ['1', '2', '3'].map((n) => ({ quiz_id: `m${n}`, slug: `member-${n}`, group_id: 2 }));
     const { sitemap, directory } = await onAnime(true, false, all);
     expect(directory).toContainEqual(['black-clover', 0, 3]);
-    expect(sitemap).toContain('/black-clover-trivia');
+    expect(sitemap).not.toContain('/black-clover-trivia');
     expect(sitemap).toContain('/trivia');
-    expect(sitemap).toContain('/black-clover-quiz');
+    expect(sitemap).not.toContain('/black-clover-quiz');
     expect(sitemap).not.toContain('/q/member-1');
   });
 
@@ -131,6 +132,28 @@ describe('a released, a pending and a member quiz', () => {
     });
   });
 
+  it('the daily quiz is served as the quiz of the day while pending, and stays out of the lists', async () => {
+    const { listed } = await onAnime(true);
+    expect(listed).not.toContain('pending-quiz');
+    state.db = recordingDb({ quizzes: (_: RecordedQuery) => QUIZZES.find((q) => q.slug === 'pending-quiz')! });
+    const { getQuizOfTheDay } = await import('@/lib/db/queries/quizzes');
+    expect((await getQuizOfTheDay('anime'))?.slug).toBe('pending-quiz');
+  });
+
+  it('a series with nothing released is not linked from the others, nor listed on /series', async () => {
+    await onAnime(true, false, ['1', '2', '3'].map((n) => ({ quiz_id: `m${n}`, slug: `member-${n}`, group_id: 2 })));
+    const { loadRelatedSeries } = await import('@/lib/anime/series');
+    const fake = recordingDb({ series: [{ group_id: 1 }, { group_id: 2 }, { group_id: 3 }], groups: [{ id: 2, slug: 'black-clover', name: 'Black Clover', quiz_count: 3 }, { id: 3, slug: 'naruto', name: 'Naruto', quiz_count: 2 }] });
+    expect((await loadRelatedSeries(fake, 1)).map((s) => [s.slug, s.quizzes])).toEqual([['naruto', 2]]);
+    const row = (id: number, slug: string, quizzes: number) => ({ group: { id, slug, name: slug, total_plays: 0 }, quizzes, published: 3 });
+    vi.doMock('@/lib/anime/directory', () => ({ getSeriesDirectory: async () => [row(1, 'death-note', 1), row(2, 'black-clover', 0)] }));
+    const { default: SeriesPage } = await import('@/app/sites/[site]/(anime)/series/page');
+    const html = renderToString(await SeriesPage());
+    vi.doUnmock('@/lib/anime/directory');
+    expect(html).toContain('/death-note-quiz');
+    expect(html).not.toContain('/black-clover-quiz');
+  });
+
   it.each([['pending-quiz', { index: false, follow: true }], ['kept-quiz', undefined], ['member-1', undefined]])('the page of %s', async (slug, robots) => {
     vi.resetModules();
     vi.stubEnv('NEXT_PUBLIC_SITE_ID', 'anime');
@@ -149,7 +172,9 @@ describe('a released, a pending and a member quiz', () => {
     expect(keptHub('black-clover', 2, ['black-clover'])).toBe(false);
     expect(keptHub('black-clover', 9)).toBe(false);
     expect(keptHub('black-clover', 0, [], new Set(['/black-clover-quiz']))).toBe(true);
-    expect(keptTrivia('naruto')).toBe(true);
+    // Owner, 2026-12-25: both cuts are on.
+    expect(keptTrivia('naruto')).toBe(false);
+    expect(keptTrivia('naruto', false)).toBe(true);
     expect(keptTrivia('naruto', true, new Set())).toBe(false);
     expect(keptTrivia('naruto', true, new Set(['/naruto-trivia']))).toBe(true);
   });

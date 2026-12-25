@@ -5,6 +5,7 @@ import Link from 'next/link';
 
 import { alphaKey } from '@/lib/db/queries/group-directory';
 import { getSeriesDirectory } from '@/lib/anime/directory';
+import { CUT_SERIES_HUBS, isClicked } from '@/lib/anime/release/pages';
 import { ManhwaTag } from '@/components/anime/manhwa-tag';
 import { SeriesArt } from '@/components/anime/series-art';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
@@ -62,11 +63,13 @@ export default async function SeriesDirectoryPage(): Promise<React.ReactElement>
   // build: the (anime) layout answers 404 elsewhere). The anime list is the one below.
   if (UX_V1 && SITE_ID === 'kpop') return GroupsIndexV11();
 
-  const rows = await safeFetch(
+  const all = await safeFetch(
     getSeriesDirectory(),
     [] as SeriesDirectoryRow[],
     '[series-directory] getSeriesDirectory',
   );
+  // ADSENSE-2 A3: a series with no released quiz is not listed (its page stays, noindex), unless it has Google clicks.
+  const rows = CUT_SERIES_HUBS ? all.filter((r) => r.quizzes > 0 || isClicked(`/${r.group.slug}-quiz`)) : all;
 
   // A to Z. Letters with no series simply do not appear.
   const letters = new Map<string, SeriesDirectoryRow[]>();

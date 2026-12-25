@@ -14,8 +14,8 @@ import { fetchAllRows } from '@/lib/db/fetch-all';
 import { forSite } from '@/lib/site/scope';
 import { createPublicReadClient } from '@/lib/supabase/server';
 import { hubIndexable } from '@/lib/anime/series-model';
-import { CUT_SERIES_HUBS, keptHub } from '@/lib/anime/release/pages';
-import { getPendingQuizzes, listed } from '@/lib/anime/release/state';
+import { CUT_SERIES_HUBS, isClicked, keptHub } from '@/lib/anime/release/pages';
+import { getPendingQuizzes, listed, releasedCount } from '@/lib/anime/release/state';
 
 import type { Group } from '@/lib/db/types';
 import type { ArcRow, CharacterRow, SeriesRow, SeriesThemeRow, SeriesType } from './types';
@@ -205,8 +205,11 @@ export async function loadRelatedSeries(db: SeriesDb, groupId: number, limit = 4
       (await forSite(db.from('groups').select('id, slug, name, quiz_count'), 'anime').in('id', ids)) as Result<{ id: number; slug: string; name: string; quiz_count: number | null }[]>,
       'groups',
     ) ?? [];
+    const pending = await getPendingQuizzes();
     return groups
-      .map((g) => ({ slug: g.slug, name: g.name, quizzes: g.quiz_count ?? 0, type: typeOf.get(g.id) }))
+      .map((g) => ({ slug: g.slug, name: g.name, quizzes: releasedCount(pending, g.id, g.quiz_count ?? 0), type: typeOf.get(g.id) }))
+      // ADSENSE-2 A3: while quizzes are pending, a series with none released is not linked from the others.
+      .filter((g) => !CUT_SERIES_HUBS || pending.ids.size === 0 || g.quizzes > 0 || isClicked(`/${g.slug}-quiz`))
       .sort((a, b) => b.quizzes - a.quizzes || a.name.localeCompare(b.name))
       .slice(0, limit);
   } catch {

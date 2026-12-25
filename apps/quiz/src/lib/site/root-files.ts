@@ -279,16 +279,20 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
   // OtakuQuiz has no blind test (owner, 2026-10-26): none is listed.
   const factsOf = new Map<number, { fact: string; updated_at: string | null }[]>();
   for (const f of facts) if (f.group_id !== null) factsOf.set(f.group_id, [...(factsOf.get(f.group_id) ?? []), { fact: f.fact, updated_at: f.updated_at }]);
+  // /trivia lists every series with a trivia page, cut or not, so it stays listed as long as there is one.
+  let triviaPages = 0;
   const trivia = series.flatMap((row): SitemapEntry[] => {
     const rows = factsOf.get(row.group.id) ?? [];
     const unique = uniqueFacts(rows.map((r) => ({ fact: r.fact, category: 'fun' as const, source: '', source_url: null })));
-    if (unique.length < SERIES_TRIVIA_MIN || !keptTrivia(row.group.slug)) return [];
+    if (unique.length < SERIES_TRIVIA_MIN) return [];
+    triviaPages += 1;
+    if (!keptTrivia(row.group.slug)) return [];
     const dates = rows.flatMap((r) => (r.updated_at ? [r.updated_at] : [])).sort();
     const newest = dates[dates.length - 1];
     return [{ path: `/${row.group.slug}-trivia`, ...(newest ? { lastModified: new Date(newest) } : {}), changeFrequency: 'monthly', priority: 0.6 }];
   });
   const statics: SitemapEntry[] = [
-    ...(trivia.length > 0 ? [{ path: '/trivia', changeFrequency: 'weekly', priority: 0.6 } satisfies SitemapEntry] : []),
+    ...(triviaPages > 0 ? [{ path: '/trivia', changeFrequency: 'weekly', priority: 0.6 } satisfies SitemapEntry] : []),
     { path: '/faq', changeFrequency: 'monthly', priority: 0.4 },
     { path: '/editorial-policy', changeFrequency: 'monthly', priority: 0.4 },
   ];

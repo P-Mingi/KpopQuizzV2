@@ -89,6 +89,8 @@ describe('sitemapEntriesFor', () => {
 
   // SEO-2 A7-13: the series trivia pages that clear the floor of the page itself, dated by their newest fact; /trivia only when one exists.
   it('A7-13: a series with SERIES_TRIVIA_MIN unique facts gets its -trivia page and /trivia; one under the floor, or with duplicate facts, does not', async () => {
+    // ADSENSE-2 (owner, 2026-12-25): the trivia pages are noindex, so this floor rule is read with the cut stood aside; the cut itself is below.
+    vi.doMock('@/lib/anime/release/pages', async (orig) => ({ ...(await orig<typeof import('@/lib/anime/release/pages')>()), keptTrivia: () => true }));
     const { REGISTRY } = await import('./registry');
     const { sitemapEntriesFor } = await import('./root-files');
     const { SERIES_TRIVIA_MIN } = await import('@/lib/anime/series-model');
@@ -112,6 +114,11 @@ describe('sitemapEntriesFor', () => {
     expect(out.find((e) => e.path === '/death-note-trivia')!.lastModified?.toISOString()).toBe('2026-11-20T10:00:00.000Z');
     expect(paths).not.toContain('/blindtest');
     expect(new Set(db.calls('trivia', 'eq').filter((a) => a[0] === 'site_id').map((a) => a[1]))).toEqual(new Set(['anime']));
+    vi.doUnmock('@/lib/anime/release/pages');
+    vi.resetModules();
+    const cut = (await (await import('./root-files')).sitemapEntriesFor((await import('./registry')).REGISTRY.anime, db)).map((e) => e.path);
+    expect(cut).not.toContain('/death-note-trivia');
+    expect(cut).toContain('/trivia');
   });
 
   it('A7-11: only kpopquiz.org robots.txt names the segment index (the hub and anime builds have no such route)', async () => {

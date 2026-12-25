@@ -32,16 +32,16 @@ export function isClicked(path: string, clicked: ReadonlySet<string> = PATHS_WIT
   return false;
 }
 
-/** The 50 trivia pages: planned for noindex, not before the clicks are known. False: they stay as today. */
-export const CUT_TRIVIA_PAGES = false;
+/** The 50 trivia pages: noindex (owner, 2026-12-25), except those with clicks. False: they stay as before. */
+export const CUT_TRIVIA_PAGES = true;
 
 /**
- * The cut of the series hubs outside the kept ones (49 pages). False until the Search Console export, or the owner's written
- * waiver: while false every hub keeps today's rule (indexed and in the sitemap by its published count).
+ * The cut of the series hubs outside the kept ones (49 pages), on by the owner's waiver of 2026-12-25. It applies while quizzes
+ * are pending: with none, every hub keeps the rule of its published count.
  */
-export const CUT_SERIES_HUBS = false;
+export const CUT_SERIES_HUBS = true;
 
-/** True when the hub /{slug}-quiz is indexed while quizzes are pending, once CUT_SERIES_HUBS is on. */
+/** True when the hub /{slug}-quiz is indexed while quizzes are pending, with CUT_SERIES_HUBS on. */
 export function keptHub(slug: string, released: number, guides: readonly string[] = GUIDE_SERIES, clicked: ReadonlySet<string> = PATHS_WITH_CLICKS): boolean {
   // A hub with nothing released is out, a kept series too, unless it has clicks.
   return isClicked(`/${slug}-quiz`, clicked) || (released > 0 && (KEPT_SERIES.includes(slug) || (released >= GUIDE_MIN_RELEASED && guides.includes(slug))));
