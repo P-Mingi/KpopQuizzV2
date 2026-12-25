@@ -136,3 +136,24 @@ describe('noStatedAnswer: the page never asserts these answers about real people
     expect(buildAnswerRows([{ q: oldest, qIndex: 0 }], [])).toEqual([]);
   });
 });
+
+// ADSENSE-2: the anime explanation rows of a labelled-option question store the label.
+describe('labelOptions (the anime quiz page)', () => {
+  const shown = [{ q: intruder, qIndex: 0 }];
+  const row = (answer: string): StoredExplanation => expl({ question: intruder.question as string, answer });
+  const kind = (answer: string, labelOptions?: boolean): string | undefined =>
+    buildAnswerRows(shown, [row(answer)], labelOptions === undefined ? undefined : { labelOptions })[0]?.explanation?.kind;
+
+  it('a row that stores the label is verified with the option, and not without it', () => {
+    expect(storedAnswerKey(intruder, true)).toBe('Yuna');
+    expect(kind('Yuna', true)).toBe('verified');
+    expect(kind('Yuna')).toBeUndefined();
+    expect(kind('Yuna', false)).toBeUndefined();
+  });
+
+  it('a wrong label never matches, and a text option reads as before', () => {
+    expect(kind('Lisa', true)).toBeUndefined();
+    expect(storedAnswerKey(mc, true)).toBe('2013');
+    expect(storedAnswerKey({ question: 'x', options: [{ image_url: 'https://a/1.jpg' }], correct: 0 }, true)).toBeNull();
+  });
+});
