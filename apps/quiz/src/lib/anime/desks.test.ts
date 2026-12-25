@@ -1,6 +1,4 @@
 // ADSENSE-2 A4: the byline of the Team quizzes of the anime site, on the cards, in the JSON-LD and in the description.
-import { createElement as h } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 async function load(site: string): Promise<typeof import('./desks')> {

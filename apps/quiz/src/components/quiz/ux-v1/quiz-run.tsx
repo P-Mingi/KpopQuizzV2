@@ -34,6 +34,7 @@ import {
 
 import { P4RunContext } from './run-context';
 import { loadRunUi, runUiNow } from './run-ui';
+import { showPlays } from '@/lib/anime/plays';
 
 import type { Mode } from '@/lib/analytics';
 import type { ChallengeOutcome, ChallengePublic } from '@/lib/ux-v1/p4/challenge';
@@ -780,7 +781,7 @@ export function P4Run({ quiz, children }: { quiz: P4RunQuiz; children: React.Rea
     }
     return {
       title: 'Share this quiz',
-      preview: { image: quizSharePicture(quiz), line1: quiz.title, line2: `${quiz.playCount.toLocaleString('en-US')} plays${avg !== null ? ` · average ${avg}%` : ''}` },
+      preview: { image: quizSharePicture(quiz), line1: quiz.title, line2: showPlays(quiz.playCount) ? `${quiz.playCount.toLocaleString('en-US')} plays${avg !== null ? ` · average ${avg}%` : ''}` : quiz.title },
       text: quiz.title,
     };
   })();

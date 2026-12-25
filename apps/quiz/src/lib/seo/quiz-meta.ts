@@ -175,7 +175,8 @@ export function quizDescription(q: QuizDescriptionInput): string {
   const noun = q.quizType ? TYPE_NOUN[q.quizType] : undefined;
   const kind = noun && noun !== 'multiple-choice' ? `${noun} ` : '';
   const core = `${title}${/[?!.]$/.test(title) ? '' : ':'} ${n} ${q.difficulty} ${kind}question${n === 1 ? '' : 's'} on ${q.groupName} by ${by}.`;
-  const played = q.plays <= 0 ? [` New on ${SITE.brand.name}: be one of the first to play it.`, ''] : [` ${playedText(q.plays)}`, ''];
+  // ADSENSE-2 A5: OtakuQuiz says nothing about players under 10 plays (the rule of lib/anime/plays.ts, tested there).
+  const played = SITE.id === 'anime' && q.plays < 10 ? [''] : q.plays <= 0 ? [` New on ${SITE.brand.name}: be one of the first to play it.`, ''] : [` ${playedText(q.plays)}`, ''];
   const closers = [' Free to play, no sign-up needed.', ' Free to play, no sign-up.', ''];
   let best = '';
   for (const p of played) for (const c of closers) {

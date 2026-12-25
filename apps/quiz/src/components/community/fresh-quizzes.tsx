@@ -4,6 +4,7 @@ import { GroupLogo } from '@/components/ui/group-logo';
 import { CommunityCtaLink } from '@/components/community/community-cta-link';
 import { formatCount } from '@/lib/utils';
 import { deskByline } from '@/lib/anime/desks';
+import { showPlays } from '@/lib/anime/plays';
 
 import type { QuizCardData } from '@/lib/db/types';
 
@@ -35,7 +36,7 @@ export function FreshQuizzes({ quizzes, nowMs }: { quizzes: QuizCardData[]; nowM
             </span>
             <span className="fq-body">
               <span className="fq-title">{q.title}</span>
-              <span className="fq-meta">by {deskByline(q.creator_username, q.group_slug) ?? q.creator_username} &middot; {formatCount(q.play_count)} plays</span>
+              <span className="fq-meta">by {deskByline(q.creator_username, q.group_slug) ?? q.creator_username}{' '}{showPlays(q.play_count) ? <>&middot; {formatCount(q.play_count)} plays</> : null}</span>
             </span>
           </Link>
         ))}

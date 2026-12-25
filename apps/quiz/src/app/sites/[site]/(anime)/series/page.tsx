@@ -14,6 +14,7 @@ import { UX_V1 } from '@/lib/ux-v1';
 import { GroupsIndexV11 } from '@/components/group/ux-v1/groups-index';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo/og';
 import { SITE_ID } from '@/lib/site/registry';
+import { showPlays } from '@/lib/anime/plays';
 
 import type { Metadata } from 'next';
 import type { SeriesDirectoryRow } from '@/lib/anime/directory';
@@ -48,7 +49,7 @@ function SeriesRow({ row }: { row: SeriesDirectoryRow }): React.ReactElement {
           <span className="gdir-meta anime-c1-quiet anime-o2-art-meta">
             <ManhwaTag type={row.seriesType} />
             {quizzes} {quizzes === 1 ? 'quiz' : 'quizzes'}
-            {group.total_plays > 0 && <> · {formatCount(group.total_plays)} plays</>}
+            {group.total_plays > 0 && showPlays(group.total_plays) && <> · {formatCount(group.total_plays)} plays</>}
           </span>
         </span>
       </Link>

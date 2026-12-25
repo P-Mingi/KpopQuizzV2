@@ -6,6 +6,7 @@ import { GroupLogo } from '@/components/ui/group-logo';
 import { formatCount } from '@/lib/utils';
 import { avgScorePct } from '@/lib/quiz/scoring';
 import { deskByline } from '@/lib/anime/desks';
+import { showPlays } from '@/lib/anime/plays';
 
 import type { QuizCardData } from '@/lib/db/types';
 
@@ -70,9 +71,11 @@ export function TrendingCard({ quiz, priority = false }: Props) {
         </div>
 
         {/* Plays + rating chips */}
-        <span className="absolute bottom-2 right-2 text-[10px] text-white font-medium tabular-nums drop-shadow">
-          {formatCount(quiz.play_count)} plays
-        </span>
+        {showPlays(quiz.play_count) ? (
+          <span className="absolute bottom-2 right-2 text-[10px] text-white font-medium tabular-nums drop-shadow">
+            {formatCount(quiz.play_count)} plays
+          </span>
+        ) : null}
         {avgPct !== null && (
           <span className="absolute bottom-2 left-2 text-[10px] font-semibold text-combo drop-shadow tabular-nums">
             {avgPct}%

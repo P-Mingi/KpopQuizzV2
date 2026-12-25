@@ -40,6 +40,7 @@ import { maskTaggedQuestions, withoutTaggedQuestions } from '@/lib/anime/spoiler
 import { isTeamQuizCreator } from '@/lib/editorial/accounts';
 import { deskByline } from '@/lib/anime/desks';
 import { quizAuthorJsonLd, quizDescription, quizTitle, TEAM_BYLINE } from '@/lib/seo/quiz-meta';
+import { showPlays } from '@/lib/anime/plays';
 
 import type { Metadata } from 'next';
 import type { BreadcrumbItem } from '@/components/ui/breadcrumbs';
@@ -249,7 +250,10 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
   const byline = desk ?? (teamQuiz ? TEAM_BYLINE : quiz.creator_username);
   const base = `Test your ${quiz.group_name} knowledge with this ${quiz.difficulty} ${questionCount}-question quiz by ${byline}.`;
   let socialProof: string;
-  if (plays === 0) {
+  if (!showPlays(plays)) {
+    // ADSENSE-2 A5: under 10 plays OtakuQuiz says nothing about players.
+    socialProof = '';
+  } else if (plays === 0) {
     // Branch A: brand new
     socialProof = 'Be one of the first to take it on and set the score to beat.';
   } else if (plays < RANKING_UNLOCK_VOTES) {
@@ -274,7 +278,7 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
       socialProof = `${plays.toLocaleString('en-US')} fans have played it.`;
     }
   }
-  const intro = `${base} ${socialProof}`;
+  const intro = socialProof ? `${base} ${socialProof}` : base;
 
   // SEO Fix 3: related quizzes - same group first (by plays), topped up with
   // popular quizzes so every quiz page exposes 4-6 crawlable <a href> links.

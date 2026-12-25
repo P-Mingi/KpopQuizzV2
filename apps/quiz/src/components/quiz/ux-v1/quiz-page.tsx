@@ -26,6 +26,7 @@ import { averageText } from '@/lib/quiz/quiz-average';
 import { deskByline } from '@/lib/anime/desks';
 import { P4Follow, P4HofMine, P4ReportButton, P4Run, P4StartActions, P4StickyStart } from './islands';
 import { AlsoFor } from './also-for';
+import { showPlays } from '@/lib/anime/plays';
 
 import type { AnswerRow } from '@/lib/quiz/answers';
 import type { AlsoForLink } from '@/lib/groups/play-formats';
@@ -187,7 +188,7 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
             <span>{aboutMinutes(q.questionCount, p.run.timerOn, p.run.timerSeconds)}</span>
           </div>
           {/* UX-1 Q7 (prototype A .statl): the plays and the average in one line, the shared number said once */}
-          <p className="p4-statl">{introStatLine(q.playCount, p.introAvg !== null && p.introAvgOf ? averageText({ pct: p.introAvg, completions: p.introAvgOf }) : null, p.introAvgOf ?? null)}</p>
+          {showPlays(q.playCount) ? <p className="p4-statl">{introStatLine(q.playCount, p.introAvg !== null && p.introAvgOf ? averageText({ pct: p.introAvg, completions: p.introAvgOf }) : null, p.introAvgOf ?? null)}</p> : null}
           <div className="p4-author">
             <UxAvatar name={q.creatorUsername} src={p.creator?.avatarUrl ?? q.creatorAvatarUrl} size={28} team={team} />
             {desk
@@ -318,14 +319,14 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
               ) : team && p.creator ? (
                 <div>
                   <PersonName name={q.creatorUsername} className="p4-handle" href={`/u/${q.creatorUsername}`} isTeam />
-                  <div>{`${p.creator.quizzes.toLocaleString('en-US')} ${p.creator.quizzes === 1 ? 'quiz' : 'quizzes'} · ${formatCount(p.creator.playsReceived)} plays`}</div>
+                  {showPlays(p.creator.playsReceived) ? <div>{`${p.creator.quizzes.toLocaleString('en-US')} ${p.creator.quizzes === 1 ? 'quiz' : 'quizzes'} · ${formatCount(p.creator.playsReceived)} plays`}</div> : null}
                 </div>
               ) : (
               <div>
                 <Link className="p4-handle" href={`/u/${q.creatorUsername}`}>{q.creatorUsername}</Link>
                 <div>
                   Lv {lv.level} {lv.name}
-                  {p.creator ? ` · ${p.creator.quizzes.toLocaleString('en-US')} ${p.creator.quizzes === 1 ? 'quiz' : 'quizzes'} · ${formatCount(p.creator.playsReceived)} plays` : ''}
+                  {p.creator && showPlays(p.creator.playsReceived) ? ` · ${p.creator.quizzes.toLocaleString('en-US')} ${p.creator.quizzes === 1 ? 'quiz' : 'quizzes'} · ${formatCount(p.creator.playsReceived)} plays` : ''}
                 </div>
               </div>
               )}

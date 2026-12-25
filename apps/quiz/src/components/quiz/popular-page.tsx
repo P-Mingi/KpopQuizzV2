@@ -13,6 +13,7 @@ import { SITE } from '@/lib/site/registry';
 import type { PopularWindow, PopularResult } from '@/lib/db/queries/popular';
 import { cardAnchorOf } from '@/lib/seo/card-title';
 import { listRobots } from '@/lib/seo/list-noindex';
+import { showPlays } from '@/lib/anime/plays';
 
 import type { Metadata } from 'next';
 
@@ -180,7 +181,7 @@ export async function PopularPage({ window }: { window: PopularWindow }): Promis
                   {teaser
                     ? <QuizCardHover teaser={teaser}><QuizCard quiz={r.card} /></QuizCardHover>
                     : <QuizCard quiz={r.card} />}
-                  {r.windowPlays > 0 && (
+                  {r.windowPlays > 0 && showPlays(r.windowPlays) && (
                     <span className="pop-chip">{r.windowPlays.toLocaleString('en-US')} plays {c.suffix}</span>
                   )}
                 </div>

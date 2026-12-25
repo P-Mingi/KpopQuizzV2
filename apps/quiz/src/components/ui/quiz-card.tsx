@@ -10,6 +10,7 @@ import { UX_V1 } from '@/lib/ux-v1';
 import { avgScorePct } from '@/lib/quiz/scoring';
 import { UxQuizCard } from '@/components/ux-v1/quiz-card';
 import { deskByline } from '@/lib/anime/desks';
+import { newBelow } from '@/lib/anime/plays';
 
 import type { QuizCardData, QuizType, Difficulty } from '@/lib/db/types';
 
@@ -102,7 +103,7 @@ export function QuizCard({ quiz, index = 0, showScore = true }: Props): React.Re
         <p className="quiz-title">{quiz.title}</p>
 
         <div className="quiz-meta">
-          {quiz.play_count < NEW_QUIZ_PLAY_THRESHOLD ? (
+          {quiz.play_count < newBelow(NEW_QUIZ_PLAY_THRESHOLD) ? (
             <span className="quiz-new-badge">New</span>
           ) : (
             <span className="quiz-plays">

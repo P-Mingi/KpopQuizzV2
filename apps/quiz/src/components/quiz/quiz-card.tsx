@@ -13,6 +13,7 @@ import { UX_V1 } from '@/lib/ux-v1';
 import { avgScorePct } from '@/lib/quiz/scoring';
 import { UxQuizCard } from '@/components/ux-v1/quiz-card';
 import { deskByline } from '@/lib/anime/desks';
+import { showPlays } from '@/lib/anime/plays';
 
 import type { QuizCardData } from '@/lib/db/types';
 
@@ -108,9 +109,11 @@ export function QuizCard({ quiz, isOwner, isLiked = false }: QuizCardProps): Rea
               size={52}
             />
           )}
-          <span className="text-xs text-secondary mt-1.5 whitespace-nowrap">
-            {formatCount(quiz.play_count)} plays
-          </span>
+          {showPlays(quiz.play_count) ? (
+            <span className="text-xs text-secondary mt-1.5 whitespace-nowrap">
+              {formatCount(quiz.play_count)} plays
+            </span>
+          ) : null}
         </div>
       </div>
     </div>
