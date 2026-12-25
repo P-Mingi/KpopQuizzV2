@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 
+import { SITE_ID } from '@/lib/site/registry';
+import { journaled } from '@/lib/admin/journal';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
 import { autoSchedule } from '@/lib/quiz-bank-scheduling';
@@ -66,7 +68,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   await Promise.all(updates);
 
-  return NextResponse.json({ scheduled: assignments.size, assignments: Object.fromEntries(assignments) });
+  return journaled(NextResponse.json({ scheduled: assignments.size, assignments: Object.fromEntries(assignments) }), gate.user.id, { action: 'quiz_bank.schedule', site: SITE_ID });
 }
 
 // ADMIN-1: a method this route does not implement is the admin 404 too (Next would answer 405 and name the real ones).

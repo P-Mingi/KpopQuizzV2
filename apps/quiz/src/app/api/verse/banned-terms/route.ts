@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { journaled } from '@/lib/admin/journal';
 import { verseWriteGate } from '@/lib/verse/api-gate';
 import { requireAdmin } from '@/lib/admin/guard';
 import { createServiceRoleClient } from '@/lib/supabase/server';
@@ -31,7 +32,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const svc = createServiceRoleClient();
   const { error } = await svc.from('verse_banned_terms').upsert({ term, action, note: body.note ? String(body.note).slice(0, 200) : null }, { onConflict: 'term' });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ ok: true });
+  return journaled(NextResponse.json({ ok: true }), gate.user.id, { action: 'verse_term.add' });
 }
 
 export async function DELETE(req: NextRequest): Promise<NextResponse> {
@@ -43,5 +44,5 @@ export async function DELETE(req: NextRequest): Promise<NextResponse> {
   if (!id) return NextResponse.json({ error: 'bad_params' }, { status: 400 });
   const svc = createServiceRoleClient();
   await svc.from('verse_banned_terms').delete().eq('id', id);
-  return NextResponse.json({ ok: true });
+  return journaled(NextResponse.json({ ok: true }), gate.user.id, { action: 'verse_term.delete', type: 'term', id });
 }

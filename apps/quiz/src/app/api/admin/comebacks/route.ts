@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { journaled } from '@/lib/admin/journal';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
 
@@ -48,7 +49,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   const { data, error } = await svc.from('comebacks').insert(parsed.row).select('id').single();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  return NextResponse.json({ ok: true, id: data.id });
+  return journaled(NextResponse.json({ ok: true, id: data.id }), gate.user.id, { action: 'comeback.add', type: 'comeback', id: data.id });
 }
 
 // ADMIN-1: a method this route does not implement is the admin 404 too (Next would answer 405 and name the real ones).

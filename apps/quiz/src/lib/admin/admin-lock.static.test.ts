@@ -42,7 +42,9 @@ function strip(text: string): string {
 const KPOP_ADMIN = 'app/(site)/admin';
 const ANIME_ADMIN = 'app/sites/[site]/(anime)/admin';
 const API_ADMIN = 'app/api/admin';
-const ADMIN_TREES = [...walk(KPOP_ADMIN), ...walk(ANIME_ADMIN), ...walk(API_ADMIN)];
+// AD-1: the one panel of the hub, behind the secret address. Its two MFA pages are its code/ and setup/ folders.
+const HUB_ADMIN = 'app/sites/[site]/(hub)/admin';
+const ADMIN_TREES = [...walk(KPOP_ADMIN), ...walk(ANIME_ADMIN), ...walk(HUB_ADMIN), ...walk(API_ADMIN)];
 const PAGE_FILE = /(^|\/)(page|template|default)\.(tsx|ts|jsx|js|mdx)$/;
 const ROUTE_FILE = /(^|\/)route\.(tsx|ts|jsx|js)$/;
 const BANNED_FILE = /(^|\/)(loading|error|global-error|not-found|forbidden|unauthorized|opengraph-image|twitter-image|icon|apple-icon|sitemap|robots|manifest)\.[a-z]+$/;
@@ -52,7 +54,9 @@ const MFA_PAGE = 'components/admin/mfa/mfa-page.tsx';
 const MFA_GATE = /\breturn AdminMfaPage\(\{ step: '(code|setup)' \}\);/;
 
 const adminPages = ADMIN_TREES.filter((f) => PAGE_FILE.test(f));
-const isMfa = (f: string): boolean => f.includes(`/admin/${MFA_SEGMENT}/`);
+const HUB_MFA_PAGES = [`${HUB_ADMIN}/code/page.tsx`, `${HUB_ADMIN}/setup/page.tsx`];
+const HUB_MFA_GATE = /const door = await requireAdminDoor\(\);\s*return AdminMfaPage\(\{ step: '(code|setup)', door \}\);/;
+const isMfa = (f: string): boolean => f.includes(`/admin/${MFA_SEGMENT}/`) || HUB_MFA_PAGES.includes(f);
 
 /** The admin page a plain re-export points at (`import X from '@/app/...'` then `export default X;`), else null. */
 function reexportTarget(text: string): string | null {
@@ -66,7 +70,7 @@ function pageGuarded(f: string, seen: Set<string> = new Set()): boolean {
   if (seen.has(f) || !existsSync(join(SRC, f))) return false;
   seen.add(f);
   const text = strip(read(f));
-  if (isMfa(f) ? MFA_GATE.test(text) : PAGE_GATE.test(text)) return true;
+  if (isMfa(f) ? (HUB_MFA_PAGES.includes(f) ? HUB_MFA_GATE : MFA_GATE).test(text) : PAGE_GATE.test(text)) return true;
   const target = reexportTarget(text);
   return target !== null && (target.startsWith(`${KPOP_ADMIN}/`) || target.startsWith(`${ANIME_ADMIN}/`)) && pageGuarded(target, seen);
 }
@@ -80,7 +84,18 @@ describe('every admin page calls requireAdmin', () => {
     expect(adminPages.filter(isMfa).sort()).toEqual([
       `${KPOP_ADMIN}/${MFA_SEGMENT}/code/page.tsx`, `${KPOP_ADMIN}/${MFA_SEGMENT}/setup/page.tsx`,
       `${ANIME_ADMIN}/${MFA_SEGMENT}/code/page.tsx`, `${ANIME_ADMIN}/${MFA_SEGMENT}/setup/page.tsx`,
+      ...HUB_MFA_PAGES,
     ].sort());
+    // AD-1: the home, the journal, the search and the sections of the next lots.
+    expect(adminPages.filter((f) => f.startsWith(HUB_ADMIN) && !isMfa(f)).length).toBe(4);
+  });
+
+  it('every page and layout of the hub panel asks for the secret door before anything else', () => {
+    for (const f of ADMIN_TREES.filter((x) => x.startsWith(HUB_ADMIN) && /(page|layout)\.tsx$/.test(x))) {
+      const body = strip(read(f)).split(/export default async function/)[1]!;
+      expect(body.indexOf('await requireAdminDoor()'), f).toBeGreaterThanOrEqual(0);
+      expect(body.indexOf('await '), f).toBe(body.indexOf('await requireAdminDoor()'));
+    }
   });
 
   it.each(adminPages)('%s', (f) => {
@@ -93,7 +108,7 @@ describe('every admin page calls requireAdmin', () => {
     for (const f of adminPages.filter((x) => isMfa(x) && x.startsWith(KPOP_ADMIN))) expect(strip(read(f)), f).toMatch(/from '@\/components\/admin\/mfa\/mfa-page'/);
     expect(strip(read(MFA_PAGE))).toMatch(/const admin = await requireAdmin\('mfa'\);\s*if \(!admin\) notFound\(\);/);
     const users = walk('').filter(code).filter((f) => /requireAdmin\('mfa'\)/.test(strip(read(f))));
-    expect(users.sort()).toEqual([MFA_PAGE, `${KPOP_ADMIN}/layout.tsx`, `${ANIME_ADMIN}/layout.tsx`, `app/api/admin/${MFA_SEGMENT}/route.ts`].sort());
+    expect(users.sort()).toEqual([MFA_PAGE, `${KPOP_ADMIN}/layout.tsx`, `${ANIME_ADMIN}/layout.tsx`, `${HUB_ADMIN}/layout.tsx`, `app/api/admin/${MFA_SEGMENT}/route.ts`].sort());
   });
 
   it('the kpop admin layout answers 404 before its nav and its title, so a refused visitor\'s 404 says nothing about the admin', () => {
@@ -105,9 +120,10 @@ describe('every admin page calls requireAdmin', () => {
     expect(ADMIN_TREES.filter((f) => BANNED_FILE.test(f))).toEqual([]);
   });
 
-  it('the anime admin layout answers 404 before any page, like the kpop one, and these two are the only layouts of the trees', () => {
+  it('the anime and hub admin layouts answer 404 before any page, like the kpop one, and these three are the only layouts of the trees', () => {
+    expect(strip(read(`${HUB_ADMIN}/layout.tsx`))).toMatch(/await requireAdminDoor\(\);\s*const admin = await requireAdmin\('mfa'\);\s*if \(!admin\) notFound\(\);/);
     expect(strip(read(`${ANIME_ADMIN}/layout.tsx`))).toMatch(/const admin = await requireAdmin\('mfa'\);\s*if \(!admin\) notFound\(\);/);
-    expect(ADMIN_TREES.filter((f) => /(^|\/)layout\.[a-z]+$/.test(f)).sort()).toEqual([`${KPOP_ADMIN}/layout.tsx`, `${ANIME_ADMIN}/layout.tsx`].sort());
+    expect(ADMIN_TREES.filter((f) => /(^|\/)layout\.[a-z]+$/.test(f)).sort()).toEqual([`${KPOP_ADMIN}/layout.tsx`, `${ANIME_ADMIN}/layout.tsx`, `${HUB_ADMIN}/layout.tsx`].sort());
   });
 });
 

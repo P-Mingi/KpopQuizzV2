@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { journaled } from '@/lib/admin/journal';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
 import { getAvatarColors } from '@/lib/utils';
@@ -71,7 +72,7 @@ export async function POST(
     return NextResponse.json({ error: 'Failed to update user' }, { status: 500 });
   }
 
-  return NextResponse.json({ success: true });
+  return journaled(NextResponse.json({ success: true }), gate.user.id, { action: 'user.edit', type: 'user', id });
 }
 
 // ADMIN-1: a method this route does not implement is the admin 404 too (Next would answer 405 and name the real ones).

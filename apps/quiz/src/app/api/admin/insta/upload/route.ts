@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import sharp from 'sharp';
 
+import { journaled } from '@/lib/admin/journal';
 import { adminNotFound, ADMIN_RESPONSE_HEADERS, requireAdmin } from '@/lib/admin/guard';
 import { insertAsset, logRun } from '@/lib/insta/store';
 
@@ -97,7 +98,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
     const row = await insertAsset(db, { ...meta, file_path: path, author, subject_adult: true, width, height, sha256: createHash('sha256').update(jpeg).digest('hex'), created_by: gate.user.id });
     await logRun(db, { runId: randomUUID(), kind: 'admin', outcome: 'ok', detail: { action: 'upload_asset', assetId: row.id, kind: meta.kind } });
-    return reply(true, `Image enregistrée (n° ${row.id}). Cochez « vérifié » après contrôle de l'auteur et de la licence.`, 200, { id: row.id });
+    return journaled(reply(true, `Image enregistrée (n° ${row.id}). Cochez « vérifié » après contrôle de l'auteur et de la licence.`, 200, { id: row.id }), gate.user.id, { action: 'insta.upload', type: 'insta_asset', id: row.id });
   } catch {
     await db.storage.from(BUCKET).remove([path]);
     return reply(false, 'L\'enregistrement a échoué : rien n\'a été gardé.', 500);

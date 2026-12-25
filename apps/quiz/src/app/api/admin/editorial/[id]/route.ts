@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { journaled } from '@/lib/admin/journal';
 import { adminNotFound } from '@/lib/admin/guard';
 
 import { adminGate } from '@/lib/editorial/admin-api';
@@ -33,22 +34,22 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const now = Date.now();
   try {
     const quiz = await quizPatchAction(id, b as Record<string, unknown>, g.adminId);
-    if (quiz) return quiz;
+    if (quiz) return journaled(quiz, g.adminId, { action: `editorial.quiz_${String(b.action)}`, type: 'draft', id });
     if (b.action === 'edit') {
       const c = checkDraftInput(b.draft);
       if (!c.ok) return NextResponse.json({ error: c.error }, { status: 400 });
       const r = await editDraft(g.store, id, c.value);
-      return r.ok ? NextResponse.json({ ok: true, draft: r.value }) : NextResponse.json({ error: r.error }, { status: r.status });
+      return journaled(r.ok ? NextResponse.json({ ok: true, draft: r.value }) : NextResponse.json({ error: r.error }, { status: r.status }), g.adminId, { action: 'editorial.edit', type: 'draft', id });
     }
     if (b.action === 'approve') {
       const when = checkSchedule(b.scheduled_at);
       if (!when.ok) return NextResponse.json({ error: when.error }, { status: 400 });
       const r = await approveDraft(g.store, id, { adminId: g.adminId, isAdmin: isThisAdmin, scheduledAt: when.value, now });
-      return r.ok ? NextResponse.json({ ok: true, draft: r.value }) : NextResponse.json({ error: r.error }, { status: r.status });
+      return journaled(r.ok ? NextResponse.json({ ok: true, draft: r.value }) : NextResponse.json({ error: r.error }, { status: r.status }), g.adminId, { action: 'editorial.approve', type: 'draft', id });
     }
     if (b.action === 'reject') {
       const r = await rejectDraft(g.store, id, { adminId: g.adminId, isAdmin: isThisAdmin, now });
-      return r.ok ? NextResponse.json({ ok: true, draft: r.value }) : NextResponse.json({ error: r.error }, { status: r.status });
+      return journaled(r.ok ? NextResponse.json({ ok: true, draft: r.value }) : NextResponse.json({ error: r.error }, { status: r.status }), g.adminId, { action: 'editorial.reject', type: 'draft', id });
     }
     return NextResponse.json({ error: 'bad_action' }, { status: 400 });
   } catch (err) {

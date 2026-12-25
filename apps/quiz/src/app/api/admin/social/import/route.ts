@@ -1,6 +1,7 @@
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 
+import { journaled } from '@/lib/admin/journal';
 import { adminNotFound, ADMIN_RESPONSE_HEADERS, requireAdmin } from '@/lib/admin/guard';
 import { SOCIAL_TAG } from '@/lib/social/contract';
 import { socialSite } from '@/lib/social/flags';
@@ -47,7 +48,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       const file = fd.get('file');
       if (!(file instanceof File)) return reply(false, 'Aucune image reçue.', 400);
       const problem = await storeUpload(db, String(fd.get('key') ?? ''), Number(fd.get('index')), String(fd.get('name') ?? ''), new Uint8Array(await file.arrayBuffer()));
-      return problem ? reply(false, problem, 400) : reply(true, 'Image envoyée.');
+      return journaled(problem ? reply(false, problem, 400) : reply(true, 'Image envoyée.'), gate.user.id, { action: 'social.image' });
     }
     if (length > JSON_MAX) return reply(false, 'Brouillons trop longs (1 Mo de JSON au plus).', 413);
     const raw = await req.text();
@@ -68,7 +69,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       revalidatePath('/admin/social');
       try { revalidateTag(SOCIAL_TAG, { expire: 0 }); } catch { /* outside a request there is no cache to expire */ }
     }
-    return reply(true, `${n} post${n > 1 ? 's' : ''} importé${n > 1 ? 's' : ''} en statut à approuver.`, 200, { rows: done.rows });
+    return journaled(reply(true, `${n} post${n > 1 ? 's' : ''} importé${n > 1 ? 's' : ''} en statut à approuver.`, 200, { rows: done.rows }), gate.user.id, { action: 'social.import' });
   } catch (e) {
     console.error('[social import] failed:', e instanceof Error ? e.message.slice(0, 200) : 'unknown');
     return reply(false, 'Erreur inattendue : relancez l\'import (il ne crée jamais deux fois le même post).', 500);

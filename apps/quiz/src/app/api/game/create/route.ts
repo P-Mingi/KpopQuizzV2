@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { journaled } from '@/lib/admin/journal';
 import { requireAdmin } from '@/lib/admin/guard';
 import { generateSlug } from '@/lib/utils';
 import { calculateDifficulty } from '@/lib/blind-test-utils';
@@ -25,7 +26,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const gameType = body.game_type as string;
 
   if (gameType === 'blind_test') {
-    return createBlindTest(supabase, user.id, body);
+    return journaled(await createBlindTest(supabase, user.id, body), user.id, { action: 'blindtest.create' });
   }
 
   return NextResponse.json({ error: 'Unsupported game type' }, { status: 400 });

@@ -1,0 +1,37 @@
+// AD-1: the sections of the menu that the next lots build (AD-2 to AD-8): each says what it will hold, nothing is faked. A folder of
+// its own replaces its entry here when its lot arrives. Any other name is the 404.
+import { notFound } from 'next/navigation';
+
+import { Box, PanelShell } from '@/components/admin/panel/panel-shell';
+import { requireAdminDoor } from '@/lib/admin/door-guard';
+import { requireAdmin } from '@/lib/admin/guard';
+import { SECTIONS } from '@/lib/admin/menu';
+import { parseSite } from '@/lib/admin/site';
+
+export const dynamic = 'force-dynamic';
+
+const PENDING = SECTIONS.filter((s) => s.path !== '');
+
+/** app/sites/[site] sets dynamicParams = false, so the names are listed here. */
+export function generateStaticParams(): { section: string }[] {
+  return PENDING.map((s) => ({ section: s.key }));
+}
+
+interface Props { params: Promise<{ section: string }>; searchParams?: Promise<{ site?: string | string[] }> }
+
+export default async function HubAdminSectionPage({ params, searchParams }: Props): Promise<React.ReactElement> {
+  const { prefix } = await requireAdminDoor();
+  await requireAdmin();
+  const { section } = await params;
+  const found = PENDING.find((s) => s.key === section);
+  if (!found) notFound();
+  const site = parseSite((await searchParams)?.site);
+  return (
+    <PanelShell prefix={prefix} site={site} section={found.key} path={found.path} title={found.label}>
+      <Box>
+        <p>{found.note}</p>
+        <p className="bva-m">Pas encore disponible ici. En attendant, les écrans actuels restent en service.</p>
+      </Box>
+    </PanelShell>
+  );
+}

@@ -659,7 +659,10 @@ describe('middleware step and the sites/[site] guard', () => {
     const walk = (dir: string): void => {
       for (const name of readdirSync(dir, { withFileTypes: true })) {
         if (name.isDirectory()) {
-          if (name.name !== '(anime)' && name.name !== '[...rest]') walk(join(dir, name.name));
+          // AD-1: (hub)/admin is the internal tree of the one admin, reached through the secret door of the hub middleware only, never by
+          // its public path (the next test holds that /admin stays an unknown URL). Skipped here and nowhere else.
+          const doorOnly = dir === join(root, '(hub)') && name.name === 'admin';
+          if (name.name !== '(anime)' && name.name !== '[...rest]' && !doorOnly) walk(join(dir, name.name));
         } else if (name.name === 'page.tsx') {
           pages.push(dir.slice(root.length).split('/').filter((s) => !/^\(.*\)$/.test(s)).map((s) => s.replace(/^\[(.*)\]$/, 'x$1')).join('/') || '/');
         }
@@ -699,6 +702,13 @@ describe('middleware step and the sites/[site] guard', () => {
     expect(hubRouteAllow({ dailyGuess: true }, false)).not.toContain('/kpopcards');
     expect(hubRouteAllow({ dailyGuess: true }, true)).toEqual(expect.arrayContaining(['/kpopcards', '/kpopcards/collection/{group}', '/kpopcards/c/{num}', '/kpopcards/help', '/kpopcards/report', '/kpopcards/add/{code}', '/kpopcards/wishlist', '/cards', '/cards/**']));
     for (const p of pages.filter((q) => !closed.has(q) && !cards.has(q))) expect(middlewareStep('hub', p), `hub ${p}`).not.toBe('not-found');
+  });
+
+  it('AD-1: the internal tree of the one admin is no public route of the hub', () => {
+    for (const p of ['/admin', '/admin/code', '/admin/setup', '/admin/journal', '/admin/recherche', '/admin/joueurs', '/admin/x']) {
+      expect(middlewareStep('hub', p), `hub ${p}`).toBe('not-found');
+    }
+    expect(REGISTRY.hub.routes.allow).not.toContain('/admin/**');
   });
 
   it('a session path is a protected path of today\'s middleware and a route of the site', () => {

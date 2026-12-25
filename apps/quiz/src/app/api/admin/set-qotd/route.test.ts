@@ -8,6 +8,8 @@ interface Call { table: string; op: string; arg?: unknown; opts?: unknown; filte
 const state = vi.hoisted(() => ({ calls: [] as Array<{ table: string; op: string; arg?: unknown; opts?: unknown; filters: Array<[string, unknown]> }>, user: null as { id: string } | null }));
 
 // ADMIN-1: the real guard (lib/admin/guard.ts): admin-user is the listed admin (ADMIN_USER_IDS below), its session at aal2.
+// AD-1: the journal line is its own module (journal.test.ts, journal-coverage.static.test.ts): the calls below are the route's writes.
+vi.mock('@/lib/admin/journal', () => ({ journaled: async (res: unknown) => res }));
 vi.mock('@/lib/supabase/server', async () => ({
   createServerClient: async () => ({ auth: (await import('@/lib/admin/test-support')).stubAuth(() => ({ user: state.user })) }),
   createServiceRoleClient: () => ({
