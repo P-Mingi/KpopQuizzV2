@@ -8,6 +8,13 @@ import type { SiteId } from './site/types';
 // quiz pages still gate their score display on it.
 export const RANKING_UNLOCK_VOTES = 30;
 
+/** The handles of the site's own Team accounts (oq_creator_31 and so on): no member can take one. */
+export const RESERVED_USERNAME_PREFIX = 'oq_creator_';
+
+export function hasReservedPrefix(username: string): boolean {
+  return username.startsWith(RESERVED_USERNAME_PREFIX);
+}
+
 export const RESERVED_USERNAMES = [
   'admin',
   'api',

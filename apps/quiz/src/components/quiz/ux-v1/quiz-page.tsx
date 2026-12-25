@@ -122,7 +122,7 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
   // v12 F5a: an editorial (team) account carries the Team badge and no level (SYSTEM.md 5.6)
   const team = p.creator?.team === true && isUxV12();
   // A Team quiz of the anime site is signed by its desk: no profile to open and nobody to follow (lib/anime/desks.ts).
-  const desk = deskByline(q.creatorUsername, q.groupSlug);
+  const desk = p.creator?.team === true ? deskByline(q.creatorUsername, q.groupSlug) : null;
   const perfect = p.perQuestionScore && p.extra.perfectScoreCount > 0 ? p.extra.perfectScoreCount : 0;
   // UX-1 Q7: no fastest time under 1 s per question; "4.2 s" under 10 s, else "0:17"
   const fastest = p.perQuestionScore ? fastestLabel(p.extra.fastestTimeSeconds, q.questionCount) : null;

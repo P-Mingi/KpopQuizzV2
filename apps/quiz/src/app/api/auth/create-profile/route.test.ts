@@ -82,3 +82,14 @@ describe('POST /api/auth/create-profile', () => {
     expect((await post({ username: 'fan_one' })).status).toBe(401);
   });
 });
+
+describe('the handles of the Team accounts', () => {
+  it('no member can take oq_creator_NN, on any site', async () => {
+    for (const site of ['kpop', 'anime', 'hub']) {
+      state.site = site;
+      state.ops = [];
+      expect((await post({ username: 'oq_creator_99' })).status).toBe(400);
+      expect(state.ops).toEqual([]);
+    }
+  });
+});

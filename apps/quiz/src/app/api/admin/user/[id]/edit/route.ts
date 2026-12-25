@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
 import { getAvatarColors } from '@/lib/utils';
-import { RESERVED_USERNAMES } from '@/lib/constants';
+import { RESERVED_USERNAMES, hasReservedPrefix } from '@/lib/constants';
 
 import type { NextRequest } from 'next/server';
 
@@ -28,6 +28,13 @@ export async function POST(
     }
     if (RESERVED_USERNAMES.includes(username as typeof RESERVED_USERNAMES[number])) {
       return NextResponse.json({ error: 'This username is reserved' }, { status: 400 });
+    }
+    // A Team handle is never given to another account; the one that already holds it may be saved with it.
+    if (hasReservedPrefix(username)) {
+      const { data: current } = await adminDb.from('profiles').select('username').eq('id', id).maybeSingle();
+      if (current?.username !== username) {
+        return NextResponse.json({ error: 'This username is reserved' }, { status: 400 });
+      }
     }
     // Check availability (skip if same as current)
     const { data: existing } = await adminDb
