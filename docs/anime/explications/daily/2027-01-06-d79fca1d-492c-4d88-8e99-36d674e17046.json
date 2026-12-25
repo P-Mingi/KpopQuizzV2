@@ -1,0 +1,89 @@
+{
+  "bank_id": "d79fca1d-492c-4d88-8e99-36d674e17046",
+  "scheduled_date": "2027-01-06",
+  "title": "Sessions in 2071",
+  "intro": "Eight hard questions on the soundtrack, the crew, the sponsor and the manga of Cowboy Bebop. Each explanation adds a credit, a date or a detail from the cited Wikipedia page, with no plot spoilers.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who provides the spoken male vocals in the introduction of the opening theme Tank!?",
+      "answer": "Tim Jensen",
+      "explanation": "Tim Jensen, a long-time collaborator of Yoko Kanno, speaks the lines that lead into the theme, which is otherwise instrumental. His last words count down to let's jam.",
+      "source_url": "https://en.wikipedia.org/wiki/Music_of_Cowboy_Bebop",
+      "preuve": "\"Tank!\" is primarily an instrumental piece, though it does feature some spoken male vocals (provided by long-time collaborator with Kanno, Tim Jensen) in the introductory portion of the song [...] The vocal portion provides a lead-in to the instrumental portion",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1332452396."
+    },
+    {
+      "q_index": 1,
+      "question": "Who wrote the lyrics of The Real Folk Blues, the first ending theme?",
+      "answer": "Yuho Iwasato",
+      "explanation": "Yuho Iwasato wrote the words, while Yoko Kanno composed and arranged it. It is one of the few songs in the series sung in Japanese, and it appears on the album Vitaminless.",
+      "source_url": "https://en.wikipedia.org/wiki/Music_of_Cowboy_Bebop",
+      "preuve": "The song was composed and arranged by Yoko Kanno, with lyrics by Yuho Iwasato. The track appears on the series-related album Cowboy Bebop Vitaminless. The song is one of few songs in the series to be sung in Japanese.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1332452396."
+    },
+    {
+      "q_index": 2,
+      "question": "Which album is the second soundtrack album of the series, mixing bluegrass, heavy metal, lounge and swing?",
+      "answer": "Cowboy Bebop No Disc",
+      "explanation": "No Disc came out on October 21, 1998, on Victor Entertainment, with Yoko Kanno as producer. Its mix of styles also takes in Japanese pop, chorale and scat singing.",
+      "source_url": "https://en.wikipedia.org/wiki/Music_of_Cowboy_Bebop",
+      "preuve": "| released = October 21, 1998 [...] | label = Victor Entertainment | producer = Yoko Kanno [...] is the second soundtrack album, which has more stylistic variety than its predecessor, incorporating bluegrass music, heavy metal, Japanese pop, lounge, swing, chorale and scat-singing",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1332452396."
+    },
+    {
+      "q_index": 3,
+      "question": "The track Bad Dog No Biscuits opens with a cover of which Tom Waits composition?",
+      "answer": "Midtown",
+      "explanation": "Midtown is the Tom Waits piece, which the track then reworks in its own way. It sits on Cowboy Bebop, the first album made for the series, which opens with Tank!.",
+      "source_url": "https://en.wikipedia.org/wiki/Music_of_Cowboy_Bebop",
+      "preuve": "Cowboy Bebop is the first album created for the series [...] It begins with the show's theme song, \"Tank!\". The track \"Bad Dog No Biscuits\" opens with a cover of the Tom Waits composition \"Midtown\" before diverting in its interpretation.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1332452396."
+    },
+    {
+      "q_index": 4,
+      "question": "Which company stepped in to sponsor the series after Bandai's toy division pulled out?",
+      "answer": "Bandai Visual",
+      "explanation": "Bandai Visual, a sister company, rescued the project once the toy division judged it would never sell toys. With no merchandise to push, director Shinichirō Watanabe had free rein.",
+      "source_url": "https://en.wikipedia.org/wiki/Cowboy_Bebop",
+      "preuve": "Believing the series would never sell toy merchandise, Bandai pulled out of the project, leaving it in development hell until sister company Bandai Visual stepped in to sponsor it. Since there was no need to merchandise toys with the property any more, Watanabe had free rein in the development of the series.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1382858966."
+    },
+    {
+      "q_index": 5,
+      "question": "Who designed the characters of the Cowboy Bebop anime?",
+      "answer": "Toshihiro Kawamoto",
+      "explanation": "Toshihiro Kawamoto, who had designed characters for Gundam, drew the cast. He first based Ein on a friend's pet corgi, then got a corgi of his own as a model for the dog's movements.",
+      "source_url": "https://en.wikipedia.org/wiki/Cowboy_Bebop",
+      "preuve": "Kawamoto had designed the characters for Gundam [...] Kawamoto initially based Ein's design on a friend's pet corgi, later getting one himself to use as a motion model.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1382858966."
+    },
+    {
+      "q_index": 6,
+      "question": "In a 2004 Newtype USA reader poll of the top 25 anime of all time, Cowboy Bebop ranked second behind which series?",
+      "answer": "Neon Genesis Evangelion",
+      "explanation": "Neon Genesis Evangelion took first place. In 2007, Anime Insider magazine then put Cowboy Bebop at the very top of its list of the 50 Best Anime Ever.",
+      "source_url": "https://en.wikipedia.org/wiki/Cowboy_Bebop",
+      "preuve": "Cowboy Bebop ranked second on the list, after Neon Genesis Evangelion [...] In 2007, the American Anime magazine Anime Insider listed the \"50 Best Anime Ever\" by compiling lists of industry regulars and magazine staff, and Cowboy Bebop topped the list.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1382858966."
+    },
+    {
+      "q_index": 7,
+      "question": "Both Cowboy Bebop manga adaptations were serialized in which Kadokawa magazine?",
+      "answer": "Monthly Asuka Fantasy DX",
+      "explanation": "Asuka Fantasy DX is a shōjo magazine. Its first Bebop series, Shooting Star by Cain Kuga, began in October 1997, before the anime aired, and Tokyopop licensed both in North America.",
+      "source_url": "https://en.wikipedia.org/wiki/Cowboy_Bebop",
+      "preuve": "serialized in Kadokawa Corporation's shōjo manga magazine Asuka Fantasy DX. The first manga series, titled Cowboy Bebop: Shooting Star and illustrated by Cain Kuga, was serialized from October 1997, before the anime series' release [...] Both manga series were licensed by Tokyopop for release in North America.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1382858966."
+    }
+  ],
+  "quiz_fixes": []
+}

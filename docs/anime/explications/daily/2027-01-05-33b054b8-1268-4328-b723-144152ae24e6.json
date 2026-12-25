@@ -1,0 +1,89 @@
+{
+  "bank_id": "33b054b8-1268-4328-b723-144152ae24e6",
+  "scheduled_date": "2027-01-05",
+  "title": "Dragon Ball Spin-offs and Side Stories: Fact or Fiction",
+  "intro": "Eight true or false statements on Dragon Ball spin-offs, side stories, theme park rides and the Daima premiere. Each explanation gives the fact behind the answer plus a detail from the cited Wikipedia page, with no plot spoilers.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "The first Dragon Ball anime series adapted the first 194 chapters of the manga.",
+      "answer": "True",
+      "explanation": "Those first 194 chapters are also the ones a 12-volume re-release covered between January and March 2016. Toei Animation's series is broadcast in 81 countries.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball",
+      "preuve": "Toei Animation produced an anime television series based on the first 194 manga chapters, also titled Dragon Ball. [...] It is broadcast in 81 countries worldwide. [...] 12 volumes covering the first 194 chapters were published between January 4 and March 4, 2016.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384608321."
+    },
+    {
+      "q_index": 1,
+      "question": "The spin-off manga Dragon Ball: That Time I Got Reincarnated as Yamcha was written and illustrated by Akira Toriyama.",
+      "answer": "False",
+      "explanation": "dragongarow LEE wrote and drew it. It started on Shōnen Jump+ in December 2016 and follows a high school boy who wakes up in Yamcha's body after an accident.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball",
+      "preuve": "In December 2016, a spin-off manga titled Dragon Ball: That Time I Got Reincarnated as Yamcha debuted in Shueisha's Shōnen Jump+ digital magazine. Written and illustrated by dragongarow LEE, it is about a high school boy who after an accident wakes up in the body of Yamcha",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384608321."
+    },
+    {
+      "q_index": 2,
+      "question": "Dragon Ball Super was the first all-new Dragon Ball television series in 8 years.",
+      "answer": "False",
+      "explanation": "Eighteen years had passed, not eight. Toei Animation announced Super on April 28, 2015, and it then ran weekly on Fuji TV, Sundays at 9:00 am.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball",
+      "preuve": "On April 28, 2015, Toei Animation announced Dragon Ball Super, the first all-new Dragon Ball television series to be released in 18 years. It debuted on July 5 of that year and ran as a weekly series at 9:00 am on Fuji TV on Sundays",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384608321."
+    },
+    {
+      "q_index": 3,
+      "question": "The attraction Dragon Ball Z: The Real 4D debuted at Universal Studios Japan in the summer of 2016 with a battle between Goku and Frieza.",
+      "answer": "True",
+      "explanation": "Unlike most Dragon Ball animation, the ride uses CGI. A follow-up set at a Super Tenkaichi Budokai, pitting the heroes against Broly, opened there in summer 2017.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball",
+      "preuve": "\"Dragon Ball Z: The Real 4D\" debuted at Universal Studios Japan in the summer of 2016. It features a battle between Goku and Frieza. Unlike most Dragon Ball animation, the attraction is animated with CGI. A second attraction [...] debuted at Universal Studios Japan in the summer of 2017, which featured a battle between the heroes and Broly.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384608321."
+    },
+    {
+      "q_index": 4,
+      "question": "Dragon Ball Daima had its world premiere at Tokyo Big Sight on 6 October 2024.",
+      "answer": "True",
+      "explanation": "Tokyo Big Sight hosted it during the Dragon Ball Daimatsuri, an event marking the manga's 40th anniversary, and the first episode was shown three times that day.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball_Daima",
+      "preuve": "Dragon Ball Daima had its world premiere at Tokyo Big Sight on October 6, 2024, during the Dragon Ball Daimatsuri event, which commemorated the 40th anniversary of the original manga series. The first episode was screened three times throughout the day",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1382291508."
+    },
+    {
+      "q_index": 5,
+      "question": "The live-action film Dragonball Evolution was produced by Warner Bros.",
+      "answer": "False",
+      "explanation": "20th Century Fox made it, having bought the film rights in March 2002. James Wong directed, Stephen Chow produced, and its US release came on April 10, 2009.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball",
+      "preuve": "An American live-action film titled Dragonball Evolution was produced by 20th Century Fox after it acquired the feature film rights to the Dragon Ball franchise in March 2002. The film was directed by James Wong and produced by Stephen Chow, and was released in the United States on April 10, 2009.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384608321."
+    },
+    {
+      "q_index": 6,
+      "question": "In the manga, Toriyama had Goku lose the first two Tenkaichi Budokai tournaments.",
+      "answer": "True",
+      "explanation": "Toriyama expected readers to want Goku to win, so he held back the victory for later, which gave the character room to grow. The first tournament is also when the series truly took off.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball",
+      "preuve": "Anticipating that readers would expect Goku to win the tournaments, Toriyama had him lose the first two while planning an eventual victory. [...] It was when the first Tenkaichi Budōkai began that Dragon Ball truly became popular",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384608321."
+    },
+    {
+      "q_index": 7,
+      "question": "Toriyama's short series Neko Majin, a self-parody of Dragon Ball, ran from 1989 to 1995.",
+      "answer": "False",
+      "explanation": "Neko Majin actually ran from 1999 to 2005. In 2006 Toriyama also joined Eiichiro Oda on Cross Epoch, a chapter crossing Dragon Ball with One Piece.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball",
+      "preuve": "Toriyama also created a short series, Neko Majin (1999 to 2005), that became a self-parody of Dragon Ball. [...] That same year, Toriyama teamed up with Eiichiro Oda to create a crossover chapter of Dragon Ball and One Piece titled Cross Epoch.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384608321."
+    }
+  ],
+  "quiz_fixes": []
+}
