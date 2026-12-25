@@ -109,7 +109,7 @@ const TOP_GROUPS: { name: string; slug: string }[] = [
 const ANIME = SITE.id === 'anime';
 const TAGLINE = KPOP
   ? 'Free K-pop quizzes and blind tests, made by fans for fans.'
-  : ANIME ? 'Free quizzes, written by the OtakuQuiz Team and by players.' : `Free ${F.blindTest ? 'quizzes and blind tests' : 'quizzes'}, made by fans for fans.`;
+  : ANIME ? 'Free quizzes written by the OtakuQuiz Team. Players can create their own.' : `Free ${F.blindTest ? 'quizzes and blind tests' : 'quizzes'}, made by fans for fans.`;
 const COPYRIGHT_TAIL = KPOP ? ' KpopQuiz. Group photos belong to their owners.' : ` ${SITE.brand.name}.`;
 
 /** Site footer of the v11 shell. `showFandoms` = the Verse is public
