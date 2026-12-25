@@ -188,6 +188,39 @@ describe('the series hub with its guide', () => {
   });
 });
 
+describe('a series hub with no guide', () => {
+  it('keeps the sources of its facts, and puts no heading over links alone', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_ID', 'anime');
+    const base = hubFromFixture('death-note', { trivia: 10 });
+    const sources = [{ field: 'studios', source: 'wikidata' as const, source_ref: 'Q1', source_url: 'https://www.wikidata.org/wiki/Q1', fetched_at: '2026-10-01T00:00:00Z' }];
+    const hub: SeriesHub = { ...base, group: { ...base.group, slug: 'black-clover' }, sources };
+    state.quizzes = [...hub.quizzes];
+    const { buildSeriesSlots } = await import('@/components/anime/series-hub-slots');
+    const { GroupHubV11 } = await import('@/components/group/ux-v1/hub');
+    const slots = buildSeriesSlots(hub, [], { origin: 'https://bunnyverse.org/anime', brand: 'OtakuQuiz' });
+    const out = plain(await render(await GroupHubV11({ group: hub.group, slots })));
+    // The sources of an anime hub are the header facts' list and the source of each fact: the intro never had one (a hub with slots builds none).
+    expect(out).toContain('anime-o2-sources');
+    expect(out).toContain('href="https://www.wikidata.org/wiki/Q1"');
+    expect(out).toContain('href="https://en.wikipedia.org/wiki/Special:Search"');
+    expect(out).not.toContain('guide-h');
+    expect(out).not.toContain('p3-about-h');
+    expect(out).toContain(`Make your own ${hub.group.name} quiz`);
+    expect(out).not.toMatch(/fan-made/i);
+  });
+});
+
+describe('the footer', () => {
+  it.each([['anime', false], ['kpop', true]])('on %s says made by fans: %s', async (site, byFans) => {
+    vi.resetModules();
+    vi.stubEnv('NEXT_PUBLIC_SITE_ID', site);
+    const { UxFooter } = await import('@/components/layout/ux-v1/ux-footer');
+    const out = plain(await render(createElement(UxFooter, { showFandoms: false, year: 2026 })));
+    expect(/made by fans/i.test(out)).toBe(byFans);
+    expect(out.includes('Each quiz shows who wrote it.')).toBe(!byFans);
+  });
+});
+
 describe('the sitemap date of a hub with a guide', () => {
   it.each([['2026-10-04T00:00:00Z', '2026-12-26T00:00:00.000Z'], ['2027-02-01T10:00:00Z', '2027-02-01T10:00:00.000Z']])('newest quiz %s: the later of the two days', async (created, lastmod) => {
     state.db = recordingDb({

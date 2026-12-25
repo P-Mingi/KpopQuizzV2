@@ -384,9 +384,11 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
 
   // The two blocks of the main column of the lower band. They are built here, unchanged, so that a site's own block
   // (slots.main) can come first without a slot that is undefined on the kpop page (the tree keeps today's two children).
+  // A site that passes slots can be left with links alone here: no heading over them.
+  const aboutHead = !slots || Boolean(answerLead || hasMembers);
   const aboutSection = hasAbout ? (
-    <section aria-labelledby="p3-about-h">
-      <h2 id="p3-about-h" className="ux-h2">About {g.name}</h2>
+    <section {...(aboutHead ? { 'aria-labelledby': 'p3-about-h' } : {})}>
+      {aboutHead ? <h2 id="p3-about-h" className="ux-h2">About {g.name}</h2> : null}
       {answerLead && events.length > 0 ? (
         <div className="p3-prose">
           <p>{answerLead}</p>
