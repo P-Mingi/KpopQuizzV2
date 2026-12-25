@@ -67,7 +67,7 @@ export default async function TriviaHubPage(): Promise<React.ReactElement> {
         <p className="trivia-hub-intro">
           
           Surprising facts about your favorite anime series: their origins, characters, music, and
-          records, all pulled from fan-made quizzes. Pick a series to dive in.
+          records. Pick a series to dive in.
         </p>
         <p className="trivia-hub-intro">
           Each card shows how many facts a series has. A series page appears here only when it has enough facts, so every page below has real content to read.
