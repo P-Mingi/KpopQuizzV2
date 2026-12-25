@@ -213,6 +213,64 @@ describe('the engine file', () => {
     expect(src.slice(a, b).match(/\bsc\s*=[^=]/g)).toHaveLength(1);
   });
 
+  // The audit of the photo path, as a function so the tests can run it on the real shader and on mutated copies of it. It returns what is wrong (empty: clean).
+  // Three things are checked: (1) every write to the photo colour sc, plain or through a swizzle (sc.rgb+=, sc.r=), carries rimK as a plain factor (never 1.-rimK, -rimK, /rimK);
+  // (2) the scene colour is written once, from the photo; (3) the output colour of the photo area is the scene itself (the frame only counts where its alpha is above 0).
+  const audit = (code: string): string[] => {
+    const bad: string[] = [];
+    const a0 = code.indexOf('vec3 sc=lin(sub.rgb'), b0 = code.indexOf('vec3 scene=mix(bg,sc,sub.a)');
+    if (a0 < 0 || b0 < a0) return ['photo lines not found'];
+    const lines = code.slice(a0, b0).split('\n').map((l) => l.trim());
+    lines.forEach((l, i) => {
+      if (i === 0) return;
+      if (!/\bsc(\.[rgbaxyzw]+)?\s*([-+*/])?=[^=]/.test(l)) return;
+      const gated = /\*\s*rimK\b|\brimK\s*\*/.test(l) && !/[-/]\s*rimK\b|\(\s*1\.\s*-\s*rimK|rimK\s*[-/]/.test(l);
+      if (!gated) bad.push('ungated write to sc: ' + l);
+    });
+    const tail = code.slice(b0);
+    const tailLines = tail.split('\n').map((l) => l.trim());
+    tailLines.forEach((l, i) => {
+      if (i > 0 && /\bscene(\.[rgbaxyzw]+)?\s*([-+*/])?=[^=]/.test(l)) bad.push('scene written after the photo line: ' + l);
+      if (/\bsc(\.[rgbaxyzw]+)?\s*([-+*/])?=[^=]/.test(l)) bad.push('sc written after the scene line: ' + l);
+    });
+    const outs = tail.match(/\boutc(\.[rgbaxyzw]+)?\s*([-+*/])?=[^=][^;]*;/g) ?? [];
+    if (outs.length !== 1 || outs[0] !== 'outc=mix(sqrt(clamp(scene,0.,1.)),sqrt(fc),fa);') bad.push('outc is not the one mix of the scene and the frame: ' + outs.join(' | '));
+    if (!tail.includes('float fa=fr.a*(1.-cov);')) bad.push('the frame weight fa changed');
+    if (!/gl_FragColor=vec4\(outc,1\.\);\}`;/.test(tail)) bad.push('the output is not outc');
+    return bad;
+  };
+
+  it('passes the photo audit on the real shader', () => {
+    expect(audit(src)).toEqual([]);
+  });
+
+  const mutate = (from: string, to: string): string => {
+    expect(src.includes(from), 'mutation target present: ' + from).toBe(true);
+    return src.replace(from, to);
+  };
+
+  it('catches a write to the photo through a swizzle', () => {
+    expect(audit(mutate('sc+=(.012+.05*sc)*sat*.6*rimK;', 'sc.rgb+=(.012+.05*sc)*sat*.6*rimK;'))).toEqual([]);
+    expect(audit(mutate('sc+=(.012+.05*sc)*sat*.6*rimK;', 'sc.rgb+=(.012+.05*sc)*sat*.6;')).length).toBeGreaterThan(0);
+    expect(audit(mutate('sc+=(.012+.05*sc)*sat*.6*rimK;', 'sc.r=sc.r+.05;')).length).toBeGreaterThan(0);
+    expect(audit(mutate('sc+=(.012+.05*sc)*sat*.6*rimK;', 'sc.g*=1.04;')).length).toBeGreaterThan(0);
+  });
+
+  it('catches an inverted or divided gate', () => {
+    expect(audit(mutate('sc+=(.012+.05*sc)*sat*.6*rimK;', 'sc+=(.012+.05*sc)*sat*.6*(1.-rimK);')).length).toBeGreaterThan(0);
+    expect(audit(mutate('sc+=(.012+.05*sc)*sat*.6*rimK;', 'sc+=(.012+.05*sc)*sat*.6/rimK;')).length).toBeGreaterThan(0);
+    expect(audit(mutate('rim*.20*rimK*smoothstep', 'rim*.20*(1.-rimK)*smoothstep')).length).toBeGreaterThan(0);
+    expect(audit(mutate('rim*rimK*(.12+.07*float(ED))', 'rim*(1.-rimK)*(.12+.07*float(ED))')).length).toBeGreaterThan(0);
+  });
+
+  it('catches a later write that changes the photo area (scene, outc, the frame weight)', () => {
+    expect(audit(mutate('vec3 scene=mix(bg,sc,sub.a);', 'vec3 scene=mix(bg,sc,sub.a);\n  scene+=.02;')).length).toBeGreaterThan(0);
+    expect(audit(mutate('vec3 scene=mix(bg,sc,sub.a);', 'vec3 scene=mix(bg,sc,sub.a);\n  scene.rgb*=1.05;')).length).toBeGreaterThan(0);
+    expect(audit(mutate('vec3 outc=mix(sqrt(clamp(scene,0.,1.)),sqrt(fc),fa);', 'vec3 outc=mix(sqrt(clamp(scene,0.,1.)),sqrt(fc),fa)+.01*sub.a;')).length).toBeGreaterThan(0);
+    expect(audit(mutate('gl_FragColor=vec4(outc,1.);}', 'outc.r+=.01;gl_FragColor=vec4(outc,1.);}')).length).toBeGreaterThan(0);
+    expect(audit(mutate('float fa=fr.a*(1.-cov);', 'float fa=max(fr.a*(1.-cov),.02);')).length).toBeGreaterThan(0);
+  });
+
   it('writes no long or medium dash', () => {
     expect(src.includes('\u2014') || src.includes('\u2013')).toBe(false);
   });
