@@ -17,8 +17,8 @@
 -- Verify: select count(*) from public.anime_quiz_release where origin = 'initial';   expect 40
 -- Verify: select paused from public.anime_release_settings;   expect false
 -- Verify: select count(*) from public.quizzes q where q.site_id = 'anime' and q.status = 'published' and exists (select 1 from public.editorial_accounts a where a.user_id = q.creator_id and a.site_id = 'anime') and not exists (select 1 from public.anime_quiz_release r where r.quiz_id = q.id);   expect 0
--- Verify: select 'pending: ' || count(*) from public.anime_quiz_release where released_at is null;   expect pending: 545 (or the day's count)
--- Verify: select count(*) from public.anime_quiz_release r join public.quizzes q on q.id = r.quiz_id where r.released_at is null and not exists (select 1 from public.editorial_accounts a where a.user_id = q.creator_id and a.site_id = 'anime');   expect 0
+-- Verify: select count(*) from public.anime_quiz_release where released_at is null;   expect 545 on 2026-12-25 (40 released + 545 pending = 585 Team quizzes)
+-- Verify: select count(*) from public.anime_quiz_release r join public.quizzes q on q.id = r.quiz_id where not exists (select 1 from public.editorial_accounts a where a.user_id = q.creator_id and a.site_id = 'anime');   expect 0
 -- Verify: select count(*) from public.profiles p where starts_with(p.username, 'oq_creator_') and not exists (select 1 from public.editorial_accounts a where a.user_id = p.id);   expect 0
 do $migration$
 declare

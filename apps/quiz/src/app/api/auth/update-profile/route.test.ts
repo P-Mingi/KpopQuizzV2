@@ -101,5 +101,9 @@ describe('the handles of the Team accounts', () => {
     state.profile = { ...state.profile, username: 'oq_creator_14' };
     expect((await post({ username: 'oq_creator_14', display_name: 'Desk' })).status).toBe(200);
     state.profile = { ...state.profile, username: 'fan_one' };
+    expect((await post({ username: 'otakuquiz_team' })).status).toBe(400);
+    state.profile = { ...state.profile, username: 'otakuquiz_team' };
+    expect((await post({ username: 'otakuquiz_team', display_name: 'Desk' })).status).toBe(200);
+    state.profile = { ...state.profile, username: 'fan_one' };
   });
 });

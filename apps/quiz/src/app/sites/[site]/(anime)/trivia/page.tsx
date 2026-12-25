@@ -3,6 +3,7 @@ import { jsonLdString } from '@/lib/seo/json-ld';
 import Link from 'next/link';
 
 import { getSeriesDirectory } from '@/lib/anime/directory';
+import { keptTriviaIndex } from '@/lib/anime/release/pages';
 import { getSeriesHub } from '@/lib/anime/series';
 import { uniqueFacts } from '@/lib/anime/series-model';
 import { TRIVIA_MIN_FACTS } from '@/lib/db/queries/trivia';
@@ -37,6 +38,8 @@ export const metadata: Metadata = {
     type: 'website',
     images: [DEFAULT_OG_IMAGE],
   },
+  // ADSENSE-2 A3: noindex while every page it lists is noindex; its links stay (lib/anime/release/pages.ts).
+  ...(keptTriviaIndex() ? {} : { robots: { index: false, follow: true } }),
 };
 
 // The series that have a trivia page: the same gate as /{series}-trivia (the series' stored, sourced facts, at least

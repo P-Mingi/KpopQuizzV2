@@ -118,7 +118,7 @@ describe('sitemapEntriesFor', () => {
     vi.resetModules();
     const cut = (await (await import('./root-files')).sitemapEntriesFor((await import('./registry')).REGISTRY.anime, db)).map((e) => e.path);
     expect(cut).not.toContain('/death-note-trivia');
-    expect(cut).toContain('/trivia');
+    expect(cut).not.toContain('/trivia');
   });
 
   it('A7-11: only kpopquiz.org robots.txt names the segment index (the hub and anime builds have no such route)', async () => {

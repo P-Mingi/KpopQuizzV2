@@ -65,12 +65,12 @@ describe('a released, a pending and a member quiz', () => {
     expect(sitemap).not.toContain('/black-clover-quiz');
   });
 
-  it('a series with every quiz pending leaves the sitemap with its trivia page; /trivia and its row stay', async () => {
+  it('a series with every quiz pending leaves the sitemap with its trivia page and /trivia; its row stays', async () => {
     const all = ['1', '2', '3'].map((n) => ({ quiz_id: `m${n}`, slug: `member-${n}`, group_id: 2 }));
     const { sitemap, directory } = await onAnime(true, false, all);
     expect(directory).toContainEqual(['black-clover', 0, 3]);
     expect(sitemap).not.toContain('/black-clover-trivia');
-    expect(sitemap).toContain('/trivia');
+    expect(sitemap).not.toContain('/trivia');
     expect(sitemap).not.toContain('/black-clover-quiz');
     expect(sitemap).not.toContain('/q/member-1');
   });
@@ -132,6 +132,19 @@ describe('a released, a pending and a member quiz', () => {
     });
   });
 
+  it.each([[true, { index: false, follow: true }, false], [false, undefined, true]] as const)('/trivia with the trivia cut %s: its robots and the sitemap agree', async (cut, robots, listed) => {
+    vi.doMock('@/lib/anime/release/pages', async (orig) => {
+      const real = await orig<typeof import('./pages')>();
+      return { ...real, keptTrivia: (slug: string) => real.keptTrivia(slug, cut), keptTriviaIndex: () => real.keptTriviaIndex(cut) };
+    });
+    const { sitemap } = await onAnime(false);
+    const { metadata } = await import('@/app/sites/[site]/(anime)/trivia/page');
+    vi.doUnmock('@/lib/anime/release/pages');
+    expect(metadata.robots).toEqual(robots);
+    expect(sitemap.includes('/trivia')).toBe(listed);
+    expect(sitemap.includes('/black-clover-trivia')).toBe(listed);
+  });
+
   it('the daily quiz is served as the quiz of the day while pending, and stays out of the lists', async () => {
     const { listed } = await onAnime(true);
     expect(listed).not.toContain('pending-quiz');
@@ -177,5 +190,9 @@ describe('a released, a pending and a member quiz', () => {
     expect(keptTrivia('naruto', false)).toBe(true);
     expect(keptTrivia('naruto', true, new Set())).toBe(false);
     expect(keptTrivia('naruto', true, new Set(['/naruto-trivia']))).toBe(true);
+    const { keptTriviaIndex } = await import('./pages');
+    expect(keptTriviaIndex()).toBe(false);
+    expect(keptTriviaIndex(true, new Set(['https://bunnyverse.org/anime/naruto-trivia']))).toBe(true);
+    expect(keptTriviaIndex(false)).toBe(true);
   });
 });

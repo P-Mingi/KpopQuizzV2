@@ -51,3 +51,8 @@ export function keptHub(slug: string, released: number, guides: readonly string[
 export function keptTrivia(slug: string, cut: boolean = CUT_TRIVIA_PAGES, clicked: ReadonlySet<string> = PATHS_WITH_CLICKS): boolean {
   return !cut || isClicked(`/${slug}-trivia`, clicked);
 }
+
+/** True while /trivia, the list of the trivia pages, is indexed: it needs one of them to stay (the sitemap lists it by the same pages). */
+export function keptTriviaIndex(cut: boolean = CUT_TRIVIA_PAGES, clicked: ReadonlySet<string> = PATHS_WITH_CLICKS): boolean {
+  return !cut || [...clicked].some((entry) => internalPath(entry).endsWith('-trivia'));
+}

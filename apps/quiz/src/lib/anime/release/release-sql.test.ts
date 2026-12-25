@@ -19,12 +19,12 @@ const UP = read('01-anime-quiz-release.sql');
 const DOWN = read('01-anime-quiz-release.rollback.sql');
 const KEPT = [...UP.slice(UP.indexOf('v_keep constant text[] := array[')).split('];')[0]!.matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]!);
 
-/** The pending count line says the day's count for the owner: run apart, on the count of the fixture. */
-const PENDING_LINE = UP.split('\n').find((l) => l.startsWith("-- Verify: select 'pending: '"))!;
+/** The pending count line states the count of its day for the owner: run apart, on the count of the fixture. */
+const PENDING_LINE = UP.split('\n').find((l) => l.startsWith('-- Verify:') && l.includes('where released_at is null;'))!;
 const checkUp = async (db: PGlite, label: string, pending: number): Promise<void> => {
   await checkVerify(db, UP.replace(`${PENDING_LINE}\n`, ''), label, 5);
-  expect(PENDING_LINE).toContain("expect pending: 545 (or the day's count)");
-  expect(await one(db, PENDING_LINE.slice('-- Verify: '.length, PENDING_LINE.indexOf(';   expect')))).toBe(`pending: ${pending}`);
+  expect(PENDING_LINE).toContain('expect 545 on 2026-12-25 (40 released + 545 pending = 585 Team quizzes)');
+  expect(await one(db, PENDING_LINE.slice('-- Verify: '.length, PENDING_LINE.indexOf(';   expect')))).toBe(pending);
 };
 
 /** 20 series: each has 2 kept quizzes and 4 others of the Team; series 1 also has 2 quizzes of the Team account otakuquiz_team

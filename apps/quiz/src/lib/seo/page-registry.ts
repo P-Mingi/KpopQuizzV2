@@ -363,7 +363,12 @@ export const PAGES: readonly PageEntry[] = [
   { file: 'sites/[site]/(anime)/search/page.tsx', site: 'anime', urls: ['/search'], type: 'list', index: 'no', by: 'metadata' },
   { file: 'sites/[site]/(anime)/series/page.tsx', site: 'anime', urls: ['/series'], type: 'list', index: 'yes', by: 'open', canonical: ['page'], schema: [], sitemap: 'rows', inbound: 'lib/ux-v1/a0/nav.ts' },
   { file: 'sites/[site]/(anime)/trending/page.tsx', site: 'anime', urls: ['/trending'], type: 'list', index: 'no', by: 'metadata' },
-  { file: 'sites/[site]/(anime)/trivia/page.tsx', site: 'anime', urls: ['/trivia'], type: 'list', index: 'yes', by: 'open', canonical: ['page'], schema: ['CollectionPage', 'ItemList', 'ListItem'], sitemap: 'rows', inbound: 'components/layout/footer.tsx' },
+  {
+    file: 'sites/[site]/(anime)/trivia/page.tsx', site: 'anime', urls: ['/trivia'], type: 'list', index: 'conditional',
+    on: ['keptTriviaIndex()'],
+    when: 'noindex while none of the trivia pages it lists is kept in the index',
+    canonical: ['page'], schema: ['CollectionPage', 'ItemList', 'ListItem'], sitemap: 'rows', inbound: 'components/layout/footer.tsx',
+  },
   { file: 'sites/[site]/(anime)/which-character/[group]/page.tsx', site: 'anime', urls: ['/which-[group]-character-are-you'], type: 'game', index: 'yes', by: 'open', canonical: ['page'], schema: ['BreadcrumbList', 'ListItem'], sitemap: 'which', inbound: 'lib/ux-v1/p3/growth-data.ts' },
   {
     file: 'sites/[site]/(hub)/burrow/page.tsx', site: 'hub', urls: ['/daily'], type: 'game', index: 'conditional',

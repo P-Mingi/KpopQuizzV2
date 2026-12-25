@@ -89,6 +89,7 @@ describe('the handles of the Team accounts', () => {
       state.site = site;
       state.ops = [];
       expect((await post({ username: 'oq_creator_99' })).status).toBe(400);
+      expect((await post({ username: 'otakuquiz_team' })).status).toBe(400);
       expect(state.ops).toEqual([]);
     }
   });

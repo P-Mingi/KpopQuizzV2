@@ -34,6 +34,7 @@ describe('oq_creator_NN', () => {
   it('is not available', async () => {
     expect(await check('oq_creator_99')).toEqual({ available: false });
     expect(await check('fan_two')).toEqual({ available: true });
+    expect(await check('otakuquiz_team')).toEqual({ available: false });
   });
 
   it('the admin edit gives it to no other account, and keeps it on the one that holds it', async () => {
@@ -43,5 +44,9 @@ describe('oq_creator_NN', () => {
     state.current = 'oq_creator_14';
     expect((await rename('oq_creator_14')).status).toBe(200);
     expect(state.updates).toHaveLength(1);
+    state.current = 'fan_one';
+    expect((await rename(' Otakuquiz_Team ')).status).toBe(400);
+    state.current = 'otakuquiz_team';
+    expect((await rename('otakuquiz_team')).status).toBe(200);
   });
 });
