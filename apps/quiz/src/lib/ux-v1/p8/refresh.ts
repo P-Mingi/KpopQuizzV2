@@ -7,6 +7,7 @@ import { SITE_ID } from '@/lib/site/registry';
 export function refreshCommunityHome(): void {
   try {
     revalidatePath('/community');
-    if (SITE_ID !== 'kpop') revalidatePath(`/sites/${SITE_ID}/community`);
+    // NET_COMMUNITY on: kpop serves /community from /cm-k/community (a rewrite), the address its cache is kept under.
+    revalidatePath(SITE_ID === 'kpop' ? '/cm-k/community' : `/sites/${SITE_ID}/community`);
   } catch { /* outside a request there is no page to refresh */ }
 }
