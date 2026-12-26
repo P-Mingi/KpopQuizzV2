@@ -5,7 +5,7 @@ import { createServerClient } from '@/lib/supabase/server';
 import { SITE_ID } from '@/lib/site/registry';
 
 // POST /api/auth/refresh-passport (COUTS-1): the signed-in fan asks for a fresh copy of their OWN public passport. /u/<username> is ISR for
-// one hour; the owner who opens it after playing sees that its XP is behind theirs (components/profile/own-passport-refresh.tsx) and
+// 3 hours; the owner who opens it after playing sees that its XP is behind theirs (components/profile/own-passport-refresh.tsx) and
 // calls this once. Nothing is read from the body: the only page it can refresh is the caller's. kpop only, the anime passport keeps its time.
 export const dynamic = 'force-dynamic';
 
