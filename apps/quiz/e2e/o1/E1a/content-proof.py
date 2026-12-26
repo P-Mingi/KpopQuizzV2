@@ -45,7 +45,7 @@ def option_labels(x):
 
 
 # A5 as of 2026-12-26, "never visible without a click": the closed blocks may hold tagged text, the rest of the page may not.
-SPOILER_BLOCK = re.compile(r'<div data-nosnippet=""><details class="p4-acc p4-review anime-spoil">.*?</details></div>', re.S)
+SPOILER_BLOCK = re.compile(r'<div data-nosnippet=""><details class="p4-acc p4-review anime-o3-spoil">.*?</details></div>', re.S)
 
 
 def outside_spoiler_blocks(html):

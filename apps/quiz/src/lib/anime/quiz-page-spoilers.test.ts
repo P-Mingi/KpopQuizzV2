@@ -80,7 +80,7 @@ async function page(arcs: number[], plays = 15): Promise<{ html: string; meta: s
 
 /** The closed blocks, and the HTML with them and every script cut out: what is on screen or behind the older accordions. */
 function split(html: string): { blocks: string[]; rest: string; jsonLd: string } {
-  const re = /<div data-nosnippet=""><details class="p4-acc p4-review anime-spoil">[\s\S]*?<\/details><\/div>/g;
+  const re = /<div data-nosnippet=""><details class="p4-acc p4-review anime-o3-spoil">[\s\S]*?<\/details><\/div>/g;
   return {
     blocks: html.match(re) ?? [],
     rest: html.replace(re, '').replace(/<script[\s\S]*?<\/script>/g, ''),
@@ -121,7 +121,7 @@ describe('the anime quiz page: never visible without a click', () => {
     expect(rest).toContain('Prompt number 3 of the quiz?');
     expect(rest).not.toContain('Prompt number 2 of the quiz?');
     expect(html).toContain('Show 2 questions without spoilers');
-    const at = ['<h1', 'class="anime-answer"', 'class="anime-o3-interstitial"', 'Prompt number 1 of the quiz?', 'anime-spoil'].map((s) => html.replace(/<script[\s\S]*?<\/script>/g, '').indexOf(s));
+    const at = ['<h1', 'class="anime-o3-answer"', 'class="anime-o3-interstitial"', 'Prompt number 1 of the quiz?', 'anime-o3-spoil'].map((s) => html.replace(/<script[\s\S]*?<\/script>/g, '').indexOf(s));
     expect(at.every((n) => n >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
   });

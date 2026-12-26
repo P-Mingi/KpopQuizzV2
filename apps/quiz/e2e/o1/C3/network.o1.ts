@@ -213,7 +213,7 @@ test.describe('otakuquiz (anime)', () => {
       expect(r.status, `anime /q/${q.slug}`).toBe(200);
       expect(r.body, 'the gate is in the server HTML').toContain('data-testid="spoiler-gate"');
       expect(textOf(r.body), 'the note').toMatch(/This quiz can spoil/);
-      const blocks = /<div data-nosnippet=""><details class="p4-acc p4-review anime-spoil">[\s\S]*?<\/details><\/div>/g;
+      const blocks = /<div data-nosnippet=""><details class="p4-acc p4-review anime-o3-spoil">[\s\S]*?<\/details><\/div>/g;
       expect(r.body.match(blocks)?.length ?? 0, 'the closed blocks').toBeGreaterThan(0);
       // The page data (self.__next_f scripts) holds the blocks too: the visible layer is the HTML without blocks and scripts.
       const an = analyzeHtml(r.body.replace(blocks, '').replace(/<script(?![^>]*ld\+json)[\s\S]*?<\/script>/g, ''));
@@ -222,7 +222,7 @@ test.describe('otakuquiz (anime)', () => {
       await page.goto(`${URLS.anime}/q/${q.slug}`);
       await expect(page.getByTestId('spoiler-gate'), 'the gate in the browser').toBeVisible();
       await expect(page.getByText(/This quiz can spoil/), 'the note in the browser').toBeVisible();
-      for (const block of await page.locator('details.anime-spoil').all()) await expect(block, 'a block is closed').not.toHaveAttribute('open', /.*/);
+      for (const block of await page.locator('details.anime-o3-spoil').all()) await expect(block, 'a block is closed').not.toHaveAttribute('open', /.*/);
     });
   }
 });

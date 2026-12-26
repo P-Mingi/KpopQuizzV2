@@ -10,7 +10,7 @@ import type { P4ReviewQuestion } from '@/components/quiz/ux-v1/quiz-page';
 function Block({ summary, children }: { summary: string; children: React.ReactNode }): React.ReactElement {
   return (
     <div data-nosnippet="">
-      <details className="p4-acc p4-review anime-spoil">
+      <details className="p4-acc p4-review anime-o3-spoil">
         <summary>{summary}<Icon name="chev" /></summary>
         <div className="p4-ab">{children}</div>
       </details>

@@ -526,7 +526,7 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
       answers,
       origin: SITE.url,
       ...(gate ? { gate } : {}),
-      ...(answerText ? { answerBlock: <p className="anime-answer">{answerText}</p> } : {}),
+      ...(answerText ? { answerBlock: <p className="anime-o3-answer">{answerText}</p> } : {}),
       ...(spoilers ? { spoilers } : {}),
     });
   }
