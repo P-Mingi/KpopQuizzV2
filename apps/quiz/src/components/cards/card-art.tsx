@@ -146,13 +146,6 @@ export function artOf(card: SlimCard): FaceArt {
   return { photo: (z, cls) => <><i className="c-bg" /><Photo card={card} img={img} z={z} cls={cls} /></>, inkSrc: img.src };
 }
 
-/** The line under the name on the new face: the group of an idol ("Soloist" for none), "Group" (with the half of a pair), or the type of an event. */
-function groupLine(card: SlimCard, soloistLine: (g: string | null) => string): string {
-  if (card.kind === 'idol') return soloistLine(card.group);
-  if (card.kind === 'group') return kindTag(card) ?? 'Group';
-  return card.sub ?? 'Event';
-}
-
 export function metaLine(card: SlimCard): string {
   return plateMeta(card);
 }
@@ -190,29 +183,20 @@ export function CardFront({ card, className = '', numberLine, missing, live }: {
   const m = d3 ? (design3Api() ?? use(loadDesign3())) : null;
   const ext = faceOf(card);
   if (ext) return ext({ card, className, numberLine, missing });
+  // CARDS-DESIGN-3: with NET_CARDS_DESIGN3 on the whole front is the prototype's (card-design3.tsx Design3Card); off, the markup below is the one of before the lot.
+  if (m) return <m.Design3Card card={card} art={artOf(card)} chip={<KindChip card={card} />} tag={kindTag(card)} className={className} numberLine={numberLine} missing={missing} live={live} />;
   const p = paletteFor(card.entity);
   const half = card.part === 1 || card.part === 2 || card.part === 3;
-  // CARDS-DESIGN-3: with NET_CARDS_DESIGN3 on the face is the prototype's (card-design3.tsx); off, the markup below is the one of before the lot.
-  const face = m
-    ? (
-      <m.Design3Face
-        rarity={card.rarity} art={artOf(card)} chip={<KindChip card={card} />} missing={missing === true}
-        name={card.name} group={groupLine(card, m.soloistLine)} num={numberLine ?? card.num} year={card.rarity === 'SR' ? eraYear({ photoYear: card.photoYear ?? null, debutYear: null }) : null}
-      />
-    )
-    : (
+  return (
+    <div
+      className={`card kb-card${longClass(card.name)} r-${card.rarity} ed-${card.edition} k-${card.kind}${half ? ` h${card.part} half half-${card.part}${card.parts === 3 ? ' p3' : ''}` : ''}${missing ? ' kc-missing' : ''}${live ? ' kb-live kb-lit' : ''}${live && card.rarity === 'R' ? ' kb-blend' : ''} ${className}`.trim()}
+      style={faceVars(p, card.fx, card.fy, card.name)} data-fx={card.fx} data-fy={card.fy}
+    >
       <EditionFace
         rarity={card.rarity} fx={card.fx} fy={card.fy} art={artOf(card)} chip={<KindChip card={card} />} missing={missing === true}
         year={card.rarity === 'SR' ? eraYear(card) : null}
         text={{ name: card.name, meta: plateMeta(card), numLong: numberLine ?? card.num, numShort: numberLine ?? card.num.slice(4), rate: card.rarity === 'L' ? card.rate : undefined }}
       />
-    );
-  return (
-    <div
-      className={`card kb-card${longClass(card.name)} r-${card.rarity} ed-${card.edition} k-${card.kind}${half ? ` h${card.part} half half-${card.part}${card.parts === 3 ? ' p3' : ''}` : ''}${missing ? ' kc-missing' : ''}${live ? ' kb-live kb-lit' : ''}${live && card.rarity === 'R' ? ' kb-blend' : ''}${m ? m.design3Class(card.rarity) : ''} ${className}`.trim()}
-      style={m ? { ...faceVars(p, card.fx, card.fy, card.name), ...m.design3Vars(card.rarity) } : faceVars(p, card.fx, card.fy, card.name)} data-fx={card.fx} data-fy={card.fy}
-    >
-      {face}
       <i className="c-sheen" />
     </div>
   );

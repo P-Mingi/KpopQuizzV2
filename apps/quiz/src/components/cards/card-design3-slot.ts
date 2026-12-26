@@ -2,15 +2,12 @@
 // asks for it, and its code is in no chunk the page loads first. card-design3.tsx puts its renderer here when it is evaluated (by the import below, or by
 // a test that imports it); card-art.tsx reads it from here, never with a static import. The provider waits for it while the flag is on
 // (card-design3-ctx.tsx), so every card below renders at once, on the server and in the static renders of the opening.
-import type { Design3Back, Design3Defs, Design3Face, design3Class, design3Vars, soloistLine } from './card-design3';
+import type { Design3Back, Design3Card, Design3Defs } from './card-design3';
 
 export interface Design3Api {
-  Design3Face: typeof Design3Face;
+  Design3Card: typeof Design3Card;
   Design3Back: typeof Design3Back;
   Design3Defs: typeof Design3Defs;
-  design3Class: typeof design3Class;
-  design3Vars: typeof design3Vars;
-  soloistLine: typeof soloistLine;
 }
 
 let api: Design3Api | null = null;
