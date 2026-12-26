@@ -67,7 +67,7 @@ export interface FeedPost {
   author: P8Person | null;
   /** ISO time the post sorts by (created / featured / debate day). */
   at: string;
-  /** Rendered "20 min ago" (server time, never recomputed on the client). */
+  /** Rendered "20 min ago" (server time; the feed counts it again from now after hydration). */
   ago: string;
   replies: number;
   /** Heart count; null when this kind has no like store yet (the heart is hidden). */

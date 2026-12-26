@@ -422,12 +422,16 @@ async function readEditorialPosts(live: P8Features): Promise<FeedPost[]> {
 
 /* ------------------------------------------------------------------- feed --- */
 
-const cachedThreads = unstable_cache((live: boolean, liveGroupIds: number[], community: boolean) => readThreads(live, liveGroupIds, community), ['ux-v1:p8:threads:v5'], { revalidate: 120, tags: ['community'] });
-const cachedBlogs = unstable_cache((liveGroupIds: number[], community: boolean) => readBlogs(liveGroupIds, community), ['ux-v1:p8:blogs:v5'], { revalidate: 120, tags: ['community'] });
-const cachedDebates = unstable_cache((live: boolean, today: string) => readDebatePosts(live, today), ['ux-v1:p8:debates:v4'], { revalidate: 120, tags: ['community'] });
-const cachedFanDebates = unstable_cache((f: P8Features) => readFanDebates(f), ['ux-v1:p8:fan-debates:v1'], { revalidate: 120, tags: ['community'] });
-const cachedChallenges = unstable_cache((f: P8Features) => readChallengePosts(f), ['ux-v1:p8:challenges:v1'], { revalidate: 120, tags: ['community'] });
-const cachedEditorial = unstable_cache((f: P8Features) => readEditorialPosts(f), ['v12:g9:editorial-posts:v1'], { revalidate: 120, tags: ['community', 'editorial'] });
+/** COUTS-1: the revalidate of /community and of every read under it (it was 1 to 5 minutes, so the page was written every minute, day and night).
+ *  A new post refreshes the page at once (lib/ux-v1/p8/refresh.ts); what is live on it is read by the browser (GET /api/ux-v1/p8/live). */
+export const COMMUNITY_TTL = 600;
+
+const cachedThreads = unstable_cache((live: boolean, liveGroupIds: number[], community: boolean) => readThreads(live, liveGroupIds, community), ['ux-v1:p8:threads:v5'], { revalidate: COMMUNITY_TTL, tags: ['community'] });
+const cachedBlogs = unstable_cache((liveGroupIds: number[], community: boolean) => readBlogs(liveGroupIds, community), ['ux-v1:p8:blogs:v5'], { revalidate: COMMUNITY_TTL, tags: ['community'] });
+const cachedDebates = unstable_cache((live: boolean, today: string) => readDebatePosts(live, today), ['ux-v1:p8:debates:v4'], { revalidate: COMMUNITY_TTL, tags: ['community'] });
+const cachedFanDebates = unstable_cache((f: P8Features) => readFanDebates(f), ['ux-v1:p8:fan-debates:v1'], { revalidate: COMMUNITY_TTL, tags: ['community'] });
+const cachedChallenges = unstable_cache((f: P8Features) => readChallengePosts(f), ['ux-v1:p8:challenges:v1'], { revalidate: COMMUNITY_TTL, tags: ['community'] });
+const cachedEditorial = unstable_cache((f: P8Features) => readEditorialPosts(f), ['v12:g9:editorial-posts:v1'], { revalidate: COMMUNITY_TTL, tags: ['community', 'editorial'] });
 
 export interface FeedSources {
   threads: Promise<FeedPost[]>;

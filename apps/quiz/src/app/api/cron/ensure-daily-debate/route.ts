@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { cronForSite, isCronAuthorized } from '@/lib/cron-auth';
 import { createServiceRoleClient } from '@/lib/supabase/server';
+import { refreshCommunityHome } from '@/lib/ux-v1/p8/refresh';
 
 import type { NextRequest } from 'next/server';
 
@@ -28,6 +29,8 @@ export async function GET(req: NextRequest): Promise<NextResponse | Response> {
     console.error('[cron/ensure-daily-debate] failed:', error.message);
     return NextResponse.json({ error: 'ensure_daily_debate failed' }, { status: 500 });
   }
+  // The day's debate shows on /community now (the page lives 10 minutes).
+  refreshCommunityHome();
   // null = the question bank is empty: nothing to publish, not a failure.
   return NextResponse.json({ ok: true, date: (data as string | null) ?? null });
 }

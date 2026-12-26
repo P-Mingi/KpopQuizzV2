@@ -8,6 +8,7 @@ import { getFeaturedEssays, getUserEssays, getSubmittedEssays } from '@/lib/vers
 import { slugify } from '@/lib/verse/slug';
 import { checkText, underRateCap } from '@/lib/verse/moderation';
 import { renderTipTapJSON, contentIsEmpty } from '@/lib/verse/render-content';
+import { refreshCommunityHome } from '@/lib/ux-v1/p8/refresh';
 
 import type { NextRequest } from 'next/server';
 
@@ -74,6 +75,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     if (c.status === 'featured' || c.status === 'submitted') return NextResponse.json({ error: 'locked_status' }, { status: 409 });
     const meta = await essayMeta(body, c.group_id, user.id, svc);
     await svc.from('verse_essays').update({ title, content, status: 'draft', updated_at: new Date().toISOString(), ...meta }).eq('id', id);
+    refreshCommunityHome();
     return NextResponse.json({ ok: true, id });
   }
   // Create: writing needs membership (member+), not just a session; the nav
@@ -114,6 +116,7 @@ async function publishCommunityBlog(svc: Svc, b: { userId: string; groupId: numb
   const id = (data as { id: number }).id;
   const ascii = slugify(b.title).replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 100);
   await svc.from('verse_essays').update({ slug: ascii ? `${ascii}-${id}` : `essay-${id}` }).eq('id', id);
+  refreshCommunityHome();
   return NextResponse.json({ ok: true, id, status: 'featured' });
 }
 async function essayMeta(body: Record<string, unknown>, groupId: number, userId: string, svc: Svc): Promise<Record<string, unknown>> {
@@ -209,6 +212,7 @@ export async function PATCH(req: NextRequest): Promise<NextResponse> {
     const slug = essay.slug ?? (ascii ? `${ascii}-${id}` : `essay-${id}`);
     const { error: featErr } = await svc.from('verse_essays').update({ status: 'featured', slug, featured_at: now, reviewed_by: user.id, reviewed_at: now, updated_at: now }).eq('id', id);
     if (featErr) return NextResponse.json({ error: featErr.message }, { status: 500 });
+    refreshCommunityHome();
     return NextResponse.json({ ok: true, status: 'featured' });
   }
   await svc.from('verse_essays').update({ status: 'rejected', review_note: body.note ? String(body.note).slice(0, 300) : null, reviewed_by: user.id, reviewed_at: now, updated_at: now }).eq('id', id);

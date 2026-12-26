@@ -45,8 +45,8 @@ async function readFeatures(): Promise<P8Features> {
 
 export const NO_FEATURES: P8Features = { likes: false, fanDebates: false, challenges: false };
 
-/** Cached 5 min: applying the migration turns the controls on within minutes. */
-export const getP8Features = unstable_cache(readFeatures, ['ux-v1:p8:features:v1'], { revalidate: 300, tags: ['community'] });
+/** Cached 1 h: applying the migration turns the controls on within the hour (or at once with the tag 'community'). The write routes probe on their own (tableLive). */
+export const getP8Features = unstable_cache(readFeatures, ['ux-v1:p8:features:v1'], { revalidate: 3600, tags: ['community'] });
 
 /** Uncached probe for the write routes (they must never write to a missing table). */
 export async function tableLive(table: 'community_likes' | 'community_debates' | 'community_debate_votes' | 'community_challenges' | 'community_replies'): Promise<boolean> {
