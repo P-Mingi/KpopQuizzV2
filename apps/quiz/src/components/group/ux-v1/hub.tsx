@@ -34,6 +34,7 @@ import { playRowFormats } from '@/lib/groups/play-formats';
 import { groupCardsDoor } from '@/lib/groups/play-formats-server';
 import { loadAlbumBlock } from '@/lib/affiliate/album-loader';
 import { loadKpopdleGroup } from '@/lib/passerelles/group-line';
+import { getPulseGroupLink } from '@/lib/pulse/group-link';
 import { joinSiteUrl } from '@/lib/site/base-path';
 import { RELATED_GROUPS } from '@/lib/related-groups';
 import { buildAnswerChunks, buildAnswerFirst, sourcedDebutYear } from '@/lib/seo/answer-first';
@@ -191,6 +192,8 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const cardsCard = promos ? await promos.cards : null;
   // ADS-READY-1 part C (NET_AFFILIATE, off, and an empty data file): the "Get the album" block, under the quiz list. Null while off: the tree below is today's.
   const albumBlock = slots || category ? null : await loadAlbumBlock(g.slug);
+  // PU-1: kpopquiz.org only, and only when the latest monthly Pulse has this group. Null = the tree below is today's.
+  const pulseLink = slots || category ? null : await getPulseGroupLink(g.slug, g.name);
   // The full published list (read fail-closed): its length is the real count.
   const published = quizzes.length;
   // SEO phase 1 (PR 15): the category hub links its 10 theme pages, each with its count of listed quizzes.
@@ -412,7 +415,12 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
         <div className="p3-links">
           {triviaAvailable ? <UxLink href={`/${g.slug}-trivia`}><Icon name="book" />Learn before you play: {g.name} trivia</UxLink> : null}
           {verseLink ? <UxLink href={`/verse/${g.slug}`}><Icon name="globe" />Explore the {g.fandom_name} space on Verse</UxLink> : null}
-          {hasQuizzes ? <UxLink href={`/create?group=${g.slug}`}><Icon name="plus" />Make your own {g.name} quiz</UxLink> : null}
+          {pulseLink ? (
+            <>
+              {hasQuizzes ? <UxLink href={`/create?group=${g.slug}`}><Icon name="plus" />Make your own {g.name} quiz</UxLink> : null}
+              <UxLink href={pulseLink.href}><Icon name="music" />{pulseLink.label}</UxLink>
+            </>
+          ) : hasQuizzes ? <UxLink href={`/create?group=${g.slug}`}><Icon name="plus" />Make your own {g.name} quiz</UxLink> : null}
         </div>
       ) : null}
     </section>
