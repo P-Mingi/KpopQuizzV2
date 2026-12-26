@@ -11,6 +11,8 @@
 .kco4 .fx{width:100%;height:100%;z-index:4}
 .kco4 .scene{z-index:3}
 .kco4 .labels{z-index:5}
+/* The labels under a card keep the kit's light tokens (page/open/opening.css), whatever the site's theme: white pills on the dark room. Only here. */
+.kco4 .labels{--surface:#fff;--surface-alt:#F3F1ED;--txt1:#1A1714;--txt2:#6B6560;--border:rgba(26,23,20,.10);--brand-btn:#D13A6E}
 .kco4 .n{position:absolute;left:0;top:0;opacity:0;visibility:hidden}
 .kco4 .live,.kco4 .live>.fxl,.kco4 .live>.clip>.fxl{will-change:transform,opacity}
 .kco4 .hit{position:absolute;pointer-events:auto;border:0;background:none;padding:0;cursor:pointer;display:none;z-index:60;border-radius:16px}

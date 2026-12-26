@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import { THEMES, packLook } from '@/lib/cards/kc-themes';
 import { announce } from '@/lib/cards/opening-plan-d2';
+import { summaryText } from '@/lib/cards/opening-plan-v7';
 import { cardTags4, copyCounts, shareOf, worthLine4 } from '@/lib/cards/opening4-plan';
 
 import { packColors4, packInks4 } from './o4-opening';
@@ -195,5 +196,28 @@ describe('a duplicate with both flags on: the chip says the count, the line does
     expect(unknown).not.toMatch(/you have|x\d/);
     // the line the eye reads carries no count either way
     expect(worthLine4({ r: 'C', isNew: false, copy: 2 })).toBe('Duplicate kept · worth 1 shard');
+  });
+});
+
+describe('the kit on the both-flags path (ORCH 2026-12-26, gaps 1 and 7)', () => {
+  const row = (r: Rarity, isNew: boolean) => ({ r, isNew, copy: isNew ? 1 : 2, converted: false, shards: 0, kept: false, wished: false, fullArtGuarantee: false, pity: false, pair: false, name: 'A' });
+  it('gap 1: the single-pack summary says "Best: <edition>" from the real best card, beside "N new" and the duplicates\' worth', () => {
+    const t = summaryText([row('C', false), row('C', true), row('U', false), row('R', true), row('SR', true)], { multi: false, demo: false });
+    expect(t.totals.map((x) => x.parts.map((q) => q.t).join(''))).toEqual(['3new', '2duplicates, worth 3 shards', 'Best: Era']);
+    // the v4 summary shows every total (today's v7 summary leaves "best" to its headline)
+    expect(read('src/components/cards/o4-opening.tsx')).toContain('{sumText.totals.map((t) => <span key={t.kind} className="tot">');
+    expect(read('src/components/cards/o4-opening.tsx')).not.toMatch(/sumText\.totals\.filter/);
+  });
+  it('gap 7: the pills under a card take the kit\'s light tokens, on the labels only (white on the dark room)', () => {
+    const css = read('public/cards-opening4/opening4.css');
+    expect(css).toContain('.kco4 .labels{--surface:#fff;--surface-alt:#F3F1ED;--txt1:#1A1714;--txt2:#6B6560;--border:rgba(26,23,20,.10);--brand-btn:#D13A6E}');
+    expect(css.match(/--surface:#fff/g)).toHaveLength(1);
+    // WCAG AA (4.5:1) for every pill's text on its own background, the kit's colours
+    const lum = (h: string): number => { const c = [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!; };
+    const ratio = (a: string, b: string): number => { const [h, l] = [lum(a), lum(b)].sort((x, y) => y - x); return (h! + 0.05) / (l! + 0.05); };
+    expect(ratio('#1A1714', '#FFFFFF')).toBeGreaterThanOrEqual(4.5); // the edition
+    expect(ratio('#6B6560', '#F3F1ED')).toBeGreaterThanOrEqual(4.5); // +1 copy, the shards line
+    expect(ratio('#FFFFFF', '#D13A6E')).toBeGreaterThanOrEqual(4.5); // New
+    expect(ratio('#FFFFFF', '#1A1714')).toBeGreaterThanOrEqual(4.5); // the count
   });
 });
