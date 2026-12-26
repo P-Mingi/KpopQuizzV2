@@ -279,7 +279,7 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
     // C4: falls through to the generic arm when perQuestionScore is false,
     // since introAvg and introPerfCount are both suppressed for those types.
     if (introPerfCount > 0 && pageAverage && pageAverage.pct < 60) {
-      socialProof = `${plays.toLocaleString('en-US')} plays so far (${averageText(pageAverage)}), with ${introPerfCount.toLocaleString('en-US')} perfect ${introPerfCount === 1 ? 'score' : 'scores'}. Can you add one?`;
+      socialProof = `${plays.toLocaleString('en-US')} plays so far (${averageText(pageAverage)}), with ${introPerfCount.toLocaleString('en-US')} perfect ${introPerfCount === 1 ? 'score' : 'scores'}. Will you be next?`;
     } else if (pageAverage) {
       socialProof = `${plays.toLocaleString('en-US')} plays so far (${averageText(pageAverage)}). See where you land.`;
     } else {

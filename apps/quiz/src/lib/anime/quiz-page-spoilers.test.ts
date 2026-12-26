@@ -55,9 +55,9 @@ function render(el: React.ReactElement): Promise<string> {
   });
 }
 
-async function page(arcs: number[], plays = 15, stored = 0, completions = 0, slug = SLUG): Promise<{ html: string; meta: string }> {
+async function page(arcs: number[], plays = 15, stored = 0, completions = 0, slug = SLUG, quizType = 'guess_from_clues'): Promise<{ html: string; meta: string }> {
   const quiz = {
-    id: 'q1', slug, title: 'Faces of Konoha: Who Is This Ninja?', description: '', status: 'published', quiz_type: 'guess_from_clues', difficulty: 'medium',
+    id: 'q1', slug, title: 'Faces of Konoha: Who Is This Ninja?', description: '', status: 'published', quiz_type: quizType, difficulty: 'medium',
     play_count: plays, like_count: 0, question_count: arcs.length, questions: arcs.map((a, i) => question(i + 1, a)), settings: {}, language: 'en',
     created_at: '2026-10-01T00:00:00Z', updated_at: '2026-10-01T00:00:00Z', creator_id: 'u1', group_id: 1, total_completions: completions, total_score_sum: completions,
     group_name: 'Death Note', group_slug: 'death-note', creator_username: 'writer', fandom_name: '',
@@ -154,6 +154,19 @@ describe('the anime quiz page: never visible without a click', () => {
       expect(html.match(/<p>Test your [^<]*<\/p>/)?.[0] ?? 'no intro').toContain(`${plays.toLocaleString('en-US')} plays so far`);
       expect(html).not.toMatch(/fans have/);
     }
+  });
+
+  it('a hard quiz with perfect scores says how many, and asks who is next', async () => {
+    vi.doMock('@/lib/db/queries/plays', async (orig) => ({
+      ...(await orig<object>()),
+      getQuizExtraStats: async () => ({ fastestTimeSeconds: null, perfectScoreCount: 3, passingPlays: 10, totalPlaysWithScore: 2000 }),
+    }));
+    // A per-question type, 40 completed plays with an average under 60 percent.
+    const { html } = await page([0, 0], 2000, 0, 40, 'no-answer-block', 'multiple_choice');
+    const intro = html.match(/<p>Test your [^<]*<\/p>/)?.[0] ?? 'no intro';
+    expect(intro).toContain('2,000 plays so far (');
+    expect(intro).toContain('with 3 perfect scores. Will you be next?');
+    vi.doUnmock('@/lib/db/queries/plays');
   });
 
   it('a quiz with no question above arc 0 has no block and no note', async () => {
