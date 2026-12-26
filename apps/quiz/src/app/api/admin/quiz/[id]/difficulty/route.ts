@@ -5,6 +5,8 @@ import { journaled } from '@/lib/admin/journal';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
 import { forSite } from '@/lib/site/scope';
+import { changedQuizOf } from '@/lib/seo/changed-quiz';
+import { onQuizChanged } from '@/lib/seo/quiz-freshness';
 
 import type { NextRequest } from 'next/server';
 
@@ -33,14 +35,21 @@ export async function POST(
   const adminDb = createServiceRoleClient();
 
   // Run O1: only a quiz of the build's site (a no-op on kpop with SITE_SCOPE off).
-  const { error } = await forSite(adminDb
+  const { data: updated, error } = await forSite(adminDb
     .from('quizzes')
     .update({ difficulty: input.difficulty, updated_at: new Date().toISOString() }))
-    .eq('id', id);
+    .eq('id', id)
+    .select('slug, groups(slug)')
+    .maybeSingle();
 
   if (error) {
     return NextResponse.json({ error: 'Failed to update difficulty' }, { status: 500 });
   }
+
+  // COUTS-1: the hubs live 3 hours and no longer carry the site-wide 'quizzes' tag, so an edit refreshes its quiz page and its hub
+  // itself, like every other edit (lib/seo/quiz-freshness.ts).
+  const quiz = changedQuizOf(updated);
+  if (quiz) onQuizChanged('edited', quiz.slug, [quiz.groupSlug]);
 
   return journaled(NextResponse.json({ success: true }), gate.user.id, { action: 'quiz.difficulty', type: 'quiz', id, site: SITE_ID });
 }
