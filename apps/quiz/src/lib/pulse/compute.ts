@@ -6,11 +6,13 @@ import { songKey } from './dedupe';
 import { MIN_CORRECT_RATE, isExcluded } from './exclusions';
 import { emptyHeadline, headlineCandidates } from './headline';
 import { MIN_QUESTION_VOTES, MIN_SONG_DUELS, computePicks } from './picks';
+import { playTotals, rankGroups, rankQuizzes } from './rankings';
 import { MIN_LISTENS, computeSpeed } from './speed';
 
 import type { SongRef } from './dedupe';
 import type { PulseHeadline } from './headline';
 import type { PickQuestion, PulsePick } from './picks';
+import type { PulseGroupRank, PulseQuizRank, PulseTotals, RankedPlay } from './rankings';
 import type { BtRunRow, PulseSong, SpeedReview } from './speed';
 import type { MethodData } from './text';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -53,6 +55,10 @@ export interface PulsePayload {
   method?: MethodData;
   headline?: PulseHeadline;
   review?: SpeedReview & { picksSkipped: boolean };
+  /** PU-1 ter, stored for the Fandoms and Quizzes reports and not shown yet. */
+  fandoms?: PulseGroupRank[];
+  quizzes?: PulseQuizRank[];
+  totals?: PulseTotals;
   /** First publication of the month; generatedAt is the last computation that changed something. */
   publishedAt?: string;
 }
@@ -72,7 +78,19 @@ function monthWindow(month: string): { start: string; end: string; label: string
   return { start, end, label: `${MONTHS[m - 1]} ${y}` };
 }
 
-interface PlayRow { quiz_id: string; quizzes: { slug: string; title: string; group_id: number | null; groups: { name: string; slug: string } | null } | null }
+interface PlayRow { quiz_id: string; quizzes: { slug: string; title: string; status?: string | null; group_id: number | null; groups: { name: string; slug: string } | null } | null }
+
+/** The quiz plays of a window. Paginated in a fixed order: a month passes the 1000-row cap many times over. */
+function readPlays(db: SupabaseClient, start: string, end: string): Promise<PlayRow[]> {
+  return fetchAllRows<PlayRow>(() => db
+    .from('plays')
+    .select('quiz_id, quizzes!inner(slug, title, status, group_id, site_id, groups(name, slug))')
+    .eq('quizzes.site_id', SITE)
+    .gte('created_at', start)
+    .lt('created_at', end)
+    .order('created_at')
+    .order('id'));
+}
 
 /** Every catalogue song of the site, inactive ones included (they were played). */
 async function readSongs(db: SupabaseClient): Promise<Map<string, SongRef>> {
@@ -131,14 +149,11 @@ export async function computePulse(db: SupabaseClient, month: string, nowIso: st
   // Pull the month's plays with the quiz + group embedded, and aggregate in JS.
   // Paginated: a busy month exceeds the 1000-row PostgREST cap, which would
   // silently truncate the fandom winner + top quizzes (V-REPAIR sweep B).
-  const plays = await fetchAllRows<PlayRow>(() => db
-    .from('plays')
-    .select('quiz_id, quizzes!inner(slug, title, group_id, site_id, groups(name, slug))')
-    .eq('quizzes.site_id', SITE)
-    .gte('created_at', start)
-    .lt('created_at', end)
-    .order('created_at')
-    .order('id'));
+  const plays = await readPlays(db, start, end);
+  // The whole previous month, for the change of rank.
+  const [year, monthNumber] = month.split('-').map(Number) as [number, number];
+  const previous = monthWindow(new Date(Date.UTC(year, monthNumber - 2, 1)).toISOString().slice(0, 7));
+  const previousPlays: RankedPlay[] = await readPlays(db, previous.start, previous.end);
 
   // 1. Fandom of the month (most-played real fandom; the catch-all bucket cannot win).
   const byGroup = new Map<string, { name: string; slug: string; plays: number }>();
@@ -266,6 +281,9 @@ export async function computePulse(db: SupabaseClient, month: string, nowIso: st
     method: { answers: speed.answers, from: speed.from, to: speed.to, minListens: MIN_LISTENS, minVotes: MIN_QUESTION_VOTES, minDuels: MIN_SONG_DUELS, minRate: MIN_CORRECT_RATE, held: speed.review.excluded.length },
     headline: emptyHeadline(headlineCandidates(speed.songs, speed.hard)),
     review: { ...speed.review, picksSkipped: picks === null },
+    fandoms: rankGroups(plays, previousPlays),
+    quizzes: rankQuizzes(plays),
+    totals: playTotals(plays),
     publishedAt: nowIso,
   };
 }

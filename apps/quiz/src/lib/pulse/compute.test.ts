@@ -10,12 +10,12 @@ const pad = (n: number): string => String(n).padStart(5, '0');
 const day = (i: number): string => `2026-12-${String((i % 24) + 1).padStart(2, '0')}T10:00:00.000Z`;
 
 function tables() {
-  const quiz = (site: string, slug: string) => ({ slug, title: slug, group_id: 1, site_id: site, groups: { name: site === 'kpop' ? 'BTS' : 'Naruto', slug: site === 'kpop' ? 'bts' : 'naruto' } });
+  const quiz = (site: string, slug: string) => ({ slug, title: slug, status: 'published', group_id: 1, site_id: site, groups: { name: site === 'kpop' ? 'BTS' : 'Naruto', slug: site === 'kpop' ? 'bts' : 'naruto' } });
   const play = (i: number, site: string) => ({ id: pad(i), created_at: day(i), quiz_id: `${site}-q`, quizzes: quiz(site, `${site}-quiz`) });
   const run = (i: number, songId: string, over: Record<string, unknown> = {}) => ({ id: pad(i), created_at: day(i), is_test: false, user_agent_class: 'mobile', songs: [{ song_id: songId, kind: 'title', correct: true, ms: 2000 }], ...over });
   return {
     // 1200 kpop plays and 1500 anime ones: past one page, and the anime ones must not count anywhere.
-    plays: [...Array.from({ length: 1200 }, (_, i) => play(i, 'kpop')), ...Array.from({ length: 1500 }, (_, i) => play(5000 + i, 'anime'))],
+    plays: [...Array.from({ length: 30 }, (_, i) => ({ ...play(9000 + i, 'kpop'), created_at: '2026-11-30T23:00:00.000Z' })), ...Array.from({ length: 1200 }, (_, i) => play(i, 'kpop')), ...Array.from({ length: 1500 }, (_, i) => play(5000 + i, 'anime'))],
     quizzes: [{ id: 'a', site_id: 'kpop', created_at: day(1) }, { id: 'b', site_id: 'anime', created_at: day(1) }],
     profiles: [],
     songs: [
@@ -59,6 +59,17 @@ describe('computePulse, version 2', () => {
     expect(p.headline?.approvedId).toBeNull();
     expect(p.review?.excluded.map((s) => s.title)).toEqual(['That Way']);
     expect(JSON.stringify([p.speed, p.hard, p.picks, p.headline])).not.toMatch(/That Way|Opening|Naruto/);
+  });
+
+  it('stores the Fandoms and Quizzes figures, the previous rank from the whole previous month', async () => {
+    const f = fakeDb(tables());
+    const p = await computePulse(f.db, '2026-12', NOW);
+    expect(p.fandoms).toEqual([{ rank: 1, name: 'BTS', slug: 'bts', plays: 1200, previousRank: 1 }]);
+    expect(p.quizzes).toEqual([{ rank: 1, title: 'kpop-quiz', slug: 'kpop-quiz', group: 'BTS', groupSlug: 'bts', plays: 1200 }]);
+    expect(p.totals).toEqual({ quizPlays: 1200, groupPlays: 1200 });
+    const playReads = f.reads.filter((r) => r.table === 'plays' && r.range);
+    expect(playReads.every((r) => r.orders.join() === 'created_at,id')).toBe(true);
+    expect(playReads.length).toBeGreaterThan(2);
   });
 
   it('reads every long table page by page in a fixed order', async () => {
