@@ -4,6 +4,7 @@
 // the pack of the day, a pack bought with shards, or the guest's demo pack), applies the result to the wallet, and renders the opening full
 // screen. On close it goes back to the lobby (or opens the next pack). Nothing here decides a result: the five cards come from the server.
 // The `ovopen` class on <html> (the pages behind the opening are hidden) is PackOpening's own (agent C).
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -21,6 +22,7 @@ import { isError } from '@/lib/cards/ui-api';
 
 import { useCards } from './cards-provider';
 import { markDemoUsed, demoUsed } from './demo-store';
+import { useOpening4 } from './opening4-ctx';
 import { PackOpeningV7 } from './v7-opening';
 import type { OpeningCardV7 } from './v7-opening';
 import type { OpeningSource } from './opening-types';
@@ -37,8 +39,12 @@ const ERRORS: Record<string, string> = {
 
 interface Dealt { cards: OpenedCard[]; source: OpeningSource; demo: boolean; extra: Partial<Pick<OpeningInput, 'golden' | 'goldenPacks' | 'finished' | 'headline' | 'copiesShards' | 'kept' | 'bonusLeft'>> }
 
+// CARDS-V4: the v4 opening and its stylesheet are fetched only when NET_CARDS_OPENING4 is on and a pack is dealt (flag off: never requested).
+const PackOpeningV4 = dynamic(() => import('./o4-opening').then((m) => m.PackOpeningV4), { ssr: false });
+
 export function OpeningMount({ spec: pageSpec }: { spec: OpenSpec }): React.ReactElement | null {
   const c = useCards();
+  const opening4 = useOpening4();
   const { status, api, kc, catalog, toast } = c;
   const router = useRouter();
   const signIn = useSignIn();
@@ -105,8 +111,10 @@ export function OpeningMount({ spec: pageSpec }: { spec: OpenSpec }): React.Reac
   // The opening sits in the `.bvc` root, OUTSIDE `.kc-main`: while it is open the page area is hidden (visibility), so inside it nothing would show.
   // CARDS-DESIGN-2: the new opening is THE opening, whatever NET_CARDS_V7_OPENING says (the flag keeps only its other meaning: the automatic shards).
   const Opening = PackOpeningV7;
+  // CARDS-V4: with NET_CARDS_OPENING4 on, one pack opens in the v4 opening (o4-opening.tsx); Open 5 keeps the opening above. Off: the line of before.
+  const Shown = opening4 && extra.packs === 1 ? PackOpeningV4 : Opening;
   return createPortal(
-    <Opening
+    <Shown
       cards={dealt.cards as OpeningCardV7[]} source={dealt.source} {...extra}
       onClose={(then) => {
         if (then === 'stock' || then === 'stock5') {

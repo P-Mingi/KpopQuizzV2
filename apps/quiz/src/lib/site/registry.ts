@@ -521,6 +521,8 @@ export const O1_FLAGS: readonly O1Flag[] = [
   { name: 'NET_CARDS_NEW_TYPES', scope: 'server', lane: 'CARDS', reserved: false },
   // CARDS-DESIGN-3 (owner go 2026-12-24): the six card faces of the approved prototype, off by default, read only by lib/cards/design3-flag.ts
   { name: 'NET_CARDS_DESIGN3', scope: 'server', lane: 'CARDS', reserved: false },
+  // CARDS-V4 (owner go 2026-12-26): the pack opening of the approved v4 prototype, off by default, read only by lib/cards/opening4-flag.ts
+  { name: 'NET_CARDS_OPENING4', scope: 'server', lane: 'CARDS', reserved: false },
   // SEO-2A A7-06 (owner request of 2026-11-27): the quality floor of the fan quizzes on kpopquiz.org, set by the owner.
   { name: 'NET_UGC_FLOOR', scope: 'server', lane: 'SEO2', reserved: false },
 ];

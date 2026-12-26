@@ -1,0 +1,111 @@
+// CARDS-V4 (lot V4-B): the timing table of the v4 opening and its pure rules. The frozen times of the brief (tap to first card 1900 ms; Standard 700,
+// Stage 750, Holo 1000, Era 1300, Gold 1800, Full Art 2400; fusion 880; summary 900) are what the kit's verify.cjs measured on a 60 fps virtual clock:
+// here the same table, frame by frame. The real copy count of a duplicate (server count, else the wallet, the same card twice, unknown: no number).
+import { describe, expect, it } from 'vitest';
+
+import { CUT, FAN, FUSE, HOLD, SUM, T, cardTags4, copyCounts, fanOrder, fanTag, firstStillMs, fuses, nextStillMs, revealPlan } from './opening4-plan';
+
+import type { Rarity } from './types';
+
+/** A timeline that lasts `ms` ends on the first 60 fps frame at or after it (the engine runs on rAF). */
+const frames = (ms: number): number => Math.ceil(ms / (1000 / 60) - 1e-9) * (1000 / 60);
+const near = (ms: number): number => Math.round(ms / 50) * 50;
+
+describe('the frozen times of the v4 opening', () => {
+  it('a card from the tap that sends the last one down to the next one still, per edition', () => {
+    const want: Record<Rarity, number> = { C: 700, U: 750, R: 1000, SR: 1300, UR: 1800, L: 2400 };
+    for (const [r, ms] of Object.entries(want) as [Rarity, number][]) expect(near(frames(nextStillMs(r)))).toBe(ms);
+  });
+  it('the rip, the throw of the five backs and the first card add up to 1900 ms, three timelines on frames', () => {
+    const chain = frames(CUT) + frames(FAN) + frames(revealPlan('C', true, false).D);
+    expect(near(chain + 1000 / 60)).toBe(1900);
+    expect(firstStillMs('C')).toBe(CUT + FAN + revealPlan('C', true, false).D);
+  });
+  it('the fusion is 880 ms after a hold, the summary 900 ms', () => {
+    expect(FUSE).toBe(880);
+    expect(SUM).toBe(900);
+    const p = revealPlan('C', false, true);
+    expect(p.total - p.D).toBe(HOLD + FUSE);
+  });
+  it('every moment of a card comes in order: deck in place, leave, land, still', () => {
+    for (const r of Object.keys(T) as Rarity[]) {
+      const p = revealPlan(r, false, false);
+      expect(p.A).toBeLessThan(p.X);
+      expect(p.X).toBeLessThan(p.L);
+      expect(p.L).toBeLessThan(p.D);
+      expect(p.total).toBe(p.D);
+    }
+  });
+  it('a rarer card never lands faster than a commoner one', () => {
+    const order: Rarity[] = ['C', 'U', 'R', 'SR', 'UR', 'L'];
+    for (let i = 1; i < order.length; i++) expect(nextStillMs(order[i]!)).toBeGreaterThan(nextStillMs(order[i - 1]!));
+  });
+});
+
+describe('the real copy count of a duplicate', () => {
+  it('the server count wins', () => {
+    expect(copyCounts([{ n: 7, isNew: false, copy: 4 }], () => 9)).toEqual([{ before: 3, after: 4 }]);
+  });
+  it('without it, the wallet after the open', () => {
+    expect(copyCounts([{ n: 7, isNew: false }], () => 3)).toEqual([{ before: 2, after: 3 }]);
+  });
+  it('the same card twice in one pack counts x1 to x2, then x2 to x3', () => {
+    const rows = [{ n: 7, isNew: false }, { n: 3, isNew: true }, { n: 7, isNew: false }];
+    expect(copyCounts(rows, (n) => (n === 7 ? 3 : 1))).toEqual([{ before: 1, after: 2 }, null, { before: 2, after: 3 }]);
+  });
+  it('a new card and its copy in the same pack: the copy reads x1 to x2', () => {
+    const rows = [{ n: 7, isNew: true }, { n: 7, isNew: false }];
+    expect(copyCounts(rows, () => 2)).toEqual([null, { before: 1, after: 2 }]);
+  });
+  it('unknown or not adding up: no number', () => {
+    expect(copyCounts([{ n: 7, isNew: false }], () => undefined)).toEqual([null]);
+    expect(copyCounts([{ n: 7, isNew: false }], () => 1)).toEqual([null]);
+    expect(copyCounts([{ n: 7, isNew: false, copy: 0 }], () => undefined)).toEqual([null]);
+  });
+  it('a demo pack and a copy turned into shards: no number', () => {
+    expect(copyCounts([{ n: 7, isNew: false }], () => 5, { demo: true })).toEqual([null]);
+    expect(copyCounts([{ n: 7, isNew: false, converted: true }], () => 5)).toEqual([null]);
+  });
+  it('a copy turned into shards does not count in the copies still to come', () => {
+    const rows = [{ n: 7, isNew: false }, { n: 7, isNew: false, converted: true }];
+    expect(copyCounts(rows, () => 2)).toEqual([{ before: 1, after: 2 }, null]);
+  });
+});
+
+describe('the words under a card and on the fan', () => {
+  it('a duplicate with a count shows +1 copy and the count before', () => {
+    expect(cardTags4({ r: 'R', isNew: false }, { before: 2, after: 3 })).toEqual([{ kind: 'ed', text: 'Holo' }, { kind: 'dup', text: '+1 copy' }, { kind: 'cnt', text: 'x2' }]);
+    expect(fanTag({ r: 'R', isNew: false }, { before: 2, after: 3 })).toBe('x3');
+  });
+  it('unknown count: +1 copy with no number', () => {
+    const t = cardTags4({ r: 'R', isNew: false }, null);
+    expect(t.map((x) => x.kind)).toEqual(['ed', 'dup']);
+    expect(t.some((x) => /x\d/.test(x.text))).toBe(false);
+    expect(fanTag({ r: 'R', isNew: false }, null)).toBe('+1 copy');
+  });
+  it('new, the guarantees and a completed pair keep today\'s words', () => {
+    const t = cardTags4({ r: 'UR', isNew: true, pity: true, pair: true }, null);
+    expect(t.map((x) => x.text)).toEqual(['Gold', 'New', 'Completes the pair', 'Gold guarantee']);
+  });
+  it('a demo card shows only its edition and never fuses', () => {
+    expect(cardTags4({ r: 'C', isNew: false }, null, { demo: true })).toEqual([{ kind: 'ed', text: 'Standard' }]);
+    expect(fuses({ r: 'C', isNew: false }, { demo: true })).toBe(false);
+    expect(fuses({ r: 'C', isNew: false, converted: true })).toBe(false);
+    expect(fuses({ r: 'C', isNew: false })).toBe(true);
+    expect(fuses({ r: 'C', isNew: true })).toBe(false);
+  });
+  it('no player word carries a dash, an ellipsis or an emoji', () => {
+    const all = [cardTags4({ r: 'L', isNew: true, fullArtGuarantee: true, pair: true, pity: true }, null), cardTags4({ r: 'SR', isNew: false, converted: true, shards: 3 }, null)].flat().map((x) => x.text).join(' ');
+    expect(all).not.toMatch(/[\u2013\u2014\u2026]|\p{Extended_Pictographic}/u);
+  });
+});
+
+describe('the summary fan', () => {
+  it('the best card in the middle, the others in order around it', () => {
+    expect(fanOrder(['C', 'U', 'R', 'SR', 'L'])).toEqual({ best: 4, pos: [-2, -1, 1, 2, 0] });
+    expect(fanOrder(['C', 'UR', 'C', 'C', 'C'])).toEqual({ best: 1, pos: [-2, 0, -1, 1, 2] });
+  });
+  it('a tie keeps the first of the best', () => {
+    expect(fanOrder(['R', 'R', 'C', 'C', 'C']).best).toBe(0);
+  });
+});
