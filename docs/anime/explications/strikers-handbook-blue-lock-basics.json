@@ -1,0 +1,136 @@
+{
+  "slug": "strikers-handbook-blue-lock-basics",
+  "intro": "Ten easy questions on how Blue Lock was made: the writer, the artist, the magazine, the studio, the first season and the idea behind the program. No story knowledge is needed beyond the basic premise.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who writes the story of the manga?",
+      "answer": "Muneyuki Kaneshiro",
+      "explanation": "Muneyuki Kaneshiro writes the story, and he also wrote the spin-off Episode Nagi, which Kōta Sannomiya drew.",
+      "source_url": "https://en.wikipedia.org/wiki/Blue_Lock",
+      "preuve": "Blue Lock is a Japanese manga series written by Muneyuki Kaneshiro and illustrated by Yusuke Nomura. [...] The spin-off is written by Muneyuki Kaneshiro and illustrated by Kōta Sannomiya.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "Who draws the manga?",
+      "answer": "Yusuke Nomura",
+      "explanation": "Yusuke Nomura illustrates the series, and the first collected volume of the manga came out on November 16, 2018.",
+      "source_url": "https://en.wikipedia.org/wiki/Blue_Lock",
+      "preuve": "Written by Muneyuki Kaneshiro and illustrated by Yusuke Nomura, Blue Lock started in Kodansha's Weekly Shōnen Magazine on August 1, 2018. Kodansha has collected its chapters into individual tankōbon volumes. The first volume was released on November 16, 2018.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "Which magazine has carried the manga since August 2018?",
+      "answer": "Weekly Shōnen Magazine",
+      "explanation": "Weekly Shōnen Magazine has carried Blue Lock since August 1, 2018. The story itself opens after Japan finished 16th at the 2018 FIFA World Cup.",
+      "source_url": "https://en.wikipedia.org/wiki/Blue_Lock",
+      "preuve": "Blue Lock started in Kodansha's Weekly Shōnen Magazine on August 1, 2018. [...] The Japan national team finished 16th in the 2018 FIFA World Cup.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "Which publisher owns the magazine that carries the manga?",
+      "answer": "Kodansha",
+      "explanation": "Kodansha owns the magazine and collects the chapters into volumes, while Kodansha USA licensed the manga for an English digital release in North America in 2021.",
+      "source_url": "https://en.wikipedia.org/wiki/Blue_Lock",
+      "preuve": "It has been serialized in Kodansha's Weekly Shōnen Magazine since August 2018 [...] In January 2021, Kodansha USA announced that it had licensed the manga for English digital release in North America, starting on March 16, 2021.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "How many volumes did the collected edition reach in August 2026?",
+      "answer": "40",
+      "explanation": "Forty-one volumes had been released by November 17, 2026. More than 65 million copies were circulating worldwide by August 2026.",
+      "source_url": "https://en.wikipedia.org/wiki/Blue_Lock",
+      "preuve": "As of November 17, 2026, 41 volumes have been released. [...] By August 2026, the manga had over 65 million copies in circulation worldwide",
+      "statut": "PROPOSE",
+      "raison": "Keep only with quiz_fixes q_index 4 applied; otherwise RETIRER."
+    },
+    {
+      "q_index": 5,
+      "question": "Blue Lock is spelled ブルーロック in which Japanese writing system?",
+      "answer": "Katakana",
+      "explanation": "BLUELOCK, in capitals and as one word, is how the title is stylized in Latin script. The Japanese title ブルーロック is read Burū Rokku.",
+      "source_url": "https://en.wikipedia.org/wiki/Blue_Lock",
+      "preuve": "Blue Lock (ブルーロック, Burū Rokku) [...] stylized in Latin script as BLUELOCK",
+      "statut": "PROPOSE",
+      "raison": "Written for the q5 quiz_fix question; keep only with that fix applied, otherwise RETIRER."
+    },
+    {
+      "q_index": 6,
+      "question": "Which award did the manga win in the shōnen category in 2021?",
+      "answer": "Kodansha Manga Award",
+      "explanation": "Blue Lock took the 45th Kodansha Manga Award in the shōnen category in 2021.",
+      "source_url": "https://en.wikipedia.org/wiki/Blue_Lock",
+      "preuve": "In 2021, Blue Lock won the 45th Kodansha Manga Award in the shōnen category.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "Which studio animates the series?",
+      "answer": "Eight Bit",
+      "explanation": "Eight Bit produces the series, directed by Tetsuaki Watanabe, with Taku Kishimoto in charge of the scripts.",
+      "source_url": "https://en.wikipedia.org/wiki/Blue_Lock",
+      "preuve": "The series is produced by Eight Bit and directed by Tetsuaki Watanabe, with Shunsuke Ishikawa serving as assistant director, Taku Kishimoto overseeing the series' scripts",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "The first Blue Lock anime season ran between October 2022 and March 2023. How many episodes?",
+      "answer": "24",
+      "explanation": "Twenty-four episodes aired on TV Asahi's NUMAnimation block, starting on October 9, 2022.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Blue_Lock_episodes",
+      "preuve": "The series' first season ran for 24 episodes from October 9, 2022, to March 26, 2023, on TV Asahi's NUMAnimation programming block.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "What is the Blue Lock program meant to produce?",
+      "answer": "The most egotistical striker",
+      "explanation": "Ego's masterplan, Blue Lock, is a training regimen built to produce the greatest egotistical striker in the world. Anyone who fails it may never represent Japan again.",
+      "source_url": "https://en.wikipedia.org/wiki/Blue_Lock",
+      "preuve": "His masterplan to lead Japan to stardom is Blue Lock, a training regimen designed to create the world's greatest egotistical striker. Those who fail Blue Lock will never again be permitted to represent Japan.",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": [
+    {
+      "q_index": 4,
+      "field": "question+options+correct",
+      "today": "How many volumes did the collected edition reach in August 2026? / options 18, 27, 55, 40 / correct 40",
+      "proposed": "How many volumes had been released as of November 17, 2026? / options 18, 27, 55, 41 / correct 41",
+      "reason": "Accuracy: the live Wikipedia page gives 41 volumes as of November 17, 2026 and no figure for August 2026."
+    },
+    {
+      "q_index": 4,
+      "field": "explanation answer",
+      "today": "40",
+      "proposed": "41",
+      "reason": "Follows the q4 fix: the answer field of this explanation file changes with the quiz; the explanation text already says 41."
+    },
+    {
+      "q_index": 5,
+      "field": "question+options+correct",
+      "today": "Blue Lock is spelled ブルーロック in which Japanese writing system? / options Hiragana, Kanji, Katakana, Romaji / correct Katakana",
+      "proposed": "How is the title Blue Lock stylized in Latin script? / options BLUELOCK, BlueLock, BLUE-LOCK, Blue.Lock / correct BLUELOCK",
+      "reason": "Accuracy: the Wikipedia page never names the Japanese script; it does give the Latin-script stylization BLUELOCK."
+    },
+    {
+      "q_index": 5,
+      "field": "explanation answer",
+      "today": "Katakana",
+      "proposed": "BLUELOCK",
+      "reason": "Follows the q5 fix."
+    }
+  ]
+}

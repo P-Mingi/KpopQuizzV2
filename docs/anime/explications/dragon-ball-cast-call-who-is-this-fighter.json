@@ -1,0 +1,199 @@
+{
+  "slug": "dragon-ball-cast-call-who-is-this-fighter",
+  "intro": "Ten heroes, rivals and villains of Dragon Ball, from Goku's first adventures up to the Frieza arc of Dragon Ball Z, each to be named from three clues. It reveals no deaths, no marriages and no later family ties.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who is this? Clues: A pure-hearted martial artist / Starts as a monkey-tailed boy / His Japanese name reads like the Monkey King of Journey to the West",
+      "answer": "Goku",
+      "explanation": "Son Goku first appears as a young boy, very strong and fiercely competitive, yet devoted to protecting Earth, the planet he calls home.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Dragon_Ball_characters",
+      "preuve": "First introduced as a young boy, Son Goku (孫悟空, Son Gokū) is depicted as immensely strong, pure of heart, and extremely competitive, but dedicated to defending his adopted home Earth from internal or external threats.",
+      "statut": "PROPOSE",
+      "raison": "Keep only with quiz_fixes q_index 0 applied; otherwise RETIRER."
+    },
+    {
+      "q_index": 1,
+      "question": "Who is this? Clues: A brilliant teenage inventor / Sets out to collect the Dragon Balls / Becomes Goku's first friend",
+      "answer": "Bulma",
+      "explanation": "Bulma built the Dragon Radar to track the Dragon Balls. Goku's four-star ball leads her to him, and she hopes to use the balls to wish for a boyfriend.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Dragon_Ball_characters",
+      "preuve": "Bulma first appears as a teenager using the Dragon Radar, a device she created to detect the energy signal emitted by Dragon Balls. She is led to Goku's location by the signal emitted by the four-star ball in his possession and recruits him as a bodyguard while hoping to get his four-star ball to grant her wish for a boyfriend.",
+      "statut": "PROPOSE",
+      "raison": "Keep only with quiz_fixes q_index 1 applied; otherwise RETIRER."
+    },
+    {
+      "q_index": 2,
+      "question": "Who is this? Clues: A legendary, mischievous old martial arts master / Lives on a small island / Keeps a pet turtle",
+      "answer": "Master Roshi",
+      "explanation": "Master Roshi, the Turtle Hermit, invented the Kamehameha. When he enters the World Martial Arts Tournament in secret, he goes by Jackie Chun.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Dragon_Ball_characters",
+      "preuve": "is a lecherous elderly martial arts master instructor that lives on a small island and is the inventor of the Kamehameha technique. [...] When he appears anonymously in the World Martial Arts Tournament, Master Roshi uses the name \"Jackie Chun\"",
+      "statut": "PROPOSE",
+      "raison": "Keep only with quiz_fixes q_index 2 applied; otherwise RETIRER."
+    },
+    {
+      "q_index": 3,
+      "question": "Who is this? Clues: A desert bandit / Has a shy streak around women / Turns into one of Goku's oldest friends and fighters",
+      "answer": "Yamcha",
+      "explanation": "Yamcha first turns up with his companion Puar, out to steal the Dragon Balls. His signature attack is the Wolf Fang Windy Fist.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Dragon_Ball_characters",
+      "preuve": "is introduced as a desert bandit alongside his companion Puar, trying to steal Goku and Bulma's Dragon Balls. He becomes nervous when near women. [...] His signature attack is the Rōgafūfūken (\"Wolf Fang Windy Fist\")",
+      "statut": "PROPOSE",
+      "raison": "Keep only with quiz_fixes q_index 3 applied; otherwise RETIRER."
+    },
+    {
+      "q_index": 4,
+      "question": "Who is this? Clues: A greedy, shape-shifting pig / Joins the group on its search for the Dragon Balls / His name is written ウーロン in Japanese",
+      "answer": "Oolong",
+      "explanation": "Oolong was expelled from shapeshifting school, so he can keep a new form for only five minutes, followed by a one-minute break.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Dragon_Ball_characters",
+      "preuve": "is a shapeshifting, anthropomorphic pig that uses his abilities for his greedy desires. He and Puar went to the same shapeshifting school together before he was expelled [...] he can only change his form for five minutes at a time, requiring a one-minute break afterwards.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "Who is this? Clues: A fiery young martial artist / Daughter of the Ox-King / Holds Goku to a childhood promise of marriage",
+      "answer": "Chi-Chi",
+      "explanation": "Chi-Chi meets Goku as a child, when her father, the Ox-King, asks him to escort her to the home of Master Roshi. A misunderstanding leads Goku to promise to marry her.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Dragon_Ball_characters",
+      "preuve": "She and Goku first meet as children when her father, the Ox-King, asks Goku to take her to Master Roshi's house. In a misunderstanding, Goku promises to marry her. Years later, she confronts him about his promise at the 23rd World Martial Arts Tournament",
+      "statut": "PROPOSE",
+      "raison": "Keep only with quiz_fixes q_index 5 applied; otherwise RETIRER."
+    },
+    {
+      "q_index": 6,
+      "question": "Who is this? Clues: A tiny, blue-skinned would-be ruler of the world / Chases the Dragon Balls / Has two bumbling henchmen",
+      "answer": "Emperor Pilaf",
+      "explanation": "Pilaf leads the Pilaf Gang. His minions are Shu, a dog in a ninja outfit, and Mai, who relies on weapons and technology.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Dragon_Ball_characters",
+      "preuve": "is a small impish blue creature who is the leader of the Pilaf Gang and dreams of ruling the world. He seeks the Dragon Balls to wish for world domination together with his two minions: Shu, a humanoid dog in a ninja outfit; and Mai, a woman who resorts to weaponry and technology",
+      "statut": "PROPOSE",
+      "raison": "Keep only with quiz_fixes q_index 6 applied; otherwise RETIRER."
+    },
+    {
+      "q_index": 7,
+      "question": "Who is this? Clues: A bald monk-in-training / Goku's training partner, rival and closest friend / His name is written クリリン in Japanese",
+      "answer": "Krillin",
+      "explanation": "Krillin, a monk, shaves his head for his training. He and Goku both learn under Master Roshi, first as rivals and then as friends.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Dragon_Ball_characters",
+      "preuve": "Krillin is Goku's best friend and one of the most talented martial artists on Earth. A monk who shaves his head for the sake of his training, he and Goku are under the tutelage of Master Roshi; initially his rival but later a friend",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "Who is this? Clues: A green-skinned warrior with a sharp tongue / First appears as one of Goku's fiercest rivals / His name is written ピッコロ in Japanese",
+      "answer": "Piccolo",
+      "explanation": "Piccolo is the spawn of King Piccolo. After a narrow loss to Goku, he has to join forces with Goku and his friends against the invading Saiyans.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Dragon_Ball_characters",
+      "preuve": "Piccolo is the spawn of King Piccolo, created to get revenge on Goku [...] However, after being narrowly defeated by Goku, he must team up with him and his friends when opposing the invading Saiyans",
+      "statut": "PROPOSE",
+      "raison": "Keep only with quiz_fixes q_index 8 applied; otherwise RETIRER."
+    },
+    {
+      "q_index": 9,
+      "question": "Who is this? Clues: A tyrant who rules a galactic empire / Bends whole planets and armies to his will / His name is a pun on a kitchen appliance",
+      "answer": "Frieza",
+      "explanation": "Frieza is a pun on freezer, which is why his Ginyu Force are named after things kept in a refrigerator. Saiyans, by the same logic, are named after vegetables.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Dragon_Ball_characters",
+      "preuve": "Many Dragon Ball characters have names that are puns [...] because Frieza is a pun on freezer, the Ginyu Force are named after products that are kept in a refrigerator. [...] Freeza, or Frieza in the English anime dub, is the self-styled emperor of Universe 7.",
+      "statut": "PROPOSE",
+      "raison": "Keep only with quiz_fixes q_index 9 applied; otherwise RETIRER."
+    }
+  ],
+  "quiz_fixes": [
+    {
+      "q_index": 0,
+      "field": "clues[1]",
+      "today": "Starts as a monkey-tailed boy",
+      "proposed": "First introduced as a young boy",
+      "reason": "Sourcing: the Wikipedia character list does not state this clue; the proposed clue is its wording."
+    },
+    {
+      "q_index": 0,
+      "field": "clues[2]",
+      "today": "His Japanese name reads like the Monkey King of Journey to the West",
+      "proposed": "His name is written 孫悟空 in Japanese",
+      "reason": "Sourcing: the character list gives the Japanese name 孫悟空 but does not mention the Monkey King; that link is on the main Dragon Ball page, already used by the basics quiz."
+    },
+    {
+      "q_index": 1,
+      "field": "clues[0]",
+      "today": "A brilliant teenage inventor",
+      "proposed": "A teenager who invented the Dragon Radar",
+      "reason": "Sourcing: the Wikipedia character list does not state this clue; the proposed clue is its wording."
+    },
+    {
+      "q_index": 1,
+      "field": "clues[2]",
+      "today": "Becomes Goku's first friend",
+      "proposed": "Recruits Goku as her bodyguard",
+      "reason": "Sourcing: the Wikipedia character list does not state this clue; the proposed clue is its wording."
+    },
+    {
+      "q_index": 2,
+      "field": "clues[0]",
+      "today": "A legendary, mischievous old martial arts master",
+      "proposed": "A lecherous old martial arts master",
+      "reason": "Sourcing: the Wikipedia character list does not state this clue; the proposed clue is its wording."
+    },
+    {
+      "q_index": 2,
+      "field": "clues[2]",
+      "today": "Keeps a pet turtle",
+      "proposed": "Travels with a talking sea turtle",
+      "reason": "Accuracy: the character list calls the turtle his talking sea turtle companion, not a pet."
+    },
+    {
+      "q_index": 3,
+      "field": "clues[2]",
+      "today": "Turns into one of Goku's oldest friends and fighters",
+      "proposed": "Eventually becomes Goku's ally",
+      "reason": "Sourcing: the Wikipedia character list does not state this clue; the proposed clue is its wording."
+    },
+    {
+      "q_index": 5,
+      "field": "clues[0]",
+      "today": "A fiery young martial artist",
+      "proposed": "Meets Goku when they are both children",
+      "reason": "Sourcing: the Wikipedia character list does not state this clue; the proposed clue is its wording."
+    },
+    {
+      "q_index": 6,
+      "field": "clues[2]",
+      "today": "Has two bumbling henchmen",
+      "proposed": "Has two minions",
+      "reason": "Accuracy: the character list says Mai serves as a foil to the bumbling personalities of her colleagues, so not both minions are bumbling."
+    },
+    {
+      "q_index": 8,
+      "field": "clues[0]",
+      "today": "A green-skinned warrior with a sharp tongue",
+      "proposed": "A green-skinned warrior",
+      "reason": "Sourcing: the Wikipedia character list does not state this clue; the proposed clue is its wording."
+    },
+    {
+      "q_index": 8,
+      "field": "clues[1]",
+      "today": "First appears as one of Goku's fiercest rivals",
+      "proposed": "Created to take revenge on Goku",
+      "reason": "Sourcing: the Wikipedia character list does not state this clue; the proposed clue is its wording."
+    },
+    {
+      "q_index": 9,
+      "field": "clues[0]",
+      "today": "A tyrant who rules a galactic empire",
+      "proposed": "The self-styled emperor of Universe 7",
+      "reason": "Sourcing: the Wikipedia character list does not state this clue; the proposed clue is its wording."
+    },
+    {
+      "q_index": 9,
+      "field": "clues[1]",
+      "today": "Bends whole planets and armies to his will",
+      "proposed": "Takes over planets to sell them to the highest bidders",
+      "reason": "Sourcing: the Wikipedia character list does not state this clue; the proposed clue is its wording."
+    }
+  ]
+}

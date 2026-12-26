@@ -1,0 +1,129 @@
+{
+  "slug": "first-steps-behind-the-walls-attack-on-titan-basics",
+  "intro": "Ten spoiler-free questions on the creator, the magazine, the studios and the numbers behind Attack on Titan. No story knowledge is needed and nothing about the plot is given away.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who wrote and drew the whole Attack on Titan manga himself?",
+      "answer": "Hajime Isayama",
+      "explanation": "Hajime Isayama is the sole writer and artist. The series has won several awards, among them the Harvey Award and the Attilio Micheluzzi Award.",
+      "source_url": "https://en.wikipedia.org/wiki/Attack_on_Titan",
+      "preuve": "Attack on Titan is written and illustrated by Hajime Isayama. [...] It has won several awards, including the Kodansha Manga Award, the Attilio Micheluzzi Award, and the Harvey Award.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "Which publisher's monthly magazine, Bessatsu Shonen Magazine, ran Attack on Titan?",
+      "answer": "Kodansha",
+      "explanation": "Kodansha publishes Bessatsu Shōnen Magazine, where the series began in September 2009.",
+      "source_url": "https://en.wikipedia.org/wiki/Attack_on_Titan",
+      "preuve": "It was serialized in Kodansha's monthly shōnen manga magazine Bessatsu Shōnen Magazine from September 2009",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "The Attack on Titan chapters were collected in how many volumes?",
+      "answer": "34",
+      "explanation": "Thirty-four tankōbon volumes collect it. More than 140 million copies were in circulation by November 2023, which ranks it among the best-selling manga of all time.",
+      "source_url": "https://en.wikipedia.org/wiki/Attack_on_Titan",
+      "preuve": "with its chapters collected in 34 tankōbon volumes. [...] By November 2023, the manga had over 140 million copies in circulation, making it one of the best-selling manga series of all time.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "The Attack on Titan manga finished at which chapter number?",
+      "answer": "139",
+      "explanation": "Chapter 139 was the last one, closing an eleven-year publication run.",
+      "source_url": "https://en.wikipedia.org/wiki/Attack_on_Titan",
+      "preuve": "The manga was finished after an eleven-year publication run with the release of its 139th chapter on April 9, 2021.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "In which year did the Attack on Titan anime open with a 25-episode first season?",
+      "answer": "2013",
+      "explanation": "2013 saw the 25-episode first season run from April 7 to September 29. The final television special of the series premiered on November 5, 2023.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Attack_on_Titan_episodes",
+      "preuve": "Season 1 (2013) | episodes1 = 25 | start1 = April 7, 2013 | end1 = September 29, 2013 [...] the second premiered on November 5, 2023",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "How many other manga have matched the first print of volume 12 of Attack on Titan?",
+      "answer": "Two",
+      "explanation": "Volume 12 was first printed at 2.2 million copies, and only One Piece and Demon Slayer have also passed 2 million on an initial print. Volume 13 went even higher, at 2,750,000.",
+      "source_url": "https://en.wikipedia.org/wiki/Attack_on_Titan",
+      "preuve": "The series' twelfth collected volume was given a first printing of 2.2 million copies, making Attack on Titan one of only three manga series ever to get an initial print surpassing 2 million, the others being One Piece and Demon Slayer: Kimetsu no Yaiba. [...] Volume 13 has the highest initial first print of the series so far, with 2,750,000 copies.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "In which year did the Attack on Titan manga reach its finale?",
+      "answer": "2021",
+      "explanation": "April 9, 2021 brought the final chapter, a date announced that January.",
+      "source_url": "https://en.wikipedia.org/wiki/Attack_on_Titan",
+      "preuve": "In January 2021, it was announced that the series would be finished after an eleven-year publication run on April 9, 2021.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "The Japanese title 進撃の巨人 translates roughly as what?",
+      "answer": "The Advancing Giant",
+      "explanation": "Shingeki no Kyojin is the reading of 進撃の巨人, literally The Advancing Giant. The story is set in a civilization living inside three circular walls.",
+      "source_url": "https://en.wikipedia.org/wiki/Attack_on_Titan",
+      "preuve": "Attack on Titan (進撃の巨人, Shingeki no Kyojin, lit. The Advancing Giant) [...] Attack on Titan centers on a civilization within three circular walls.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "The manga won the Kodansha Manga Award in 2011 for which category?",
+      "answer": "Best shonen",
+      "explanation": "Best Shōnen Manga at the 35th Kodansha Manga Award went to the series in 2011, the same year it was nominated at the 4th Manga Taishō.",
+      "source_url": "https://en.wikipedia.org/wiki/Attack_on_Titan",
+      "preuve": "2011 | 35th Kodansha Manga Award | Best Shōnen Manga | Won | 4th Manga Taishō | Best Manga Series | Nominated",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "Levi's look and manner were modeled on Rorschach from which comic?",
+      "answer": "Watchmen",
+      "explanation": "Watchmen's Rorschach was the model for Levi, and Isayama took the name from a child he noticed in the documentary Jesus Camp.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Attack_on_Titan_characters",
+      "preuve": "Levi was modeled after the Watchmen character Rorschach and is named after a child Isayama noticed in the documentary Jesus Camp.",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": [
+    {
+      "q_index": 3,
+      "field": "source_url",
+      "today": "https://ja.wikipedia.org/wiki/%E9%80%B2%E6%92%83%E3%81%AE%E5%B7%A8%E4%BA%BA",
+      "proposed": "https://en.wikipedia.org/wiki/Attack_on_Titan",
+      "reason": "Optional: the English page also states the 139th chapter, so players get an English source."
+    },
+    {
+      "q_index": 5,
+      "field": "question",
+      "today": "How many other manga have matched the first print of volume 12 of Attack on Titan?",
+      "proposed": "Besides Attack on Titan, how many manga series have had an initial print of more than 2 million copies?",
+      "reason": "Accuracy: the Wikipedia page says One Piece and Demon Slayer also passed 2 million on a first print, not that they matched the 2.2 million of volume 12."
+    },
+    {
+      "q_index": 9,
+      "field": "question",
+      "today": "Levi's look and manner were modeled on Rorschach from which comic?",
+      "proposed": "Levi was modeled on Rorschach from which comic?",
+      "reason": "Accuracy: the Wikipedia character list says Levi was modeled after Rorschach, without naming his look or manner."
+    }
+  ]
+}

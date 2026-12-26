@@ -1,0 +1,107 @@
+{
+  "slug": "first-steps-into-jujutsu-kaisen",
+  "intro": "Ten easy questions on how Jujutsu Kaisen was made: its creator, the manga's run, the MAPPA anime and the basic setup with Yuji, Gojo and Sukuna's fingers. Nothing past the opening chapters is needed or revealed.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who is the sole creator of the Jujutsu Kaisen manga?",
+      "answer": "Gege Akutami",
+      "explanation": "Gege Akutami writes and draws the series alone. It follows an earlier Akutami work, Tokyo Metropolitan Curse Technical School, now known as Jujutsu Kaisen 0.",
+      "source_url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen",
+      "preuve": "Jujutsu Kaisen is a Japanese manga series written and illustrated by Gege Akutami. [...] Jujutsu Kaisen is a sequel to Akutami's previous work, Tokyo Metropolitan Curse Technical School, which was retroactively titled Jujutsu Kaisen 0",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "In which year did the Jujutsu Kaisen manga begin in Weekly Shonen Jump?",
+      "answer": "2018",
+      "explanation": "Serialization started on March 5, 2018, the year after Akutami's four-chapter Tokyo Metropolitan Curse Technical School ran in Jump Giga.",
+      "source_url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen",
+      "preuve": "It debuted in Weekly Shōnen Jump on March 5, 2018. [...] Tokyo Metropolitan Curse Technical School, a four-chapter series that ran in Jump Giga from April 28 to July 28, 2017.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "In which year did the Jujutsu Kaisen manga end?",
+      "answer": "2024",
+      "explanation": "September 30, 2024 brought the final chapter, about six and a half years after the March 2018 debut.",
+      "source_url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen",
+      "preuve": "It was serialized in Shueisha's shōnen manga magazine Weekly Shōnen Jump from March 2018 to September 2024 [...] to September 30, 2024.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "The Jujutsu Kaisen manga was collected into how many volumes?",
+      "answer": "30",
+      "explanation": "Shueisha put out all 30 tankobon volumes between July 4, 2018 and December 25, 2024, nearly three months after the last chapter.",
+      "source_url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen",
+      "preuve": "Its chapters were collected and published by Shueisha into 30 individual tankōbon volumes, released from July 4, 2018, to December 25, 2024",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "Which studio animated all three TV seasons of Jujutsu Kaisen?",
+      "answer": "MAPPA",
+      "explanation": "MAPPA produces the TV anime. Sunghoo Park directed season 1, and Shota Goshozono took over for seasons 2 and 3.",
+      "source_url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen_(TV_series)",
+      "preuve": "Jujutsu Kaisen is a Japanese anime television series produced by MAPPA [...] director: Sunghoo Park (Season 1), Shōta Goshozono (Seasons 2-3)",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "In which year did the Jujutsu Kaisen TV anime premiere?",
+      "answer": "2020",
+      "explanation": "Broadcast began on October 3, 2020 on MBS and TBS, two weeks after an early online preview on September 19.",
+      "source_url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen_(TV_series)",
+      "preuve": "While the anime had an advanced streaming debut on YouTube and Twitter on September 19, 2020, it aired for 24 episodes on MBS and TBS's Super Animeism block from October 3, 2020, to March 27, 2021.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "Counting only the TV series, how many episodes does Jujutsu Kaisen have over three seasons?",
+      "answer": "59",
+      "explanation": "Counting the three seasons aired so far, the TV series totals 59 episodes. A fourth season, The Culling Game: Part 2, has already been announced.",
+      "source_url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen_(TV_series)",
+      "preuve": "Infobox: num_seasons = 3, num_episodes = 59. [...] Immediately following the third season's finale, a fourth season, titled The Culling Game: Part 2, was announced.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "Who holds the title of strongest sorcerer of the present day?",
+      "answer": "Satoru Gojo",
+      "explanation": "Satoru Gojo holds that title in the modern jujutsu world. He is the teacher who brings Yuji to Tokyo Jujutsu High for training.",
+      "source_url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen",
+      "preuve": "Satoru Gojo, the strongest sorcerer in the modern Jujutsu world, brings him to the Tokyo Prefectural Jujutsu High School for training.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "Yuji's execution is postponed on one condition: he must swallow how many of Ryomen Sukuna's fingers?",
+      "answer": "Twenty",
+      "explanation": "Gojo gets the execution delayed until Yuji has eaten every finger, so that Yuji's death would then wipe out Sukuna for good.",
+      "source_url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen",
+      "preuve": "Gojo has Yuji's execution postponed until he consumes all twenty of Sukuna's fingers, thereby enabling Sukuna's complete destruction through his death.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "In which magazine was the Jujutsu Kaisen manga serialized?",
+      "answer": "Weekly Shonen Jump",
+      "explanation": "Weekly Shonen Jump, Shueisha's magazine, carried the series from March 2018 until September 2024.",
+      "source_url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen",
+      "preuve": "It was serialized in Shueisha's shōnen manga magazine Weekly Shōnen Jump from March 2018 to September 2024",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": []
+}

@@ -54,7 +54,7 @@ describe('GET /api/og/group/<slug> on the anime build, a slug that is not a publ
     expect(groupReads).toEqual(['anime-mix']);
     // the page of the same data prints the same number
     const meta = mixHubMetadata({ slug: 'anime-mix', name: 'Anime Mix', quiz_count: 7 }, 'https://otakuquiz.example', 'OtakuQuiz');
-    expect(String(meta.title)).toContain('7 Fan-Made');
+    expect(String(meta.title)).toContain('7 Tests');
   });
 
   it('a group with no published series (a which-character or name-all card) still gets its card', async () => {

@@ -1,0 +1,71 @@
+{
+  "slug": "attack-on-titan",
+  "title": "Attack on Titan before you climb the walls",
+  "description": "Before your first episode of Attack on Titan: the walled world, the order of seasons, the manga and what our two quizzes ask.",
+  "sections": [
+    {
+      "heading": "What the story is",
+      "paragraphs": [
+        {
+          "text": "Attack on Titan is a dark action series by Hajime Isayama. Humanity lives in cities ringed by three huge walls, built as protection against Titans, giant humanlike creatures that eat people. The people inside have had about a century of peace.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Attack_on_Titan"
+          ]
+        },
+        {
+          "text": "That calm ends when a Colossal Titan breaks through the wall of the town where Eren Yeager lives. Eren swears revenge and sets out to join the Survey Corps, soldiers whose job is to fight the Titans. His friends Mikasa Ackerman and Armin Arlert are with him from the start.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Attack_on_Titan_(TV_series)"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Where to start",
+      "paragraphs": [
+        {
+          "text": "If you are watching, open with season one. It has 25 episodes, first shown from April to September 2013, and was made by Wit Studio. A 12-episode second season followed in 2017, and the third, with 22 episodes, came in two halves in 2018 and 2019.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Attack_on_Titan"
+          ]
+        },
+        {
+          "text": "The final season moved to the studio MAPPA. It began in December 2020 and was released in several parts, ending with two specials in 2023. Watch in release order, since each season builds directly on the one before, and check the episode listing of your streaming service so that you do not miss the specials.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Attack_on_Titan"
+          ]
+        },
+        {
+          "text": "Readers can follow the manga instead. It ran in Kodansha's monthly Bessatsu Shonen Magazine from September 2009 to April 2021 and is complete in 34 volumes. Kodansha USA published the English edition.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Attack_on_Titan"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "What our quizzes ask",
+      "paragraphs": [
+        {
+          "text": "First Steps Behind the Walls: Attack on Titan Basics is about the making of the series. It asks who drew it, which magazine carried it, how many volumes and chapters it has, when the anime began, what the Japanese title means and a few details from behind the scenes. It gives nothing of the plot away, so you can play it before the first episode.",
+          "sources": []
+        },
+        {
+          "text": "Survey Corps and Cadets: Name the Character is a guessing round. Each question gives three clues, some with a name in Japanese, and you choose the soldier or cadet. All of them come from the first season, and the later reveals are kept out of the clues. Finish season one first, because personality and habits matter more here than how someone looks.",
+          "sources": []
+        }
+      ]
+    }
+  ],
+  "quizzes": [
+    {
+      "url": "/anime/q/first-steps-behind-the-walls-attack-on-titan-basics",
+      "title": "First Steps Behind the Walls: Attack on Titan Basics"
+    },
+    {
+      "url": "/anime/q/survey-corps-and-cadets-name-the-character",
+      "title": "Survey Corps and Cadets: Name the Character"
+    }
+  ],
+  "word_count": 351
+}

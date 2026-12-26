@@ -1,0 +1,122 @@
+{
+  "slug": "pull-the-cord-chainsaw-man-basics",
+  "intro": "Ten easy questions on Chainsaw Man: its creator, awards, start date and volumes, and the studio, dates, episodes and songs of the 2022 anime. Only the opening premise is touched: the debt that Denji carries.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who both wrote and drew the Chainsaw Man manga?",
+      "answer": "Tatsuki Fujimoto",
+      "explanation": "Tatsuki Fujimoto writes and draws it. Its second arc moved online to Shueisha's Shōnen Jump+, running from July 2022 to March 2026.",
+      "source_url": "https://en.wikipedia.org/wiki/Chainsaw_Man",
+      "preuve": "a Japanese manga series written and illustrated by Tatsuki Fujimoto. [...] its second arc was serialized in Shueisha's Shōnen Jump+ app and website from July 2022 to March 2026.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "Which award did the manga win for the best manga every year from 2021 to 2023?",
+      "answer": "Harvey Awards",
+      "explanation": "Harvey Awards for Best Manga went to it each year from 2021 to 2023, and in 2021 it also took the 66th Shogakukan Manga Award for shōnen.",
+      "source_url": "https://en.wikipedia.org/wiki/Chainsaw_Man",
+      "preuve": "In 2021, it won the 66th Shogakukan Manga Award in the shōnen category and won the Harvey Award in the Best Manga category from 2021 to 2023.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "In which month of 2022 did the television anime start airing?",
+      "answer": "October",
+      "explanation": "October 12, 2022 was the premiere on TV Tokyo, and the last episode aired on December 28.",
+      "source_url": "https://en.wikipedia.org/wiki/Chainsaw_Man_(TV_series)",
+      "preuve": "The series aired on TV Tokyo and its TXN affiliates from October 12 to December 28, 2022.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "In which year did the manga begin?",
+      "answer": "2018",
+      "explanation": "2018 is the start: the first chapter ran in Weekly Shōnen Jump on December 3, and the first arc stayed there until December 2020.",
+      "source_url": "https://en.wikipedia.org/wiki/Chainsaw_Man",
+      "preuve": "first = December 3, 2018 [...] Its first arc was serialized in Shueisha's shōnen manga magazine Weekly Shōnen Jump from December 2018 to December 2020",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "How many volumes collect the chapters?",
+      "answer": "24",
+      "explanation": "Twenty-four tankōbon volumes collect it, and Shueisha has also put it out in English on Manga Plus since January 2019.",
+      "source_url": "https://en.wikipedia.org/wiki/Chainsaw_Man",
+      "preuve": "Its chapters were collected in 24 tankōbon volumes. [...] Shueisha simultaneously published the series in English on the app and website Manga Plus starting in January 2019.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "Which song is the ending of the final episode, episode 12?",
+      "answer": "Zanki",
+      "explanation": "Zanki by Zutomayo, also known in English as Time Left, closes episode 2, Arrival in Tokyo.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_episodes",
+      "preuve": "Episode 2, Arrival in Tokyo [...] Aux3 = Zanki by Zutomayo (The song is also known in English as \"Time Left\".)",
+      "statut": "PROPOSE",
+      "raison": "Keep only with quiz_fixes q_index 5 applied; otherwise RETIRER."
+    },
+    {
+      "q_index": 6,
+      "question": "Which studio produced the television anime?",
+      "answer": "MAPPA",
+      "explanation": "MAPPA produced the anime, which holds a 97% approval rating on Rotten Tomatoes, based on 89 reviews.",
+      "source_url": "https://en.wikipedia.org/wiki/Chainsaw_Man_(TV_series)",
+      "preuve": "a Japanese anime television series produced by MAPPA [...] On review aggregator website Rotten Tomatoes, the series holds an approval rating of 97% based on 89 reviews",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "How many episodes did the television anime run?",
+      "answer": "12",
+      "explanation": "Twelve episodes make up the series, opened by Kick Back from Kenshi Yonezu, while Kensuke Ushio composed the music.",
+      "source_url": "https://en.wikipedia.org/wiki/Chainsaw_Man_(TV_series)",
+      "preuve": "num_episodes = 12 [...] The opening theme song is Kick Back, performed by Kenshi Yonezu [...] The series' music was composed by Kensuke Ushio.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "In which year did the television anime air?",
+      "answer": "2022",
+      "explanation": "2022 is the year it aired on TV Tokyo, and Crunchyroll picked it up for streaming around the world outside East Asia.",
+      "source_url": "https://en.wikipedia.org/wiki/Chainsaw_Man_(TV_series)",
+      "preuve": "The series aired on TV Tokyo and its TXN affiliates from October 12 to December 28, 2022. Crunchyroll licensed the series for worldwide streaming outside of East Asia.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "Denji carries a huge debt that his father left to whom?",
+      "answer": "The yakuza",
+      "explanation": "The yakuza are owed the money. To pay it back, Denji works as a Devil Hunter together with Pochita, the Chainsaw Devil.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+      "preuve": "A blond, sharp-toothed student at Fourth East High School, Denji inherited his father's debt to the yakuza. After bonding with the Chainsaw Devil, Pochita, he becomes a Devil Hunter to repay it.",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": [
+    {
+      "q_index": 5,
+      "field": "question",
+      "today": "Which song is the ending of the final episode, episode 12?",
+      "proposed": "Which song is the ending of episode 2?",
+      "reason": "Accuracy: the Wikipedia episode list gives Zanki by Zutomayo as the ending of episode 2; episode 12 ends with Fight Song by Eve, which is not among the options."
+    },
+    {
+      "q_index": 5,
+      "field": "source_url",
+      "today": "https://en.wikipedia.org/wiki/Chainsaw_Man_(TV_series)",
+      "proposed": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_episodes",
+      "reason": "The episode-by-episode endings are only on the episode list."
+    }
+  ]
+}

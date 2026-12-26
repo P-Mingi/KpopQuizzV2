@@ -3,6 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('next/cache', () => ({ unstable_cache: <T extends (...a: never[]) => unknown>(fn: T) => fn }));
 vi.mock('@/lib/supabase/server', () => ({ createPublicReadClient: () => { throw new Error('no network in a unit test'); } }));
 
+import { recordingDb } from '@/lib/site/test-recorder';
+
+import type { RecordedQuery } from '@/lib/site/test-recorder';
 import { loadRelatedSeries, loadSeriesHub, getSeriesHub } from './series';
 import { FIXTURE_SLUGS, fakeDb, hubFromFixture, tablesOf } from './test-support';
 
@@ -82,6 +85,14 @@ describe('loadRelatedSeries', () => {
       { slug: 'spy-x-family', name: 'Spy x Family', quizzes: 12 },
       { slug: 'one-piece', name: 'One Piece', quizzes: 9 },
     ]);
+  });
+  it('never asks for the current series, even when the published list holds it', async () => {
+    const all = [{ id: 1, slug: 'frieren', name: 'Frieren', quiz_count: 2 }, { id: 2, slug: 'one-piece', name: 'One Piece', quiz_count: 9 }];
+    const db = recordingDb({
+      series: [{ group_id: 1 }, { group_id: 2 }],
+      groups: (q: RecordedQuery) => all.filter((g) => q.ops.some(([m, a]) => m === 'in' && (a[1] as number[]).includes(g.id))),
+    });
+    expect((await loadRelatedSeries(db as never, 1)).map((r) => r.slug)).toEqual(['one-piece']);
   });
   it('is [] when the tables are missing', async () => {
     expect(await loadRelatedSeries(fakeDb({ series: { error: { message: 'missing' } } }), 1)).toEqual([]);

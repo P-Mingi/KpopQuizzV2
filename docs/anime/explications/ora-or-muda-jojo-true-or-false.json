@@ -1,0 +1,115 @@
+{
+  "slug": "ora-or-muda-jojo-true-or-false",
+  "intro": "Ten true or false statements on JoJo's Bizarre Adventure: its creator, its magazines and volumes, the Japanese title, two characters and the songs of the first anime season. Written for newcomers, it stays at the opening premise of Part 1, with no Stand details.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Hirohiko Araki wrote and drew the whole manga himself.",
+      "answer": "True",
+      "explanation": "Hirohiko Araki is both writer and artist. He split the story into nine parts, each with its own independent plot and a different cast.",
+      "source_url": "https://en.wikipedia.org/wiki/JoJo%27s_Bizarre_Adventure",
+      "preuve": "a Japanese manga series written and illustrated by Hirohiko Araki. [...] The narrative of JoJo's Bizarre Adventure is split into nine parts with independent stories and different characters.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "The manga began in Weekly Shōnen Jump on 1 January 1997.",
+      "answer": "False",
+      "explanation": "Its first chapter came out on January 1, 1987, and Weekly Shōnen Jump went on running the series until 2004.",
+      "source_url": "https://en.wikipedia.org/wiki/JoJo%27s_Bizarre_Adventure",
+      "preuve": "first = January 1, 1987 [...] It was originally serialized in Shueisha's shōnen manga magazine Weekly Shōnen Jump from 1987 to 2004",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "The manga moved to the monthly Ultra Jump in 2005.",
+      "answer": "True",
+      "explanation": "After its years in a weekly shōnen magazine, the series switched in 2005 to Ultra Jump, a monthly magazine aimed at a seinen readership.",
+      "source_url": "https://en.wikipedia.org/wiki/JoJo%27s_Bizarre_Adventure",
+      "preuve": "It was originally serialized in Shueisha's shōnen manga magazine Weekly Shōnen Jump from 1987 to 2004, and was transferred to the monthly seinen manga magazine Ultra Jump in 2005.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "The manga began in Kodansha's Weekly Shōnen Jump.",
+      "answer": "False",
+      "explanation": "Shueisha, not Kodansha, publishes Weekly Shōnen Jump, and it is also the publisher of the JoJo manga itself.",
+      "source_url": "https://en.wikipedia.org/wiki/JoJo%27s_Bizarre_Adventure",
+      "preuve": "It was originally serialized in Shueisha's shōnen manga magazine Weekly Shōnen Jump [...] publisher = Shueisha",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "By March 2026 the manga filled 39 collected volumes.",
+      "answer": "False",
+      "explanation": "Collected volumes reached 140 by September 2026, which puts JoJo among the longest manga series by volume count.",
+      "source_url": "https://en.wikipedia.org/wiki/JoJo%27s_Bizarre_Adventure",
+      "preuve": "JoJo's Bizarre Adventure is one of the largest manga series by number of volumes, with its chapters collected in 140 tankōbon volumes as of September 2026.",
+      "statut": "PROPOSE",
+      "raison": "Keep only with quiz_fixes q_index 4 applied; otherwise RETIRER."
+    },
+    {
+      "q_index": 5,
+      "question": "JoJo's Bizarre Adventure is called ジョジョの奇妙な冒険 in Japan, read JoJo no Kimyō na Bōken.",
+      "answer": "True",
+      "explanation": "Japanese fans know it as JoJo no Kimyō na Bōken. The cover of the first volume shows Dio Brando, Jonathan Joestar and Danny.",
+      "source_url": "https://en.wikipedia.org/wiki/JoJo%27s_Bizarre_Adventure",
+      "preuve": "JoJo's Bizarre Adventure (ジョジョの奇妙な冒険, JoJo no Kimyō na Bōken) [...] First tankōbon volume cover of Phantom Blood, featuring Dio Brando (left), Jonathan Joestar (center right), and Danny (bottom right)",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "Dio Brando is an antagonist of JoJo's Bizarre Adventure.",
+      "answer": "True",
+      "explanation": "Dio Brando is the main antagonist, and when the series began he was the character Araki was most eager to draw.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_JoJo%27s_Bizarre_Adventure_characters",
+      "preuve": "The main antagonist of the series, Dio [...] When first beginning the series, Dio Brando is the character that Araki looked forward to drawing the most.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "Jonathan Joestar is an antagonist of JoJo's Bizarre Adventure.",
+      "answer": "False",
+      "explanation": "Jonathan Joestar is the main protagonist of Phantom Blood, not a villain. Araki meant this first Joestar as a symbol of purity and dignity.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_JoJo%27s_Bizarre_Adventure_characters",
+      "preuve": "The main protagonist of Phantom Blood, Jonathan is the son of George Joestar I [...] As the first Joestar, Araki created Jonathan Joestar to be \"a symbol of purity and dignity\"",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "The first season of the anime used a single opening song.",
+      "answer": "False",
+      "explanation": "Two openings were used: Hiroaki Tominaga's JoJo (Sono Chi no Sadame) for the Part 1 episodes, then Bloody Stream by Coda for Part 2.",
+      "source_url": "https://en.wikipedia.org/wiki/JoJo%27s_Bizarre_Adventure_season_1",
+      "preuve": "The first season of JoJo's Bizarre Adventure uses three pieces of theme music, two opening themes and one ending theme. The first opening theme is the song JoJo (Sono Chi no Sadame) performed by Hiroaki \"Tommy\" Tominaga [...] for the Part 1 episodes. The opening theme song for the Part 2 episodes is Bloody Stream by Coda.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "The first season used one ending song for all of its episodes.",
+      "answer": "True",
+      "explanation": "Roundabout, a 1972 single by the British progressive rock band Yes, plays as the ending of every episode in the season.",
+      "source_url": "https://en.wikipedia.org/wiki/JoJo%27s_Bizarre_Adventure_season_1",
+      "preuve": "The ending theme for the whole season is British progressive rock band Yes' 1972 single Roundabout.",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": [
+    {
+      "q_index": 4,
+      "field": "question",
+      "today": "By March 2026 the manga filled 39 collected volumes.",
+      "proposed": "By September 2026 the manga filled 39 collected volumes.",
+      "reason": "Sourcing: the Wikipedia page gives the volume count (140) as of September 2026 and no count for March 2026; the statement stays false."
+    }
+  ]
+}

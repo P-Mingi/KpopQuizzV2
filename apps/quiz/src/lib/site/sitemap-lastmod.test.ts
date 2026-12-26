@@ -10,6 +10,9 @@ const state = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock('next/cache', () => ({ unstable_cache: <T extends (...a: never[]) => unknown>(fn: T) => fn }));
 vi.mock('@/lib/supabase/server', () => ({ createPublicReadClient: () => state.db, createServiceRoleClient: () => state.db }));
 
+// ADSENSE-2 lot C: a hub with a written guide also takes the guide's day (lib/anime/guides/guides.test.ts). These cases read the quiz dates alone.
+vi.mock('@/lib/anime/guides', () => ({ guideFor: () => null }));
+
 afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); state.db = null; });
 
 const select = (rec: RecordedQuery): string => String(rec.ops.find(([m]) => m === 'select')?.[1][0] ?? '');

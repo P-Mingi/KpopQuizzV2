@@ -28,8 +28,8 @@ describe('the head of a series hub (audit A4, B4-03)', () => {
 
   it('Demon Slayer: the short title and the spoiler-free promise, as the audit wrote them', () => {
     const m = seriesHubMetadata(hub('Demon Slayer: Kimetsu no Yaiba', ['Demon Slayer'], 6), 'https://bunnyverse.org/anime', 'OtakuQuiz');
-    expect(m.title).toBe('Demon Slayer Quiz: 6 Spoiler-Free Fan Tests');
-    expect(m.description).toBe('Play 6 free Demon Slayer quizzes made by fans. Set how far you have watched or read, and only get questions that are safe for you.');
+    expect(m.title).toBe('Demon Slayer Quiz: 6 Tests Without Spoilers');
+    expect(m.description).toBe('Play 6 free Demon Slayer quizzes on OtakuQuiz. Set how far you have watched or read, and only get questions that are safe for you.');
     expect(m.openGraph).toMatchObject({ title: 'Demon Slayer Quiz | OtakuQuiz', description: '6 free Demon Slayer quizzes. Can you pass them all?' });
   });
   it('every title fits 60 characters with the brand suffix, and keeps the long wording when it fits', () => {
@@ -39,8 +39,8 @@ describe('the head of a series hub (audit A4, B4-03)', () => {
         expect(`${t} | OtakuQuiz`.length, t).toBeLessThanOrEqual(60);
       }
     }
-    expect(seriesHubMetadata(hub('Naruto', [], 8), 'https://bunnyverse.org/anime', 'OtakuQuiz').title).toBe('Naruto Quiz: 8 Fan-Made Tests Without Spoilers');
-    expect(seriesHubMetadata(hub('Attack on Titan', [], 7), 'https://bunnyverse.org/anime', 'OtakuQuiz').title).toBe('Attack on Titan Quiz: 7 Spoiler-Free Fan Tests');
+    expect(seriesHubMetadata(hub('Naruto', [], 8), 'https://bunnyverse.org/anime', 'OtakuQuiz').title).toBe('Naruto Quiz: 8 Tests Without Spoilers');
+    expect(seriesHubMetadata(hub('Attack on Titan', [], 7), 'https://bunnyverse.org/anime', 'OtakuQuiz').title).toBe('Attack on Titan Quiz: 7 Tests Without Spoilers');
   });
 });
 
