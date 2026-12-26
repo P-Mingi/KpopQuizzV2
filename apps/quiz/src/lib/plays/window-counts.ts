@@ -64,12 +64,20 @@ const readRows = (from: number, before?: number): Promise<Row[]> => {
   return fetchRowsByTime<Row>(() => db.from('plays').select('id, quiz_id, created_at'), { from: new Date(from).toISOString(), before: before === undefined ? undefined : new Date(before).toISOString() });
 };
 
+/**
+ * The plays per quiz and hour of one closed UTC day (its first instant), read once and kept CLOSED. Shared by the windows below and by the
+ * nightly admin figures (lib/admin/cron-tasks.ts): the same entry, so a day the windows already counted costs the night nothing.
+ */
+export function closedDayCounts(dayMs: number): Promise<DayCounts> {
+  return kept(['plays:day-by-hour:v1', dayKey(dayMs)], async () => countByHour(await readRows(dayMs, dayMs + DAY_MS), dayMs), CLOSED);
+}
+
 async function compute(hourMs: number, nowMs: number): Promise<WindowCounts> {
   const oldest = hourMs - Math.max(...WINDOWS) * DAY_MS;
   const days = closedDays(oldest, nowMs);
   const open = Math.max(openFrom(nowMs), dayFloor(oldest));
   const [closed, live] = await Promise.all([
-    inTurn(days, 4, (d) => kept(['plays:day-by-hour:v1', dayKey(d)], async () => countByHour(await readRows(d, d + DAY_MS), d), CLOSED)),
+    inTurn(days, 4, closedDayCounts),
     readRows(open),
   ]);
   const out = new Map<string, number[]>();
