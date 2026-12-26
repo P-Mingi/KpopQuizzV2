@@ -20,7 +20,7 @@ import { isKnownRoute, isKnownRouteWith, UX_V12_ROUTES } from '@/lib/route-allow
 // stays excluded: /g/[slug] (blind test) is a kept cached page.
 
 const MATCHER =
-  '/((?!api/|_next/static|_next/image|_next/data|favicon.ico|apple-touch-icon.png|sitemap.xml|robots.txt|q/|g/|s/|u/|quiz/|group/|embed/|(?:quizzes|blindtest|leaderboard|trivia|articles|data|groups|trending|new|most-liked|build|search|profile|me|notifications|news|stats|create|guess-the-kpop-idol|kpop-true-or-false|easy-kpop-quizzes|hard-kpop-quizzes|kpop-quiz-2026|terms|privacy|legal|dmca|about|faq|contact|daily)(?:/|$)|[^/]+-(?:quiz|trivia)(?:/|$)|(?!admin/).*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt)$|$).*)';
+  '/((?!api/|_next/static|_next/image|_next/data|favicon.ico|apple-touch-icon.png|sitemap.xml|robots.txt|q/|g/|s/|u/|quiz/|group/|embed/|(?:quizzes|blindtest|leaderboard|trivia|articles|data|groups|trending|new|most-liked|build|search|profile|me|notifications|news|stats|create|guess-the-kpop-idol|kpop-true-or-false|easy-kpop-quizzes|hard-kpop-quizzes|kpop-quiz-2026|terms|privacy|legal|dmca|about|faq|contact|daily)(?:/|$)|[^/]+-(?:quiz|trivia)(?:/|$)|(?!admin/).*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|webmanifest|woff2)$|$).*)';
 
 // Next compiles the matcher string into a regex that tests the pathname.
 const re = new RegExp('^' + MATCHER + '$');
@@ -136,7 +136,7 @@ describe('middleware matcher subset property: killed routes are neither excluded
 });
 
 describe('middleware matcher: assets and api never run', () => {
-  for (const p of ['/api/auth/me', '/_next/static/chunk.js', '/favicon.ico', '/sitemap.xml', '/robots.txt', '/logo.png', '/x.svg']) {
+  for (const p of ['/api/auth/me', '/_next/static/chunk.js', '/favicon.ico', '/sitemap.xml', '/robots.txt', '/logo.png', '/x.svg', '/site.webmanifest', '/fonts/Inter-latin.woff2']) {
     it(`skips ${p}`, () => expect(runsMiddleware(p)).toBe(false));
   }
 });
