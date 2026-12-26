@@ -3106,6 +3106,23 @@
       "owner": "H1",
       "body": "local",
       "notes": "AD-7 bis: the Discord rooms, their switch and the test button, behind the secret door."
+    },
+    {
+      "id": "85",
+      "site": "hub",
+      "route": "/<ADMIN_PATH>/traiter",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/admin/traiter/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/admin/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/admin/panel/panel-shell.tsx"
+      ],
+      "allowed": [
+        "C"
+      ],
+      "owner": "H1",
+      "body": "local",
+      "notes": "AD-2: the single queue (keep, remove, undo), behind the secret door."
     }
   ]
 }

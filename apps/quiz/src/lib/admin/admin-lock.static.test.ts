@@ -86,8 +86,8 @@ describe('every admin page calls requireAdmin', () => {
       `${ANIME_ADMIN}/${MFA_SEGMENT}/code/page.tsx`, `${ANIME_ADMIN}/${MFA_SEGMENT}/setup/page.tsx`,
       ...HUB_MFA_PAGES,
     ].sort());
-    // AD-1: the home, the journal, the search and the sections of the next lots. AD-7 bis: Système.
-    expect(adminPages.filter((f) => f.startsWith(HUB_ADMIN) && !isMfa(f)).length).toBe(5);
+    // AD-1: the home, the journal, the search and the sections of the next lots. AD-7 bis: Système. AD-2: À traiter.
+    expect(adminPages.filter((f) => f.startsWith(HUB_ADMIN) && !isMfa(f)).length).toBe(6);
   });
 
   it('every page and layout of the hub panel asks for the secret door before anything else', () => {
