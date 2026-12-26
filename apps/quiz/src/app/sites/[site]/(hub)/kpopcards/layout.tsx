@@ -17,8 +17,8 @@ import { KcStateHint } from '@/components/cards/cards-landing';
 import { cardsFace, cardsMono, cardsUi } from '@/components/cards/cards-font';
 import { KcShell } from '@/components/cards/kc-shell';
 import { demoOn } from '@/lib/cards/demo';
-import { design3On } from '@/lib/cards/design3-flag';
-import { opening4On } from '@/lib/cards/opening4-flag';
+// CARDS-V4: the two flags switch on together (Mingi 2026-12-26); one alone reads as both off, and the server log says so (v4-flags.ts).
+import { design3On, opening4On } from '@/lib/cards/v4-flags';
 import { loadCatalog } from '@/lib/cards/ui-catalog';
 import { cardsSocialHidden } from '@/lib/cards/social-flag';
 import { cardsFixtureOn, cardsOn } from '@/lib/cards/ui-flag';
