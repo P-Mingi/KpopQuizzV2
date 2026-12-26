@@ -3,6 +3,7 @@
 // home): no directive and no hook, so a server component and a client one can both draw it. `slot` names the icon slot in the DOM
 // (data-slot-icon), so a test or a screenshot script can find what each slot drew.
 import { ICON_COLORS, ICON_LIBRARY } from '@/lib/photos/slots';
+import { homeArt } from '@/lib/ux-v1/a0/home-art';
 
 import type { IconSettings } from '@/lib/photos/slots';
 
@@ -18,12 +19,24 @@ export function iconBox(cfg: IconSettings, state: IconState, size: number): Reac
   return { display: 'grid', placeItems: 'center', width: size, height: size, borderRadius: '50%', background: bg, color: fg, flex: 'none', ...(state === 'next' ? { boxShadow: 'inset 0 0 0 1.5px #E5E0DA' } : {}) };
 }
 
+/**
+ * HOME-ICONS (owner, 2026-12-26): the PNGs saved for the two Kpopdle slots show brand characters, so our magnifying glass is drawn in their place. Matched by
+ * the folder of the slot in the bucket (lib/photos/store.ts assetFolder); a library icon saved there is drawn as before.
+ */
+const BRAND_PNG = /\/hub\/icon\/(kpopdle-idol|today-kpopdle)\//;
+
 /** An icon (the library's path, or a PNG) inside its state box. Decorative: the name of the game or row is always in the text beside it. */
 export function IconMark({ cfg, png, state, size, glyph, slot, plain = false }: {
   cfg: IconSettings; png: string | null; state: IconState; size: number; glyph: number; slot?: string;
   /** DLE2-A: the picture alone, as large as the box, with no circle, ring or ground behind it (the game switch of the daily game pages). */
   plain?: boolean;
 }): React.ReactElement {
+  if (cfg.mode === 'png' && png && BRAND_PNG.test(png)) {
+    return (
+      // A background, not an <img>: no preload link in the head, and the slot stays the decorative mark it was.
+      <span style={{ display: 'block', width: size, height: size, flex: 'none', borderRadius: '27%', background: `url(${homeArt('todays-idol')}) center / cover`, opacity: state === 'next' ? 0.45 : 1 }} data-slot-icon={slot} data-slot-mode="drawing" />
+    );
+  }
   const shown: IconSettings = plain ? { ...cfg, circle: false } : cfg;
   const img = plain ? size : cfg.circle ? Math.round(size * 0.62) : Math.round(size * 0.86);
   return (

@@ -6,6 +6,8 @@ import { groupPhotoUrl, photoFocal, SERIES_ART } from '@/lib/ux-v1/a0/group-phot
 import { QUIZ_TYPE_ICON, QUIZ_TYPE_LABEL } from '@/lib/ux-v1/a0/icons';
 import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
 import { ageLabel, comma } from '@/lib/ux-v1/p1/format';
+import { IS_KPOP } from '@/lib/site/genre';
+import { typeArt } from '@/lib/ux-v1/a0/home-art';
 
 import { NewThumb } from './new-thumb';
 
@@ -58,7 +60,7 @@ export function NewRows({ quizzes, now }: { quizzes: QuizCardData[]; now: Date }
           prefetch={false}
           lead={SERIES_ART.avatar && newThumbCandidates(q).length === 0
             ? <span className="anime-o2-art-thumb" aria-hidden="true">{SERIES_ART.avatar(q.group_slug, q.group_name)}</span>
-            : <NewThumb candidates={newThumbCandidates(q)} icon={QUIZ_TYPE_ICON[q.quiz_type] ?? 't-classic'} />}
+            : <NewThumb candidates={newThumbCandidates(q)} icon={QUIZ_TYPE_ICON[q.quiz_type] ?? 't-classic'} art={IS_KPOP ? typeArt(q.quiz_type) : undefined} />}
           title={cardAnchorOf(q)}
           sub={`${q.group_name} · ${QUIZ_TYPE_LABEL[q.quiz_type] ?? 'Classic'} · ${levelOf(q.difficulty).label}`}
           end={<span className="ux-num">{ageLabel(q.created_at, now)}</span>}

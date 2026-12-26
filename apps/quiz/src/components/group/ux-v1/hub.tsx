@@ -50,7 +50,9 @@ import { getWmaGroupSlugs } from '@/lib/personality/data';
 import { whichMemberPath } from '@/lib/personality/view';
 import { generationShort, groupGeneration } from '@/lib/generations/generations';
 import { groupPhotoUrl } from '@/lib/ux-v1/a0/group-photos';
+import { typeArt } from '@/lib/ux-v1/a0/home-art';
 import { QUIZ_TYPE_ICON } from '@/lib/ux-v1/a0/icons';
+import { IS_KPOP } from '@/lib/site/genre';
 import { getGroupCommentsWithTeam, getGroupsIndex, getHubQuizzes, getPlayableSongs } from '@/lib/ux-v1/p3/data';
 import { getHubGrowth } from '@/lib/ux-v1/p3/growth-data';
 import { mergeHubFaqs } from '@/lib/ux-v1/p3/faq';
@@ -644,7 +646,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
                       key={q.id}
                       href={`/q/${q.slug}`}
                       prefetch={false}
-                      lead={<span className="p3-rowico is-type"><Icon name={QUIZ_TYPE_ICON[q.quiz_type] ?? 't-classic'} /></span>}
+                      lead={<span className={`p3-rowico is-type${IS_KPOP ? ' ux-typeart' : ''}`} style={IS_KPOP ? { backgroundImage: `url(${typeArt(q.quiz_type)})` } : undefined}><Icon name={QUIZ_TYPE_ICON[q.quiz_type] ?? 't-classic'} /></span>}
                       title={cardAnchorOf(q)}
                       end={(
                         <time dateTime={q.created_at.slice(0, 10)}>

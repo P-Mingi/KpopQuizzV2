@@ -15,7 +15,9 @@ import { buildThemeView, themeCounts } from '@/lib/hubs/theme-view';
 import { SITE_ID } from '@/lib/site/registry';
 import { cardAnchorTitle } from '@/lib/seo/card-title';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo/og';
+import { typeArt } from '@/lib/ux-v1/a0/home-art';
 import { QUIZ_TYPE_ICON } from '@/lib/ux-v1/a0/icons';
+import { IS_KPOP } from '@/lib/site/genre';
 import { getHubQuizzes } from '@/lib/ux-v1/p3/data';
 import { CATCH_ALL_SLUG } from '@/lib/ux-v1/p3/model';
 import { READ_FAILED, failClosed, failedReads, read, readAll } from '@/lib/ux-v1/p3/reads';
@@ -203,7 +205,7 @@ export async function renderThemePage(slug: string): Promise<React.ReactElement>
           <SectionHeader id="th-also" title="Also fits this topic" />
           <div className="ux-rows">
             {v.also.map((q) => (
-              <UxRow key={q.slug} href={`/q/${q.slug}`} lead={<span className="p3-rowico is-type"><Icon name={QUIZ_TYPE_ICON[q.quizType] ?? 't-classic'} /></span>} title={cardAnchorTitle({ title: q.title, groupName: GENERAL_NAME, quizType: q.quizType, difficulty: q.difficulty })} />
+              <UxRow key={q.slug} href={`/q/${q.slug}`} lead={<span className={`p3-rowico is-type${IS_KPOP ? ' ux-typeart' : ''}`} style={IS_KPOP ? { backgroundImage: `url(${typeArt(q.quizType)})` } : undefined}><Icon name={QUIZ_TYPE_ICON[q.quizType] ?? 't-classic'} /></span>} title={cardAnchorTitle({ title: q.title, groupName: GENERAL_NAME, quizType: q.quizType, difficulty: q.difficulty })} />
             ))}
           </div>
         </section>
