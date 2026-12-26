@@ -23,12 +23,11 @@ import { paletteFor } from '@/lib/cards/ui-palette';
 import { withBasePath } from '@/lib/site/base-path';
 import { UPGRADE_COPY } from '@/lib/kpopcards/upgrade-contract';
 
-import { Design3Defs } from './card-design3';
 import { useDesign3 } from './card-design3-ctx';
+import { design3Api } from './card-design3-slot';
 import { useCards } from './cards-provider';
 import { PanoReveal, panoLine } from './pano-reveal';
 import { useUpgrade } from './use-upgrade';
-import { useOpening4 } from './opening4-ctx';
 import { setCardHtmlDesign3 } from './v7-cards';
 import { Engine } from './v7-engine';
 
@@ -65,7 +64,7 @@ export function PackOpeningV7({ cards, source, look, packs = 1, golden: goldenPr
   const ctx = useCards();
   const flags = useUpgrade();
   // CARDS-V4: with NET_CARDS_OPENING4 on, Open 5 keeps this flow but deals the new faces and the new back (the gradients of their names come with them).
-  const design3 = useDesign3(), opening4 = useOpening4();
+  const design3 = useDesign3(), opening4 = ctx.opening4 === true, d3 = design3Api();
   setCardHtmlDesign3(design3 || opening4);
   const [prefs, setPrefs] = useKcPrefs();
   const root = useRef<HTMLDivElement>(null);
@@ -161,7 +160,7 @@ export function PackOpeningV7({ cards, source, look, packs = 1, golden: goldenPr
 
   return (
     <div ref={root} className="kcu-v7" data-testid="cards-opening-v7">
-      {opening4 && !design3 ? <Design3Defs /> : null}
+      {opening4 && !design3 && d3 ? <d3.Design3Defs /> : null}
       <div className="v7-room" aria-hidden="true">
         <div className="v7-r-far">{BOKEH.map(([c, s]) => <i key={s} style={{ '--c': c, ...styleOf(s) } as React.CSSProperties} />)}</div>
         <div className="v7-r-spot" />

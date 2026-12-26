@@ -22,7 +22,6 @@ import { isError } from '@/lib/cards/ui-api';
 
 import { useCards } from './cards-provider';
 import { markDemoUsed, demoUsed } from './demo-store';
-import { useOpening4 } from './opening4-ctx';
 import { PackOpeningV7 } from './v7-opening';
 import type { OpeningCardV7 } from './v7-opening';
 import type { OpeningSource } from './opening-types';
@@ -44,7 +43,7 @@ const PackOpeningV4 = dynamic(() => import('./o4-opening').then((m) => m.PackOpe
 
 export function OpeningMount({ spec: pageSpec }: { spec: OpenSpec }): React.ReactElement | null {
   const c = useCards();
-  const opening4 = useOpening4();
+  const opening4 = c.opening4 === true;
   const { status, api, kc, catalog, toast } = c;
   const router = useRouter();
   const signIn = useSignIn();

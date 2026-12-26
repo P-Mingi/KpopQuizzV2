@@ -20,8 +20,8 @@ import { PACK_SIZE, RARITIES } from '@/lib/cards/rules';
 import { withBasePath } from '@/lib/site/base-path';
 
 import { CardBack, CardFront } from './card-art';
-import { Design3Defs } from './card-design3';
 import { Design3Provider, useDesign3 } from './card-design3-ctx';
+import { design3Api, loadDesign3 } from './card-design3-slot';
 import { useCards } from './cards-provider';
 import { loadKfx } from './o4-fx';
 import { PanoReveal, panoLine } from './pano-reveal';
@@ -99,7 +99,7 @@ type Row4 = StageRow & { card: SlimCard; panorama?: SlimPano; v7: RowV7 };
 export function PackOpeningV4({ cards, source, look, golden: goldenProp, finished = [], kept = false, onClose, demo, bonusLeft = 0 }: OpeningPropsV7): React.ReactElement {
   const ctx = useCards();
   const flags = useUpgrade();
-  const design3 = useDesign3();
+  const design3 = useDesign3(), d3 = design3Api();
   const page = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLElement>(null);
   const stage = useRef<Stage | null>(null);
@@ -173,7 +173,7 @@ export function PackOpeningV4({ cards, source, look, golden: goldenProp, finishe
       }
     };
     void (async () => {
-      const [kfx, mod] = await Promise.all([loadKfx(IMAGE_WAIT_MS), import('./o4-stage'), cssReady(IMAGE_WAIT_MS)]);
+      const [kfx, mod] = await Promise.all([loadKfx(IMAGE_WAIT_MS), import('./o4-stage'), cssReady(IMAGE_WAIT_MS), loadDesign3()]);
       if (gone) return;
       const r0 = live.current.rows;
       const faces = r0.map((x) => faceHTML(x.card));
@@ -235,7 +235,7 @@ export function PackOpeningV4({ cards, source, look, golden: goldenProp, finishe
   return (
     <div ref={page} className="kco4-page" data-testid="cards-opening-v4">
       <link rel="stylesheet" href={withBasePath(OPENING4_CSS)} precedence="kpopcards-o4" />
-      {design3 ? null : <Design3Defs />}
+      {design3 || !d3 ? null : <d3.Design3Defs />}
       <section ref={root} className="kco4" role="dialog" aria-modal="true" aria-label="Pack opening" onKeyDown={onKey}>
         <div className="room" aria-hidden="true" />
         <div className="tone" aria-hidden="true" />

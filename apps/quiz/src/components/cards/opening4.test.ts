@@ -171,3 +171,16 @@ describe('the shards line in the v4 opening (Mingi 2026-12-26)', () => {
     expect(o).not.toMatch(/wishedToast|Wished!|headline|FULL_ART_ODDS|fullArtOdds/);
   });
 });
+
+describe('with both flags off, nothing of the new code in the first load (brief: flag off = identical pages)', () => {
+  it('the flag of the opening rides on the Cards context: no module, provider or hook of its own', () => {
+    expect(fs.existsSync(path.join(APP, 'src/components/cards/opening4-ctx.tsx'))).toBe(false);
+    expect(read('src/components/cards/opening-mount.tsx')).toMatch(/const opening4 = c\.opening4 === true;/);
+    expect(read('src/components/cards/v7-opening.tsx')).toMatch(/opening4 = ctx\.opening4 === true/);
+  });
+  it('the face renderer loads while either flag is on, and the v4 opening waits for it before it draws a face', () => {
+    expect(read('src/components/cards/cards-provider.tsx')).toContain('<Design3Provider value={design3} load={design3 || opening4}>{children}</Design3Provider>');
+    expect(read('src/components/cards/o4-opening.tsx')).toMatch(/Promise\.all\(\[loadKfx\(IMAGE_WAIT_MS\), import\('\.\/o4-stage'\), cssReady\(IMAGE_WAIT_MS\), loadDesign3\(\)\]\)/);
+    for (const f of ['src/components/cards/o4-opening.tsx', 'src/components/cards/v7-opening.tsx']) expect(read(f), f).not.toMatch(/from '\.\/card-design3';/);
+  });
+});
