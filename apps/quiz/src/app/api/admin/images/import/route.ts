@@ -1,3 +1,4 @@
+import { journaled } from '@/lib/admin/journal';
 import { revalidateImage } from '@/lib/entity-images/cache';
 import { fetchRemoteImage } from '@/lib/entity-images/fetch-remote';
 import { processImage } from '@/lib/entity-images/process';
@@ -32,7 +33,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     await assertEntity(db, kind, slug);
     const bytes = await fetchRemoteImage(file && linkIsCommons(body.url) ? file.imageUrl : body.url);
     const image = await processImage(bytes, kind);
-    return ok({ image: await saveImage(db, { kind, slug, image, meta, userId: gate.userId }, revalidateImage) });
+    return journaled(ok({ image: await saveImage(db, { kind, slug, image, meta, userId: gate.userId }, revalidateImage) }), gate.userId, { action: 'image.import' });
   } catch (e) {
     return failure(e);
   }

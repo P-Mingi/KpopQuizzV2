@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { journaled } from '@/lib/admin/journal';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
 import { parseComeback } from '../route';
@@ -24,7 +25,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   const svc = createServiceRoleClient();
   const { error } = await svc.from('comebacks').update(parsed.row).eq('id', numId);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ ok: true });
+  return journaled(NextResponse.json({ ok: true }), gate.user.id, { action: 'comeback.edit', type: 'comeback', id: numId });
 }
 
 export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ id: string }> }): Promise<NextResponse> {
@@ -37,7 +38,7 @@ export async function DELETE(_request: NextRequest, { params }: { params: Promis
   const svc = createServiceRoleClient();
   const { error } = await svc.from('comebacks').delete().eq('id', numId);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ ok: true });
+  return journaled(NextResponse.json({ ok: true }), gate.user.id, { action: 'comeback.delete', type: 'comeback', id: numId });
 }
 
 // ADMIN-1: a method this route does not implement is the admin 404 too (Next would answer 405 and name the real ones).

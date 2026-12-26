@@ -80,6 +80,7 @@
 // The trees (PAGE_TREES) hold pages without an entry of their own:
 //   (site)/admin  closed twice: the headers of next.config.ts send X-Robots-Tag noindex (executed) and the layout says
 //                 noindex (read). No admin page sets robots to index.
+//   sites/[site]/(hub)/door-panel    the one admin panel (AD-1): its layout says noindex and it is reached by the secret door only.
 //   sites/[site]/(anime)/admin  every page sets noindex in its own metadata (read). One line for the folder and not one per
 //                 page: the addresses of the admin lock are named by its own files only (admin-lock.static.test.ts).
 //   (site)/verse  closed by the middleware: while VERSE_PUBLIC is not "true" every address under /verse and /build
@@ -521,6 +522,7 @@ export interface PageTree {
 export const PAGE_TREES: readonly PageTree[] = [
   { dir: '(site)/admin', site: 'kpop', proof: 'admin', except: [], openIfPublic: 0 },
   { dir: 'sites/[site]/(anime)/admin', site: 'anime', proof: 'metadata', except: [], openIfPublic: 0 },
+  { dir: 'sites/[site]/(hub)/door-panel', site: 'hub', proof: 'metadata', except: [], openIfPublic: 0 },
   { dir: '(site)/verse', site: 'kpop', proof: 'verse-gate', except: ['(site)/verse/page.tsx', '(site)/verse/promises/page.tsx'], openIfPublic: 33 },
   { dir: 'cm-k', site: 'kpop', proof: 'community-gate', except: [], openIfPublic: 8 },
   { dir: 'sites/[site]/cm', site: 'hub', proof: 'community-gate', except: [], openIfPublic: 16 },

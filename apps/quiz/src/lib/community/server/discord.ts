@@ -3,6 +3,8 @@
 // Server only. The two webhook URLs are secrets: they are read from the environment names below, never logged, never returned, never put in a message.
 //   DISCORD_MOD_URGENT_WEBHOOK_URL  the #mod-urgent room: a P0, a raid, a lockdown, an escalation
 //   DISCORD_MOD_QUEUE_WEBHOOK_URL   the #mod-queue room: a brigade, a space request (this one room may also hold the requests)
+//   DISCORD_PARTNERS_WEBHOOK_URL       the partners room (AD-7 bis: test button; the Partners lot sends there)
+//   DISCORD_DAILY_REPORT_WEBHOOK_URL   the private room of the morning report (lib/admin/daily-report.ts)
 //   DISCORD_MOD_OWNER_ID            optional: a numeric Discord user id, mentioned on an urgent alert only (nobody else is ever pinged)
 // A missing or malformed URL is "not set": the alert is counted as skipped, nothing else happens (the e-mail alert of notify.ts is separate and stays).
 //
@@ -12,6 +14,8 @@
 // a 429 waits for `Retry-After` once (3 seconds at most). Same alert (kind, space, room) at most once per 15 minutes, except a P0 which is never merged.
 
 import { afterAnswer } from './after';
+
+import type { Room } from '@/lib/admin/switches';
 
 export type AlertKind = 'p0' | 'raid' | 'lockdown' | 'escalation' | 'brigade' | 'space_request';
 export type AlertRoom = 'chat' | 'board' | 'dm' | 'comments';
@@ -45,12 +49,16 @@ let doFetch: Fetch = realFetch;
 let clock: () => number = Date.now;
 let wait: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms));
 let env: () => Readonly<Record<string, string | undefined>> = () => process.env;
+// AD-7 bis: the switch of a room, set in the admin panel. Loaded when asked, so this module does not pull the database client.
+const realSwitch = async (room: Room): Promise<boolean> => (await import('@/lib/admin/switches')).isSwitchOn(room);
+let switchOn: (room: Room) => Promise<boolean> = realSwitch;
 const lastSent = new Map<string, number>();
-const dead = new Set<'urgent' | 'queue'>();
+const dead = new Set<Room>();
 const stats: DiscordStats = { sent: 0, failed: 0, skipped: 0, merged: 0, stopped: [] };
 
 /** A test replaces the network, the clock, the sleep and the environment (null puts the real ones back and forgets what was sent). */
-export function useDiscord(o: { fetch?: Fetch; now?: () => number; sleep?: (ms: number) => Promise<void>; env?: Readonly<Record<string, string | undefined>> } | null): void {
+export function useDiscord(o: { fetch?: Fetch; now?: () => number; sleep?: (ms: number) => Promise<void>; env?: Readonly<Record<string, string | undefined>>; switchOn?: (room: Room) => Promise<boolean> } | null): void {
+  switchOn = o ? (o.switchOn ?? (async () => true)) : realSwitch;
   doFetch = o?.fetch ?? realFetch;
   clock = o?.now ?? Date.now;
   wait = o?.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
@@ -103,7 +111,7 @@ export function render(kind: AlertKind, f: AlertFields, origin: string, mention:
   return [mention && URGENT.has(kind) ? `${mention} ${line1}` : line1, line2, open].filter(Boolean).join('\n').slice(0, 1500);
 }
 
-async function post(which: 'urgent' | 'queue', url: string, content: string, mention: string | null): Promise<boolean> {
+async function post(which: Room, url: string, content: string, mention: string | null): Promise<boolean> {
   const body = JSON.stringify({ content, allowed_mentions: { parse: [], users: mention ? [mention.replace(/\D/g, '')] : [] } });
   for (let attempt = 0; attempt < 2; attempt++) {
     let res;
@@ -128,6 +136,7 @@ export async function deliverAlert(kind: AlertKind, fields: AlertFields, origin:
     const which = URGENT.has(kind) ? 'urgent' : 'queue';
     const url = which === 'urgent' ? e.DISCORD_MOD_URGENT_WEBHOOK_URL : e.DISCORD_MOD_QUEUE_WEBHOOK_URL;
     if (!url || !HOOK.test(url) || dead.has(which)) { stats.skipped += 1; return false; }
+    if (!(await switchOn(which))) { stats.skipped += 1; return false; }
     if (kind !== 'p0') {
       const key = `${kind}|${cleanName(fields.space ?? null) ?? ''}|${fields.room ?? ''}`;
       const t = clock();
@@ -142,6 +151,32 @@ export async function deliverAlert(kind: AlertKind, fields: AlertFields, origin:
   } catch {
     stats.failed += 1;
     return false;
+  }
+}
+
+const ROOM_ENV: Readonly<Record<Room, string>> = {
+  urgent: 'DISCORD_MOD_URGENT_WEBHOOK_URL', queue: 'DISCORD_MOD_QUEUE_WEBHOOK_URL',
+  partners: 'DISCORD_PARTNERS_WEBHOOK_URL', daily: 'DISCORD_DAILY_REPORT_WEBHOOK_URL',
+};
+
+/** True when this deployment holds a well formed webhook for the room. */
+export function roomConfigured(room: Room): boolean {
+  return HOOK.test(env()[ROOM_ENV[room]] ?? '');
+}
+
+/**
+ * AD-7 bis: a message the admin panel wrote itself (the morning report, a test): numbers and fixed words, never a text of a fan.
+ * Nobody is mentioned. Never throws. The switch of the room is the caller's to read.
+ */
+export async function sendToRoom(room: Room, content: string): Promise<'sent' | 'not_configured' | 'failed'> {
+  try {
+    if (!roomConfigured(room)) { stats.skipped += 1; return 'not_configured'; }
+    const ok = await post(room, env()[ROOM_ENV[room]]!, content.slice(0, 1900), null);
+    if (ok) stats.sent += 1; else stats.failed += 1;
+    return ok ? 'sent' : 'failed';
+  } catch {
+    stats.failed += 1;
+    return 'failed';
   }
 }
 

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { journalManualRun } from '@/lib/admin/journal-run';
 import { cronForSite, isCronAuthorized } from '@/lib/cron-auth';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
 import { sameOrigin } from '@/lib/entity-images/route-kit';
@@ -19,6 +20,7 @@ export async function GET(req: NextRequest): Promise<NextResponse | Response> {
     const gate = await requireAdmin('api');
     if (!gate.ok) return gate.res;
   }
+  await journalManualRun(req, 'run.verse_role_decay');
   const skipped = cronForSite(['kpop']);
   if (skipped) return skipped;
   const result = await runRoleDecay();

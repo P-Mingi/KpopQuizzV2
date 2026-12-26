@@ -1,3 +1,4 @@
+import { journaled } from '@/lib/admin/journal';
 import { revalidateImage } from '@/lib/entity-images/cache';
 import { adminGate, failure, forbidden, notFoundHandler, ok, readJson, sameOrigin } from '@/lib/entity-images/route-kit';
 import { setFocal } from '@/lib/entity-images/store';
@@ -19,7 +20,7 @@ export async function PATCH(req: NextRequest): Promise<NextResponse> {
     const kind = parseKind(body.kind);
     const slug = parseSlug(kind, body.slug);
     const { x, y } = parseFocal(body.x, body.y);
-    return ok({ image: await setFocal(createServiceRoleClient(), kind, slug, x, y, revalidateImage) });
+    return journaled(ok({ image: await setFocal(createServiceRoleClient(), kind, slug, x, y, revalidateImage) }), gate.userId, { action: 'image.focal' });
   } catch (e) {
     return failure(e);
   }

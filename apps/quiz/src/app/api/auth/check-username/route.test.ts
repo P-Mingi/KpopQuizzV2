@@ -18,7 +18,8 @@ vi.mock('@/lib/supabase/server', () => ({
   createServerClient: async () => ({ auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) }, from: table }),
   createServiceRoleClient: () => ({ from: table }),
 }));
-vi.mock('@/lib/admin/guard', () => ({ requireAdmin: async () => ({ ok: true }), adminNotFound: () => new Response(null, { status: 404 }) }));
+// AD-1: the real gate hands back the admin (gate.user.id goes into the journal line of the admin edit).
+vi.mock('@/lib/admin/guard', () => ({ requireAdmin: async () => ({ ok: true, user: { id: 'admin-test' } }), adminNotFound: () => new Response(null, { status: 404 }) }));
 
 import { POST as edit } from '@/app/api/admin/user/[id]/edit/route';
 

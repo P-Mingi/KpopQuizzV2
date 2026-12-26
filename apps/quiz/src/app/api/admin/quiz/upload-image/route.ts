@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { journaled } from '@/lib/admin/journal';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
 
@@ -59,7 +60,7 @@ export async function POST(req: Request): Promise<NextResponse> {
     }
 
     const { data: urlData } = adminDb.storage.from('quiz-images').getPublicUrl(storagePath);
-    return NextResponse.json({ url: urlData.publicUrl, storage_path: storagePath, filename });
+    return journaled(NextResponse.json({ url: urlData.publicUrl, storage_path: storagePath, filename }), gate.user.id, { action: 'quiz.image_upload' });
   }
 
   // Option B: External URL
@@ -112,7 +113,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       }
 
       const { data: urlData } = adminDb.storage.from('quiz-images').getPublicUrl(storagePath);
-      return NextResponse.json({ url: urlData.publicUrl, storage_path: storagePath, original_url: externalUrl, filename });
+      return journaled(NextResponse.json({ url: urlData.publicUrl, storage_path: storagePath, original_url: externalUrl, filename }), gate.user.id, { action: 'quiz.image_upload' });
     } catch (err) {
       return NextResponse.json({ error: `Failed to process URL: ${err instanceof Error ? err.message : 'Unknown error'}` }, { status: 400 });
     }

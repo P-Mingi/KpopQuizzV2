@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { journaled } from '@/lib/admin/journal';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 
@@ -33,7 +34,7 @@ export async function PUT(
     .single();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json(data);
+  return journaled(NextResponse.json(data), gate.user.id, { action: 'song.edit', type: 'song', id });
 }
 
 export async function DELETE(
@@ -52,7 +53,7 @@ export async function DELETE(
     .eq('id', id);
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ success: true });
+  return journaled(NextResponse.json({ success: true }), gate.user.id, { action: 'song.delete', type: 'song', id });
 }
 
 // ADMIN-1: a method this route does not implement is the admin 404 too (Next would answer 405 and name the real ones).

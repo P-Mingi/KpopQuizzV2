@@ -25,7 +25,11 @@ export function isEmbedUrl(href: string): boolean {
   }
 }
 
+// AD-1: the admin panel lives at a secret address: nothing it does is sent. Its frame carries the attribute below.
+const onAdminPanel = (): boolean => typeof document !== 'undefined' && document.querySelector('[data-admin-panel]') !== null;
+
 export function beforeSend<T extends VaEvent>(event: T): T | null {
+  if (onAdminPanel()) return null;
   if (event.type === 'pageview' && isEmbedUrl(event.url)) return null;
   if (event.type === 'pageview') countPageView();
   return { ...event, url: cleanUrl(event.url) };

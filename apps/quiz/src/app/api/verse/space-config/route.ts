@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { journaled } from '@/lib/admin/journal';
 import { verseWriteGate } from '@/lib/verse/api-gate';
 import { createServerClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { adminNotFound, adminPowerFor } from '@/lib/admin/guard';
@@ -50,5 +51,6 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const svc = createServiceRoleClient();
   const { error } = await svc.from('verse_spaces').upsert(patch, { onConflict: 'group_id' });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ ok: true });
+  // AD-1: the stage is the admin's own power: that write is recorded (a curator's welcome line is not an admin action).
+  return journaled(NextResponse.json({ ok: true }), 'stage' in body ? user.id : null, { action: 'verse.stage', type: 'group', id: groupId });
 }
