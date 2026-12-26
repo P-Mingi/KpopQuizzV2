@@ -4,7 +4,10 @@ import Link from 'next/link';
 import { Icon } from '@/components/ux-v1/icon';
 import { levelOf } from '@/components/ux-v1/quiz-card';
 import { isConfiguredImageHost } from '@/lib/image-hosts';
+import { IS_KPOP } from '@/lib/site/genre';
+import { GENERAL_KPOP_GROUP_SLUG } from '@/lib/ux-v1/a0/general-kpop-cover';
 import { groupPhotoUrl, photoFocal } from '@/lib/ux-v1/a0/group-photos';
+import { coverArt, homeArt } from '@/lib/ux-v1/a0/home-art';
 import { withBasePath } from '@/lib/site/base-path';
 import { QUIZ_TYPE_LABEL } from '@/lib/ux-v1/a0/icons';
 import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
@@ -17,9 +20,14 @@ import type { TodayGame } from './today-state';
 
 const WAVE = [40, 85, 60, 100, 45, 70, 52, 90, 35];
 
-/** The cover of today's quiz, in the order of the quiz card: its own picture, else the group's credited photo, else null (the typographic cover). */
+/**
+ * The photo on today's quiz, else null. kpopquiz.org (owner, 2026-12-26): the group's photo only, never the picture a player uploaded (that one stays on the
+ * quiz page), and never a photo for General K-pop; with no photo the card draws the drawing of the quiz type. Elsewhere: the order of the quiz card (own
+ * picture, group photo, typographic cover).
+ */
 export function qotdCover(qotd: Pick<HomeQotd, 'coverUrl' | 'groupSlug' | 'title'>): { src: string; position: string } | null {
-  const own = recordedPhotoOrNull(qotd.coverUrl);
+  if (IS_KPOP && qotd.groupSlug === GENERAL_KPOP_GROUP_SLUG) return null;
+  const own = IS_KPOP ? null : recordedPhotoOrNull(qotd.coverUrl);
   if (own && isConfiguredImageHost(own)) return { src: own, position: 'center 25%' };
   const group = groupPhotoUrl(qotd.groupSlug);
   return group ? { src: group, position: photoFocal(qotd.title) } : null;
@@ -58,9 +66,12 @@ function QuizGame({ qotd }: { qotd: HomeQotd }): React.ReactElement {
   return (
     <article className="kqh-g kqh-g-quiz" data-g="quiz">
       <Tab />
-      <div className={`kqh-cv kqh-cv-quiz${cover ? ' is-photo' : ' is-typo'}`}>
+      <div className={`kqh-cv kqh-cv-quiz${cover ? ' is-photo' : IS_KPOP ? ' is-art' : ' is-typo'}`}>
         {cover ? (
           <Image src={cover.src} alt="" fill priority fetchPriority="high" sizes="(max-width: 760px) calc(100vw - 32px), 357px" className="kqh-img" style={{ objectPosition: cover.position }} />
+        ) : IS_KPOP ? (
+          // eslint-disable-next-line @next/next/no-img-element -- our own SVG, a few kB: nothing for the image optimiser to do
+          <img src={coverArt(qotd.quizType)} alt="" aria-hidden="true" width={760} height={350} fetchPriority="high" className="kqh-art" />
         ) : (
           <span className="kqh-typo"><Image src={withBasePath('/mascot/mascot-default.png')} alt="" width={56} height={56} className="kqh-masc" /><b>{qotd.groupName ?? 'K-pop'}</b></span>
         )}
@@ -106,7 +117,10 @@ function SongGame(): React.ReactElement {
         <span className="kqh-wave">{WAVE.map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</span>
         <div className="kqh-tl"><Label icon="music">Today&apos;s song test</Label><Clock /></div>
       </div>
-      <span className="kqh-tile" aria-hidden="true"><span className="kqh-cdisc kqh-cdisc-s" /><span className="kqh-ckv"><Icon name="check" /></span></span>
+      <span className="kqh-tile" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element -- our own SVG */}
+        <img src={homeArt('song-test')} alt="" width={56} height={56} loading="lazy" className="kqh-art-ic" />
+        <span className="kqh-ckv"><Icon name="check" /></span></span>
       <Done>Played</Done>
       <div className="kqh-bd">
         <p className="kqh-kk">Today&apos;s song test</p>
@@ -141,7 +155,10 @@ function IdolGame({ idol }: { idol: KpopdleToday }): React.ReactElement {
         <Image src={withBasePath('/mascot/mascot-think.png')} alt="" width={64} height={64} className="kqh-think" />
         <div className="kqh-tl"><Label icon="user">Today&apos;s idol</Label><Clock /></div>
       </div>
-      <span className="kqh-tile" aria-hidden="true"><span className="kqh-pc">?</span><span className="kqh-ckv"><Icon name="check" /></span></span>
+      <span className="kqh-tile" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element -- our own SVG */}
+        <img src={homeArt('todays-idol')} alt="" width={56} height={56} loading="lazy" className="kqh-art-ic" />
+        <span className="kqh-ckv"><Icon name="check" /></span></span>
       <Done>Played</Done>
       <div className="kqh-bd">
         <p className="kqh-kk">Today&apos;s idol · Kpopdle</p>

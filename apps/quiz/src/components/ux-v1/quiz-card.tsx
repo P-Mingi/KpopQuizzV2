@@ -7,6 +7,8 @@ import { cardAnchorTitle } from '@/lib/seo/card-title';
 import { isConfiguredImageHost } from '@/lib/image-hosts';
 import { withBasePath } from '@/lib/site/base-path';
 import { generalKpopFallbackCover } from '@/lib/ux-v1/a0/general-kpop-cover';
+import { coverArt } from '@/lib/ux-v1/a0/home-art';
+import { IS_KPOP } from '@/lib/site/genre';
 import { groupPhotoUrl, photoFocal, SERIES_ART } from '@/lib/ux-v1/a0/group-photos';
 import { QUIZ_TYPE_GLYPH, TYPE_GLYPHS } from '@/lib/ux-v1/a0/type-glyphs';
 import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
@@ -100,6 +102,9 @@ export function UxQuizCard({ quiz, titleAs: T = 'h3', priority, sizes = DEFAULT_
   const level = levelOf(quiz.difficulty);
   const plays = quiz.play_count < (newFrom ?? newBelow(NEW_QUIZ_PLAY_THRESHOLD)) ? 'New' : `${formatCount(quiz.play_count)} plays`;
 
+  // HOME-ICONS (kpopquiz.org, owner 2026-12-26): with no photo at all, the drawing of the quiz type fills the cover. It is a background, so the cover
+  // keeps its box; the group name stays in the markup (the eyebrow under the cover shows it).
+  const art = IS_KPOP && !photo && !local ? <i className="ux-art" style={{ backgroundImage: `url(${coverArt(quiz.quiz_type)})` }} aria-hidden="true" /> : null;
   const cover = (
     local ? (
       // eslint-disable-next-line @next/next/no-img-element -- a draft's data: / blob: cover (preview only)
@@ -118,12 +123,12 @@ export function UxQuizCard({ quiz, titleAs: T = 'h3', priority, sizes = DEFAULT_
       groupTag ? (
         // UX-2: the typographic cover of the kpopquiz.org home cards: a gradient of the kit chosen by group, the group name at the bottom left, the mascot at the top right.
         <div className={`ux-qcov-fb kqh-fb kqh-fb-${fbTone(quiz.group_slug ?? quiz.group_name)}`}>
-          <Image src={withBasePath('/mascot/mascot-default.png')} alt="" width={36} height={36} className="kqh-fbm" />
-          <span className="ux-fbn">{quiz.group_name}</span>
+          {art ? null : <Image src={withBasePath('/mascot/mascot-default.png')} alt="" width={36} height={36} className="kqh-fbm" />}
+          <span className="ux-fbn">{art}{quiz.group_name}</span>
         </div>
       ) : (
         <div className="ux-qcov-fb">
-          <span className="ux-fbn"><TypeGlyph quizType={quiz.quiz_type} />{quiz.group_name}</span>
+          <span className="ux-fbn">{art ?? <TypeGlyph quizType={quiz.quiz_type} />}{quiz.group_name}</span>
         </div>
       )
     )
