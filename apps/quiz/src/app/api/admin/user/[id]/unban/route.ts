@@ -4,6 +4,7 @@ import { journaled } from '@/lib/admin/journal';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
 import { quizzesOfAccount } from '@/lib/admin/account-quizzes';
+import { authBan, hasOpenSuspension } from '@/lib/admin/suspensions';
 import { onQuizzesChanged } from '@/lib/seo/quiz-freshness';
 
 import type { NextRequest } from 'next/server';
@@ -26,6 +27,9 @@ export async function POST(
   if (unbanError) {
     return NextResponse.json({ error: 'Failed to unban user' }, { status: 500 });
   }
+
+  // The sign-in opens again only when no suspension is still open on the account: that one is lifted from its own page or at its end.
+  if (!(await hasOpenSuspension(adminDb, id)) && !(await authBan(adminDb, id, 'none'))) console.error('admin unban: the sign-in could not be opened');
 
   // Read before the write: the removed quizzes of the account are the ones this publishes again.
   const back = await quizzesOfAccount(adminDb, id, 'removed');

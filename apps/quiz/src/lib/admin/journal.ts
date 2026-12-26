@@ -9,7 +9,7 @@ import type { SiteId } from '@/lib/site/types';
 export const TARGET_FORMATS = {
   user: 'uuid', quiz: 'uuid', report: 'uuid', quiz_bank: 'uuid', song: 'uuid', game: 'uuid', post: 'uuid',
   group: 'int', draft: 'int', comeback: 'int', mv: 'int', citation: 'int', album: 'int', idol: 'int', hidden: 'int',
-  insta_post: 'int', insta_idea: 'int', insta_slot: 'int', insta_asset: 'int', term: 'int', asset: 'int',
+  insta_post: 'int', insta_idea: 'int', insta_slot: 'int', insta_asset: 'int', term: 'int', asset: 'int', suggestion: 'int', debate_vote: 'uuid',
 } as const;
 
 export type TargetType = keyof typeof TARGET_FORMATS;

@@ -4,6 +4,7 @@ import { journaled } from '@/lib/admin/journal';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
 import { quizzesOfAccount } from '@/lib/admin/account-quizzes';
+import { authBan, banDuration } from '@/lib/admin/suspensions';
 import { onQuizzesChanged } from '@/lib/seo/quiz-freshness';
 
 import type { NextRequest } from 'next/server';
@@ -26,6 +27,9 @@ export async function POST(
   if (banError) {
     return NextResponse.json({ error: 'Failed to ban user' }, { status: 500 });
   }
+
+  // The sign-in is blocked too, with no end, so a signed-in session cannot be renewed. The answer stays the one of before.
+  if (!(await authBan(adminDb, id, banDuration(null)))) console.error('admin ban: the sign-in could not be blocked');
 
   // Read before the write: the published quizzes of the account are the ones whose pages are live.
   const live = await quizzesOfAccount(adminDb, id, 'published');

@@ -4,9 +4,8 @@
 //   liftExpiredSuspensions   called by /api/cron/community-sweep (hourly): a suspension past its end is lifted.
 import { logAdminAction } from '@/lib/admin/journal';
 import { createServiceRoleClient } from '@/lib/supabase/server';
-import { changedQuizOf } from '@/lib/seo/changed-quiz';
-import { onQuizzesChanged } from '@/lib/seo/quiz-freshness';
-import { SITE_ID } from '@/lib/site/registry';
+
+import { liftOne } from './suspensions';
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -33,7 +32,7 @@ interface Due { id: number; user_id: string; created_by: string; starts_at: stri
 
 /**
  * Lifts what expired: the account is unblocked and the quizzes THIS suspension removed are published again. An account banned again
- * after the suspension started keeps its ban and its quizzes stay removed. A step that fails leaves the line open for the next run.
+ * outside this suspension keeps its ban and its quizzes stay removed. A step that fails leaves the line open for the next run.
  */
 export async function liftExpiredSuspensions(client?: SupabaseClient, now: Date = new Date()): Promise<TaskOutcome> {
   try {
@@ -47,22 +46,7 @@ export async function liftExpiredSuspensions(client?: SupabaseClient, now: Date 
     }
     let outcome: TaskOutcome = 'done';
     for (const s of (data ?? []) as Due[]) {
-      const unban = await db.from('profiles').update({ banned_at: null }).eq('id', s.user_id).lte('banned_at', s.starts_at);
-      if (unban.error) { outcome = 'failed'; continue; }
-      const { data: account, error: readError } = await db.from('profiles').select('banned_at').eq('id', s.user_id).maybeSingle();
-      if (readError) { outcome = 'failed'; continue; }
-      const ids = s.removed_quiz_ids ?? [];
-      if (ids.length > 0 && !(account as { banned_at: string | null } | null)?.banned_at) {
-        const { data: back, error: quizError } = await db.from('quizzes').update({ status: 'published' })
-          .in('id', ids).eq('creator_id', s.user_id).eq('status', 'removed').select('slug, site_id, groups(slug)');
-        if (quizError) { outcome = 'failed'; continue; }
-        onQuizzesChanged('published', ((back ?? []) as unknown[]).flatMap((row) => {
-          const quiz = changedQuizOf(row);
-          return quiz ? [{ ...quiz, announce: (row as { site_id?: string }).site_id === SITE_ID }] : [];
-        }));
-      }
-      const closed = await db.from('account_suspensions').update({ lifted_at: now.toISOString(), lift_kind: 'expired' }).eq('id', s.id).is('lifted_at', null);
-      if (closed.error) { outcome = 'failed'; continue; }
+      if (!(await liftOne(db, s, 'expired', null, now))) { outcome = 'failed'; continue; }
       await logAdminAction(s.created_by, { action: 'suspension.expired', type: 'user', id: s.user_id });
     }
     return outcome;
