@@ -58,8 +58,13 @@ export function buildRedditDraft(payload: PulsePayload): { title: string; body: 
   return { title, body: lines.join('\n') };
 }
 
-/** A song title never stretches the message past Discord's limit. */
-const short = (t: string): string => (t.length > 40 ? `${t.slice(0, 37)}...` : t);
+/** A song title never stretches the message past Discord's limit: a long one is cut at the last space before 40 characters, with no trailing marker (house copy rule). */
+const short = (t: string): string => {
+  if (t.length <= 40) return t;
+  const cut = t.slice(0, 40);
+  const space = cut.lastIndexOf(' ');
+  return (space > 0 ? cut.slice(0, space) : cut).replace(/[\s,.;:]+$/, '');
+};
 const LISTED = 5;
 
 function rankingLines(payload: PulsePayload): string[] {

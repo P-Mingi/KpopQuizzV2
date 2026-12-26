@@ -26,6 +26,8 @@ describe('the version 2 announcement', () => {
     expect(all).not.toMatch(/led with|led the month|Fandom of the month|fans think|Duel verdict/i);
     expect(all).toContain('Most picked in our duels');
     expect(all).toContain('Songs named fastest in our blind test');
+    expect(all).not.toContain('...');
+    expect(all).not.toContain('\u2026');
   });
 
   it('carries the headline only once approved', () => {
