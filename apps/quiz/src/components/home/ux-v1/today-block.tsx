@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { IntentLink } from '@/components/ux-v1/intent-link';
 
 import { Icon } from '@/components/ux-v1/icon';
 import { levelOf } from '@/components/ux-v1/quiz-card';
@@ -117,7 +118,7 @@ function SongGame(): React.ReactElement {
           <Link className="kqh-btn kqh-go" href="/blindtest?daily=true" prefetch={false}>
             <Icon name="play" /><span className="kqh-go-a">Play the song test</span><span className="kqh-go-h">Play today&apos;s song test</span><span className="kqh-go-b">See my result</span>
           </Link>
-          <Link className="kqh-lnk kqh-lnk-cob kqh-side" href="/blindtest/ranked">Ranked mode</Link>
+          <IntentLink className="kqh-lnk kqh-lnk-cob kqh-side" href="/blindtest/ranked">Ranked mode</IntentLink>
           <button type="button" className="kqh-share" data-kq-share="/blindtest?daily=true" data-kq-share-title="Today's song test">Share</button>
         </div>
         <p className="kqh-next ux-num" data-kq-cd="Next test in {t}">New games at 00:00 UTC</p>
@@ -187,9 +188,9 @@ export function TodayBlock({ qotd, song, kpopdle, games }: { qotd: HomeQotd | nu
       <div className="kqh-t-foot">
         <GuestLine />
         <p className="kqh-t-links">
-          <Link href="/daily">All daily games</Link>
-          <Link href="/blindtest">Blind test modes</Link>
-          <Link href="/blindtest/ranked">Ranked mode</Link>
+          <IntentLink href="/daily">All daily games</IntentLink>
+          <IntentLink href="/blindtest">Blind test modes</IntentLink>
+          <IntentLink href="/blindtest/ranked">Ranked mode</IntentLink>
         </p>
       </div>
       <TodayEffects games={games} />

@@ -698,6 +698,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
                         <UxRow
                           key={f.person.username}
                           href={`/u/${f.person.username}`}
+                          prefetch={false}
                           lead={<UxAvatar name={f.person.displayName ?? f.person.username} src={f.person.avatarUrl} bg={f.person.avatarBg} fg={f.person.avatarText} size={40} />}
                           title={<PersonName name={f.person.displayName ?? f.person.username} accent={f.person.nameAccent} font={f.person.nameFont} bias={f.person.bias} />}
                           sub={`Lv ${lv} · ${getTitleForLevel(lv).en}`}

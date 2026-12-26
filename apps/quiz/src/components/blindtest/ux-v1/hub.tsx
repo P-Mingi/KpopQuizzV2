@@ -1,6 +1,8 @@
 import { jsonLdString } from '@/lib/seo/json-ld';
 import Link from 'next/link';
 
+import { IntentLink } from '@/components/ux-v1/intent-link';
+
 import { Icon } from '@/components/ux-v1/icon';
 import { UxPage } from '@/components/ux-v1/page';
 import { SectionHeader } from '@/components/ux-v1/section-header';
@@ -111,12 +113,12 @@ export async function BlindtestHubV11({ faq, faqJsonLd, webAppJsonLd }: HubProps
       <div className="p6-mgrid">
         <BtDailyCardLoader />
         {SITE.features.ranked ? (
-          <Link className="p6-mcard" href="/blindtest/ranked">
+          <IntentLink className="p6-mcard" href="/blindtest/ranked">
             <Icon name="trophy" size="lg" />
             <h3>Ranked</h3>
             <p>A fixed pool, speed and combos count. Your five best runs make your season score.</p>
             <BtRankedFootLoader />
-          </Link>
+          </IntentLink>
         ) : null}
         <BtChallengeCardLoader />
       </div>
@@ -140,7 +142,7 @@ export async function BlindtestHubV11({ faq, faqJsonLd, webAppJsonLd }: HubProps
       <BtHubControllerLoader groups={groups} songs={songs.value} {...(themePicks ? { themes: themePicks } : {})}>
         {IS_KPOP ? (
           <nav className="ux-crumb kg-crumb" aria-label="Breadcrumb">
-            <Link href="/kpop-games">K-pop games</Link>
+            <IntentLink href="/kpop-games">K-pop games</IntentLink>
             <span aria-hidden="true">/</span>
             <span aria-current="page">Blind test</span>
           </nav>
@@ -184,7 +186,7 @@ export async function BlindtestHubV11({ faq, faqJsonLd, webAppJsonLd }: HubProps
             {modes.length > 0 ? (
               <p className="p6-themes">
                 <b>Theme playlists</b>
-                {modes.map((m) => <Link key={m.id} href={`/blindtest/${m.id}`}>{m.title}</Link>)}
+                {modes.map((m) => <IntentLink key={m.id} href={`/blindtest/${m.id}`}>{m.title}</IntentLink>)}
               </p>
             ) : null}
           </section>
@@ -194,7 +196,7 @@ export async function BlindtestHubV11({ faq, faqJsonLd, webAppJsonLd }: HubProps
           modes.length > 0 ? (
             <p className="ux-sec p6-themes">
               <b>Theme playlists</b>
-              {modes.map((m) => <Link key={m.id} href={`/blindtest/${m.id}`}>{m.title}</Link>)}
+              {modes.map((m) => <IntentLink key={m.id} href={`/blindtest/${m.id}`}>{m.title}</IntentLink>)}
             </p>
           ) : null
         )}
