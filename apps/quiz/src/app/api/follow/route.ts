@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 
 import { createServerClient } from '@/lib/supabase/server';
@@ -19,6 +20,11 @@ export const maxDuration = 30;
 // Run O1 (lot b, P1; apis.md section 6): on a world site the follow graph is `world_follows` of that site, and an
 // editorial (Team) account neither follows nor is followed (RUN-4). kpop keeps today's `follows` and its notification.
 const WORLD = SITE_ID !== 'kpop';
+
+/** The follower count is in the static HTML of /u/<username> (1 h): this one page is made again on its next visit. */
+function refreshPassport(username: string): void {
+  try { revalidatePath(`/u/${username}`); } catch { /* outside a request there is no page to refresh */ }
+}
 
 async function resolveTarget(supabase: Awaited<ReturnType<typeof createServerClient>>, username: string): Promise<string | null> {
   const { data } = await supabase.from('profiles').select('id').eq('username', username).maybeSingle();
@@ -86,6 +92,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     // Notify only on a genuinely new follow (a 23505 re-follow is a no-op), so a
     // refollow does not spam. One lookup + one insert on this low-frequency path.
     if (!error) {
+      refreshPassport(username);
       const { data: me } = await supabase.from('profiles').select('username').eq('id', user.id).maybeSingle();
       if (me?.username) await notifyNewFollower({ followedId: targetId, followerId: user.id, followerUsername: me.username as string });
     }
@@ -97,5 +104,6 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     console.error('[api/follow] delete failed:', error.message);
     return NextResponse.json({ error: 'Could not unfollow' }, { status: 500 });
   }
+  refreshPassport(username);
   return NextResponse.json({ following: false });
 }

@@ -1,6 +1,8 @@
 import { jsonLdString } from '@/lib/seo/json-ld';
 import { notFound, permanentRedirect } from 'next/navigation';
 
+import { quizTag } from '@/lib/db/cache-policy';
+import { carryTags } from '@/lib/isr/page-revalidate';
 import { getProfileByUsername } from '@/lib/db/queries/profiles';
 import { getQuizzesByCreator } from '@/lib/db/queries/quizzes';
 import { renamedTeamHandle } from '@/lib/editorial/team-handles';
@@ -9,6 +11,7 @@ import { BadgeShelf } from '@/components/profile/badge-shelf';
 import { ProfileTabs } from './profile-tabs';
 import { PassportView, type PassportTopGroup } from '@/components/profile/passport-view';
 import { ProfileOwnerControls } from '@/components/profile/profile-owner-controls';
+import { OwnPassportRefresh } from '@/components/profile/own-passport-refresh';
 import { ModNotifyButton } from '@/components/profile/mod-notify-button';
 import { FanCardShare } from '@/components/profile/fan-card-share';
 import { FollowButton } from '@/components/profile/follow-button';
@@ -29,7 +32,9 @@ import type { Metadata } from 'next';
 import type { BadgeDefinition, UserBadge } from '@/lib/db/types';
 
 // ISR: this page is now fully cookie-free (no auth.getUser on the server), so it
-// renders as STATIC/ISR (revalidate hourly) and is indexable. Owner-only bits
+// renders as STATIC/ISR and is indexable. COUTS-1: the hour is real now (a cache underneath made it 5 minutes), so the page is made
+// again at once when it matters: a profile edit, a new follower, a quiz created, edited or removed, and the owner's own visit after playing
+// (OwnPassportRefresh). Owner-only bits
 // (settings control, Liked tab) live in client islands that hit /api/auth/me,
 // never inline server auth. The public passport is the harmonized profile basis.
 export const revalidate = 3600;
@@ -130,6 +135,8 @@ export default async function ProfilePage({ params }: ProfilePageProps): Promise
   });
   await failClosed(`/u/${username}`, failedReads(got));
   const spineFailed = got.spine === READ_FAILED;
+  // The page lists quizzes: it goes with the tag of each (an edit, a removal, a ban: lib/seo/quiz-freshness.ts).
+  if (got.initialQuizzes !== READ_FAILED) await carryTags(got.initialQuizzes.map((q) => quizTag(q.slug)));
   const collectionFailed = got.collection === READ_FAILED;
   // Without the group names a mastery row would read "Group 12": the block is left out too.
   const groupsFailed = got.groupsRes === READ_FAILED;
@@ -254,7 +261,7 @@ export default async function ProfilePage({ params }: ProfilePageProps): Promise
     });
     // A stat whose read failed is left out rather than shown as 0.
     const stats = props.stats.filter((c) => !(spineFailed && c.label === 'streak') && !(collectionFailed && c.label === 'groups mastered'));
-    return <UxPassport {...props} stats={stats} footer={communityOn() ? <><UserSpacesRow userId={profile.id} site={SITE_ID} /><MessageButton user={{ id: profile.id, handle: profile.username, name: displayName, avatar: profile.avatar_url, flair: null }} /><ModNotifyButton recipientUsername={profile.username} />{jsonLd()}</> : <><ModNotifyButton recipientUsername={profile.username} />{jsonLd()}</>} />;
+    return <UxPassport {...props} stats={stats} footer={communityOn() ? <><OwnPassportRefresh username={profile.username} xp={profile.xp} /><UserSpacesRow userId={profile.id} site={SITE_ID} /><MessageButton user={{ id: profile.id, handle: profile.username, name: displayName, avatar: profile.avatar_url, flair: null }} /><ModNotifyButton recipientUsername={profile.username} />{jsonLd()}</> : <><OwnPassportRefresh username={profile.username} xp={profile.xp} /><ModNotifyButton recipientUsername={profile.username} />{jsonLd()}</>} />;
   }
 
   return (
