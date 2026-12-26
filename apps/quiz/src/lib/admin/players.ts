@@ -54,12 +54,30 @@ export async function loadPlayer(db: SupabaseClient, id: string): Promise<Player
   return { publicUrl, profile: data as PlayerRow, quizzes, online, plays, reports, suspensions: suspensions.error ? null : (suspensions.data ?? []) as Suspension[] };
 }
 
-/** The tables of the export and the column that names the account. The private messages are not here: the player exports those. */
-export const EXPORT_TABLES: readonly (readonly [string, string])[] = [
-  ['profiles', 'id'], ['quizzes', 'creator_id'], ['plays', 'player_id'], ['reports', 'reporter_id'], ['games', 'creator_id'], ['tier_lists', 'creator_id'],
-  ['creator_notifications', 'user_id'], ['notification_prefs', 'user_id'], ['follows', 'follower_id'], ['activity_events', 'user_id'],
-  ['daily_blindtest_scores', 'user_id'], ['debate_votes', 'user_id'], ['cards_owned', 'user_id'], ['cards_packs', 'user_id'], ['cards_wallets', 'user_id'],
-  ['photocard_collection', 'user_id'], ['collectible_collection', 'user_id'], ['verse_threads', 'created_by'], ['account_suspensions', 'user_id'],
+/**
+ * The export, table by table: the column that names the account, the columns given (no staff id, no other person's id, no hash) and the
+ * unique key the pages follow. The private messages are not here: the player exports those.
+ */
+export const EXPORT_TABLES: readonly { table: string; by: string; key: string; columns: string }[] = [
+  { table: 'profiles', by: 'id', key: 'id', columns: 'id, username, display_name, bio, avatar_url, avatar_kind, avatar_ref, avatar_config, avatar_bg, avatar_text, header_url, banned_at, created_at, updated_at, xp, daily_streak, daily_streak_longest, last_daily_date, quizzes_played, blindtests_played, duels_voted, total_quizzes_created, total_plays_received, total_likes_received, ult_groups, bias, profile_theme, name_accent, name_font, pinned_badge_id, stan_since, show_personality_flair, follower_count, following_count' },
+  { table: 'quizzes', by: 'creator_id', key: 'id', columns: 'id, site_id, group_id, title, slug, quiz_type, description, language, questions, settings, difficulty, status, cover_image_url, play_count, like_count, total_completions, created_at, updated_at' },
+  { table: 'plays', by: 'player_id', key: 'id', columns: 'id, quiz_id, score, total_questions, time_taken_seconds, per_question_times, created_at' },
+  { table: 'reports', by: 'reporter_id', key: 'id', columns: 'id, site_id, quiz_id, debate_vote_id, reason, details, question_text, status, created_at' },
+  { table: 'games', by: 'creator_id', key: 'id', columns: 'id, site_id, group_id, title, slug, game_type, sub_type, content, status, play_count, like_count, created_at, updated_at' },
+  { table: 'tier_lists', by: 'creator_id', key: 'id', columns: 'id, slug, subject_group_id, subject_kind, title, tiers, placements, visibility, views, likes, created_at, updated_at' },
+  { table: 'creator_notifications', by: 'user_id', key: 'id', columns: 'id, site_id, type, title, body, quiz_id, link_url, is_read, created_at' },
+  { table: 'notification_prefs', by: 'user_id', key: 'user_id', columns: 'user_id, categories, quiz_mutes, updated_at' },
+  { table: 'follows', by: 'follower_id', key: 'followed_id', columns: 'follower_id, followed_id, created_at' },
+  { table: 'activity_events', by: 'user_id', key: 'id', columns: 'id, site_id, event_type, display_name, group_slug, payload, created_at' },
+  { table: 'daily_blindtest_scores', by: 'user_id', key: 'id', columns: 'id, date, score, time_ms, created_at' },
+  { table: 'debate_votes', by: 'user_id', key: 'id', columns: 'id, date, side, comment, comment_hidden_at, created_at' },
+  { table: 'cards_owned', by: 'user_id', key: 'card_no', columns: 'card_no, copies, favorite, first_at, last_at' },
+  { table: 'cards_packs', by: 'user_id', key: 'id', columns: 'id, source, cards, opened_at' },
+  { table: 'cards_wallets', by: 'user_id', key: 'user_id', columns: 'user_id, stock, shards, paris_day, ads_today, bonus_today, updated_at' },
+  { table: 'photocard_collection', by: 'user_id', key: 'id', columns: 'id, photocard_id, state, created_at' },
+  { table: 'collectible_collection', by: 'user_id', key: 'id', columns: 'id, collectible_id, state, created_at' },
+  { table: 'verse_threads', by: 'created_by', key: 'id', columns: 'id, site_id, group_id, slug, title, entity_type, entity_id, status, created_at, updated_at' },
+  { table: 'account_suspensions', by: 'user_id', key: 'id', columns: 'id, reason, starts_at, ends_at, lifted_at, lift_kind' },
 ];
 
 export async function exportAccount(db: SupabaseClient, id: string): Promise<Record<string, unknown> | null> {
@@ -68,9 +86,9 @@ export async function exportAccount(db: SupabaseClient, id: string): Promise<Rec
   if (!profile) return null;
   const tables: Record<string, unknown[]> = {};
   const unread: string[] = [];
-  for (const [table, column] of EXPORT_TABLES) {
+  for (const { table, by, key, columns } of EXPORT_TABLES) {
     try {
-      tables[table] = await fetchAllRows<unknown>(() => db.from(table).select('*').eq(column, id).order(column));
+      tables[table] = await fetchAllRows<unknown>(() => db.from(table).select(columns).eq(by, id).order(key));
     } catch {
       unread.push(table);
     }

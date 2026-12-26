@@ -1,6 +1,8 @@
 // AD-4: a suspension with a length and a reason (public.account_suspensions, AD1-socle.sql). profiles.banned_at stays the switch that
 // blocks the account and is set to the suspension's own start: lifting clears it only while it still holds that exact instant, so an
 // older permanent ban, or a later one, stays. A lift publishes back the quizzes THIS suspension removed, and no other. Nothing is deleted.
+// The sign-in itself is blocked too (Auth ban_duration), so a signed-in session cannot be renewed; a lift takes it away only when no
+// other ban is left on the profile.
 import { fetchAllRows } from '@/lib/db/fetch-all';
 import { changedQuizOf } from '@/lib/seo/changed-quiz';
 import { onQuizzesChanged } from '@/lib/seo/quiz-freshness';
@@ -17,7 +19,7 @@ export interface Suspension {
   removed_quiz_ids: string[] | null; lifted_at: string | null; lift_kind: string | null;
 }
 
-export type SuspendOutcome = 'ok' | 'bad_input' | 'admin' | 'not_found' | 'already_blocked' | 'not_applied' | 'failed';
+export type SuspendOutcome = 'ok' | 'ok_session_kept' | 'bad_input' | 'admin' | 'not_found' | 'already_blocked' | 'not_applied' | 'failed';
 
 const missing = (code: string | undefined): boolean => code === '42P01' || code === 'PGRST205';
 const chunks = <T>(list: readonly T[], size = 200): T[][] => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
@@ -28,6 +30,17 @@ function announce(rows: readonly unknown[], change: 'published' | 'removed'): vo
     return quiz ? [{ ...quiz, announce: (row as { site_id?: string }).site_id === SITE_ID }] : [];
   }));
 }
+
+/** Auth has no "no end": a hundred years stands for it. 'none' lifts. */
+async function authBan(db: SupabaseClient, userId: string, duration: string): Promise<boolean> {
+  try {
+    const { error } = await db.auth.admin.updateUserById(userId, { ban_duration: duration });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+const banDuration = (days: number | null): string => `${(days ?? 36_500) * 24}h`;
 
 /** `days` null: no end. */
 export async function suspendAccount(
@@ -49,27 +62,44 @@ export async function suspendAccount(
     if ((account.data as { banned_at: string | null }).banned_at) return 'already_blocked';
 
     const ids = (await fetchAllRows<{ id: string }>(() => db.from('quizzes').select('id').eq('creator_id', userId).eq('status', 'published').order('id'))).map((q) => q.id);
+    // The line starts with no removed quiz: the list is what the removal really returns, written as it goes.
     const insert = await db.from('account_suspensions').insert({
-      user_id: userId, reason, starts_at: starts, created_by: adminId, removed_quiz_ids: ids,
+      user_id: userId, reason, starts_at: starts, created_by: adminId, removed_quiz_ids: [],
       ends_at: days === null ? null : new Date(now.getTime() + days * 86_400_000).toISOString(),
     });
     if (insert.error) return insert.error.code === '23505' ? 'already_blocked' : missing(insert.error.code) ? 'not_applied' : 'failed';
 
     const ban = await db.from('profiles').update({ banned_at: starts }).eq('id', userId).is('banned_at', null).select('id');
-    if (ban.error) return 'failed';
-    if ((ban.data ?? []).length === 0) {
-      // Banned in between by something else: this line is closed at once and nothing is removed.
+    if (ban.error || (ban.data ?? []).length === 0) {
+      // Nothing was removed: the line is closed at once. After an error the write may still have landed, so its own instant is cleared.
+      if (ban.error) await db.from('profiles').update({ banned_at: null }).eq('id', userId).eq('banned_at', starts);
       await db.from('account_suspensions').update({ lifted_at: starts, lift_kind: 'manual', lifted_by: adminId, removed_quiz_ids: [] }).eq('user_id', userId).is('lifted_at', null);
-      return 'already_blocked';
+      // An error: failed. No row: banned in between by something else.
+      return ban.error ? 'failed' : 'already_blocked';
     }
+    const session = await authBan(db, userId, banDuration(days));
+
     const gone: unknown[] = [];
-    for (const part of chunks(ids)) {
-      const { data, error } = await db.from('quizzes').update({ status: 'removed' }).in('id', part).eq('creator_id', userId).eq('status', 'published').select('slug, site_id, groups(slug)');
-      if (error) return 'failed';
-      gone.push(...((data ?? []) as unknown[]));
+    const removed: string[] = [];
+    try {
+      for (const part of chunks(ids)) {
+        const { data, error } = await db.from('quizzes').update({ status: 'removed' }).in('id', part).eq('creator_id', userId).eq('status', 'published').select('id, slug, site_id, groups(slug)');
+        if (error) return 'failed';
+        const got = ((data ?? []) as { id: string }[]).map((row) => row.id);
+        if (got.length === 0) continue;
+        const kept = await db.from('account_suspensions').update({ removed_quiz_ids: [...removed, ...got] }).eq('user_id', userId).is('lifted_at', null);
+        if (kept.error) {
+          // A removal no lift would know of is put back.
+          await db.from('quizzes').update({ status: 'published' }).in('id', got).eq('creator_id', userId).eq('status', 'removed');
+          return 'failed';
+        }
+        removed.push(...got);
+        gone.push(...((data ?? []) as unknown[]));
+      }
+    } finally {
+      announce(gone, 'removed');
     }
-    announce(gone, 'removed');
-    return 'ok';
+    return session ? 'ok' : 'ok_session_kept';
   } catch {
     console.error('[admin suspensions] suspend failed');
     return 'failed';
@@ -88,8 +118,11 @@ export async function liftOne(
   if (unban.error) return false;
   const { data: account, error: readError } = await db.from('profiles').select('banned_at').eq('id', s.user_id).maybeSingle();
   if (readError) return false;
+  // No ban left on the profile: this suspension's was the only one, so the sign-in opens again. An older or a later ban keeps both.
+  const free = !(account as { banned_at: string | null } | null)?.banned_at;
+  if (free && !(await authBan(db, s.user_id, 'none'))) return false;
   const ids = s.removed_quiz_ids ?? [];
-  if (ids.length > 0 && !(account as { banned_at: string | null } | null)?.banned_at) {
+  if (ids.length > 0 && free) {
     const back: unknown[] = [];
     for (const part of chunks(ids)) {
       const { data, error } = await db.from('quizzes').update({ status: 'published' })

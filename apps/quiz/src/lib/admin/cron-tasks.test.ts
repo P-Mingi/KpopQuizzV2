@@ -27,7 +27,8 @@ function fake(answers: (table: string, op: string) => unknown): { db: SupabaseCl
     q['then'] = (ok: (v: unknown) => unknown) => Promise.resolve(answers(table, op)).then(ok);
     return q;
   };
-  return { db: { from } as unknown as SupabaseClient, calls };
+  const auth = { admin: { updateUserById: async (id: string, p: { ban_duration: string }) => { calls.push({ table: 'auth', op: 'ban', args: [id, p.ban_duration] }); return { error: null }; } } };
+  return { db: { from, auth } as unknown as SupabaseClient, calls };
 }
 
 const DUE = { id: 7, user_id: 'u', created_by: 'a', starts_at: '2026-12-01T00:00:00Z', removed_quiz_ids: ['q1'] };
@@ -62,6 +63,7 @@ describe('liftExpiredSuspensions', () => {
     expect(calls).toContainEqual({ table: 'profiles', op: 'eq', args: ['banned_at', DUE.starts_at] });
     expect(calls).toContainEqual({ table: 'quizzes', op: 'in', args: ['id', ['q1']] });
     expect(changed).toHaveBeenCalledTimes(1);
+    expect(calls).toContainEqual({ table: 'auth', op: 'ban', args: ['u', 'none'] });
     expect(logged).toHaveBeenCalledWith('a', { action: 'suspension.expired', type: 'user', id: 'u' });
   });
 
@@ -72,6 +74,7 @@ describe('liftExpiredSuspensions', () => {
     }));
     await liftExpiredSuspensions(db, NOW);
     expect(calls.some((c) => c.table === 'quizzes')).toBe(false);
+    expect(calls.some((c) => c.table === 'auth')).toBe(false);
   });
 
   it('leaves the line open when a step fails', async () => {

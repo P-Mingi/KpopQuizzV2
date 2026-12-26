@@ -20,6 +20,7 @@ const REFUSED: PlayerState = { ok: false, text: 'Accès refusé.' };
 const SAID: Readonly<Record<SuspendOutcome, string>> = {
   ok: 'Compte suspendu. Ses quiz en ligne sont retirés (les pages peuvent rester visibles jusqu\'à une heure).',
   bad_input: 'Choisissez une durée et un motif de 300 caractères au plus.',
+  ok_session_kept: 'Compte suspendu, mais sa connexion en cours n\'a pas pu être coupée.',
   admin: 'Vous ne pouvez pas suspendre votre propre compte.',
   not_found: 'Ce compte n\'existe plus.',
   already_blocked: 'Ce compte est déjà bloqué : rien n\'a changé.',
@@ -46,7 +47,7 @@ export async function suspendAction(_prev: PlayerState | null, fd: FormData): Pr
     const days = raw === 'none' ? null : DURATIONS.find((d) => String(d) === raw);
     if (!isUuid(id) || days === undefined) return { ok: false, text: SAID.bad_input };
     const outcome = await suspendAccount(createServiceRoleClient(), { userId: id, days, reason: String(fd.get('reason') ?? ''), adminId });
-    return { ok: outcome === 'ok', text: SAID[outcome] };
+    return { ok: outcome === 'ok' || outcome === 'ok_session_kept', text: SAID[outcome] };
   });
 }
 

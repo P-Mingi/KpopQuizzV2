@@ -18,6 +18,11 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   // Same-site paths only: anything else (another host, a scheme) becomes '/'.
   const returnTo = safeReturnTo(searchParams.get('returnTo'));
 
+  // AD-4: a suspended sign-in is refused by Auth itself (ban_duration), which comes back here with no code: same page as before.
+  if (searchParams.get('error_code') === 'user_banned') {
+    return NextResponse.redirect(new URL('/banned', request.url));
+  }
+
   if (!code) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
