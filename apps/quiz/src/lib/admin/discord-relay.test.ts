@@ -7,6 +7,7 @@ vi.mock('@/lib/admin/cron-lock', () => ({ claimRun: async () => state.claim, fin
 vi.mock('@/lib/supabase/server', () => ({ createServiceRoleClient: () => ({}) }));
 vi.mock('@/lib/site/cron', () => ({ cronForSite: () => null }));
 
+import * as relayRoute from '@/app/api/discord-test-relay/route';
 import { POST } from '@/app/api/discord-test-relay/route';
 import { useDiscord } from '@/lib/community/server/discord';
 
@@ -82,5 +83,15 @@ describe('askRelay', () => {
     expect(verifyRelay(KEY, JSON.parse(init.body))).toBe('daily');
     expect(init.body).not.toContain(KEY);
     expect(await askRelay('daily', { ADMIN_RELAY_SECRET: KEY }, (async () => { throw new Error('down'); }) as never)).toBe('unavailable');
+  });
+});
+
+describe('the relay answers nothing but POST', () => {
+  it.each(['GET', 'HEAD', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'] as const)('%s is the admin 404, never stored or indexed', async (method) => {
+    const res = relayRoute[method]();
+    expect(res.status).toBe(404);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(res.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+    expect(await res.json()).toEqual({ error: 'Not found.', code: 'not_found' });
   });
 });

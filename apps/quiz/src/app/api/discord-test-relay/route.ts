@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 
 import { claimRun, finishRun } from '@/lib/admin/cron-lock';
 import { relaySecret, verifyRelay } from '@/lib/admin/discord-relay';
+import { adminNotFound } from '@/lib/admin/guard';
 import { ROOM_LABELS, type TestOutcome } from '@/lib/admin/discord-rooms';
 import { roomConfigured, sendToRoom } from '@/lib/community/server/discord';
 import { cronForSite } from '@/lib/cron-auth';
@@ -40,3 +41,11 @@ export async function POST(req: NextRequest): Promise<Response> {
   await finishRun(db, task, sent === 'sent', sent === 'sent' ? null : 'discord_failed', Date.now() - started);
   return answer(sent);
 }
+
+// Only POST exists. Any other method gets the admin 404 (Next would answer 405 and tell the route is there).
+export const GET = adminNotFound;
+export const HEAD = adminNotFound;
+export const PUT = adminNotFound;
+export const PATCH = adminNotFound;
+export const DELETE = adminNotFound;
+export const OPTIONS = adminNotFound;
