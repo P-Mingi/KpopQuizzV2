@@ -10,7 +10,7 @@ import { parseSite } from '@/lib/admin/site';
 
 export const dynamic = 'force-dynamic';
 
-const PENDING = SECTIONS.filter((s) => s.path !== '');
+const PENDING = SECTIONS.filter((s) => s.path !== '' && s.key !== 'systeme');
 
 /** app/sites/[site] sets dynamicParams = false, so the names are listed here. */
 export function generateStaticParams(): { section: string }[] {

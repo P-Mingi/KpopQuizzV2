@@ -26,3 +26,14 @@ The daily cron runs at night; do not call the function by hand during a deploy.
 - A suspension must set `profiles.banned_at` to the same instant as `account_suspensions.starts_at` (the lift only clears a ban that is
   not newer than the suspension) and list in `removed_quiz_ids` the quizzes it removed.
 - A new admin write route or server action records a line (`journal-coverage.static.test.ts` fails otherwise).
+
+## Discord (AD-7 bis)
+
+- Morning report: `/api/cron/admin-daily-report`, kpop build, 07:12 UTC, one message a day (the lock is its line in `admin_cron_runs`;
+  a Discord failure is noted there and not retried). A figure without a row computed after its day ended is "non mesuré".
+  "Tâches automatiques en échec" reads `admin_cron_runs`: only the tasks that record their runs appear (the report itself today).
+- Variables. kpopquiz: `DISCORD_DAILY_REPORT_WEBHOOK_URL`, `DISCORD_PARTNERS_WEBHOOK_URL`, `DISCORD_MOD_URGENT_WEBHOOK_URL`,
+  `DISCORD_MOD_QUEUE_WEBHOOK_URL`, `ADMIN_RELAY_SECRET`. fandomverse: `ADMIN_RELAY_SECRET` only (same value, 16 characters or more).
+- Switches: `admin_settings` (`docs/pending-migrations/admin/AD7bis-settings.sql`). Without the table or a row, the room is on. The
+  partners room has no sender yet: the Partners lot must send through `lib/community/server/discord.ts` and read its switch.
+- Test button (Système): the hub signs the room and the time, kpopquiz checks and sends a fixed text, once a minute per room.

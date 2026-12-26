@@ -3089,6 +3089,23 @@
       ],
       "owner": "H1",
       "body": "none"
+    },
+    {
+      "id": "84",
+      "site": "hub",
+      "route": "/<ADMIN_PATH>/systeme",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/admin/systeme/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/admin/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/admin/panel/panel-shell.tsx"
+      ],
+      "allowed": [
+        "C"
+      ],
+      "owner": "H1",
+      "body": "local",
+      "notes": "AD-7 bis: the Discord rooms, their switch and the test button, behind the secret door."
     }
   ]
 }
