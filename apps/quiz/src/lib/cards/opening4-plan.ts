@@ -112,11 +112,12 @@ export function cardTags4(x: O4Row, count: CopyCount | null, o: { demo?: boolean
   return t;
 }
 /** Mingi 2026-12-26: the shards line of today's opening, put back under a duplicate kept in the binder, beside the real count of the merge (the number,
- *  or +1 copy when unknown). Today's exact words and value (dupKept of opening-plan-v7: the server's copy, COPY_VALUE of the edition, what v7 reads).
+ *  or +1 copy when unknown). Today's exact words, plural and value (dupKept of opening-plan-v7, COPY_VALUE of the edition), without the count: the chip
+ *  beside it says it, once ("Duplicate kept · worth 1 shard", "Duplicate kept · worth 5 shards"). Today's v7 line keeps its count.
  *  None for a new card, a demo, or a copy the server turned into shards (its tag already says the shards it gave). */
 export function worthLine4(x: O4Row & { copy?: number }, o: { demo?: boolean } = {}): string {
   if (o.demo || x.isNew || x.converted) return '';
-  return dupKept({ r: x.r, copy: typeof x.copy === 'number' && Number.isInteger(x.copy) ? x.copy : 0 });
+  return dupKept({ r: x.r, copy: 0 });
 }
 /** Mingi 2026-12-26: the Share button of today's summary, put back in the v4 summary with today's rule and words (v7-opening.tsx): the best card of
  *  the pack (bestIndex, the first card when all share one edition), shown from Gold up, with the invites on and never in a demo. Its story image

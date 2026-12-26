@@ -6,6 +6,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { THEMES, packLook } from '@/lib/cards/kc-themes';
+import { announce } from '@/lib/cards/opening-plan-d2';
 import { cardTags4, copyCounts, shareOf, worthLine4 } from '@/lib/cards/opening4-plan';
 
 import { packColors4, packInks4 } from './o4-opening';
@@ -161,5 +162,38 @@ describe('the reveal with both flags on: under each card, the prototype\'s words
     expect(e).toContain('const lad = this.o.ladderHTML?.(info.owned, info.exists, c.r) ?? \'\';');
     expect(e).not.toMatch(/under4|opening4/);
     expect(read('src/components/cards/v7-opening.tsx')).toContain('ladderHTML: (owned, exists, fresh) => renderToStaticMarkup(createElement(EditionLadder,');
+  });
+});
+
+describe('a duplicate with both flags on: the chip says the count, the line does not, a screen reader hears it once (Mingi 2026-12-26)', () => {
+  const words = (x: Parameters<typeof cardTags4>[0] & { copy?: number }, count: Parameters<typeof cardTags4>[1]): string[] => {
+    const w = worthLine4(x);
+    return [...cardTags4(x, count).map((t) => t.text), ...(w ? [w] : [])];
+  };
+  it('a known count: the chip x1 turns to the real count x2 at the merge, the line has no count', () => {
+    expect(words({ r: 'C', isNew: false, copy: 2 }, { before: 1, after: 2 })).toEqual(['Standard', '+1 copy', 'x1', 'Duplicate kept · worth 1 shard']);
+    expect(words({ r: 'U', isNew: false, copy: 2 }, { before: 1, after: 2 })).toEqual(['Stage', '+1 copy', 'x1', 'Duplicate kept · worth 2 shards']);
+    const st = read('src/components/cards/o4-stage.ts');
+    expect(st).toContain('if (l.cnt && r.count) l.cnt.textContent = `x${r.count.after}`;');
+  });
+  it('an unknown count: +1 copy with no figure, the line still without a count, no number invented', () => {
+    expect(copyCounts([{ n: 7, isNew: false, converted: false }], () => undefined)).toEqual([null]);
+    expect(words({ r: 'C', isNew: false }, null)).toEqual(['Standard', '+1 copy', 'Duplicate kept · worth 1 shard']);
+    expect(words({ r: 'SR', isNew: false, copy: 0 }, null)).toEqual(['Era', '+1 copy', 'Duplicate kept · worth 12 shards']);
+    expect(words({ r: 'SR', isNew: false, copy: 0 }, null).join(' ')).not.toMatch(/\bx\d/);
+  });
+  it('a screen reader hears the count exactly once: in the announcement of the card, never from the chip or the line (aria-hidden)', () => {
+    // the chip and the line live in the labels, hidden from assistive tech; the card is said once, by the live region
+    expect(read('src/components/cards/o4-opening.tsx')).toContain('<div className="labels" aria-hidden="true" />');
+    expect(read('src/components/cards/o4-opening.tsx')).toContain('say: announce(x.r, x.card.name, x.card.group ?? null, { isNew: x.isNew, ...(count ? { copy: count.after } : {}),');
+    expect(read('src/components/cards/o4-stage.ts')).toContain('say(`${r.say}. Card ${i + 1} of ${n}.`);');
+    const known = announce('C', 'Jin', 'BTS', { isNew: false, copy: 2 });
+    expect(known).toBe('Standard, 1 of 6, Jin, BTS, duplicate, you have 2');
+    expect(known.split('you have').length - 1).toBe(1);
+    const unknown = announce('C', 'Jin', 'BTS', { isNew: false });
+    expect(unknown).toBe('Standard, 1 of 6, Jin, BTS, duplicate');
+    expect(unknown).not.toMatch(/you have|x\d/);
+    // the line the eye reads carries no count either way
+    expect(worthLine4({ r: 'C', isNew: false, copy: 2 })).toBe('Duplicate kept · worth 1 shard');
   });
 });

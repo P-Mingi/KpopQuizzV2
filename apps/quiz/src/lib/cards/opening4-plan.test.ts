@@ -156,13 +156,16 @@ describe('the shards line under a kept duplicate (Mingi 2026-12-26: put back bes
   it('says today\'s words with the value of one copy of the edition', () => {
     expect(worthLine4({ r: 'R', isNew: false })).toBe('Duplicate kept · worth 5 shards');
     expect(worthLine4({ r: 'C', isNew: false, copy: 0 })).toBe('Duplicate kept · worth 1 shard');
-    expect(worthLine4({ r: 'L', isNew: false, copy: 3 })).toBe('Duplicate kept · x3 · worth 80 shards');
+    // Mingi 2026-12-26 (second decision): the line drops the count, the chip says it
+    expect(worthLine4({ r: 'L', isNew: false, copy: 3 })).toBe('Duplicate kept · worth 80 shards');
   });
-  it('is word for word the line of today\'s opening for the same card, for every edition and copy', () => {
+  it('is word for word the line of today\'s opening for the same card without its count, for every edition and copy; today\'s line keeps its count', () => {
     for (const r of ['C', 'U', 'R', 'SR', 'UR', 'L'] as const) for (const copy of [0, 2, 5]) {
-      const today = cardTags(v7(r, copy), false).find((t) => t.kind === 'dup')!.text;
+      const today = cardTags(v7(r, 0), false).find((t) => t.kind === 'dup')!.text;
       expect(worthLine4({ r, isNew: false, copy }), `${r} ${copy}`).toBe(today);
+      expect(worthLine4({ r, isNew: false, copy })).not.toMatch(/x\d/);
     }
+    expect(cardTags(v7('U', 2), false).find((t) => t.kind === 'dup')!.text).toBe('Duplicate kept · x2 · worth 2 shards');
   });
   it('sits beside the real count of the merge, which stays (the number, else +1 copy)', () => {
     expect(cardTags4({ r: 'R', isNew: false }, { before: 2, after: 3 }).map((t) => t.text)).toEqual(['Holo', '+1 copy', 'x2']);
