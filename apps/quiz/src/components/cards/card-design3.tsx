@@ -13,6 +13,7 @@ import { ODDS, RARITIES, RARITY_LABEL } from '@/lib/cards/rules';
 import { SOLOIST } from '@/lib/cards/ui-model';
 
 import { ADVANCE, HOLE, WIN } from './card-design3-metrics';
+import { registerDesign3 } from './card-design3-slot';
 
 import type { Rarity } from '@/lib/cards/types';
 import type { FaceArt } from './card-face';
@@ -255,3 +256,5 @@ export function Design3Back({ tell = null, live = false }: { tell?: Rarity | nul
     </div>
   );
 }
+
+registerDesign3({ Design3Face, Design3Back, Design3Defs, design3Class, design3Vars, soloistLine });
