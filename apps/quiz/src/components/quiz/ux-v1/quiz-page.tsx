@@ -296,10 +296,18 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
             </section>
           ) : null}
 
-          {p.answerBlock && !p.creatorNote && !countsLine ? null : <UxBox className="ux-sec p4-about" label="About this quiz">
+          {p.answerBlock ? (p.creatorNote || countsLine ? (
+            <UxBox className="ux-sec p4-about" label="About this quiz">
+              <h2 className="ux-h2">About this quiz</h2>
+              <div className="p4-prose">
+                {p.creatorNote ? <p>{p.creatorNote}</p> : null}
+                {countsLine ? <p className="p4-counts">{countsLine}</p> : null}
+              </div>
+            </UxBox>
+          ) : null) : <UxBox className="ux-sec p4-about" label="About this quiz">
             <h2 className="ux-h2">About this quiz</h2>
             <div className="p4-prose">
-              {p.answerBlock ? null : <p>{p.intro}</p>}
+              <p>{p.intro}</p>
               {hubLink ? <p className="p4-hublink">Every {q.groupName} fan quiz in one place: <UxLink href={`/${q.groupSlug}-quiz`}>{q.groupName} quiz</UxLink>.</p> : null}
               {p.creatorNote ? <p>{p.creatorNote}</p> : null}
               {countsLine ? <p className="p4-counts">{countsLine}</p> : null}
