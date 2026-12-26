@@ -8,5 +8,5 @@ import { getHubQuizzes } from '@/lib/ux-v1/p3/data';
 
 /** The published quizzes the hub of this group lists, or null when the read fails (the caller then prints no count, or falls back as it documents). */
 export function hubPublishedCount(groupId: number): Promise<number | null> {
-  return getHubQuizzes(groupId).then((list) => list.length, () => null);
+  return getHubQuizzes(groupId, 'hub').then((list) => list.length, () => null);
 }

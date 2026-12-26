@@ -50,12 +50,14 @@ export async function GET(): Promise<NextResponse> {
   const team = await teamIdsToExclude();
   const notTeam = team ? `user_id.is.null,user_id.not.in.${pgList(team)}` : null;
 
+  // COUTS-1: the gate only asks "at least MIN_PER_HOUR?", so the read stops there instead of counting the hour.
   let countQ = forSite(db
     .from('activity_events')
-    .select('id', { count: 'exact', head: true }))
+    .select('id'))
     .gte('created_at', hourAgo);
   if (notTeam) countQ = countQ.or(notTeam);
-  const { count } = await countQ;
+  const { data: hour } = await countQ.order('created_at', { ascending: false }).limit(MIN_PER_HOUR);
+  const count = hour?.length ?? 0;
 
   const headers = { 'Cache-Control': 'public, max-age=30, s-maxage=45, stale-while-revalidate=60' };
 

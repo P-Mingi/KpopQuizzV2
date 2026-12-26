@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import Link from 'next/link';
+import { IntentLink } from '@/components/ux-v1/intent-link';
 
 import { SITE } from '@/lib/site/registry';
 import { brandWordmark, wordmarkTailClass } from '@/lib/site/brand';
@@ -37,5 +37,5 @@ export function UxBrandMark(): React.ReactElement {
 export function UxBrand({ href = '/', label = `${SITE.brand.name} home` }: { href?: string | null; label?: string }): React.ReactElement {
   const inner = <UxBrandMark />;
   if (href === null) return <span className="ux-brand">{inner}</span>;
-  return <Link href={href} className="ux-brand" aria-label={label}>{inner}</Link>;
+  return <IntentLink href={href} className="ux-brand" aria-label={label}>{inner}</IntentLink>;
 }

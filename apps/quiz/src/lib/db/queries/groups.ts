@@ -1,11 +1,12 @@
 import { unstable_cache } from 'next/cache';
 
 import { createPublicReadClient } from '@/lib/supabase/server';
-import { CACHE_TTL } from '@/lib/db/cache-policy';
+import { CACHE_TTL, GROUP_FACTS_TAG, ownPageTags } from '@/lib/db/cache-policy';
 import { SITE_ID } from '@/lib/site/registry';
 import { forSite } from '@/lib/site/scope';
 
 import type { Group } from '@/lib/db/types';
+import type { CacheScope } from '@/lib/db/cache-policy';
 
 // Public catalog read - uses the cookie-free client so callers (home page,
 // trivia hub, etc.) can stay static/ISR-cacheable. Wrapped in unstable_cache
@@ -13,7 +14,9 @@ import type { Group } from '@/lib/db/types';
 // /quizzes, /battle, sitemap) and groups change rarely - this turns those
 // repeats into a single hot in-memory hit instead of repeated REST calls
 // under the crawl wave.
-const TTL_SECONDS = 600;
+// COUTS-1: 3 h (it was 10 min, and brought /groups, /kpop-games and /personality/<group> down to 10 min). A published or removed quiz
+// still expires it at once ('groups').
+const TTL_SECONDS = CACHE_TTL.slow;
 
 const fetchAllGroups = async (): Promise<Group[]> => {
   const supabase = createPublicReadClient();
@@ -28,11 +31,22 @@ const fetchAllGroups = async (): Promise<Group[]> => {
   return data as Group[];
 };
 
-export const getAllGroups = unstable_cache(
+const sharedGroups = unstable_cache(
   fetchAllGroups,
   ['db:groups:getAllGroups:v1'],
   { revalidate: TTL_SECONDS, tags: ['groups'] },
 );
+
+/** The same rows for a page that only writes names: a new quiz does not expire them (GROUP_FACTS_TAG), so their counts may be 6 hours old. */
+const groupsForNames = unstable_cache(
+  fetchAllGroups,
+  ['db:groups:getAllGroups:names:v1'],
+  { revalidate: CACHE_TTL.catalog, tags: [GROUP_FACTS_TAG] },
+);
+
+export function getAllGroups(use: 'counts' | 'names' = 'counts'): Promise<Group[]> {
+  return use === 'names' ? groupsForNames() : sharedGroups();
+}
 
 // FREE-VIABILITY: getGroupBySlug is the group-row read behind EVERY /[group]-quiz
 // and /q/[slug] render (generateMetadata + the page body both call it). It used
@@ -41,8 +55,7 @@ export const getAllGroups = unstable_cache(
 // read (a group is the same for everyone), so it moves to the cookie-free client -
 // which lets the routes serve ISR again - wrapped in unstable_cache so the row is
 // read once per TTL per slug instead of once per render. RLS still applies (anon).
-export const getGroupBySlug = unstable_cache(
-  async (slug: string): Promise<Group | null> => {
+async function readGroupBySlug(slug: string): Promise<Group | null> {
     const supabase = createPublicReadClient();
 
     const { data, error } = await forSite(supabase
@@ -73,10 +86,24 @@ export const getGroupBySlug = unstable_cache(
       group.quiz_count = releasedCount(await getPendingQuizzes(), group.id, group.quiz_count);
     }
     return group;
-  },
+}
+
+const sharedGroup = unstable_cache(
+  readGroupBySlug,
   ['db:groups:getGroupBySlug:v2'],
   { revalidate: CACHE_TTL.catalog, tags: ['groups'] },
 );
+
+/** The same row for the group's own hub (CacheScope, lib/db/cache-policy.ts). */
+const hubGroup = unstable_cache(
+  readGroupBySlug,
+  ['db:groups:getGroupBySlug:hub:v1'],
+  { revalidate: CACHE_TTL.catalog, tags: ownPageTags(['groups']) },
+);
+
+export function getGroupBySlug(slug: string, scope: CacheScope = 'shared'): Promise<Group | null> {
+  return (scope === 'hub' ? hubGroup : sharedGroup)(slug);
+}
 
 export const getGroupByName = unstable_cache(
   async (name: string): Promise<Group | null> => {

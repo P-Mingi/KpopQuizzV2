@@ -4,6 +4,7 @@ import { journaled } from '@/lib/admin/journal';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { isUxV12 } from '@/lib/ux-v12';
+import { refreshCommunityHome } from '@/lib/ux-v1/p8/refresh';
 
 import type { NextRequest } from 'next/server';
 
@@ -42,6 +43,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     await svc.from('verse_flags').update({ status: 'dismissed', resolved_by: user.id, resolved_at: now })
       .eq('target_type', 'debate_vote').eq('target_ref', row.target_ref).eq('status', 'open');
     await svc.from('community_autohidden').update({ restored_at: now, restored_by: user.id }).eq('id', row.id);
+    refreshCommunityHome();
     return journaled(NextResponse.json({ ok: true }), user.id, { action: 'community.restore', type: 'hidden', id: row.id });
   }
   const table = TABLE[row.target_type];
@@ -53,6 +55,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   await svc.from('verse_flags').update({ status: 'dismissed', resolved_by: user.id, resolved_at: now })
     .eq('target_type', row.target_type).eq('target_id', row.target_id).eq('status', 'open');
   await svc.from('community_autohidden').update({ restored_at: now, restored_by: user.id }).eq('id', row.id);
+  refreshCommunityHome();
   return journaled(NextResponse.json({ ok: true }), user.id, { action: 'community.restore', type: 'hidden', id: row.id });
 }
 

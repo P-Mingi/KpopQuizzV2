@@ -1,6 +1,6 @@
 // Daily games step 4: the browser's calls to the four public functions of 019-dle-core.sql. The app never compares two entities: it shows what they send back. On
 // dle_token_taken (a shared browser, the play belongs to another account) it draws a new token and tries once more, as the SQL asks.
-import { getToken, resetToken } from './local';
+import { getToken, hasToken, resetToken } from './local';
 
 import type { KeyStore } from './local';
 import type { DleDay, DlePlayState } from './types';
@@ -38,11 +38,17 @@ async function call<T>(rpc: DleRpc, fn: string, args: Record<string, unknown>): 
 
 export interface DleClient {
   day(game: string): Promise<DleDay>;
+  /**
+   * The same call for a list of games that only wants to know what this visitor PLAYED. dle_day finds a play by the browser's token or by the
+   * account; with neither there is none, so nothing is asked and the answer is null (COUTS-1: most visitors of a list have never played).
+   */
+  dayIfPlayed(game: string): Promise<DleDay | null>;
   guess(game: string, date: string, entity: string): Promise<DlePlayState>;
   giveUp(game: string, date: string): Promise<DlePlayState>;
 }
 
-export function dleClient(rpc: DleRpc, store: KeyStore): DleClient {
+/** `signedIn`: whether the browser holds a session. Not given, or failing: unknown, and dayIfPlayed asks. */
+export function dleClient(rpc: DleRpc, store: KeyStore, signedIn?: () => Promise<boolean>): DleClient {
   /** One call with this browser's token; a taken token is replaced once. */
   async function withToken<T>(run: (token: string) => Promise<T>): Promise<T> {
     try {
@@ -52,8 +58,13 @@ export function dleClient(rpc: DleRpc, store: KeyStore): DleClient {
       throw e;
     }
   }
+  const day = (game: string): Promise<DleDay> => withToken((token) => call<DleDay>(rpc, 'dle_day', { p_game: game, p_token: token }));
   return {
-    day: (game) => withToken((token) => call<DleDay>(rpc, 'dle_day', { p_game: game, p_token: token })),
+    day,
+    dayIfPlayed: async (game) => {
+      if (signedIn && !hasToken(store) && !(await signedIn().catch(() => true))) return null;
+      return day(game);
+    },
     guess: (game, date, entity) => withToken((token) => call<DlePlayState>(rpc, 'dle_guess', { p_game: game, p_date: date, p_token: token, p_entity: entity })),
     giveUp: (game, date) => withToken((token) => call<DlePlayState>(rpc, 'dle_give_up', { p_game: game, p_date: date, p_token: token })),
   };

@@ -20,7 +20,8 @@ import '@/styles/kpop/proto-c.css';
 import type { Metadata } from 'next';
 import type { DirectoryGroup } from '@/lib/db/queries/group-directory';
 
-export const revalidate = 3600;
+// COUTS-1: 3 hours (10 minutes in fact before, because of the caches underneath). A quiz published or removed refreshes it at once ('groups', 'quizzes').
+export const revalidate = 10800;
 
 // The root layout already appends " | KpopQuiz", so the suffix must NOT be repeated
 // here (it renders doubled otherwise, and check:metadata-dupes catches it).

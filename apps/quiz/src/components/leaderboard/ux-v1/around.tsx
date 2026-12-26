@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { IntentLink } from '@/components/ux-v1/intent-link';
 
 import { UxAvatar } from '@/components/ux-v1/avatar';
 import { BadgeMedal } from '@/components/ux-v1/badge-medal';
@@ -50,7 +50,7 @@ function TodayPanel({ today, qotd }: Pick<AroundData, 'today' | 'qotd'>): React.
           <div className="p9-hn">
             <Tile icon="zap" />
             <span className="p9-hn-b">
-              <Link href={qotd.href} className="p9-hn-t">{qotd.title}</Link>
+              <IntentLink href={qotd.href} className="p9-hn-t">{qotd.title}</IntentLink>
               <span className="p9-tm">{qotd.note}</span>
             </span>
           </div>
@@ -59,7 +59,7 @@ function TodayPanel({ today, qotd }: Pick<AroundData, 'today' | 'qotd'>): React.
           <div className="p9-hn">
             <Tile icon="music" />
             <span className="p9-hn-b">
-              <Link href="/blindtest?daily=true" className="p9-hn-t">{`Name that ${GENRE} ${SITE.vocabulary.song}`}</Link>
+              <IntentLink href="/blindtest?daily=true" className="p9-hn-t">{`Name that ${GENRE} ${SITE.vocabulary.song}`}</IntentLink>
               <span className="p9-tm">Blind test of the day</span>
             </span>
           </div>
@@ -68,7 +68,7 @@ function TodayPanel({ today, qotd }: Pick<AroundData, 'today' | 'qotd'>): React.
           <div className="p9-hn">
             <GroupAvatar photo={today.hot.photo} initials={today.hot.initials} size="sm" />
             <span className="p9-hn-b">
-              <Link href={today.hot.href} className="p9-hn-t">{today.hot.name}</Link>
+              <IntentLink href={today.hot.href} className="p9-hn-t">{today.hot.name}</IntentLink>
               <span className="p9-tm">Hottest group today</span>
             </span>
           </div>
@@ -91,7 +91,7 @@ function HappeningPanel({ rows }: { rows: AroundData['happening'] }): React.Reac
             <span className="p9-hn-b">
               <span>
                 {e.person ? <Who p={e.person} /> : <b className="ux-who">{e.name}</b>}{' '}
-                {e.href ? <Link href={e.href} className="p9-hn-l">{e.phrase}</Link> : <span>{e.phrase}</span>}
+                {e.href ? <IntentLink href={e.href} className="p9-hn-l">{e.phrase}</IntentLink> : <span>{e.phrase}</span>}
               </span>
               <span className="p9-tm">{e.ago === 'just now' ? 'just now' : `${e.ago} ago`}</span>
             </span>
@@ -110,7 +110,7 @@ function FreshPanel({ rows }: { rows: AroundData['fresh'] }): React.ReactElement
         {rows.map((q) => (
           <div key={q.id} className="p9-hn">
             <span className="p9-hn-b">
-              <Link href={q.href} className="p9-hn-t">{q.title}</Link>
+              <IntentLink href={q.href} className="p9-hn-t">{q.title}</IntentLink>
               {q.byTeam
                 ? <span className="p9-tm">{q.group} · by {q.by} <TeamTag /> · {playsLabel(q.plays)}</span>
                 : <span className="p9-tm">{q.group} · by {q.by} · {playsLabel(q.plays)}</span>}
@@ -132,7 +132,7 @@ function CommentsPanel({ rows }: { rows: AroundData['comments'] }): React.ReactE
           <div key={c.id} className="p9-hn">
             <Ava p={c.person} />
             <span className="p9-hn-b">
-              <span><Who p={c.person} /> on <Link href={c.quizHref} className="p9-hn-l">{c.quizTitle}</Link></span>
+              <span><Who p={c.person} /> on <IntentLink href={c.quizHref} className="p9-hn-l">{c.quizTitle}</IntentLink></span>
               <span className="p9-quote">{c.content}</span>
               <span className="p9-tm">{[c.score, c.ago === 'just now' ? 'just now' : `${c.ago} ago`].filter(Boolean).join(' · ')}</span>
             </span>

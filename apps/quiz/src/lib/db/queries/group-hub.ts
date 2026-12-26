@@ -3,7 +3,7 @@ import { unstable_cache } from 'next/cache';
 import { createPublicReadClient } from '@/lib/supabase/server';
 import { getFandomWarMap, getActiveFansByGroup } from '@/lib/db/queries/community';
 import { pgList, teamIdsToExclude } from '@/lib/db/queries/profiles';
-import { CACHE_TTL } from '@/lib/db/cache-policy';
+import { CACHE_TTL, GROUP_FACTS_TAG } from '@/lib/db/cache-policy';
 import { ROUND_SIZE } from '@/lib/blind-test-playlists';
 import { MASTERY, isMastered } from '@/lib/passport';
 import { forSite } from '@/lib/site/scope';
@@ -43,7 +43,7 @@ export interface GroupNameAllGame {
 export const getGroupNameAllGame = unstable_cache(
   async (groupId: number, groupSlug: string): Promise<GroupNameAllGame | null> => {
   const db = createPublicReadClient();
-  const { data } = await forSite(db
+  const { data, error: gErr } = await forSite(db
     .from('games')
     .select('slug, content'))
     .eq('group_id', groupId)
@@ -51,6 +51,7 @@ export const getGroupNameAllGame = unstable_cache(
     .eq('status', 'published')
     .limit(1)
     .maybeSingle();
+  if (gErr) throw new Error(`group-hub name-all ${groupId}: games read: ${gErr.message}`);
   if (!data) return null;
   const content = data.content as { members?: Array<{ name?: string; photo_url?: string | null }> } | null;
   const { data: idols, error: iErr } = await db
@@ -70,7 +71,7 @@ export const getGroupNameAllGame = unstable_cache(
   return { slug: data.slug as string, members, count: members.length };
   },
   ['db:group-hub:getGroupNameAllGame:v2'],
-  { revalidate: CACHE_TTL.catalog, tags: ['groups'] },
+  { revalidate: CACHE_TTL.catalog, tags: [GROUP_FACTS_TAG] },
 );
 
 /**
@@ -94,7 +95,7 @@ export const getGroupBlindtestInfo = unstable_cache(
   return { qualifies: songs >= ROUND_SIZE, songs };
   },
   ['db:group-hub:getGroupBlindtestInfo:v2'],
-  { revalidate: CACHE_TTL.catalog, tags: ['groups', 'songs'] },
+  { revalidate: CACHE_TTL.catalog, tags: [GROUP_FACTS_TAG, 'songs'] },
 );
 
 /** This group's fandom war-map rank + weekly delta, or null when uncharted. */
@@ -127,7 +128,8 @@ const getGroupMasteryAgg = unstable_cache(
       .gt('songs_played', 0);
     // v12: an editorial account does not count as a fan who mastered the group.
     if (team) mq = mq.not('player_id', 'in', pgList(team));
-    const { data: rows } = await mq;
+    const { data: rows, error } = await mq;
+    if (error) throw new Error(`group mastery ${groupId}: ${error.message}`);
     let masteredCount = 0;
     let trackedPlays = 0;
     let accSum = 0;
@@ -145,7 +147,7 @@ const getGroupMasteryAgg = unstable_cache(
     return { masteredCount, avgAccuracy, trackedPlays };
   },
   ['db:group-hub:getGroupMasteryAgg:v1'],
-  { revalidate: CACHE_TTL.stats, tags: ['community'] },
+  { revalidate: CACHE_TTL.slow, tags: ['community'] },
 );
 
 /** Fan-knowledge stats from player_group_mastery. Sub-stats are individually
@@ -154,8 +156,12 @@ const getGroupMasteryAgg = unstable_cache(
  *  never touch the DB when both siblings are warm. */
 export async function getGroupFanKnowledge(groupId: number, slug: string): Promise<GroupFanKnowledge> {
   const [agg, topFans] = await Promise.all([
-    getGroupMasteryAgg(groupId),
-    getActiveFansByGroup(slug, 3),
+    // Optional stats: a failed read (never cached) hides them for this render, the hub is not degraded for it.
+    getGroupMasteryAgg(groupId).catch((err: unknown) => {
+      console.error('[group-hub]', err instanceof Error ? err.message : err);
+      return { masteredCount: 0, avgAccuracy: null, trackedPlays: 0 };
+    }),
+    getActiveFansByGroup(slug, 3).catch((err: unknown) => { console.error('[group-hub]', err instanceof Error ? err.message : err); return []; }),
   ]);
   return { ...agg, topFans };
 }
@@ -168,11 +174,11 @@ export interface GroupComeback {
 }
 
 /** An ACTIVE comeback for this group, released within the last 14 days. */
-export const getGroupActiveComeback = unstable_cache(
+const cachedComeback = unstable_cache(
   async (groupId: number): Promise<GroupComeback | null> => {
   const db = createPublicReadClient();
   const cutoff = new Date(Date.now() - 14 * 86_400_000).toISOString().slice(0, 10);
-  const { data } = await db
+  const { data, error } = await db
     .from('comebacks')
     .select('title, artist, release_date, kind')
     .eq('group_id', groupId)
@@ -181,6 +187,7 @@ export const getGroupActiveComeback = unstable_cache(
     .order('release_date', { ascending: false })
     .limit(1)
     .maybeSingle();
+  if (error) throw new Error(`comeback ${groupId}: ${error.message}`);
   if (!data) return null;
   return {
     title: data.title as string,
@@ -190,8 +197,13 @@ export const getGroupActiveComeback = unstable_cache(
   };
   },
   ['db:group-hub:getGroupActiveComeback:v1'],
-  { revalidate: CACHE_TTL.catalog, tags: ['groups'] },
+  { revalidate: CACHE_TTL.catalog, tags: [GROUP_FACTS_TAG] },
 );
+
+/** An optional line of the hub: a failed read hides it for this render, and is not cached. */
+export async function getGroupActiveComeback(groupId: number): Promise<GroupComeback | null> {
+  return cachedComeback(groupId).catch((err: unknown) => { console.error('[group-hub]', err instanceof Error ? err.message : err); return null; });
+}
 
 export interface GroupMvPulse {
   viewsGained: number;
@@ -201,23 +213,26 @@ export interface GroupMvPulse {
 
 /** Weekly view delta across the group's tracked MVs. Null when the group is not
  *  tracked or there is not yet a 7-day-old snapshot to diff against. */
-export const getGroupMvPulse = unstable_cache(
+const cachedMvPulse = unstable_cache(
   async (groupId: number): Promise<GroupMvPulse | null> => {
   const db = createPublicReadClient();
-  const { data: tracked } = await db
+  const { data: tracked, error: tErr } = await db
     .from('mv_tracking')
     .select('id, created_at')
     .eq('group_id', groupId)
     .eq('active', true);
+  if (tErr) throw new Error(`mv tracking ${groupId}: ${tErr.message}`);
   if (!tracked || tracked.length === 0) return null;
 
   const ids = tracked.map((t) => t.id as string);
   const weekAgo = new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10);
-  const { data: snaps } = await db
+  const { data: snaps, error: sErr } = await db
     .from('mv_snapshots')
     .select('mv_id, snapshot_date, views')
     .in('mv_id', ids)
     .order('snapshot_date', { ascending: false });
+
+  if (sErr) throw new Error(`mv snapshots ${groupId}: ${sErr.message}`);
 
   // latest snapshot per mv, and the newest snapshot on-or-before a week ago.
   const latest = new Map<string, number>();
@@ -242,5 +257,10 @@ export const getGroupMvPulse = unstable_cache(
   return { viewsGained, mvCount: diffed, trackedSince };
   },
   ['db:group-hub:getGroupMvPulse:v1'],
-  { revalidate: CACHE_TTL.stats, tags: ['community'] },
+  { revalidate: CACHE_TTL.slow, tags: ['community'] },
 );
+
+/** Optional like the comeback above: a failed read hides the line and is not cached. */
+export async function getGroupMvPulse(groupId: number): Promise<GroupMvPulse | null> {
+  return cachedMvPulse(groupId).catch((err: unknown) => { console.error('[group-hub]', err instanceof Error ? err.message : err); return null; });
+}

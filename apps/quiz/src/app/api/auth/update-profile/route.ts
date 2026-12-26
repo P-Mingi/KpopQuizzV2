@@ -283,6 +283,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   // Bake the identity edit into the static /u/[username] ISR render.
   if (updatedProfile?.username) {
     revalidatePath(`/u/${updatedProfile.username}`);
+    // A new name: the page of the old one answers 404 (or the new holder) now, not when its hour ends.
+    if (currentProfile.username && currentProfile.username !== updatedProfile.username) revalidatePath(`/u/${currentProfile.username}`);
   }
 
   return NextResponse.json({ success: true, profile: updatedProfile });

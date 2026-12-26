@@ -9,7 +9,7 @@ import { compareHofRows, hofTime } from '@/lib/quiz/play-guard';
 import { createPublicReadClient } from '@/lib/supabase/server';
 import { CACHE_TTL } from '@/lib/db/cache-policy';
 import { getAdvertisablePlaylists } from '@/lib/blind-test-playlists';
-import { isEditorialUser } from '@/lib/editorial/accounts';
+import { isTeamQuizCreator } from '@/lib/editorial/accounts';
 import { pgList, teamIdsToExclude } from '@/lib/db/queries/profiles';
 import { forSite } from '@/lib/site/scope';
 import { getPendingQuizzes, releasedCount } from '@/lib/anime/release/state';
@@ -186,7 +186,7 @@ const creatorV11 = unstable_cache(
  *  page then shows the Team badge and no level). Flag off: no extra read. */
 export async function getP4Creator(creatorId: string): Promise<P4Creator | null> {
   const c = await creatorV11(creatorId);
-  if (!c || !(await isEditorialUser(creatorId))) return c;
+  if (!c || !(await isTeamQuizCreator(creatorId))) return c;
   return { ...c, team: true };
 }
 

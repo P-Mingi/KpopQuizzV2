@@ -73,7 +73,8 @@ describe('F7: no profile is prerendered at build time', () => {
   it('/u/[username] hands no params to the build and stays ISR', () => {
     const page = files.find((f) => f.path === 'app/(site)/u/[username]/page.tsx')!.text;
     expect(page).toMatch(/export async function generateStaticParams\(\): Promise<Array<\{ username: string \}>> \{\n  return \[\];\n\}/);
-    expect(page).toMatch(/export const revalidate = 3600;/);
+    // COUTS-1 (owner, 2026-12-27): the passport lives 3 hours; what must show at once comes from revalidatePath.
+    expect(page).toMatch(/export const revalidate = 10800;/);
     expect(page).not.toMatch(/TOP_PRERENDER/);
   });
 });

@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import Link from 'next/link';
+import { IntentLink } from '@/components/ux-v1/intent-link';
 
 import { PersonName } from '@/components/ux-v1/person-name';
 import { comma, deltaView } from '@/lib/ux-v1/p9/format';
@@ -121,7 +121,7 @@ export function warPodiumItems(rows: WarRow[]): PodiumItem[] {
     key: r.slug,
     rank: r.rank,
     avatar: <GroupAvatar photo={r.photo} initials={r.initials} size="pod" />,
-    title: <Link href={r.href} className="p9-link">{r.name}</Link>,
+    title: <IntentLink href={r.href} className="p9-link">{r.name}</IntentLink>,
     sub: r.sub,
     value: <>{comma(r.points)}<span className="ux-sr"> points</span></>,
   }));
@@ -132,7 +132,7 @@ export function warRowItems(rows: WarRow[]): RowItem[] {
     key: r.slug,
     rank: r.rank,
     avatar: <GroupAvatar photo={r.photo} initials={r.initials} size="row" />,
-    name: <Link href={r.href} className="p9-link">{r.name}</Link>,
+    name: <IntentLink href={r.href} className="p9-link">{r.name}</IntentLink>,
     sub: r.sub || undefined,
     value: <>{comma(r.points)}<span className="ux-sr"> points</span></>,
     delta: deltaView(r.delta),

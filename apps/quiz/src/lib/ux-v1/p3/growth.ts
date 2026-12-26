@@ -31,7 +31,7 @@ export const MIN_NUDGE_PLAYS = 10;
 /** Under this many finished runs the empty hub says nothing about blindtest plays. */
 export const MIN_BT_PLAYS = 10;
 /** Window of the thin hub's play count, in days. */
-export const NUDGE_DAYS = 60;
+export const NUDGE_DAYS = 60 as const;
 
 export type HubState = 'empty' | 'thin' | 'full';
 

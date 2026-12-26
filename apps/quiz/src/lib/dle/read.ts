@@ -2,6 +2,7 @@
 // lib/photos/public-read.ts. Fail closed: until 019 and 020 are applied, while a game is off, or with no Supabase settings at build time, a read answers null and the page keeps its fallback. The target
 // of the day is never read here: dle_day gives it only inside a finished play, and these calls have no token.
 import { unstable_cache } from 'next/cache';
+import { cache } from 'react';
 
 import { ROUND_SIZE } from '@/lib/blind-test-playlists';
 import { fetchAllRows } from '@/lib/db/fetch-all';
@@ -54,6 +55,9 @@ async function rpcOrThrow(db: Db, fn: string, args: Record<string, unknown>): Pr
 export async function readDay(db: Db, game: string): Promise<DleDay | null> {
   return parseDay(await rpcOrThrow(db, 'dle_day', { p_game: game }));
 }
+
+/** readDay for a module of a page that must not be kept (a game that went off hides its module at once): one call per render, whatever the number of modules that ask. */
+export const readDayOnce = cache((game: string): Promise<DleDay | null> => readDay(createPublicReadClient(), game));
 
 export async function readPool(db: Db, game: string): Promise<DlePool | null> {
   return parsePool(await rpcOrThrow(db, 'dle_pool', { p_game: game }));

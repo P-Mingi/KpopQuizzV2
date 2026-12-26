@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/server';
 import { fetchAllRows } from '@/lib/db/fetch-all';
 import { applyPlaylistSpec, capByRank, specFollowsCuratedSwitch, specStatuses, v12Playlist, withoutHiddenCover } from '@/lib/blind-test-curated';
+import { songPool } from '@/lib/blind-test/song-pool';
 import { hiddenCoverSongIds, withCoverSwitch } from '@/lib/song-cover-overrides';
 
 import type { NextRequest } from 'next/server';
@@ -214,6 +215,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   const isGroupPlaylist = !themed && !GENERAL_PLAYLISTS.has(playlist);
 
+  // COUTS-1: everything below up to the whole pool is the same for every player, so it is kept for ten minutes (lib/blind-test/song-pool.ts).
+  const readPool = async (): Promise<SongRow[]> => {
   // Resolve the playlist to a reusable filter modifier AFTER any async group lookups, so the
   // pool query can be rebuilt fresh per page by fetchAllRows below (a built query awaits once).
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -272,9 +275,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     let q = themed ? base.in('status', [...specStatuses(themed)]) : base.eq('status', 'active');
     if (applyCurated) q = q.eq('is_curated', true);
     q = q.not('title', 'ilike', '%remix%').not('title', 'ilike', '%instrumental%').not('title', 'ilike', '%inst.%').not('title', 'ilike', '%karaoke%');
-    return applyPlaylist(q);
+    // A stable order: pages read without one may repeat or miss a song.
+    return applyPlaylist(q).order('id', { ascending: true });
   };
-  const fullPool = await fetchAllRows<SongRow>(makeQuery);
+  return fetchAllRows<SongRow>(makeQuery);
+  };
+  const fullPool = [...await songPool(JSON.stringify([playlist, [...groupSlugs].sort(), themed !== null, process.env.SONGS_IS_CURATED === 'true']), readPool)];
   // A v12 "hits" list keeps its best-ranked songs; every other pool is the full read.
   const pool = themed ? capByRank(fullPool, themed) : fullPool;
 
@@ -291,7 +297,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const t: Tier = s.tier && TIER_ORDER.includes(s.tier) ? s.tier : 'medium';
     byTier[t].push(s);
   }
-  const selected = selectGame(byTier, buildTarget(count), count);
+  // Copies: the fresh links written below must not stay on the songs of the kept pool.
+  const selected = selectGame(byTier, buildTarget(count), count).map((s) => ({ ...s }));
 
   // The owner's manual cover switches (cached, fail soft: empty while the SQL is not run), read
   // alongside the Deezer re-fetch below.

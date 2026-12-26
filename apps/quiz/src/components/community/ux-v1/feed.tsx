@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 
 import { UxAvatar } from '@/components/ux-v1/avatar';
 import { Icon } from '@/components/ux-v1/icon';
@@ -9,6 +9,7 @@ import { useSignIn } from '@/components/ux-v1/sign-in-sheet';
 import { tabPanelProps } from '@/components/ux-v1/tab-panel';
 import { UxTabs } from '@/components/ux-v1/tabs';
 import { composerLine } from '@/lib/ux-v1/p8/draft';
+import { timeAgo } from '@/lib/ux-v1/p8/format';
 
 import { useEditor } from './editor';
 import { FeedCard } from './feed-card';
@@ -70,7 +71,11 @@ function GroupMenu({ groups, value, onChange }: { groups: { slug: string; name: 
   );
 }
 
-export function CommunityFeed({ posts, loadFailed = false, blogs = true, mtop, mrail }: { posts: FeedPost[]; loadFailed?: boolean; blogs?: boolean; mtop?: React.ReactNode; mrail?: React.ReactNode }): React.ReactElement {
+export function CommunityFeed({ posts: served, loadFailed = false, blogs = true, mtop, mrail }: { posts: FeedPost[]; loadFailed?: boolean; blogs?: boolean; mtop?: React.ReactNode; mrail?: React.ReactNode }): React.ReactElement {
+  // The ages were written when the page was made, up to 10 minutes ago: once in the browser they are counted from now.
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => { setNow(Date.now()); }, []);
+  const posts = useMemo(() => (now === null ? served : served.map((p) => ({ ...p, ago: timeAgo(p.at, now) }))), [served, now]);
   const v = useP8Viewer();
   const signIn = useSignIn();
   const [tab, setTab] = useState<Tab>('all');

@@ -47,7 +47,7 @@ async function readGroupTracks(slug: string): Promise<GroupTrack[]> {
   return out;
 }
 
-export const getGroupTracks = unstable_cache(readGroupTracks, ['ux12:bt-group:tracks:v1'], { revalidate: CACHE_TTL.stats, tags: ['blindtest'] });
+export const getGroupTracks = unstable_cache(readGroupTracks, ['ux12:bt-group:tracks:v1'], { revalidate: CACHE_TTL.slow, tags: ['blindtest'] });
 
 /** Title, H1, lead and description of a group blindtest page, from the group's real name and song count. */
 export function groupBlindtestCopy(name: string, songs: number): { title: string; h1: string; lead: string; description: string } {

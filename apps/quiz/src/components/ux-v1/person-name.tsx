@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { IntentLink } from '@/components/ux-v1/intent-link';
 
 import { isValidNameAccent, isValidNameFont, NAME_FONTS } from '@/lib/passport-flair';
 import { isUxV12 } from '@/lib/ux-v12';
@@ -72,7 +72,7 @@ export function PersonName({ name, accent, font, bias, href, showBias = true, cl
     const teamCls = ['ux-who', className ?? ''].filter(Boolean).join(' ');
     return (
       <>
-        {href ? <Link href={href} className={teamCls}>{name}</Link> : <b className={teamCls}>{name}</b>}
+        {href ? <IntentLink href={href} className={teamCls}>{name}</IntentLink> : <b className={teamCls}>{name}</b>}
         <TeamTag />
       </>
     );
@@ -83,7 +83,7 @@ export function PersonName({ name, accent, font, bias, href, showBias = true, cl
   return (
     <>
       {href
-        ? <Link href={href} className={cls} style={style}>{name}</Link>
+        ? <IntentLink href={href} className={cls} style={style}>{name}</IntentLink>
         : <b className={cls} style={style}>{name}</b>}
       {showBias ? <BiasTag bias={bias} accent={accent} {...(tagIcon ? { tagIcon } : {})} /> : null}
     </>

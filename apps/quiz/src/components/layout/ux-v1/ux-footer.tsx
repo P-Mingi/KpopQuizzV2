@@ -1,11 +1,9 @@
 'use client';
 
-import Link from 'next/link';
-import { CmLink } from '@/components/community/cm/doc-link';
-
 import { discordInviteWithUtm } from '@kpopquiz/shared/social-links';
 import { UxBrand } from '@/components/ux-v1/brand';
 import { Icon } from '@/components/ux-v1/icon';
+import { IntentLink } from '@/components/ux-v1/intent-link';
 import { NetFooterLine } from '@/components/network/net-footer-line';
 import { SITE, SITE_ID, flagOn } from '@/lib/site/registry';
 import { isKnownRouteFor } from '@/lib/site/routing';
@@ -127,7 +125,7 @@ export function UxFooter({ showFandoms, year }: { showFandoms: boolean; year: nu
               <p className="ux-fcol-h">{c.title}</p>
               {c.links.map((l) => l.external
                 ? <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>
-                : <CmLink key={l.label} href={l.href}>{l.label}</CmLink>)}
+                : <IntentLink key={l.label} href={l.href}>{l.label}</IntentLink>)}
               {/* CR-021: drawn by the browser only, when the site has an image that needs a credit (nothing on the server). */}
               {c.title === 'Support' ? <UxCreditsLink /> : null}
             </div>
@@ -136,8 +134,8 @@ export function UxFooter({ showFandoms, year }: { showFandoms: boolean; year: nu
         {KPOP ? (
           <div className="ux-ftop">
             <b>Top groups</b>
-            {TOP_GROUPS.map((g) => <Link key={g.slug} href={`/${g.slug}-quiz`}>{g.name}</Link>)}
-            <Link href="/groups">All groups</Link>
+            {TOP_GROUPS.map((g) => <IntentLink key={g.slug} href={`/${g.slug}-quiz`}>{g.name}</IntentLink>)}
+            <IntentLink href="/groups">All groups</IntentLink>
           </div>
         ) : null}
         {NET_FOOTER ? <NetFooterLine /> : null}

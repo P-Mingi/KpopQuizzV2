@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: NextRequest): Promise<NextResponse> {
   const group = req.nextUrl.searchParams.get('group') ?? '';
   if (!group) return NextResponse.json({ fans: [] });
-  const fans = await getActiveFansByGroup(group, 8);
+  const fans = await getActiveFansByGroup(group, 8).catch(() => []);
   return NextResponse.json(
     { fans },
     { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=120, stale-while-revalidate=300' } },

@@ -7,6 +7,7 @@ import { tableLive } from '@/lib/ux-v1/p8/features';
 import { checkDebate, hasLink } from '@/lib/ux-v1/p8/validate';
 import { insertCommunityDebate } from '@/lib/ux-v1/p8/write';
 import { checkText, isBlockedInSpace, isTrusted, underRateCap } from '@/lib/verse/moderation';
+import { refreshCommunityHome } from '@/lib/ux-v1/p8/refresh';
 
 import type { NextRequest } from 'next/server';
 
@@ -52,5 +53,6 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const closesAt = new Date(Date.now() + d.days * 24 * 3600_000).toISOString();
   const r = await insertCommunityDebate(svc, { group_id: d.groupId, author: user.id, question: d.question, body: d.body, options: d.options, closes_at: closesAt });
   if ('error' in r) return NextResponse.json({ error: 'post_failed' }, { status: 500 });
+  refreshCommunityHome();
   return NextResponse.json({ ok: true, id: r.id });
 }

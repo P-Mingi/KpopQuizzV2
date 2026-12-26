@@ -1,8 +1,11 @@
 // P5 (CR-025), link 3, the kpopquiz.org side: the Kpopdle card of a group page, loaded only by lib/passerelles/group-line.ts with NET_KPOPDLE_GROUP on. A server component with no stylesheet
 // import and no client code: its rules travel with it in one inline style tag. Fail closed: the hub's dailyGuess switch and route map first, then the game's pool; a pool that cannot be read,
 // or a group with no member in it, gives no card (min-gate: no dead door, no empty claim). The count is the number of idols of the game's pool that belong to the group, never typed.
+import { unstable_cache } from 'next/cache';
+
 import { UxButton } from '@/components/ux-v1/button';
 import { parentName } from '@/components/hub/dle/dle-avatar';
+import { CACHE_TTL } from '@/lib/db/cache-policy';
 import { getDlePool } from '@/lib/dle/read';
 import { dleGame } from '@/lib/dle/games';
 import { editorialHref } from '@/lib/network/links';
@@ -52,10 +55,17 @@ export function KpopdleGroupCard({ name, line }: { name: string; line: string })
   );
 }
 
+/** The count of one group, in its own entry: the pool is cached for the game (5 minutes), and that time became the hub's (COUTS-1). An unread pool throws: never cached. */
+const cachedGroupCount = unstable_cache(async (name: string): Promise<number> => {
+  const pool = await getDlePool(GAME);
+  if (!pool) throw new Error('kpopdle pool not read');
+  return kpopdleGroupCount(pool, name);
+}, ['passerelles:kpopdle-group-count:v1'], { revalidate: CACHE_TTL.slow, tags: ['dle'] });
+
 /** The card for one group, or null (SEO-2 T-01: it is a promo, marked data-nosnippet). A failed pool read answers null inside getDlePool; any other error goes to the loader. */
 // SEO-2 T-02: `roster` may still be on its way (the hub reads its member count at the same time as the pool): it is awaited after the pool read, only for the line.
 export async function kpopdleGroup(name: string, roster: number | null | PromiseLike<number | null>): Promise<React.ReactElement | null> {
   if (!hubGameOpen(GAME)) return null;
-  const n = kpopdleGroupCount(await getDlePool(GAME), name);
+  const n = await cachedGroupCount(name).catch(() => 0);
   return n >= 1 ? <KpopdleGroupCard name={name} line={kpopdleGroupLine(name, n, await roster)} /> : null;
 }

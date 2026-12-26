@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { IntentLink } from '@/components/ux-v1/intent-link';
 import { Fragment } from 'react';
 
 import { jsonLdScript } from '@/lib/verse/jsonld';
@@ -81,7 +81,7 @@ export function P2QuizzesPage(p: P2QuizzesPageProps): React.ReactElement {
           {p.crumbs.map((c, i) => (
             <li key={c.label}>
               {i > 0 ? <span className="p2-sep" aria-hidden="true">/</span> : null}
-              {c.href ? <Link href={c.href}>{c.label}</Link> : <span aria-current="page">{c.label}</span>}
+              {c.href ? <IntentLink href={c.href}>{c.label}</IntentLink> : <span aria-current="page">{c.label}</span>}
             </li>
           ))}
         </ol>
@@ -131,22 +131,22 @@ export function P2QuizzesPage(p: P2QuizzesPageProps): React.ReactElement {
       <nav className="ux-sec p2-mesh" aria-label="More ways to browse">
         <p>
           <span className="p2-mesh-l">Popular</span>
-          <Link href="/quizzes/popular-today">today</Link>
+          <IntentLink href="/quizzes/popular-today">today</IntentLink>
           <span aria-hidden="true"> · </span>
-          <Link href="/quizzes/popular-this-week">this week</Link>
+          <IntentLink href="/quizzes/popular-this-week">this week</IntentLink>
           <span aria-hidden="true"> · </span>
-          <Link href="/quizzes/popular-this-month">this month</Link>
+          <IntentLink href="/quizzes/popular-this-month">this month</IntentLink>
         </p>
         <p>
           <span className="p2-mesh-l">Browse</span>
-          <Link href="/trending">trending</Link>
+          <IntentLink href="/trending">trending</IntentLink>
           <span aria-hidden="true"> · </span>
-          <Link href="/new">newest</Link>
+          <IntentLink href="/new">newest</IntentLink>
           <span aria-hidden="true"> · </span>
-          <Link href="/most-liked">most liked</Link>
+          <IntentLink href="/most-liked">most liked</IntentLink>
           <span aria-hidden="true"> · </span>
           {/* the live page searches in place; its search is the /search page here */}
-          <Link href="/search">search</Link>
+          <IntentLink href="/search">search</IntentLink>
         </p>
       </nav>
 

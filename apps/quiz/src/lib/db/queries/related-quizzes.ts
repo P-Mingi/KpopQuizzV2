@@ -1,8 +1,9 @@
 import { unstable_cache } from 'next/cache';
 
 import { createPublicReadClient } from '@/lib/supabase/server';
-import { CACHE_TTL } from '@/lib/db/cache-policy';
+import { CACHE_TTL, ownPageTags } from '@/lib/db/cache-policy';
 import { forSite } from '@/lib/site/scope';
+import type { CacheScope } from '@/lib/db/cache-policy';
 
 export interface RelatedQuiz {
   id: string;
@@ -21,11 +22,22 @@ export interface RelatedQuiz {
 // client (forced the hub dynamic); it is a public read (top quiz per related
 // group, same for everyone), so it moves cookie-free + cached. The array arg is
 // part of the cache key, so each hub's fixed related-set is one stable entry.
-export const getRelatedQuizzes = unstable_cache(
+const sharedRelated = unstable_cache(
   fetchRelatedQuizzes,
   ['db:related-quizzes:getRelatedQuizzes:v2'],
   { revalidate: CACHE_TTL.catalog, tags: ['quizzes'] },
 );
+
+/** The same rail for a group hub (CacheScope, lib/db/cache-policy.ts). */
+const hubRelated = unstable_cache(
+  fetchRelatedQuizzes,
+  ['db:related-quizzes:getRelatedQuizzes:hub:v1'],
+  { revalidate: CACHE_TTL.slow, tags: ownPageTags(['quizzes']) },
+);
+
+export function getRelatedQuizzes(groupSlugs: string[], scope: CacheScope = 'shared'): Promise<RelatedQuiz[]> {
+  return (scope === 'hub' ? hubRelated : sharedRelated)(groupSlugs);
+}
 
 async function fetchRelatedQuizzes(groupSlugs: string[]): Promise<RelatedQuiz[]> {
   if (groupSlugs.length === 0) return [];
@@ -34,7 +46,7 @@ async function fetchRelatedQuizzes(groupSlugs: string[]): Promise<RelatedQuiz[]>
 
   const results = await Promise.all(
     groupSlugs.map(async (slug) => {
-      const { data } = await forSite(supabase
+      const { data, error } = await forSite(supabase
         .from('quizzes')
         .select('id, title, slug, play_count, difficulty, quiz_type, groups!inner(name, slug, logo_url, text_color)'))
         .eq('groups.slug', slug)
@@ -42,6 +54,8 @@ async function fetchRelatedQuizzes(groupSlugs: string[]): Promise<RelatedQuiz[]>
         .order('play_count', { ascending: false })
         .limit(1)
         .single();
+      // PGRST116 = no quiz yet, a real answer. Any other error throws: a failed read is never cached for hours as "no quiz".
+      if (error && error.code !== 'PGRST116') throw new Error(`related quizzes ${slug}: ${error.message}`);
       return data;
     })
   );

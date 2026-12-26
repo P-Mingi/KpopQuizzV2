@@ -143,17 +143,6 @@ async function recentPacks(db: ServiceDb, userId: string): Promise<RecentPack[]>
   }
 }
 
-/** Reward packs waiting in Goals (cards_wallets.reward_packs). A failed read is 0: the state never fails for it. */
-async function waitingRewardPacks(db: ServiceDb, userId: string): Promise<number> {
-  try {
-    const { data } = await db.from('cards_wallets').select('reward_packs').eq('user_id', userId).maybeSingle();
-    const n = Number((data as { reward_packs?: number } | null)?.reward_packs ?? 0);
-    return Number.isFinite(n) && n > 0 ? n : 0;
-  } catch {
-    return 0;
-  }
-}
-
 /** ADS-READY-1: the kept part of the shards (cards_wallets.shards_kept, file 127; cards_wallet does not return it). A failed read, or a database without 127, is 0. */
 async function keptShards(db: ServiceDb, userId: string): Promise<number | null> {
   try {
@@ -188,7 +177,6 @@ export async function loadState(db: ServiceDb, userId: string, now: Date = new D
   const wish = await fetchAllRows<{ card_no: number }>(() =>
     db.from('cards_wishlist').select('card_no').eq('user_id', userId).order('card_no', { ascending: true }),
   );
-  const rewardPacks = await waitingRewardPacks(db, userId);
   const kept = await keptShards(db, userId);
   const owned: OwnedEntry[] = rows.map((r) => ({ n: r.card_no, copies: r.copies, fav: r.favorite, at: new Date(r.last_at).toISOString() }));
   return {
@@ -207,7 +195,6 @@ export async function loadState(db: ServiceDb, userId: string, now: Date = new D
     timerLeft: w.timer_left ?? lim.timer,
     pityLeft: w.pity_left ?? null,
     wishlist: wish.map((x) => x.card_no),
-    ...(rewardPacks > 0 ? { rewardPacks } : {}),
     recent: await recentPacks(db, userId),
     odds: await oddsOrNull(),
   };

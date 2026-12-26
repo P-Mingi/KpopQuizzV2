@@ -7,6 +7,7 @@ import { resolveEntityGroupId } from '@/lib/verse/curate';
 import { rateCapRetryAfter, underRateCap } from '@/lib/verse/moderation';
 import { reportIsCommunity } from '@/lib/ux-v1/p8/community-write';
 import { isUxV12 } from '@/lib/ux-v12';
+import { refreshCommunityHome } from '@/lib/ux-v1/p8/refresh';
 
 import type { NextRequest } from 'next/server';
 
@@ -102,6 +103,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   }
   // The trigger ran inside that insert: is the content hidden now (the 3rd report)?
   const after = await reportTarget(svc, targetType, targetId);
+  // Only a post this report hid leaves the feed; a report alone changes nothing there.
+  if (after && !after.visible) refreshCommunityHome();
   return NextResponse.json({ ok: true, hidden: !!after && !after.visible });
 }
 

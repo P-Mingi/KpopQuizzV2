@@ -6,6 +6,7 @@ import { UX_V1 } from '@/lib/ux-v1';
 import { tableLive } from '@/lib/ux-v1/p8/features';
 import { checkChallenge, hasLink } from '@/lib/ux-v1/p8/validate';
 import { checkText, isTrusted, underRateCap } from '@/lib/verse/moderation';
+import { refreshCommunityHome } from '@/lib/ux-v1/p8/refresh';
 
 import type { NextRequest } from 'next/server';
 
@@ -57,5 +58,6 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     time_seconds: play.time_taken_seconds, message: c.value.message, status: 'visible',
   }).select('id').single();
   if (error) return NextResponse.json({ error: error.code === '23505' ? 'already_posted' : 'post_failed' }, { status: error.code === '23505' ? 409 : 500 });
+  refreshCommunityHome();
   return NextResponse.json({ ok: true, id: (data as { id: number }).id });
 }

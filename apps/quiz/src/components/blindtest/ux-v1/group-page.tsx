@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { UxButton } from '@/components/ux-v1/button';
 import { Icon } from '@/components/ux-v1/icon';
+import { IntentLink } from '@/components/ux-v1/intent-link';
 import { UxPage } from '@/components/ux-v1/page';
 import { SectionHeader } from '@/components/ux-v1/section-header';
 import { getGroupTracks, groupBlindtestCopy, groupPages } from '@/lib/growth/bt-group';
@@ -67,7 +68,7 @@ export async function BlindtestGroupV12({ group, others }: { group: BtGroup; oth
   const page = (
     <>
       <nav className="ux-crumb" aria-label="Breadcrumb">
-        <Link href="/blindtest">Blind test</Link><span aria-hidden="true">/</span><span aria-current="page">{group.name}</span>
+        <IntentLink href="/blindtest">Blind test</IntentLink><span aria-hidden="true">/</span><span aria-current="page">{group.name}</span>
       </nav>
 
       <section className="g3-plhero" aria-labelledby="g3-h1" data-ux="plhero">
@@ -105,7 +106,7 @@ export async function BlindtestGroupV12({ group, others }: { group: BtGroup; oth
       <section className="ux-sec" aria-labelledby="g3-group-h">
         <SectionHeader id="g3-group-h" title={`More ${group.name} on KpopQuiz`} icon="layers" />
         <ul className="g3-links">
-          {pages.map((p) => <li key={p.href}><Link href={p.href} className="ux-lnk">{p.label}</Link></li>)}
+          {pages.map((p) => <li key={p.href}><IntentLink href={p.href} className="ux-lnk">{p.label}</IntentLink></li>)}
         </ul>
       </section>
 
@@ -113,7 +114,7 @@ export async function BlindtestGroupV12({ group, others }: { group: BtGroup; oth
         <section className="ux-sec" aria-labelledby="g3-more-h">
           <SectionHeader id="g3-more-h" title="Other group blind tests" icon="music" action={{ href: '/blindtest', label: 'All playlists' }} />
           <ul className="g3-links">
-            {more.map((g) => <li key={g.slug}><Link href={`/blindtest/group-${g.slug}`} className="ux-lnk">{g.name} blind test</Link> <span className="ux-muted">· {g.songs.toLocaleString('en-US')} songs</span></li>)}
+            {more.map((g) => <li key={g.slug}><IntentLink href={`/blindtest/group-${g.slug}`} className="ux-lnk">{g.name} blind test</IntentLink> <span className="ux-muted">· {g.songs.toLocaleString('en-US')} songs</span></li>)}
           </ul>
         </section>
       ) : null}

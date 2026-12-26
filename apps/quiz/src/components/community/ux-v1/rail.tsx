@@ -1,12 +1,8 @@
-import Link from 'next/link';
-
-import { UxAvatar } from '@/components/ux-v1/avatar';
 import { BadgeMedal } from '@/components/ux-v1/badge-medal';
 import { Icon } from '@/components/ux-v1/icon';
-import { PersonName } from '@/components/ux-v1/person-name';
 import { compact } from '@/lib/ux-v1/p8/format';
 
-import { CheerButton } from './actions';
+import { LiveHappeningRows } from './live';
 
 import type { BadgeWatchRow, HappeningRow, Pulse } from '@/lib/ux-v1/p8/types';
 
@@ -26,29 +22,6 @@ export function PulseLine({ pulse }: { pulse: Pulse }): React.ReactElement | nul
     <p className="p8-pl3" aria-label="Community pulse">
       {parts.map((p, i) => <span key={i}>{i > 0 ? ' · ' : ''}{p}</span>)}
     </p>
-  );
-}
-
-export function HappeningRows({ rows }: { rows: HappeningRow[] }): React.ReactElement {
-  return (
-    <div className="p8-rows">
-      {rows.map((r) => {
-        const phrase = r.parts.map((p, i) => <span key={i}>{' '}{p.b ? <b>{p.t}</b> : p.t}</span>);
-        return (
-          <div key={r.id} className="p8-hn">
-            <UxAvatar name={r.name} src={r.person?.avatarUrl ?? null} size={28} team={r.person?.isTeam} />
-            <span className="p8-hn-t">
-              {r.person
-                ? <PersonName name={r.person.name} accent={r.person.accent} font={r.person.font} bias={r.person.bias} href={r.person.href ?? undefined} isTeam={r.person.isTeam} />
-                : <b>{r.name}</b>}
-              {r.href ? <Link href={r.href} className="p8-hn-go">{phrase}</Link> : phrase}
-              <span className="p8-tm">{r.ago}</span>
-            </span>
-            <CheerButton eventId={r.id} count={r.cheers} who={r.person?.name ?? r.name} />
-          </div>
-        );
-      })}
-    </div>
   );
 }
 
@@ -74,7 +47,7 @@ export function HappeningPanel({ rows, pulse }: { rows: HappeningRow[]; pulse: P
     <section className="ux-panel" aria-labelledby="p8-hn-h">
       <h2 className="p8-panel-h" id="p8-hn-h"><span><i className="p8-live-dot" aria-hidden="true" />Happening now</span><small>live</small></h2>
       <PulseLine pulse={pulse} />
-      <HappeningRows rows={rows} />
+      <LiveHappeningRows rows={rows} />
     </section>
   );
 }
@@ -100,7 +73,7 @@ export function MobileRail({ rows, pulse, badges }: { rows: HappeningRow[]; puls
         <>
           <h2 className="p8-panel-h">Happening now<small>live</small></h2>
           <PulseLine pulse={pulse} />
-          <HappeningRows rows={hn} />
+          <LiveHappeningRows rows={hn} />
         </>
       ) : null}
       {bw.length ? (
