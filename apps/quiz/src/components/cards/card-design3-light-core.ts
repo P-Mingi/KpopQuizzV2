@@ -1,28 +1,19 @@
-// CARDS-DESIGN-3 (D2): the rules of the light of the new cards, as plain functions so they can be tested without a browser. Exactly ONE card is lit at a time
-// (the focused one of the detail page or of the pack opening, the card that carries kb-live); every other card stays the still picture. The engine
-// (public/cards-d3/foil.js, the one of the approved prototype) is a plain file fetched on demand by that one card, never part of any bundle.
+// CARDS-DESIGN-3 (D2), CARDS-V4: the rules of the light of the new cards, as plain functions so they can be tested without a browser. Exactly ONE card is lit at a
+// time (the focused one of the detail page or of the pack opening, the card that carries kb-live); every other card stays the still picture.
+// CARDS-V4: the light is no longer the WebGL foil of D2 (its relief maps do not fit the smoothed frames, owner brief of 2026-12-26). It is one soft band of
+// light ABOVE the card (the kit's fx/sweep.css), moved by transform only: it crosses once when the card is focused, then follows the finger.
 //
-// The light never touches the person: the photo is drawn into the window of the frame as it is, and the frame is lit around it. A card that cannot be lit
-// (no WebGL, reduced motion, data saver, no photo, a half of a group photo, a context that fails) keeps the still face of D1: nothing breaks, nothing to see.
+// The light never touches the person: it is a translucent band on top, at most half opaque over the face (d3.css caps its peak). A card that cannot be lit
+// (reduced motion, data saver, a half of a group photo, a missing card) keeps the still face: nothing breaks, nothing to see.
 import type { Rarity } from '@/lib/cards/types';
 
-/** Where the engine and its maps live (static files of public/cards-d3). */
-export const LIGHT_BASE = '/cards-d3/';
-export const LIGHT_ENGINE = `${LIGHT_BASE}foil.js`;
+/** How long the band takes to cross the card once, by edition (KFX.TIMES of the kit, the sweep column). */
+export const SWEEP_MS: Record<Rarity, number> = { C: 380, U: 400, R: 520, SR: 620, UR: 720, L: 900 };
 
-/** The colours the light takes in each frame: main, accent and the dark ground (the first palette of the prototype). */
-export const LIGHT_COLOURS: Record<Rarity, { main: string; accent: string; dark: string }> = {
-  C: { main: '#6E7BF2', accent: '#F4FF3A', dark: '#0b0c24' },
-  U: { main: '#E8174B', accent: '#37F2E6', dark: '#160208' },
-  R: { main: '#2657FF', accent: '#FF6A1F', dark: '#040820' },
-  SR: { main: '#8A55FF', accent: '#9FFFE0', dark: '#0e0424' },
-  UR: { main: '#E9A93A', accent: '#FFF0A0', dark: '#0c0702' },
-  L: { main: '#7B5CFF', accent: '#B9FF6A', dark: '#030306' },
-};
-
-/** The three maps of an edition: the frame (the 360 size of D1, 720 x 1112), its relief (normal) and its mask, half size (360 x 556). */
-export function lightMaps(r: Rarity): { frame: string; normal: string; mask: string } {
-  return { frame: `${LIGHT_BASE}frames/${r}-360.webp`, normal: `${LIGHT_BASE}maps/${r}-nor.webp`, mask: `${LIGHT_BASE}maps/${r}-msk.webp` };
+/** The band's place across the card for a finger at `f` (0 left edge, 1 right edge), as the percent of its own width (the kit's -190% to 250%). */
+export function bandAt(f: number): number {
+  const k = Math.min(1, Math.max(0, f));
+  return Math.round((-190 + 440 * k) * 10) / 10;
 }
 
 /** What the page tells us about the world around the card. */
@@ -31,8 +22,6 @@ export interface LightWorld {
   reducedMotion: boolean;
   /** The data saver of the browser (navigator.connection.saveData). */
   saveData: boolean;
-  /** A WebGL context can be made here (probed once). */
-  webgl: boolean;
 }
 
 /** One card that may be lit: an opaque handle for the page code, its edition. */
@@ -41,7 +30,7 @@ export interface LightCandidate<El> {
   rarity: Rarity;
 }
 
-/** A light on a card: what the engine hands back. */
+/** A light on a card: what the mount hands back. */
 export interface LightHandle {
   destroy(): void;
 }
@@ -50,17 +39,16 @@ export interface LightDeps<El extends object> {
   world(): LightWorld;
   /** The one focused card that can be lit right now, or null. */
   scan(): LightCandidate<El> | null;
-  /** Fetches the engine, builds the plate, mounts the light; null when it cannot (the still card stays). */
+  /** Mounts the light; null when it cannot (the still card stays). */
   mount(c: LightCandidate<El>): Promise<LightHandle | null>;
   /** Is this element still in the page and still the focused card. */
   alive(el: El): boolean;
 }
 
 /** Why a card is not lit, in words (for the tests and for a quiet console hint): null means it may be lit. */
-export function whyNotLit(w: LightWorld): 'reduced-motion' | 'save-data' | 'no-webgl' | null {
+export function whyNotLit(w: LightWorld): 'reduced-motion' | 'save-data' | null {
   if (w.reducedMotion) return 'reduced-motion';
   if (w.saveData) return 'save-data';
-  if (!w.webgl) return 'no-webgl';
   return null;
 }
 
@@ -70,7 +58,7 @@ export class OneLight<El extends object> {
   private pending: El | null = null;
   private token = 0;
   private gone = false;
-  /** Cards that could not be lit (a failed fetch, a photo the browser will not let a texture read): not tried again, the still card stays. */
+  /** Cards that could not be lit: not tried again, the still card stays. */
   private readonly failed = new WeakSet<object>();
   /** How many lights were ever mounted (the tests read it, and so can a console check). */
   mounted = 0;

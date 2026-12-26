@@ -18,6 +18,7 @@ export function setCardHtmlDesign3(on: boolean): void {
   if (on === design3) return;
   design3 = on;
   cache.clear();
+  back = '';
 }
 /** The real card, with the light layers the opening plays over it (the sweep, the Stage beams) and a Wished ribbon slot. */
 export function cardHTML(card: SlimCard, wished = false): string {
@@ -35,7 +36,7 @@ export function cardHTML(card: SlimCard, wished = false): string {
   return `${html.slice(0, at)}<span class="v7-ribbon">${UPGRADE_COPY.wished}</span>${html.slice(at)}`;
 }
 export function backHTML(): string {
-  if (!back) back = renderToStaticMarkup(<CardBack />);
+  if (!back) back = renderToStaticMarkup(design3 ? <Design3Provider value><CardBack /></Design3Provider> : <CardBack />);
   return back;
 }
 export const clearCardCache = (): void => { cache.clear(); back = ''; };

@@ -1,21 +1,32 @@
-/* CARDS-DESIGN-3 (D1): the stylesheet of the six cards of the prototype (docs/cards-design3). A plain file, linked by a card drawn in this face only
+/* CARDS-DESIGN-3, CARDS-V4: the stylesheet of the six smoothed cards (docs/chantier/cards-v4). A plain file, linked by a card drawn in this face only
    (components/cards/card-design3.tsx), so a page that does not draw one never loads it. Fonts: see fonts/OFL-*.txt (Kumar One, Genos, Saira Semi Condensed,
-   all SIL OFL 1.1; Bunnyverse Pixel is our own drawing). Frames: three sizes of each edition (360, 170, 95 px cards at 2x). */
+   all SIL OFL 1.1; Bunnyverse Pixel is our own drawing). Frames and backdrops: three sizes of each edition (360, 170, 95 px cards at 2x; the 360 files are
+   the kit's own 720 px layers, byte for byte). Layers: backdrop, person, frame, words. */
 @font-face{font-family:"KD3 Name";src:url("fonts/KumarOne-Regular.woff2") format("woff2");font-display:swap}
 @font-face{font-family:"KD3 Tech";src:url("fonts/Genos-ExtraBold.woff2") format("woff2");font-display:swap}
 @font-face{font-family:"KD3 Pixel";src:url("fonts/BunnyversePixel.woff2") format("woff2");font-display:swap}
 @font-face{font-family:"KD3 Text";src:url("fonts/SairaSemiCondensed-SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}
 
 .card.kd3 .kb-face.kd3-face{background:var(--dk,#0D0B12)}
-.kd3 .kd3-win{background:var(--dk,#1a1720)}
+.kd3 .kd3-bd,.kd3 .kd3-frame{position:absolute;inset:0;pointer-events:none;background:no-repeat center/100% 100%}
+.card.kd3 .kb-win.kd3-win{background:transparent;border-radius:0;border:0;box-shadow:none}
 .kd3 .kd3-dim{filter:brightness(.72) saturate(.6)}
-.kd3 .kd3-frame{position:absolute;inset:0;pointer-events:none;background:no-repeat center/100% 100%}
+/* a cut-out person: a light contact shade keeps the figure in front of the pattern (comp.py: 20 percent, sigma 20 px of 720) */
+.kd3 .kd3-cut>img,.kd3 .kd3-cut .c-photo{filter:drop-shadow(0 0 calc(5.56 * var(--q,1cqi)) rgba(0,0,0,.2))}
+.kd3 .kd3-hair{position:absolute;pointer-events:none;z-index:auto}
+.kd3 .kd3-hair .c-photo,.kd3 .kd3-hair img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--fx) var(--fy);display:block;max-width:none}
 .kd3-C .kd3-frame{background-image:url("frames/C-360.webp")}
 .kd3-U .kd3-frame{background-image:url("frames/U-360.webp")}
 .kd3-R .kd3-frame{background-image:url("frames/R-360.webp")}
 .kd3-SR .kd3-frame{background-image:url("frames/SR-360.webp")}
 .kd3-UR .kd3-frame{background-image:url("frames/UR-360.webp")}
 .kd3-L .kd3-frame{background-image:url("frames/L-360.webp")}
+.kd3-C .kd3-bd{background-image:url("backdrops/C-360.webp")}
+.kd3-U .kd3-bd{background-image:url("backdrops/U-360.webp")}
+.kd3-R .kd3-bd{background-image:url("backdrops/R-360.webp")}
+.kd3-SR .kd3-bd{background-image:url("backdrops/SR-360.webp")}
+.kd3-UR .kd3-bd{background-image:url("backdrops/UR-360.webp")}
+.kd3-L .kd3-bd{background-image:url("backdrops/L-360.webp")}
 @container kbc (max-width:260px){
   .kd3-C .kd3-frame{background-image:url("frames/C-170.webp")}
   .kd3-U .kd3-frame{background-image:url("frames/U-170.webp")}
@@ -23,6 +34,12 @@
   .kd3-SR .kd3-frame{background-image:url("frames/SR-170.webp")}
   .kd3-UR .kd3-frame{background-image:url("frames/UR-170.webp")}
   .kd3-L .kd3-frame{background-image:url("frames/L-170.webp")}
+  .kd3-C .kd3-bd{background-image:url("backdrops/C-170.webp")}
+  .kd3-U .kd3-bd{background-image:url("backdrops/U-170.webp")}
+  .kd3-R .kd3-bd{background-image:url("backdrops/R-170.webp")}
+  .kd3-SR .kd3-bd{background-image:url("backdrops/SR-170.webp")}
+  .kd3-UR .kd3-bd{background-image:url("backdrops/UR-170.webp")}
+  .kd3-L .kd3-bd{background-image:url("backdrops/L-170.webp")}
 }
 @container kbc (max-width:130px){
   .kd3-C .kd3-frame{background-image:url("frames/C-95.webp")}
@@ -31,43 +48,49 @@
   .kd3-SR .kd3-frame{background-image:url("frames/SR-95.webp")}
   .kd3-UR .kd3-frame{background-image:url("frames/UR-95.webp")}
   .kd3-L .kd3-frame{background-image:url("frames/L-95.webp")}
+  .kd3-C .kd3-bd{background-image:url("backdrops/C-95.webp")}
+  .kd3-U .kd3-bd{background-image:url("backdrops/U-95.webp")}
+  .kd3-R .kd3-bd{background-image:url("backdrops/R-95.webp")}
+  .kd3-SR .kd3-bd{background-image:url("backdrops/SR-95.webp")}
+  .kd3-UR .kd3-bd{background-image:url("backdrops/UR-95.webp")}
+  .kd3-L .kd3-bd{background-image:url("backdrops/L-95.webp")}
 }
 
-/* the words */
+/* the words (type.cjs: Name = Kumar One, Tech = Genos ExtraBold, Pixel = Bunnyverse Pixel, Text = Saira Semi Condensed SemiBold) */
 .kd3 .kd3-type{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
 .kd3 .kd3-type text{white-space:pre;-webkit-user-select:none;user-select:none}
-.kd3 .kd3-lt{fill:var(--lt)}
-.kd3 .kd3-ac{fill:var(--ac)}
-.kd3 .kd3-on{fill:var(--on)}
-.kd3 .kd3-lab{font-family:"KD3 Text",system-ui,sans-serif;font-weight:600;letter-spacing:.09em}
-.kd3 .kd3-px{font-family:"KD3 Pixel",monospace}
-.kd3 .kd3-tt{font-family:"KD3 Tech",system-ui,sans-serif;letter-spacing:.035em;fill:var(--lt)}
-.kd3 .kd3-nu{font-family:"KD3 Text",system-ui,sans-serif;font-weight:600;letter-spacing:.05em;font-variant-numeric:tabular-nums;fill:var(--lt)}
+.kd3 .kd3-lab{font-family:"KD3 Text",system-ui,sans-serif;font-weight:600;fill:var(--on)}
+.kd3 .kd3-px{font-family:"KD3 Pixel",monospace;fill:var(--px)}
+.kd3 .kd3-tt{font-family:"KD3 Tech",system-ui,sans-serif;fill:var(--lt)}
+.kd3 .kd3-nu{font-family:"KD3 Text",system-ui,sans-serif;font-weight:600;font-variant-numeric:tabular-nums;fill:var(--lt);opacity:.78}
 .kd3 .kd3-od{font-family:"KD3 Tech",system-ui,sans-serif;fill:var(--od)}
 .kd3 .kd3-spk{fill:#fff}
-.kd3 .kd3-sparks{filter:drop-shadow(0 0 6px var(--gl))}
+.kd3 .kd3-spg{fill:#fff;opacity:.48;filter:url(#kd3-spark-glow)}
 
-/* the name and the Era year: outline, rim band, metal face (the three layers of the cut metal of the prototype, drawn as SVG) */
+/* the name and the Era year: the edge under the fill */
 .kd3 .kd3-name text{font-family:"KD3 Name",Georgia,serif}
-.kd3 .kd3-key{fill:var(--kc);stroke:var(--kc);stroke-width:calc(var(--ks) * 1px);stroke-linejoin:round}
-.kd3 .kd3-rim{stroke-width:calc(var(--rs) * 1px);stroke-linejoin:round}
-.kd3-C{--kc:#20242c;--kf:#262c36}
-.kd3-U{--kc:#06131a;--kf:#ffffff}
-.kd3-R{--kc:#071026;--kf:#ffffff}
-.kd3-SR{--kc:#150733;--kf:#ffffff}
-.kd3-UR{--kc:#2a1300;--kf:#fff3c0}
-.kd3-L{--kc:#0b0620;--kf:#ffffff}
-.kd3-C .kd3-nm{fill:url(#kd3-n-C) var(--kf)}
-.kd3-U .kd3-nm{fill:url(#kd3-n-U) var(--kf)}.kd3-U .kd3-rim{fill:url(#kd3-r-U) #47a898;stroke:url(#kd3-r-U) #47a898}
-.kd3-R .kd3-nm{fill:url(#kd3-n-R) var(--kf)}.kd3-R .kd3-rim{fill:url(#kd3-r-R) #6aa9f5;stroke:url(#kd3-r-R) #6aa9f5}
-.kd3-SR .kd3-nm{fill:url(#kd3-n-SR) var(--kf)}.kd3-SR .kd3-rim{fill:url(#kd3-r-SR) #a77af0;stroke:url(#kd3-r-SR) #a77af0}
-.kd3-UR .kd3-nm{fill:url(#kd3-n-UR) var(--kf)}.kd3-UR .kd3-rim{fill:url(#kd3-r-UR) #d8952a;stroke:url(#kd3-r-UR) #d8952a}
-.kd3-L .kd3-nm{fill:url(#kd3-n-L) var(--kf)}.kd3-L .kd3-rim{fill:url(#kd3-r-L) #ff9fe0;stroke:url(#kd3-r-L) #ff9fe0}
+.kd3 .kd3-key{fill:none;stroke:var(--kc);stroke-opacity:var(--ko,1);stroke-linejoin:round}
 
-/* a small card: the micro print goes first (tab, group, number, sparkles); the name grows a little and keeps one clean outline */
+/* a small card: the micro print goes first (tab, group, number, sparkles); the name grows a little and keeps its edge */
 @container kbc (max-width:120px){
   .kd3 .kd3-full{display:none}
   .kd3 .kd3-nmg text{font-size:calc(var(--s95) * 1px)}
   .kd3 .kd3-nmg{transform:translateY(5px)}
-  .kd3 .kd3-rim{display:none}
 }
+
+/* the soft light of the ONE focused card (card-design3-light.ts puts it in, never more than one): a diagonal band above the card, transform only.
+   Its peak is .64 on Gold (fx/sweep.css of the kit) times .78, so it never covers the face at more than half opacity. */
+.kd3 .kd3-sweep{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:4.4% / 2.85%;contain:paint;opacity:.78;z-index:6}
+.kd3 .kd3-sweep>i{position:absolute;left:0;top:-15%;width:62%;height:130%;transform:translate3d(var(--sx,-190%),0,0) skewX(-22deg);will-change:transform;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.12) 12%,rgba(255,255,255,.62) 32%,rgba(255,255,255,.62) 77%,rgba(255,255,255,.1) 81%,rgba(255,255,255,.1) 86%,rgba(255,255,255,.42) 87%,rgba(255,255,255,.42) 89.5%,rgba(255,255,255,0) 91%)}
+.kd3-R .kd3-sweep>i,.kd3-SR .kd3-sweep>i,.kd3-L .kd3-sweep>i{background:linear-gradient(90deg,rgba(255,140,160,0),rgba(255,160,150,.2) 12%,rgba(255,214,140,.55) 28%,rgba(210,255,170,.58) 41%,rgba(140,240,235,.6) 54%,rgba(150,175,255,.6) 66%,rgba(225,165,255,.6) 77%,rgba(235,180,255,.12) 81%,rgba(255,180,220,.12) 86%,rgba(255,180,220,.42) 87%,rgba(255,180,220,.42) 89.5%,rgba(255,180,220,0) 91%)}
+.kd3-UR .kd3-sweep>i{background:linear-gradient(90deg,rgba(255,184,70,0),rgba(255,190,80,.16) 12%,rgba(255,205,110,.55) 32%,rgba(255,240,195,.64) 77%,rgba(255,230,170,.12) 81%,rgba(255,230,170,.12) 86%,rgba(255,240,200,.45) 87%,rgba(255,240,200,.45) 89.5%,rgba(255,230,170,0) 91%)}
+.kd3 .kd3-sweep.play>i{animation:kd3-sweep var(--sweep-ms,420ms) cubic-bezier(.35,.05,.35,1) var(--sweep-delay,0ms) both}
+.kd3 .kd3-sweep.follow>i{transition:transform 90ms linear}
+@keyframes kd3-sweep{from{transform:translate3d(-190%,0,0) skewX(-22deg)}to{transform:translate3d(250%,0,0) skewX(-22deg)}}
+@media (prefers-reduced-motion:reduce){.kd3 .kd3-sweep{display:none}}
+
+/* CARDS-V4: the back (the kit's back.webp; 360 files are its own 720 px bytes) */
+.cback.kd3-back .kb-face.kd3-face{background:transparent}
+.cback.kd3-back .kd3-bk{position:absolute;inset:0;pointer-events:none;background:no-repeat center/100% 100% url("back/back-360.webp")}
+@container kbc (max-width:260px){.cback.kd3-back .kd3-bk{background-image:url("back/back-170.webp")}}

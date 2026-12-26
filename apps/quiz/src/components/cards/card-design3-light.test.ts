@@ -1,21 +1,21 @@
-// CARDS-DESIGN-3 (D2): the light of the focused card. Pure rules (one light at a time, nothing in reduced motion, nothing without WebGL or with the data saver),
-// the engine file degrading without WebGL, the weight of the maps against the 120 kB budget, and the proof that with the flag off nothing of the light is in the
-// page (the layout draws the gate only inside the flag, and the gate fetches the watcher on demand).
+// CARDS-DESIGN-3 (D2), CARDS-V4: the light of the focused card. Pure rules (one light at a time, nothing in reduced motion or with the data saver), the soft band
+// that replaced the WebGL foil (CARDS-V4 brief, point 4: never more than half opaque over the face, transform only, one pass then the finger), the proof that the
+// foil engine and its maps left with it, and the proof that with the flag off nothing of the light is in the page (the layout draws the gate only inside the flag,
+// and the gate fetches the watcher on demand).
+// The OneLight cases are the ones of D2, unchanged. The cases of the foil (its maps, its shader audit, its WebGL fallback) left with the foil itself.
 import fs from 'node:fs';
-import zlib from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 
 import { RARITIES } from '@/lib/cards/rules';
 
-import { LIGHT_BASE, LIGHT_COLOURS, LIGHT_ENGINE, OneLight, lightMaps, whyNotLit } from './card-design3-light-core';
+import { OneLight, SWEEP_MS, bandAt, whyNotLit } from './card-design3-light-core';
 
 import type { LightCandidate, LightHandle, LightWorld } from './card-design3-light-core';
 import type { Rarity } from '@/lib/cards/types';
 
 const PUB = new URL('../../../public/cards-d3/', import.meta.url);
 const SRC = new URL('./', import.meta.url);
-const size = (f: string): number => fs.statSync(new URL(f, PUB)).size;
-const okWorld: LightWorld = { reducedMotion: false, saveData: false, webgl: true };
+const okWorld: LightWorld = { reducedMotion: false, saveData: false };
 
 interface Card { id: string; live: boolean; on: boolean }
 function rig(world: () => LightWorld = () => okWorld) {
@@ -120,17 +120,17 @@ describe('one light at a time', () => {
   });
 });
 
+
 describe('when no card is lit', () => {
-  it('says why: reduced motion, the data saver, no WebGL, in that order', () => {
+  it('says why: reduced motion, then the data saver', () => {
     expect(whyNotLit(okWorld)).toBeNull();
     expect(whyNotLit({ ...okWorld, reducedMotion: true })).toBe('reduced-motion');
     expect(whyNotLit({ ...okWorld, saveData: true })).toBe('save-data');
-    expect(whyNotLit({ ...okWorld, webgl: false })).toBe('no-webgl');
-    expect(whyNotLit({ reducedMotion: true, saveData: true, webgl: false })).toBe('reduced-motion');
+    expect(whyNotLit({ reducedMotion: true, saveData: true })).toBe('reduced-motion');
   });
 
-  it('mounts nothing in reduced motion, with the data saver, or without WebGL, and puts a lit card back when the setting turns on', async () => {
-    for (const w of [{ reducedMotion: true }, { saveData: true }, { webgl: false }]) {
+  it('mounts nothing in reduced motion or with the data saver, and puts a lit card back when the setting turns on', async () => {
+    for (const w of [{ reducedMotion: true }, { saveData: true }]) {
       const t = rig(() => ({ ...okWorld, ...w })); t.add('a'); t.focus('a');
       await t.one.step();
       expect(t.log).toEqual([]);
@@ -145,160 +145,50 @@ describe('when no card is lit', () => {
   });
 });
 
-describe('the maps and the budget', () => {
-  it('has the frame, the relief and the mask of every edition, each set under 120 kB', () => {
-    for (const r of RARITIES) {
-      const m = lightMaps(r);
-      for (const u of [m.frame, m.normal, m.mask]) {
-        expect(u.startsWith(LIGHT_BASE)).toBe(true);
-        expect(fs.existsSync(new URL(u.slice(LIGHT_BASE.length), PUB))).toBe(true);
-      }
-      const total = size(m.frame.slice(LIGHT_BASE.length)) + size(m.normal.slice(LIGHT_BASE.length)) + size(m.mask.slice(LIGHT_BASE.length));
-      expect(total).toBeLessThanOrEqual(120_000);
+describe('the soft band (CARDS-V4)', () => {
+  const css = fs.readFileSync(new URL('d3.css', PUB), 'utf8');
+  const rule = (sel: RegExp): string => sel.exec(css)?.[1] ?? '';
+  const alphas = (s: string): number[] => [...s.matchAll(/rgba\([^)]*,\s*(\.?\d*\.?\d+)\)/g)].map((m) => Number(m[1]));
+
+  it('crosses each edition in the time of the kit (KFX.TIMES): faster for Standard, slower for Full Art', () => {
+    expect(SWEEP_MS).toEqual({ C: 380, U: 400, R: 520, SR: 620, UR: 720, L: 900 });
+    for (let i = 1; i < RARITIES.length; i++) expect(SWEEP_MS[RARITIES[i]!]).toBeGreaterThan(SWEEP_MS[RARITIES[i - 1]!]);
+  });
+
+  it('follows the finger from off the left edge to off the right edge, and never further', () => {
+    expect(bandAt(0)).toBe(-190);
+    expect(bandAt(1)).toBe(250);
+    expect(bandAt(0.5)).toBe(30);
+    expect(bandAt(-3)).toBe(-190);
+    expect(bandAt(9)).toBe(250);
+  });
+
+  it('is never more than half opaque over the face, in any of its three colours', () => {
+    const op = Number(/\.kd3 \.kd3-sweep\{[^}]*opacity:(\.?\d*\.?\d+)/.exec(css)?.[1]);
+    expect(op).toBeGreaterThan(0);
+    const bands = [rule(/\.kd3 \.kd3-sweep>i\{[^}]*?background:([^}]*)\}/), rule(/\.kd3-L \.kd3-sweep>i\{background:([^}]*)\}/), rule(/\.kd3-UR \.kd3-sweep>i\{background:([^}]*)\}/)];
+    for (const b of bands) {
+      const a = alphas(b);
+      expect(a.length).toBeGreaterThan(5);
+      expect(Math.max(...a) * op).toBeLessThanOrEqual(0.5);
     }
   });
 
-  it('keeps Gold, the heaviest, under half of the 233 kB it had before the relief map was halved', () => {
-    const m = lightMaps('UR');
-    const total = size(m.frame.slice(LIGHT_BASE.length)) + size(m.normal.slice(LIGHT_BASE.length)) + size(m.mask.slice(LIGHT_BASE.length));
-    expect(total).toBeLessThan(233_100 / 2 + 1);
+  it('moves by transform only, sits above the card without taking a tap, and is gone in reduced motion', () => {
+    const kf = /@keyframes kd3-sweep\{([\s\S]*?)\}\}/.exec(css)?.[1] ?? '';
+    expect(kf).toContain('transform:');
+    expect(kf.replace(/transform:[^}]*/g, '')).not.toMatch(/[a-z-]+:/);
+    expect(rule(/\.kd3 \.kd3-sweep\{([^}]*)\}/)).toContain('pointer-events:none');
+    expect(rule(/\.kd3 \.kd3-sweep\.follow>i\{([^}]*)\}/)).toMatch(/^transition:transform /);
+    expect(css).toMatch(/@media \(prefers-reduced-motion:reduce\)\{\.kd3 \.kd3-sweep\{display:none\}\}/);
   });
 
-  it('has a colour set for each edition', () => {
-    for (const r of RARITIES) {
-      const c = LIGHT_COLOURS[r];
-      for (const v of [c.main, c.accent, c.dark]) expect(v).toMatch(/^#[0-9a-fA-F]{6}$/);
-    }
-  });
-
-  it('keeps the engine small (it is fetched on demand, by one card): under 16 kB gzipped', () => {
-    const gz = zlib.gzipSync(fs.readFileSync(new URL('foil.js', PUB)), { level: 9 }).length;
-    expect(gz).toBeLessThan(16_000);
-    expect(LIGHT_ENGINE).toBe(`${LIGHT_BASE}foil.js`);
-  });
-});
-
-describe('the engine file', () => {
-  const src = fs.readFileSync(new URL('foil.js', PUB), 'utf8');
-
-  it('never adds rim light, tint or a cut to the photo plate: the subject is the plate itself', () => {
-    expect(src).toContain("f('rimK', opts.plate ? 0 : 1)");
-    expect(src).toContain('opts.plate || opts.photo');
-    expect(src).not.toMatch(/\bfetch\(|XMLHttpRequest|eval\(|new Function\(|document\.write/);
-  });
-
-  it('adds nothing to the photo colour (sc) in plate mode, in any edition branch of the shader', () => {
-    const a = src.indexOf('vec3 sc=lin(sub.rgb'), b = src.indexOf('vec3 scene=mix(bg,sc,sub.a)');
-    expect(a).toBeGreaterThan(0);
-    expect(b).toBeGreaterThan(a);
-    const lines = src.slice(a, b).split('\n');
-    for (let ed = 0; ed < 6; ed++) {
-      // a tiny preprocessor: #if ED==n, #elif ED==n, #else, #endif (no nesting in this stretch)
-      let active = true, taken = false;
-      const live: string[] = [];
-      for (const raw of lines) {
-        const l = raw.trim();
-        let m: RegExpExecArray | null;
-        if ((m = /^#if ED==(\d)$/.exec(l))) { active = Number(m[1]) === ed; taken = active; continue; }
-        if ((m = /^#elif ED==(\d)$/.exec(l))) { active = !taken && Number(m[1]) === ed; taken ||= active; continue; }
-        if (l === '#else') { active = !taken; continue; }
-        if (l === '#endif') { active = true; taken = false; continue; }
-        if (/^#if ED>/.test(l)) { active = ed > 0; continue; }
-        if (active) live.push(l);
-      }
-      const writes = live.filter((l, i) => i > 0 && /\bsc\s*(\+|-|\*|\/)?=[^=]/.test(l));
-      for (const w of writes) expect(w, 'edition ' + ed + ': ' + w).toContain('rimK');
-    }
-    // the only plain assignment is the photo itself: gamma decode of the plate, nothing else
-    expect(src.slice(a, b).match(/\bsc\s*=[^=]/g)).toHaveLength(1);
-  });
-
-  // The audit of the photo path, as a function so the tests can run it on the real shader and on mutated copies of it. It returns what is wrong (empty: clean).
-  // Three things are checked: (1) every write to the photo colour sc, plain or through a swizzle (sc.rgb+=, sc.r=), carries rimK as a plain factor (never 1.-rimK, -rimK, /rimK);
-  // (2) the scene colour is written once, from the photo; (3) the output colour of the photo area is the scene itself (the frame only counts where its alpha is above 0).
-  const audit = (code: string): string[] => {
-    const bad: string[] = [];
-    const a0 = code.indexOf('vec3 sc=lin(sub.rgb'), b0 = code.indexOf('vec3 scene=mix(bg,sc,sub.a)');
-    if (a0 < 0 || b0 < a0) return ['photo lines not found'];
-    const lines = code.slice(a0, b0).split('\n').map((l) => l.trim());
-    lines.forEach((l, i) => {
-      if (i === 0) return;
-      if (!/\bsc(\.[rgbaxyzw]+)?\s*([-+*/])?=[^=]/.test(l)) return;
-      const gated = /\*\s*rimK\b|\brimK\s*\*/.test(l) && !/[-/]\s*rimK\b|\(\s*1\.\s*-\s*rimK|rimK\s*[-/]/.test(l);
-      if (!gated) bad.push('ungated write to sc: ' + l);
-    });
-    const tail = code.slice(b0);
-    const tailLines = tail.split('\n').map((l) => l.trim());
-    tailLines.forEach((l, i) => {
-      if (i > 0 && /\bscene(\.[rgbaxyzw]+)?\s*([-+*/])?=[^=]/.test(l)) bad.push('scene written after the photo line: ' + l);
-      if (/\bsc(\.[rgbaxyzw]+)?\s*([-+*/])?=[^=]/.test(l)) bad.push('sc written after the scene line: ' + l);
-    });
-    const outs = tail.match(/\boutc(\.[rgbaxyzw]+)?\s*([-+*/])?=[^=][^;]*;/g) ?? [];
-    if (outs.length !== 1 || outs[0] !== 'outc=mix(sqrt(clamp(scene,0.,1.)),sqrt(fc),fa);') bad.push('outc is not the one mix of the scene and the frame: ' + outs.join(' | '));
-    if (!tail.includes('float fa=fr.a*(1.-cov);')) bad.push('the frame weight fa changed');
-    if (!/gl_FragColor=vec4\(outc,1\.\);\}`;/.test(tail)) bad.push('the output is not outc');
-    return bad;
-  };
-
-  it('passes the photo audit on the real shader', () => {
-    expect(audit(src)).toEqual([]);
-  });
-
-  const mutate = (from: string, to: string): string => {
-    expect(src.includes(from), 'mutation target present: ' + from).toBe(true);
-    return src.replace(from, to);
-  };
-
-  it('catches a write to the photo through a swizzle', () => {
-    expect(audit(mutate('sc+=(.012+.05*sc)*sat*.6*rimK;', 'sc.rgb+=(.012+.05*sc)*sat*.6*rimK;'))).toEqual([]);
-    expect(audit(mutate('sc+=(.012+.05*sc)*sat*.6*rimK;', 'sc.rgb+=(.012+.05*sc)*sat*.6;')).length).toBeGreaterThan(0);
-    expect(audit(mutate('sc+=(.012+.05*sc)*sat*.6*rimK;', 'sc.r=sc.r+.05;')).length).toBeGreaterThan(0);
-    expect(audit(mutate('sc+=(.012+.05*sc)*sat*.6*rimK;', 'sc.g*=1.04;')).length).toBeGreaterThan(0);
-  });
-
-  it('catches an inverted or divided gate', () => {
-    expect(audit(mutate('sc+=(.012+.05*sc)*sat*.6*rimK;', 'sc+=(.012+.05*sc)*sat*.6*(1.-rimK);')).length).toBeGreaterThan(0);
-    expect(audit(mutate('sc+=(.012+.05*sc)*sat*.6*rimK;', 'sc+=(.012+.05*sc)*sat*.6/rimK;')).length).toBeGreaterThan(0);
-    expect(audit(mutate('rim*.20*rimK*smoothstep', 'rim*.20*(1.-rimK)*smoothstep')).length).toBeGreaterThan(0);
-    expect(audit(mutate('rim*rimK*(.12+.07*float(ED))', 'rim*(1.-rimK)*(.12+.07*float(ED))')).length).toBeGreaterThan(0);
-  });
-
-  it('catches a later write that changes the photo area (scene, outc, the frame weight)', () => {
-    expect(audit(mutate('vec3 scene=mix(bg,sc,sub.a);', 'vec3 scene=mix(bg,sc,sub.a);\n  scene+=.02;')).length).toBeGreaterThan(0);
-    expect(audit(mutate('vec3 scene=mix(bg,sc,sub.a);', 'vec3 scene=mix(bg,sc,sub.a);\n  scene.rgb*=1.05;')).length).toBeGreaterThan(0);
-    expect(audit(mutate('vec3 outc=mix(sqrt(clamp(scene,0.,1.)),sqrt(fc),fa);', 'vec3 outc=mix(sqrt(clamp(scene,0.,1.)),sqrt(fc),fa)+.01*sub.a;')).length).toBeGreaterThan(0);
-    expect(audit(mutate('gl_FragColor=vec4(outc,1.);}', 'outc.r+=.01;gl_FragColor=vec4(outc,1.);}')).length).toBeGreaterThan(0);
-    expect(audit(mutate('float fa=fr.a*(1.-cov);', 'float fa=max(fr.a*(1.-cov),.02);')).length).toBeGreaterThan(0);
-  });
-
-  it('writes no long or medium dash', () => {
-    expect(src.includes('\u2014') || src.includes('\u2013')).toBe(false);
-  });
-
-  it('degrades to the still card without WebGL: mode css, canvas hidden, the card untouched', async () => {
-    const style = { cssText: '', display: '', props: {} as Record<string, string>, setProperty(k: string, v: string) { this.props[k] = v; }, removeProperty(k: string) { delete this.props[k]; }, transform: '' };
-    const canvases: Array<{ style: { display: string; cssText: string }; getContext: () => null }> = [];
-    const g = globalThis as unknown as Record<string, unknown>;
-    const saved = { document: g.document, matchMedia: g.matchMedia, caf: g.cancelAnimationFrame };
-    g.cancelAnimationFrame = () => {};
-    g.document = { createElement: () => { const c = { width: 0, height: 0, className: '', style: { display: '', cssText: '' }, setAttribute() {}, getContext: () => null, remove() {} }; canvases.push(c); return c; }, hidden: false };
-    g.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
-    try {
-      const mod = (await import(/* @vite-ignore */ new URL('foil.js', PUB).href)) as { mountFoil(el: unknown, o: Record<string, unknown>): { mode: string; reason?: string; ready: Promise<unknown>; destroy(): void } };
-      const mount = { append() {} };
-      const card = { style, dataset: {} as Record<string, string>, clientWidth: 360 };
-      const f = mod.mountFoil(card, { edition: 'R', plate: {}, frame: 'x', normal: 'y', mask: 'z', mount, touch: false, lean: 0 });
-      await f.ready;
-      expect(f.mode).toBe('css');
-      expect(f.reason).toBe('no webgl');
-      expect(card.dataset.foil).toBe('css');
-      expect(canvases[0]!.style.display).toBe('none');
-      expect(style.transform).toBe('');
-      f.destroy();
-      expect(card.dataset.foil).toBeUndefined();
-    } finally {
-      g.document = saved.document; g.matchMedia = saved.matchMedia; g.cancelAnimationFrame = saved.caf;
-    }
+  it('left the WebGL foil behind: no engine file, no relief or mask map, no WebGL in the watcher', () => {
+    expect(fs.existsSync(new URL('foil.js', PUB))).toBe(false);
+    expect(fs.existsSync(new URL('maps/', PUB))).toBe(false);
+    const watcher = fs.readFileSync(new URL('card-design3-light.ts', SRC), 'utf8');
+    expect(watcher).not.toMatch(/webgl|getContext|foil|requestAnimationFrame/i);
+    expect(watcher).toContain("band.className = 'kd3-sweep play'");
   });
 });
 

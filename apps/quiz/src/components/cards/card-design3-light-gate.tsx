@@ -1,8 +1,8 @@
 'use client';
 
 // CARDS-DESIGN-3 (D2): the only piece of the light the Cards layout imports, and only draws while NET_CARDS_DESIGN3 is on. It draws nothing; once mounted it fetches
-// the watcher (card-design3-light.ts) as its own chunk, so with the flag off not one byte of the light is in the page, and with it on the engine itself
-// (public/cards-d3/foil.js) is fetched only when a focused card is about to be lit.
+// the watcher (card-design3-light.ts) as its own chunk, so with the flag off not one byte of the light is in the page. CARDS-V4: the light is a CSS band
+// above the one focused card (d3.css), no WebGL engine any more.
 import { useEffect } from 'react';
 
 export function Design3LightGate(): null {

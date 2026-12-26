@@ -8,7 +8,7 @@ import '@/styles/cards/cards-face.css';
 
 import { withBasePath } from '@/lib/site/base-path';
 import { MASCOT_PATH } from '@/lib/cards/ui-logo';
-import { Design3Face, design3Class, design3Vars, soloistLine } from './card-design3';
+import { Design3Back, Design3Face, design3Class, design3Vars, soloistLine } from './card-design3';
 import { useDesign3 } from './card-design3-ctx';
 import { faceOf } from './card-face-ext';
 import { EditionFace, eraYear, faceVars, longClass, plateMeta } from './card-face';
@@ -193,7 +193,7 @@ export function CardFront({ card, className = '', numberLine, missing, live }: {
     ? (
       <Design3Face
         rarity={card.rarity} art={artOf(card)} chip={<KindChip card={card} />} missing={missing === true}
-        name={card.name} group={groupLine(card)} num={numberLine ?? card.num} year={card.rarity === 'SR' ? eraYear(card) : null}
+        name={card.name} group={groupLine(card)} num={numberLine ?? card.num} year={card.rarity === 'SR' ? eraYear({ photoYear: card.photoYear ?? null, debutYear: null }) : null}
       />
     )
     : (
@@ -216,6 +216,9 @@ export function CardFront({ card, className = '', numberLine, missing, live }: {
 
 /** The back of every card: the rabbit of Bunnyverse and the name of the game (the B design: lattice, rays, frame, seal with a ring of text, the mascot). `tell` lights its edge in the colour of the best card of a pack. */
 export function CardBack({ tell = null, live = false }: { tell?: Rarity | null; live?: boolean } = {}): React.ReactElement {
+  // CARDS-V4: with NET_CARDS_DESIGN3 on the back is the smoothed back of the kit (cards/out/back.webp, the bunny emblem), one image; off, the markup below is the one of before.
+  const d3 = useDesign3();
+  if (d3) return <Design3Back tell={tell} live={live} />;
   const ring = 'Bunnyverse \u00B7 KpopCards \u00B7 Collector series 01 \u00B7 ';
   return (
     <div className={`cback kb-back${live ? ' kb-live' : ''}`} data-tell={tell && tell !== 'C' && tell !== 'U' ? tell : undefined}>
