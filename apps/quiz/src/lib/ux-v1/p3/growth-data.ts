@@ -9,7 +9,7 @@
 
 import { unstable_cache } from 'next/cache';
 
-import { CACHE_TTL } from '@/lib/db/cache-policy';
+import { CACHE_TTL, ownPageTags } from '@/lib/db/cache-policy';
 import { pgList } from '@/lib/db/queries/profiles';
 import { getTeamIds } from '@/lib/editorial/accounts';
 import { getFansPicked } from '@/lib/duel/server';
@@ -54,7 +54,7 @@ const readRecentPlays = unstable_cache(
     return count;
   },
   ['v12:g8:hub-recent-plays:v1'],
-  { revalidate: CACHE_TTL.stats, tags: ['quizzes'] },
+  { revalidate: CACHE_TTL.slow, tags: ownPageTags(['quizzes']) },
 );
 
 /** Finished real runs of the group blindtest (G1's bt_runs), or null while the
@@ -75,7 +75,7 @@ const readBtPlays = unstable_cache(
     return count ?? null;
   },
   ['v12:g8:hub-bt-plays:v1'],
-  { revalidate: CACHE_TTL.stats, tags: ['bt-runs'] },
+  { revalidate: CACHE_TTL.slow, tags: ['bt-runs'] },
 );
 
 export interface FirstCreator {
@@ -107,7 +107,7 @@ async function readFirst(groupId: number, notIds: readonly string[] | null): Pro
 const readFirstCreator = unstable_cache(
   async (groupId: number) => readFirst(groupId, null),
   ['v12:g8:hub-first-creator:v1'],
-  { revalidate: CACHE_TTL.catalog, tags: ['quizzes'] },
+  { revalidate: CACHE_TTL.catalog, tags: ownPageTags(['quizzes']) },
 );
 
 /** V12 F5b: the first creator who is not an editorial account (the next one when the
@@ -115,7 +115,7 @@ const readFirstCreator = unstable_cache(
 const readFirstCreatorNotTeam = unstable_cache(
   async (groupId: number, teamIds: string[]) => readFirst(groupId, teamIds),
   ['v12:f5:hub-first-creator-not-team:v1'],
-  { revalidate: CACHE_TTL.catalog, tags: ['quizzes'] },
+  { revalidate: CACHE_TTL.catalog, tags: ownPageTags(['quizzes']) },
 );
 
 export interface HubGrowthData {

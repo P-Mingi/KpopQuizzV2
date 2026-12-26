@@ -32,8 +32,9 @@ import type { Metadata } from 'next';
 // exactly as today; if it were reached anyway it answers 404.
 //
 // ISR like the group hub: nothing is prerendered at build (no database call in
-// the build), each page renders on its first hit and is cached for an hour.
-export const revalidate = 3600;
+// the build), each page renders on its first hit and is cached for 3 hours (COUTS-1: the
+// caches underneath made it 10 minutes, and each new quiz of any group expired it).
+export const revalidate = 10800;
 
 export async function generateStaticParams(): Promise<Array<{ group: string }>> {
   return [];
@@ -75,7 +76,7 @@ export default async function WhichMemberPage({ params }: Props): Promise<React.
   const { group, view, blindtestSongs, roster, common, trivia } = page;
   const hub = `/${group.slug}-quiz`;
   // The cross-links below the quiz: settled reads, so a blip drops a link, never the page.
-  const [wma, groups, nameAll] = await Promise.all([getWmaGroupSlugs(), settle(() => getAllGroups(), null), nameAllPageExists(group.slug)]);
+  const [wma, groups, nameAll] = await Promise.all([getWmaGroupSlugs(), settle(() => getAllGroups('names'), null), nameAllPageExists(group.slug)]);
   const names = new Map((groups.value ?? []).map((g) => [g.slug, g.name] as const));
 
   // "Also on <group>": real doors only, and the grid only with two of them.

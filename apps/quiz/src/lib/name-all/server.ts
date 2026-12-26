@@ -11,7 +11,7 @@
 
 import { unstable_cache } from 'next/cache';
 
-import { CACHE_TTL } from '@/lib/db/cache-policy';
+import { CACHE_TTL, GROUP_FACTS_TAG } from '@/lib/db/cache-policy';
 import { forSite } from '@/lib/site/scope';
 import { createPublicReadClient, createServiceRoleClient } from '@/lib/supabase/server';
 
@@ -73,7 +73,7 @@ async function readSet(slug: string): Promise<NameAllSet | null> {
   };
 }
 
-const cachedSet = unstable_cache(readSet, ['db:name-all:set:v2'], { revalidate: CACHE_TTL.catalog, tags: ['groups'] });
+const cachedSet = unstable_cache(readSet, ['db:name-all:set:v2'], { revalidate: CACHE_TTL.catalog, tags: [GROUP_FACTS_TAG] });
 
 /**
  * The group and its playable roster, or null when the group has no Name them all
@@ -116,7 +116,7 @@ async function readStats(groupId: number): Promise<unknown> {
   } catch { return null; }
 }
 
-const cachedStats = unstable_cache(readStats, ['db:name-all:stats:v1'], { revalidate: CACHE_TTL.stats, tags: ['name-all'] });
+const cachedStats = unstable_cache(readStats, ['db:name-all:stats:v1'], { revalidate: CACHE_TTL.slow, tags: ['name-all'] });
 
 /** The published aggregates of a group, or null (SQL not applied, too few rounds, an error). */
 export async function getNameAllStats(set: NameAllSet): Promise<NameAllStats | null> {
