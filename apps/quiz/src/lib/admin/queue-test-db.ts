@@ -10,6 +10,7 @@ export function memoryDb(tables: Tables): { db: SupabaseClient; tables: Tables }
     let head = false;
     let one = false;
     let max = Infinity;
+    let from_ = 0;
     const q: Record<string, unknown> = {};
     const chain = (f: (...a: never[]) => void) => (...a: never[]) => { f(...a); return q; };
     q['select'] = chain((_c: never, o: never) => { head = (o as { head?: boolean } | undefined)?.head === true; });
@@ -18,12 +19,13 @@ export function memoryDb(tables: Tables): { db: SupabaseClient; tables: Tables }
     q['in'] = chain((k: never, v: never) => { filters.push((r) => (v as unknown[]).includes(r[k as string])); });
     q['order'] = chain(() => {});
     q['limit'] = chain((n: never) => { max = n; });
+    q['range'] = chain((a: never, b: never) => { from_ = a; max = Number(b) - Number(a) + 1; });
     q['update'] = chain((p: never) => { patch = p; });
     q['insert'] = async (row: Record<string, unknown>) => { (tables[name] ??= []).push(row); return { error: null }; };
     q['maybeSingle'] = () => { one = true; return q; };
     q['then'] = (ok: (v: unknown) => unknown) => {
       if (!tables[name]) return Promise.resolve({ data: null, error: { code: '42P01' }, count: null }).then(ok);
-      const rows = tables[name].filter((r) => filters.every((f) => f(r))).slice(0, max);
+      const rows = tables[name].filter((r) => filters.every((f) => f(r))).slice(from_, from_ + max);
       if (patch) for (const r of rows) Object.assign(r, patch);
       const copy = rows.map((r) => ({ ...r }));
       return Promise.resolve({ data: head ? null : one ? copy[0] ?? null : copy, error: null, count: rows.length }).then(ok);

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { safeReturnTo } from '@/lib/auth/return-to';
+import { NOTICE_COOKIE, NOTICE_OPTIONS, suspensionNotice } from '@/lib/auth/suspension-notice';
 import { handleWorldCallback } from '@/lib/passport/signin';
 import { SITE_ID } from '@/lib/site/registry';
 import { createServerClient } from '@/lib/supabase/server';
@@ -51,7 +52,10 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   // Check if user is banned
   if (profile.banned_at) {
     await supabase.auth.signOut();
-    return NextResponse.redirect(new URL('/banned', request.url));
+    const res = NextResponse.redirect(new URL('/banned', request.url));
+    const notice = await suspensionNotice(user.id, profile.banned_at as string);
+    if (notice) res.cookies.set(NOTICE_COOKIE, notice, NOTICE_OPTIONS);
+    return res;
   }
 
   // Profile exists - redirect to intended destination

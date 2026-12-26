@@ -58,7 +58,8 @@ describe('liftExpiredSuspensions', () => {
       data: t === 'account_suspensions' && op === 'select' ? [DUE] : t === 'profiles' ? { banned_at: null } : [{ slug: 's', site_id: 'kpop', groups: null }],
     }));
     expect(await liftExpiredSuspensions(db, NOW)).toBe('done');
-    expect(calls).toContainEqual({ table: 'profiles', op: 'lte', args: ['banned_at', DUE.starts_at] });
+    // The exact start only: an older permanent ban and a later one both stay.
+    expect(calls).toContainEqual({ table: 'profiles', op: 'eq', args: ['banned_at', DUE.starts_at] });
     expect(calls).toContainEqual({ table: 'quizzes', op: 'in', args: ['id', ['q1']] });
     expect(changed).toHaveBeenCalledTimes(1);
     expect(logged).toHaveBeenCalledWith('a', { action: 'suspension.expired', type: 'user', id: 'u' });

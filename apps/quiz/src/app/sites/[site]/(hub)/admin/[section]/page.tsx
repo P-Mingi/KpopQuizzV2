@@ -10,7 +10,7 @@ import { parseSite } from '@/lib/admin/site';
 
 export const dynamic = 'force-dynamic';
 
-const BUILT: readonly string[] = ['traiter', 'systeme'];
+const BUILT: readonly string[] = ['traiter', 'statistiques', 'joueurs', 'systeme'];
 const PENDING = SECTIONS.filter((s) => s.path !== '' && !BUILT.includes(s.key));
 
 /** app/sites/[site] sets dynamicParams = false, so the names are listed here. */
