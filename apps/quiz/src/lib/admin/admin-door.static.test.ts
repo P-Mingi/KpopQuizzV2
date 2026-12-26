@@ -63,7 +63,7 @@ describe('ADMIN_PATH stays secret', () => {
   });
 
   it('the pages that print the address get it from requireAdminDoor() as a prop, never from the environment', () => {
-    const hubPages = sources().filter((f) => f.startsWith('app/sites/[site]/(hub)/admin/') && /page\.tsx$/.test(f));
+    const hubPages = sources().filter((f) => f.startsWith('app/sites/[site]/(hub)/door-panel/') && /page\.tsx$/.test(f));
     expect(hubPages.length).toBe(7);
     for (const f of hubPages) {
       expect(strip(read(f)), f).not.toMatch(/process\.env/);

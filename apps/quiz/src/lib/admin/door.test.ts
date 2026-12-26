@@ -26,9 +26,9 @@ describe('the rewrite target', () => {
   it('maps the address and the pages below it to the internal tree, and nothing else', () => {
     expect(adminDoorTarget(`/${FAKE}`, env(FAKE))).toBe(ADMIN_INTERNAL_ROOT);
     expect(adminDoorTarget(`/${FAKE}/`, env(FAKE))).toBe(ADMIN_INTERNAL_ROOT);
-    expect(adminDoorTarget(`/${FAKE}/code`, env(FAKE))).toBe('/admin/code');
-    expect(adminDoorTarget(`/${FAKE}/quizzes`, env(FAKE))).toBe('/admin/quizzes');
-    expect(adminDoorTarget(`/${FAKE}/a-b/c1`, env(FAKE))).toBe('/admin/a-b/c1');
+    expect(adminDoorTarget(`/${FAKE}/code`, env(FAKE))).toBe('/door-panel/code');
+    expect(adminDoorTarget(`/${FAKE}/quizzes`, env(FAKE))).toBe('/door-panel/quizzes');
+    expect(adminDoorTarget(`/${FAKE}/a-b/c1`, env(FAKE))).toBe('/door-panel/a-b/c1');
   });
 
   it.each([
@@ -47,6 +47,8 @@ describe('the rewrite target', () => {
     ['a trailing dash segment', `/${FAKE}/code-`],
     ['the internal path itself', '/admin'],
     ['the internal sites path', '/sites/hub/admin'],
+    ['the internal folder of the tree', '/door-panel'],
+    ['the internal folder behind /sites', '/sites/hub/door-panel'],
   ])('%s is no door', (_n, path) => {
     expect(adminDoorTarget(path, env(FAKE))).toBeNull();
   });
@@ -55,6 +57,7 @@ describe('the rewrite target', () => {
     for (const v of [undefined, '', 'admin']) {
       expect(adminDoorTarget(`/${FAKE}`, env(v))).toBeNull();
       expect(adminDoorTarget('/admin', env(v))).toBeNull();
+      expect(adminDoorTarget('/door-panel', env(v))).toBeNull();
     }
   });
 });

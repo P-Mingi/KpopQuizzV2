@@ -659,9 +659,9 @@ describe('middleware step and the sites/[site] guard', () => {
     const walk = (dir: string): void => {
       for (const name of readdirSync(dir, { withFileTypes: true })) {
         if (name.isDirectory()) {
-          // AD-1: (hub)/admin is the internal tree of the one admin, reached through the secret door of the hub middleware only, never by
-          // its public path (the next test holds that /admin stays an unknown URL). Skipped here and nowhere else.
-          const doorOnly = dir === join(root, '(hub)') && name.name === 'admin';
+          // AD-1: (hub)/door-panel is the internal tree of the one admin, reached through the secret door of the hub middleware only, never by
+          // its public path (the next test holds that /door-panel and /admin stay unknown URLs). Skipped here and nowhere else.
+          const doorOnly = dir === join(root, '(hub)') && name.name === 'door-panel';
           if (name.name !== '(anime)' && name.name !== '[...rest]' && !doorOnly) walk(join(dir, name.name));
         } else if (name.name === 'page.tsx') {
           pages.push(dir.slice(root.length).split('/').filter((s) => !/^\(.*\)$/.test(s)).map((s) => s.replace(/^\[(.*)\]$/, 'x$1')).join('/') || '/');
@@ -705,10 +705,13 @@ describe('middleware step and the sites/[site] guard', () => {
   });
 
   it('AD-1: the internal tree of the one admin is no public route of the hub', () => {
-    for (const p of ['/admin', '/admin/code', '/admin/setup', '/admin/journal', '/admin/recherche', '/admin/joueurs', '/admin/x']) {
+    for (const p of ['/admin', '/admin/code', '/admin/setup', '/admin/journal', '/admin/recherche', '/admin/joueurs', '/admin/x',
+      '/door-panel', '/door-panel/code', '/door-panel/setup', '/door-panel/journal', '/door-panel/recherche', '/door-panel/x']) {
       expect(middlewareStep('hub', p), `hub ${p}`).toBe('not-found');
     }
     expect(REGISTRY.hub.routes.allow).not.toContain('/admin/**');
+    expect(REGISTRY.hub.routes.allow).not.toContain('/door-panel');
+    expect(REGISTRY.hub.routes.allow).not.toContain('/door-panel/**');
   });
 
   it('a session path is a protected path of today\'s middleware and a route of the site', () => {

@@ -43,7 +43,7 @@ const KPOP_ADMIN = 'app/(site)/admin';
 const ANIME_ADMIN = 'app/sites/[site]/(anime)/admin';
 const API_ADMIN = 'app/api/admin';
 // AD-1: the one panel of the hub, behind the secret address. Its two MFA pages are its code/ and setup/ folders.
-const HUB_ADMIN = 'app/sites/[site]/(hub)/admin';
+const HUB_ADMIN = 'app/sites/[site]/(hub)/door-panel';
 const ADMIN_TREES = [...walk(KPOP_ADMIN), ...walk(ANIME_ADMIN), ...walk(HUB_ADMIN), ...walk(API_ADMIN)];
 const PAGE_FILE = /(^|\/)(page|template|default)\.(tsx|ts|jsx|js|mdx)$/;
 const ROUTE_FILE = /(^|\/)route\.(tsx|ts|jsx|js)$/;

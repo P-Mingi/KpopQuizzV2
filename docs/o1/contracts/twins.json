@@ -2977,7 +2977,7 @@
       "id": "77",
       "site": "hub",
       "route": "/<ADMIN_PATH>",
-      "file": "apps/quiz/src/app/sites/[site]/(hub)/admin/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/door-panel/page.tsx",
       "twin": "apps/quiz/src/app/(site)/admin/page.tsx",
       "mustImport": [],
       "renders": [
@@ -2994,7 +2994,7 @@
       "id": "78",
       "site": "hub",
       "route": "/<ADMIN_PATH>/journal",
-      "file": "apps/quiz/src/app/sites/[site]/(hub)/admin/journal/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/door-panel/journal/page.tsx",
       "twin": "apps/quiz/src/app/(site)/admin/page.tsx",
       "mustImport": [],
       "renders": [
@@ -3011,7 +3011,7 @@
       "id": "79",
       "site": "hub",
       "route": "/<ADMIN_PATH>/recherche",
-      "file": "apps/quiz/src/app/sites/[site]/(hub)/admin/recherche/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/door-panel/recherche/page.tsx",
       "twin": "apps/quiz/src/app/(site)/admin/quiz/search/page.tsx",
       "mustImport": [],
       "renders": [
@@ -3028,7 +3028,7 @@
       "id": "80",
       "site": "hub",
       "route": "/<ADMIN_PATH>/[section]",
-      "file": "apps/quiz/src/app/sites/[site]/(hub)/admin/[section]/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/door-panel/[section]/page.tsx",
       "twin": "apps/quiz/src/app/(site)/admin/page.tsx",
       "mustImport": [],
       "renders": [
@@ -3045,7 +3045,7 @@
       "id": "81",
       "site": "hub",
       "route": "/<ADMIN_PATH>/code",
-      "file": "apps/quiz/src/app/sites/[site]/(hub)/admin/code/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/door-panel/code/page.tsx",
       "twin": "apps/quiz/src/app/(site)/admin/k7q2m/code/page.tsx",
       "mustImport": [],
       "renders": [
@@ -3062,7 +3062,7 @@
       "id": "82",
       "site": "hub",
       "route": "/<ADMIN_PATH>/setup",
-      "file": "apps/quiz/src/app/sites/[site]/(hub)/admin/setup/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/door-panel/setup/page.tsx",
       "twin": "apps/quiz/src/app/(site)/admin/k7q2m/setup/page.tsx",
       "mustImport": [],
       "renders": [
@@ -3079,7 +3079,7 @@
       "id": "83",
       "site": "hub",
       "route": "guard layout of the hub admin tree",
-      "file": "apps/quiz/src/app/sites/[site]/(hub)/admin/layout.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/door-panel/layout.tsx",
       "twin": null,
       "mustImport": [],
       "allowed": [],
@@ -3094,7 +3094,7 @@
       "id": "84",
       "site": "hub",
       "route": "/<ADMIN_PATH>/systeme",
-      "file": "apps/quiz/src/app/sites/[site]/(hub)/admin/systeme/page.tsx",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/door-panel/systeme/page.tsx",
       "twin": "apps/quiz/src/app/(site)/admin/page.tsx",
       "mustImport": [],
       "renders": [
