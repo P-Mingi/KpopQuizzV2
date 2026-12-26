@@ -41,6 +41,8 @@ const EXACT: Readonly<Record<string, string>> = {
   'group.approve': 'Groupe validé',
   'group.merge': 'Groupes fusionnés',
   'group.delete': 'Groupe supprimé',
+  'pulse.headline.approve': 'Titre du Pulse approuvé',
+  'pulse.headline.clear': 'Titre du Pulse retiré',
   'qotd.set': 'Quiz du jour choisi',
   'qotd.auto': 'Quiz du jour choisi automatiquement',
   'quiz_bank.edit': 'Banque de quiz : quiz modifié',

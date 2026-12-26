@@ -20,7 +20,8 @@ const all = (text: string, re: RegExp): string[] => [...text.matchAll(re)].map((
 
 /** The codes written as they are. */
 const literal = writers.flatMap((f) => [
-  ...all(read(f), /action: '([a-z_]+\.[a-z_.]+[a-z_])'/g),
+  // Every whole code quoted in the value of `action:`, both arms of a choice included.
+  ...all(read(f), /\baction: ([^,}\n]+)/g).flatMap((value) => all(value, /'([a-z_]+(?:\.[a-z_]+)+)'/g)),
   ...all(read(f), /journalManualRun\(req, '([a-z_.]+)'/g),
 ]);
 /** The codes built from a value: the values are read where the handler names them. */
