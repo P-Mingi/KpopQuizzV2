@@ -1,11 +1,11 @@
 /* CARDS-V4 (lot V4-B): the v4 pack opening, the stylesheet of the approved prototype (docs/chantier/cards-v4, anim/opening.css) scoped to .kco4-page.
    Drawn by components/cards/o4-opening.tsx as a <link precedence> (as d3.css is), never imported by a module: the Cards pages never carry it. Site tokens.
    Everything that moves is moved by o4-stage.ts: transform and opacity only, nothing here animates. */
-.kco4-page{--stagebg:#0D0717;position:fixed;inset:0;z-index:200;overflow:hidden;background:#ECE8E2;color:var(--txt1);font-family:var(--f-ui);-webkit-font-smoothing:antialiased;display:flex;align-items:center;justify-content:center;padding:16px}
+.kco4-page{--stagebg:#0D0717;position:fixed;inset:0;z-index:200;overflow:hidden;background:var(--stagebg);color:#fff;font-family:var(--f-ui);-webkit-font-smoothing:antialiased;display:flex;align-items:center;justify-content:center;padding:16px}
 .kco4-page,.kco4-page *,.kco4-page *::before,.kco4-page *::after{box-sizing:border-box}
-.kco4{position:relative;flex:none;width:390px;height:min(844px,calc(100vh - 32px));min-height:560px;border-radius:36px;overflow:hidden;background:var(--bg);isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;contain:strict}
+.kco4{position:relative;flex:none;width:390px;height:min(844px,calc(100vh - 32px));min-height:560px;border-radius:36px;overflow:hidden;background:var(--stagebg);isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;contain:strict}
 .kco4 .room,.kco4 .tone,.kco4 .scrim,.kco4 .fx,.kco4 .scene,.kco4 .labels{position:absolute;inset:0;pointer-events:none}
-.kco4 .room{background:radial-gradient(120% 70% at 50% 42%,#2A1650 0%,#170C2C 48%,var(--stagebg) 100%);opacity:0}
+.kco4 .room{background:radial-gradient(120% 70% at 50% 42%,#2A1650 0%,#170C2C 48%,var(--stagebg) 100%);opacity:1}
 .kco4 .tone{opacity:0;background:radial-gradient(75% 46% at 50% 44%,var(--tc,#5DB2FF),transparent 100%)}
 .kco4 .scrim{opacity:0}.kco4 .scrim>i{position:absolute;inset:0;opacity:0;background:#05030A}
 .kco4 .fx{width:100%;height:100%;z-index:4}

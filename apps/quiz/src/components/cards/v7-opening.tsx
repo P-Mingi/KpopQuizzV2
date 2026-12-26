@@ -65,8 +65,6 @@ export function PackOpeningV7({ cards, source, look, packs = 1, golden: goldenPr
   const flags = useUpgrade();
   // CARDS-V4: with NET_CARDS_OPENING4 on, Open 5 keeps this flow but deals the new faces and the new back (the gradients of their names come with them).
   const design3 = useDesign3(), opening4 = ctx.opening4 === true, d3 = design3Api();
-  // CARDS-V4, Mingi 2026-12-26: Open 5 as the single pack, the cream room before the tear and the dark room from the tear to the summary.
-  const day = opening4 && packs > 1;
   setCardHtmlDesign3(design3 || opening4);
   const [prefs, setPrefs] = useKcPrefs();
   const root = useRef<HTMLDivElement>(null);
@@ -131,7 +129,6 @@ export function PackOpeningV7({ cards, source, look, packs = 1, golden: goldenPr
         if (!live.current.demo) analytics.gameComplete({ site: 'hub', game: 'cards', mode: 'classic', kind: 'cards_standard', score: PACK_SIZE * packs, max: PACK_SIZE * packs });
       },
       onLeave: (then: Then) => live.current.onClose(then),
-      ...(day ? { onTear: () => { const h = root.current; if (!h?.classList.contains('v7-day')) return; h.classList.remove('v7-day'); h.querySelector('.v7-day-veil')?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-out' }); } } : {}),
       onCard: (r) => { window.location.assign(withBasePath(hrefOf(r.card))); },
       pano: (i, done) => {
         const p = (live.current.rows[i] as (EngineRow & { pano?: SlimPano }) | undefined)?.pano;
@@ -162,15 +159,13 @@ export function PackOpeningV7({ cards, source, look, packs = 1, golden: goldenPr
   };
 
   return (
-    <div ref={root} className={day ? 'kcu-v7 v7-day' : 'kcu-v7'} data-testid="cards-opening-v7">
-      {day ? <link rel="stylesheet" href={withBasePath('/cards-open5/room.css')} precedence="kpopcards-open5" /> : null}
+    <div ref={root} className="kcu-v7" data-testid="cards-opening-v7">
       {opening4 && !design3 && d3 ? <d3.Design3Defs /> : null}
       <div className="v7-room" aria-hidden="true">
         <div className="v7-r-far">{BOKEH.map(([c, s]) => <i key={s} style={{ '--c': c, ...styleOf(s) } as React.CSSProperties} />)}</div>
         <div className="v7-r-spot" />
         <div className="v7-r-floor" />
       </div>
-      {day ? <div className="v7-day-veil" aria-hidden="true" /> : null}
       <div className="v7-r-tint" aria-hidden="true" />
       <div className="v7-takeover" aria-hidden="true"><div className="v7-world"><i className="v7-w-beam" /><i className="v7-w-beam v7-w-b2" /></div><i className="v7-prism" /><i className="v7-prism2" /></div>
       <div className="v7-rays" aria-hidden="true"><i /></div>

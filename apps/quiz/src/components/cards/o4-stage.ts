@@ -205,7 +205,8 @@ export function createStage(o: StageOpts): Stage {
     Eng.nodes = [...cards, ...allTwins(), ...labs, ...labs.flatMap((l) => (l.cn ? [l.cn] : [])), N.deck, N.main, N.mouth, N.top, N.cut, N.halo, N.shadow, N.blade, N.room, N.tone, N.scrim, N.tray, N.sum, N.hintP, N.hintN, N.fx];
     layout(); poseRest(); Eng.paint();
     setHit(false); skip.style.visibility = 'visible'; sum.classList.remove('on'); sum.inert = true; N.main.el.style.pointerEvents = 'auto'; N.main.el.tabIndex = 0;
-    room(false);
+    // Mingi 2026-12-26: the dark room from the first frame to the summary (the kit lit it at the rip, over a cream page)
+    room(true);
   }
   function room(on: boolean): void { phone.classList.toggle('dark', on); }
   function lit(on: boolean): void { S.lit = on && fx.native; }
@@ -228,7 +229,7 @@ export function createStage(o: StageOpts): Stage {
     a.halo.s = { x: G.cx, y: G.py, sx: 1, sy: 1, rz: 0, o: ph === 'pack' && rows.some((r) => ri(r.r) >= 4) ? 0.55 : 0 };
     a.shadow.s = { x: G.cx, y: G.py + G.ph / 2 + 8, sx: 1, sy: 1, rz: 0, o: ph === 'pack' ? 1 : 0 };
     hide(a.mouth); hide(a.deck); hide(a.blade);
-    a.room.s.o = ph === 'pack' ? 0 : 1; a.tray.s.o = ph === 'shown' ? 1 : 0; a.sum.s.o = ph === 'summary' ? 1 : 0;
+    a.room.s.o = 1; a.tray.s.o = ph === 'shown' ? 1 : 0; a.sum.s.o = ph === 'summary' ? 1 : 0;
     a.hintP.s.o = ph === 'pack' ? 1 : 0; a.hintN.s.o = ph === 'shown' ? 1 : 0; a.tone.s.o = ph === 'shown' && !fx.native ? T[rows[S.i]!.r].rest : 0; a.scrim.s.o = a.fx.s.o = 1;
     labs.forEach((l, i) => { l.s.x = 0; l.s.y = 0; l.s.sx = l.s.sy = 1; l.s.o = ph === 'shown' && i === S.i ? 1 : 0; });
   }
@@ -250,7 +251,8 @@ export function createStage(o: StageOpts): Stage {
     const p0 = S.prog, d = Math.max(40, CUT * (1 - p0));
     Eng.play({ dur: d, live: [N.cut, N.top], fn: (t) => { cutTo(p0 + (1 - p0) * E.ioS(t / d)); }, done: tear });
   }
-  function lights(): void { Eng.play({ dur: 200, live: [N.room], fn: (t) => { N.room.s.o = E.ioS(t / 200); }, at: [[80, () => { room(true); }]] }); }
+  /** The room is dark from the first frame (Mingi 2026-12-26): at the rip it only stays so. */
+  function lights(): void { N.room.s.o = 1; room(true); }
   function tear(): void {
     S.phase = 'fan'; cue('tear'); N.main.el.style.pointerEvents = 'none'; N.main.el.tabIndex = -1; lights();
     const d = S.dir, py = G.py, mouth = py - G.ph * 0.34, a = cards;
@@ -475,8 +477,8 @@ export function createStage(o: StageOpts): Stage {
     Eng.play({
       dur: 420, live: cards, fn: (t) => {
         cards.forEach((c, i) => { const p = E.inQ(clamp((t - Math.abs(S.fan!.pos[i]!) * 22) / 260)), oo = a[i]!; if (!r0) { c.s.x = oo.x + (G.cx - oo.x) * p; c.s.y = oo.y + (G.H + 60 - oo.y) * p; c.s.s = oo.s * (1 - 0.6 * p); c.s.rz = oo.rz * (1 - p); } c.s.tg = 1 - clamp(t / 80); c.s.o = kf(t, r0 ? 0 : 230, 1, r0 ? 200 : 340, 0); });
-        N.sum.s.o = kf(t, 0, 1, 120, 0); N.room.s.o = Math.min(N.room.s.o!, kf(t, 220, 1, 420, 0));
-      }, at: [[300, () => { room(false); }]], done: () => { o.hooks.onLeave(then); },
+        N.sum.s.o = kf(t, 0, 1, 120, 0);
+      }, done: () => { o.hooks.onLeave(then); },
     });
   }
   function arrive(): void {

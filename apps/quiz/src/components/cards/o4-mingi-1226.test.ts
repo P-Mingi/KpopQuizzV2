@@ -1,6 +1,6 @@
 // CARDS-V4, Mingi 2026-12-26: the Share button back in the v4 summary (today's rule, words and behaviour, placed like the prototype's buttons); the pack
-// of the v4 opening in the site's pack colours (the source Pack3D reads), the golden pack gold, the kit's shape and motion kept; Open 5 in the cream room
-// before the tear and the dark room from the tear to the summary, as the single pack.
+// of the v4 opening in the site's pack colours (the source Pack3D reads), the golden pack gold, the kit's shape and motion kept; and, Mingi's
+// correction of the same day, the dark room from the first frame to the summary: the single pack has no cream page any more, Open 5 keeps today's room.
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -92,33 +92,32 @@ describe('the colours of the v4 pack', () => {
   });
 });
 
-describe('Open 5 in the room of the single pack', () => {
-  it('cream before the tear, dark from the tear to the summary, only while both v4 flags are on and several packs open', () => {
+describe('the dark room from the first frame to the summary (Mingi 2026-12-26, his correction)', () => {
+  it('the v4 single pack: no cream page, the room lit and the dark ink from the first frame, through the leave', () => {
+    const css = read('public/cards-opening4/opening4.css');
+    expect(css).not.toMatch(/#ECE8E2|var\(--bg\)/i);
+    expect(css).toMatch(/\.kco4-page\{--stagebg:#0D0717;[^}]*background:var\(--stagebg\);color:#fff;/);
+    expect(css).toMatch(/\.kco4\{[^}]*background:var\(--stagebg\);/);
+    expect(css).toContain('.kco4 .room{background:radial-gradient(120% 70% at 50% 42%,#2A1650 0%,#170C2C 48%,var(--stagebg) 100%);opacity:1}');
+    // the light surfaces left are the kit's labels and land tag on the dark room, and the controls the dark class overrides
+    expect(css).toContain('.kco4.dark .skip{');
+    expect(css).toContain('.kco4.dark .tot{');
+    expect(read('src/components/cards/o4-opening.tsx')).toContain('<section ref={root} className="kco4 dark" role="dialog"');
+    const st = read('src/components/cards/o4-stage.ts');
+    expect(st).not.toContain('room(false)');
+    expect(st).toContain('a.room.s.o = 1;');
+    expect(st).toContain('function lights(): void { N.room.s.o = 1; room(true); }');
+    // the leave no longer fades the room back to the page
+    expect(st).not.toMatch(/N\.room\.s\.o = Math\.min/);
+  });
+  it('Open 5 keeps today\'s room, dark from its first frame: no cream phase, no tear hook, no stylesheet of its own', () => {
     const v7 = read('src/components/cards/v7-opening.tsx');
-    expect(v7).toContain('const day = opening4 && packs > 1;');
-    expect(v7).toContain("<div ref={root} className={day ? 'kcu-v7 v7-day' : 'kcu-v7'} data-testid=\"cards-opening-v7\">");
-    expect(v7).toContain("{day ? <link rel=\"stylesheet\" href={withBasePath('/cards-open5/room.css')} precedence=\"kpopcards-open5\" /> : null}");
-    expect(v7).toContain('{day ? <div className="v7-day-veil" aria-hidden="true" /> : null}');
-    expect(v7).toContain("...(day ? { onTear: () => { const h = root.current; if (!h?.classList.contains('v7-day')) return; h.classList.remove('v7-day'); h.querySelector('.v7-day-veil')?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-out' }); } } : {}),");
-  });
-  it('the engine says when Open 5 is torn: at its first pack, and when a tap tears every pack at once', () => {
-    const e = read('src/components/cards/v7-engine.tsx');
-    expect(e).toContain('    R.torn[k] = 1;\n    this.o.onTear?.();');
-    expect(e).toContain("    G.phase = 'mdeal';\n    this.o.onTear?.();\n    this.setHint('');");
-  });
-  it('its stylesheet animates nothing and only the opening of several packs asks for it', () => {
-    const css = read('public/cards-open5/room.css');
-    expect(css).not.toMatch(/@keyframes|transition|animation/);
-    expect(css).toContain('.kcu-v7.v7-day .v7-day-veil{opacity:1}');
-    const users: string[] = [];
-    const walk = (d: string): void => {
-      for (const x of fs.readdirSync(d, { withFileTypes: true })) {
-        const p = path.join(d, x.name);
-        if (x.isDirectory()) walk(p);
-        else if (/\.(tsx?|css)$/.test(x.name) && !/\.test\./.test(x.name) && fs.readFileSync(p, 'utf8').includes('cards-open5/room.css')) users.push(path.relative(APP, p));
-      }
-    };
-    walk(path.join(APP, 'src'));
-    expect(users).toEqual(['src/components/cards/v7-opening.tsx']);
+    expect(v7).toContain('<div ref={root} className="kcu-v7" data-testid="cards-opening-v7">');
+    expect(v7).not.toMatch(/v7-day|cards-open5|onTear/);
+    expect(read('src/components/cards/v7-engine.tsx')).not.toContain('onTear');
+    expect(fs.existsSync(path.join(APP, 'public/cards-open5'))).toBe(false);
+    const css = read('src/styles/cards/cards-opening-v7.css');
+    expect(css).toContain('--room-0:#05020B;');
+    expect(css).toMatch(/background:var\(--room-0\)/);
   });
 });

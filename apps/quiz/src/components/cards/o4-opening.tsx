@@ -259,7 +259,7 @@ export function PackOpeningV4({ cards, source, look, golden: goldenProp, finishe
     <div ref={page} className="kco4-page" data-testid="cards-opening-v4">
       <link rel="stylesheet" href={withBasePath(OPENING4_CSS)} precedence="kpopcards-o4" />
       {design3 || !d3 ? null : <d3.Design3Defs />}
-      <section ref={root} className="kco4" role="dialog" aria-modal="true" aria-label="Pack opening" onKeyDown={onKey}>
+      <section ref={root} className="kco4 dark" role="dialog" aria-modal="true" aria-label="Pack opening" onKeyDown={onKey}>
         <div className="room" aria-hidden="true" />
         <div className="tone" aria-hidden="true" />
         <div className="scrim" aria-hidden="true"><i className="dim" /></div>
