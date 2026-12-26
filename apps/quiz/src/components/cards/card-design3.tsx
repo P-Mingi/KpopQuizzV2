@@ -11,12 +11,15 @@
 // Stylesheet, fonts, frames and backdrops: public/cards-d3 (plain files, loaded only by a card of this face, so a page without it never fetches any of it).
 import { ODDS, RARITIES, RARITY_LABEL } from '@/lib/cards/rules';
 import { SOLOIST } from '@/lib/cards/ui-model';
+import { paletteFor } from '@/lib/cards/ui-palette';
 
 import { ADVANCE, HOLE, WIN } from './card-design3-metrics';
+import { eraYear, faceVars, longClass } from './card-face';
 import { registerDesign3 } from './card-design3-slot';
 
 import type { Rarity } from '@/lib/cards/types';
 import type { FaceArt } from './card-face';
+import type { SlimCard } from '@/lib/cards/ui-types';
 
 type Vars = React.CSSProperties & Record<`--${string}`, string | number>;
 type Face = keyof typeof ADVANCE;
@@ -246,6 +249,27 @@ export function design3Vars(r: Rarity): Vars {
   return { ...inksOf(r), '--dk': INK[r].dk, '--ko': INK[r].ko } as Vars;
 }
 
+/** CARDS-V4: the whole front of a card in the new face. card-art.tsx's CardFront hands it over through the slot (card-design3-slot.ts), so this code is
+ *  fetched only with the flag on. `tag` is card-art's kindTag ("Group · 1/2"); the classes and the colour variables are those of the face of before, plus
+ *  the edition's own. */
+export function Design3Card({ card, art, chip, tag, className = '', numberLine, missing, live }: { card: SlimCard; art: FaceArt; chip: React.ReactNode; tag: string | null; className?: string; numberLine?: string | null | undefined; missing?: boolean | undefined; live?: boolean | undefined }): React.ReactElement {
+  const half = card.part === 1 || card.part === 2 || card.part === 3;
+  // The line under the name: the group of an idol ("Soloist" for none), "Group" (with the half of a pair), or the type of an event.
+  const group = card.kind === 'idol' ? soloistLine(card.group) : card.kind === 'group' ? tag ?? 'Group' : card.sub ?? 'Event';
+  return (
+    <div
+      className={`card kb-card${longClass(card.name)} r-${card.rarity} ed-${card.edition} k-${card.kind}${half ? ` h${card.part} half half-${card.part}${card.parts === 3 ? ' p3' : ''}` : ''}${missing ? ' kc-missing' : ''}${live ? ' kb-live kb-lit' : ''}${live && card.rarity === 'R' ? ' kb-blend' : ''}${design3Class(card.rarity)} ${className}`.trim()}
+      style={{ ...faceVars(paletteFor(card.entity), card.fx, card.fy, card.name), ...design3Vars(card.rarity) }} data-fx={card.fx} data-fy={card.fy}
+    >
+      <Design3Face
+        rarity={card.rarity} art={art} chip={chip} missing={missing === true}
+        name={card.name} group={group} num={numberLine ?? card.num} year={card.rarity === 'SR' ? eraYear({ photoYear: card.photoYear ?? null, debutYear: null }) : null}
+      />
+      <i className="c-sheen" />
+    </div>
+  );
+}
+
 /** CARDS-V4: the back of a card (cards/out/back.webp of the kit: the bunny emblem on the smoothed frame). One image at two sizes; the tell of the opening keeps
  *  its slot and its data attribute, as on the back of before. */
 export function Design3Back({ tell = null, live = false }: { tell?: Rarity | null; live?: boolean }): React.ReactElement {
@@ -257,4 +281,4 @@ export function Design3Back({ tell = null, live = false }: { tell?: Rarity | nul
   );
 }
 
-registerDesign3({ Design3Face, Design3Back, Design3Defs, design3Class, design3Vars, soloistLine });
+registerDesign3({ Design3Card, Design3Back, Design3Defs });
