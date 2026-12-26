@@ -53,7 +53,7 @@ ${live.map(targetLine).join('\n')}
 ## Data and reports
 - [${REPORT_TITLE}](${abs(REPORT_PATH)}): what fans know, measured on ${exact(REPORT_SCORES.attempts)} quiz attempts, ${REPORT_WINDOW}
 - [Report dataset](${abs(`${REPORT_PATH}/dataset`)}): every figure of the report with its query, sample size and window
-- [Monthly K-pop Pulse](${abs('/data/pulse')}): the fandom of the month and the most-played quizzes, by real plays
+- [Monthly K-pop Pulse](${abs('/data/pulse')}): the songs fans name fastest in our blind test and the songs most picked in our duels, month by month
 - [Site statistics](${abs('/stats')}): live counts, the most-played fandoms this week, the hardest and easiest quizzes
 
 ## Citing our data

@@ -139,7 +139,7 @@ export default async function PressPage(): Promise<React.ReactElement> {
           {exact(REPORT_SCORES.attempts)} quiz attempts, {REPORT_WINDOW}, with the{' '}
           <a href={`${REPORT_PATH}/dataset`} className={A}>full dataset</a> and the findings we discarded.
         </li>
-        <li><Link href="/data/pulse" className={A}>The monthly K-pop Pulse</Link>: the fandom of the month and the most-played quizzes, by real plays.</li>
+        <li><Link href="/data/pulse" className={A}>The monthly K-pop Pulse</Link>: the songs fans name fastest in our blind test and the songs most picked in our duels, month by month.</li>
         <li><Link href="/stats" className={A}>Site statistics</Link>: live counts, the most-played fandoms this week, the hardest and easiest quizzes.</li>
       </ul>
 

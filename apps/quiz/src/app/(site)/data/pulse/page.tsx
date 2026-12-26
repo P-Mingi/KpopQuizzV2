@@ -3,7 +3,8 @@ import Link from 'next/link';
 
 import { Mascot } from '@/components/ui/mascot';
 import { listPulseReports } from '@/lib/pulse/data';
-import { pulseDatasetBase } from '@/lib/pulse/dataset-ld';
+import { pulseDatasetBase, pulseTitle } from '@/lib/pulse/dataset-ld';
+import { approved } from '@/lib/pulse/headline';
 import { CiteLicence } from '@/components/cite/cite-licence';
 
 import type { Metadata } from 'next';
@@ -16,10 +17,10 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: 'Monthly K-pop Pulse: First-Party Fan Data',
   description:
-    'A monthly K-pop data report from kpopquiz.org: the fandom of the month by real quiz plays, the most-played quizzes, fan duel verdicts, and honest community growth. First-party, dated, and free to cite with a link.',
+    'Monthly K-pop rankings from kpopquiz.org: the songs fans name fastest in our blind test and the ones most picked in our duels. Free to reuse with credit.',
   openGraph: {
     title: 'Monthly K-pop Pulse',
-    description: 'The fandom of the month, most-played quizzes, and fan verdicts, measured first-party each month on kpopquiz.org. Free to cite.',
+    description: 'The songs fans name fastest in our blind test and the ones most picked in our duels, measured each month on kpopquiz.org. Free to cite.',
     url: '/data/pulse',
     images: [{ url: '/api/og/page?title=Monthly+K-pop+Pulse&subtitle=First-party+fan+data%2C+one+report+a+month&accent=%23e8457a', width: 1200, height: 630, alt: 'Monthly K-pop Pulse' }],
   },
@@ -48,7 +49,7 @@ export default async function PulseIndexPage(): Promise<React.ReactElement> {
     isPartOf: { '@type': 'WebSite', name: 'KpopQuiz', url: SITE_URL },
     hasPart: reports.map((r) => ({
       '@type': 'Dataset',
-      name: `K-pop Pulse: ${r.payload.monthLabel}`,
+      name: pulseTitle(r.payload),
       url: `${SITE_URL}/data/pulse/${r.month}`,
       ...pulseDatasetBase(r.payload),
       dateModified: r.updatedAt,
@@ -86,9 +87,9 @@ export default async function PulseIndexPage(): Promise<React.ReactElement> {
           </div>
         </div>
         <p className="pulse-method">
-          Each month we measure what fans actually played and voted on: the fandom of the month by real
-          quiz plays, the most-played quizzes, the fan duel verdict, and honest monthly growth. Every
-          number is first-party and dated. Thin sections are hidden rather than shown thin.
+          Each month we measure what our players did: the songs they name fastest in the blind test and the
+          song most picked in our duels, group by group. Every number is first-party and dated. Thin
+          sections are hidden rather than shown thin.
         </p>
       </header>
 
@@ -99,13 +100,16 @@ export default async function PulseIndexPage(): Promise<React.ReactElement> {
           {reports.map((r) => (
             <Link key={r.month} href={`/data/pulse/${r.month}`} className="pulse-index-card">
               <span className="pulse-index-month">{r.payload.monthLabel}</span>
-              {r.payload.fandom && (
+              {approved(r.payload.headline) ? <span className="pulse-index-lead">{approved(r.payload.headline)!.text}</span> : null}
+              {r.payload.version !== 2 && r.payload.fandom && (
                 <span className="pulse-index-lead">
-                  <strong>{r.payload.fandom.name}</strong> led with {r.payload.fandom.plays.toLocaleString('en-US')} plays
+                  <strong>{r.payload.fandom.name}</strong>: most-played fandom, {r.payload.fandom.plays.toLocaleString('en-US')} plays
                 </span>
               )}
               <span className="pulse-index-stats">
-                {r.payload.community.plays.toLocaleString('en-US')} plays · {r.payload.community.newFans.toLocaleString('en-US')} new fans
+                {r.payload.version === 2
+                  ? `${(r.payload.method?.answers ?? 0).toLocaleString('en-US')} blind test answers`
+                  : `${r.payload.community.plays.toLocaleString('en-US')} plays · ${r.payload.community.newFans.toLocaleString('en-US')} new fans`}
               </span>
               <span className="pulse-index-read">Read the report <IconArrow /></span>
             </Link>

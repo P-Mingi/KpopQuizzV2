@@ -3,10 +3,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { Mascot } from '@/components/ui/mascot';
+import { PulseReportV2Page } from '@/components/pulse/report-v2';
 import { PulseReportView } from '@/components/pulse/report-view';
 import { CiteLicence } from '@/components/cite/cite-licence';
 import { getPulseReport, listPulseReports, PULSE_MONTH_RE } from '@/lib/pulse/data';
-import { pulseDatasetBase } from '@/lib/pulse/dataset-ld';
+import { pulseDatasetBase, pulseTitle } from '@/lib/pulse/dataset-ld';
+import { approved } from '@/lib/pulse/headline';
 import { FOUNDER, founderPerson } from '@/lib/seo/org';
 
 import type { Metadata } from 'next';
@@ -42,12 +44,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!report) return {};
 
   const { payload } = report;
-  const title = `K-pop Pulse: ${payload.monthLabel}`;
+  const title = pulseTitle(payload);
   const description = pulseDatasetBase(payload).description;
-  const ogTitle = `K-pop Pulse ${payload.monthLabel}`;
-  const ogSubtitle = payload.fandom
-    ? `${payload.fandom.name} led the month with ${payload.fandom.plays.toLocaleString('en-US')} plays`
-    : 'Monthly first-party K-pop fan data';
+  const headline = approved(payload.headline);
+  const ogTitle = headline?.text ?? `K-pop Pulse ${payload.monthLabel}`;
+  let ogSubtitle = 'Monthly first-party K-pop fan data';
+  if (headline) ogSubtitle = `K-pop Pulse, ${payload.monthLabel}`;
+  else if (payload.version !== 2 && payload.fandom) ogSubtitle = `${payload.fandom.name}: most-played fandom, ${payload.fandom.plays.toLocaleString('en-US')} plays`;
 
   return {
     title,
@@ -56,7 +59,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title,
       description,
       type: 'article',
-      publishedTime: payload.generatedAt,
+      publishedTime: payload.publishedAt ?? payload.generatedAt,
       modifiedTime: report.updatedAt,
       url: `/data/pulse/${payload.month}`,
       images: [{ url: `/api/og/page?title=${encodeURIComponent(ogTitle)}&subtitle=${encodeURIComponent(ogSubtitle)}&accent=%23e8457a`, width: 1200, height: 630, alt: title }],
@@ -80,7 +83,7 @@ export default async function PulseMonthPage({ params }: PageProps): Promise<Rea
   const datasetLd = {
     '@context': 'https://schema.org',
     '@type': 'Dataset',
-    name: `K-pop Pulse: ${payload.monthLabel}`,
+    name: pulseTitle(payload),
     description: datasetBase.description,
     url: canonical,
     creator: datasetBase.creator,
@@ -89,7 +92,8 @@ export default async function PulseMonthPage({ params }: PageProps): Promise<Rea
     isAccessibleForFree: true,
     license: datasetBase.license,
     variableMeasured: [
-      ...(payload.fandom ? [{ '@type': 'PropertyValue', name: 'Fandom of the month plays', value: payload.fandom.plays }] : []),
+      ...(payload.version === 2 && payload.method ? [{ '@type': 'PropertyValue', name: 'Blind test title answers', value: payload.method.answers }] : []),
+      ...(payload.version !== 2 && payload.fandom ? [{ '@type': 'PropertyValue', name: 'Fandom of the month plays', value: payload.fandom.plays }] : []),
       { '@type': 'PropertyValue', name: 'Total quiz plays', value: payload.community.plays },
       { '@type': 'PropertyValue', name: 'Quizzes created', value: payload.community.quizzesCreated },
       { '@type': 'PropertyValue', name: 'New fans', value: payload.community.newFans },
@@ -101,9 +105,9 @@ export default async function PulseMonthPage({ params }: PageProps): Promise<Rea
   const articleLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: `K-pop Pulse: ${payload.monthLabel}`,
+    headline: pulseTitle(payload),
     description: datasetBase.description,
-    datePublished: payload.generatedAt,
+    datePublished: payload.publishedAt ?? payload.generatedAt,
     dateModified: report.updatedAt,
     // SEO Mission 1 (owner, 2026-10-14): a named author who links to /about.
     author: founderPerson(),
@@ -122,11 +126,28 @@ export default async function PulseMonthPage({ params }: PageProps): Promise<Rea
     ],
   };
 
-  return (
-    <div className="pulse-page">
+  const scripts = (
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(datasetLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(articleLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbLd) }} />
+    </>
+  );
+  /* SEO Mission 3, part F.3: the licence block (credit line, CC BY 4.0, press contact). */
+  const licence = <CiteLicence credit={`Source: kpopquiz.org K-pop Pulse, ${payload.monthLabel}`} />;
+
+  if (payload.version === 2) {
+    return (
+      <>
+        {scripts}
+        <PulseReportV2Page payload={payload}>{licence}</PulseReportV2Page>
+      </>
+    );
+  }
+
+  return (
+    <div className="pulse-page">
+      {scripts}
 
       <header className="pulse-header">
         <nav className="pulse-breadcrumbs" aria-label="Breadcrumb">
@@ -150,8 +171,7 @@ export default async function PulseMonthPage({ params }: PageProps): Promise<Rea
 
       <PulseReportView payload={payload} />
 
-      {/* SEO Mission 3, part F.3: the licence block (credit line, CC BY 4.0, press contact). */}
-      <CiteLicence credit={`Source: kpopquiz.org K-pop Pulse, ${payload.monthLabel}`} />
+      {licence}
     </div>
   );
 }
