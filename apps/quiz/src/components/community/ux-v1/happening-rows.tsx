@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { IntentLink } from '@/components/ux-v1/intent-link';
 
 import { UxAvatar } from '@/components/ux-v1/avatar';
 import { PersonName } from '@/components/ux-v1/person-name';
@@ -20,7 +20,7 @@ export function HappeningRows({ rows }: { rows: HappeningRow[] }): React.ReactEl
               {r.person
                 ? <PersonName name={r.person.name} accent={r.person.accent} font={r.person.font} bias={r.person.bias} href={r.person.href ?? undefined} isTeam={r.person.isTeam} />
                 : <b>{r.name}</b>}
-              {r.href ? <Link href={r.href} className="p8-hn-go">{phrase}</Link> : phrase}
+              {r.href ? <IntentLink href={r.href} className="p8-hn-go">{phrase}</IntentLink> : phrase}
               <span className="p8-tm">{r.ago}</span>
             </span>
             <CheerButton eventId={r.id} count={r.cheers} who={r.person?.name ?? r.name} />

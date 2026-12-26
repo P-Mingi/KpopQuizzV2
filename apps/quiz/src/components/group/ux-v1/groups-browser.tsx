@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { IntentLink } from '@/components/ux-v1/intent-link';
 import { useId, useMemo, useState } from 'react';
 
 import { Icon } from '@/components/ux-v1/icon';
@@ -61,11 +61,11 @@ export function GroupsBrowser({ groups, top }: GroupsBrowserProps): React.ReactE
           <SectionHeader id={`${uid}-top`} icon="flame" title="Most played" />
           <div className="p3-grail">
             {top.map((g, i) => (
-              <Link key={g.slug} href={`/${g.slug}-quiz`} className="p3-gitem">
+              <IntentLink key={g.slug} href={`/${g.slug}-quiz`} className="p3-gitem">
                 <GroupAvatar name={g.name} photo={g.photo} size={80} priority={i < 4} />
                 <span className="p3-gitem-n">{g.name}</span>
                 <span className="p3-gitem-c ux-num">{quizzesLabel(g.quizzes)}</span>
-              </Link>
+              </IntentLink>
             ))}
           </div>
         </section>

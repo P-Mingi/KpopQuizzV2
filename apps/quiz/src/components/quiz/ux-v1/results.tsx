@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { IntentLink } from '@/components/ux-v1/intent-link';
 import { useEffect, useRef, useState } from 'react';
 
 import { QuizInlineAdMount } from '@/components/ads/quiz-side-ad-mount';
@@ -342,13 +343,13 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
         {rest.length > 0 ? (
           <div className="ux-rows">
             {rest.map((q) => (
-              <Link key={q.slug} className="ux-row" href={`/q/${q.slug}`}>
+              <IntentLink key={q.slug} className="ux-row" href={`/q/${q.slug}`}>
                 <span className="ux-thumb is-glyph"><Icon name={QUIZ_TYPE_ICON[q.quizType] ?? 't-classic'} /></span>
                 <span className="ux-row-grow">
                   <span className="ux-rt">{q.title}</span>
                   <span className="ux-rs">{QUIZ_TYPE_LABEL[q.quizType] ?? 'Classic'} · {LEVEL[q.difficulty] ?? q.difficulty}{showPlays(q.plays) ? <> · {formatCount(q.plays)} plays</> : null}</span>
                 </span>
-              </Link>
+              </IntentLink>
             ))}
           </div>
         ) : null}
@@ -360,13 +361,13 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
         {QuizTalkEntry && quiz.communityEntry ? <QuizTalkEntry entry={quiz.communityEntry} quizTitle={quiz.title} score={result.score} max={max} playId={extras.playId} returnTo={`/q/${quiz.slug}`} /> : null}
         <div className="ux-rows">
           {SITE.features.blindTest ? (
-            <Link className="ux-row" href={quiz.playlist ? `/blindtest/group-${quiz.groupSlug}` : '/blindtest'}>
+            <IntentLink className="ux-row" href={quiz.playlist ? `/blindtest/group-${quiz.groupSlug}` : '/blindtest'}>
               <span className="ux-thumb is-bt"><Icon name="music" /></span>
               <span className="ux-row-grow">
                 <span className="ux-rt">{quiz.playlist ? `${quiz.groupName} blindtest` : SITE.id === 'kpop' ? 'K-pop blindtest' : 'Blindtest'}</span>
                 <span className="ux-rs">{quiz.playlist ? `${quiz.playlist.songs} songs · guess from a ten-second clip` : 'Guess the song from a ten-second clip'}</span>
               </span>
-            </Link>
+            </IntentLink>
           ) : null}
         </div>
       </section>

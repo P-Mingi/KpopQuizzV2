@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { IntentLink } from '@/components/ux-v1/intent-link';
 import { useId, useMemo, useState } from 'react';
 
 import { CIcon } from '@/components/ux-v1/c-icon';
@@ -81,14 +81,14 @@ export function GroupsFinder({ groups, top, chips }: GroupsFinderProps): React.R
             {view.rows.length > 0 ? (
               <div>
                 {view.rows.map(({ group: g, line }) => (
-                  <Link key={g.slug} href={`/${g.slug}-quiz`} className="kqc-row">
+                  <IntentLink key={g.slug} href={`/${g.slug}-quiz`} className="kqc-row">
                     <GroupAvatar name={g.name} photo={g.photo} size={44} className="kqc-av" />
                     <span className="kqc-grow">
                       <span className="kqc-t1">{g.name}</span>
                       <span className="kqc-sub ux-num">{line}</span>
                     </span>
                     <CIcon name="chev" className="kqc-chev" />
-                  </Link>
+                  </IntentLink>
                 ))}
               </div>
             ) : (
@@ -109,11 +109,11 @@ export function GroupsFinder({ groups, top, chips }: GroupsFinderProps): React.R
           </div>
           <div className="kqc-circles">
             {top.map((g, i) => (
-              <Link key={g.slug} href={`/${g.slug}-quiz`} className="kqc-circ">
+              <IntentLink key={g.slug} href={`/${g.slug}-quiz`} className="kqc-circ">
                 <GroupAvatar name={g.name} photo={g.photo} size={84} priority={i < 4} />
                 <span className="kqc-circ-n">{g.name}</span>
                 <small className="ux-num">{quizzesLabel(g.quizzes)}</small>
-              </Link>
+              </IntentLink>
             ))}
           </div>
         </section>

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { IntentLink } from '@/components/ux-v1/intent-link';
 
 import { UxPage } from '@/components/ux-v1/page';
 import { SectionHeader } from '@/components/ux-v1/section-header';
@@ -80,7 +80,7 @@ function PoolSections({ mode, pool, label, count, groups, others }: {
               const g = a.groupId != null ? groups.get(a.groupId) : undefined;
               return (
                 <li key={`${a.groupId ?? a.name}`}>
-                  {g ? <Link href={`/blindtest/group-${g.slug}`} className="ux-lnk">{g.name} blind test</Link> : <b>{a.name}</b>}
+                  {g ? <IntentLink href={`/blindtest/group-${g.slug}`} className="ux-lnk">{g.name} blind test</IntentLink> : <b>{a.name}</b>}
                   <span className="ux-muted"> · {a.songs.toLocaleString('en-US')} {a.songs === 1 ? 'song' : 'songs'} here</span>
                 </li>
               );
@@ -92,7 +92,7 @@ function PoolSections({ mode, pool, label, count, groups, others }: {
         <section className="ux-sec" aria-labelledby="p6-others-h">
           <SectionHeader id="p6-others-h" title="Other blind test playlists" icon="layers" action={{ href: '/blindtest', label: 'All playlists' }} />
           <ul className="g3-links">
-            {others.map((m) => <li key={m.id}><Link href={`/blindtest/${m.id}`} className="ux-lnk">{m.title} blind test</Link></li>)}
+            {others.map((m) => <li key={m.id}><IntentLink href={`/blindtest/${m.id}`} className="ux-lnk">{m.title} blind test</IntentLink></li>)}
           </ul>
         </section>
       ) : null}
@@ -135,7 +135,7 @@ export async function BlindtestModeV11({ mode }: { mode: BlindTestMode }): Promi
       {playable
         ? <BtModePlayLoader />
         : <p className="p6-mode-none">Not enough songs for a {mode.title} round yet.</p>}
-      <p className="p6-mode-back"><Link href="/blindtest">Back to modes</Link></p>
+      <p className="p6-mode-back"><IntentLink href="/blindtest">Back to modes</IntentLink></p>
     </section>
   );
   const body = pool && preset
