@@ -62,7 +62,7 @@ Anime blocks, allowed only on the rows that list them: **A1** series header fact
 with a verified record; **A2** arcs (story map, quizzes grouped by arc); **A3** characters list (monogram and
 role-shape tiles, never an image; oshi star; counts shown from 30); **A4** openings and endings table (crossover credit
 slot, blind test link at 15 or more playable previews); **A5** spoiler protection (progress setting, "Safe for you" and
-"Covers {arc}" labels, interstitial, spoiler-tagged questions absent from HTML and JSON-LD, spoiler tag and source per
+"Covers {arc}" labels, spoiler note, spoiler-tagged questions never visible without a click (in the HTML only inside closed blocks) and absent from JSON-LD, spoiler tag and source per
 question in create, thread spoiler flair); **A6** fan-made notice in the footer; **A7** typographic title card SVG where
 kpop shows a group logo or photo; **A8** Surprise me on the home (owner, 2026-10-29 and 2026-10-30): under the hero buttons,
 the hub's component (`components/hub/home/home-surprise.tsx`) with the anime-h2 class prefix, drawing from the published,

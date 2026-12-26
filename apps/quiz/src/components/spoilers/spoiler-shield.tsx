@@ -24,7 +24,7 @@ const MEDIA: Array<{ value: SpoilerMedium; label: string }> = [
  * "Show everything" one click away. It reads and writes the guest store (localStorage `anime.spoiler.v1`) or, signed in,
  * `series_progress`, and tells its page through `onChange`. With no stored value the reader is on the spoiler-free view.
  */
-export function SpoilerShield({ seriesSlug, groupId, arcs, signedIn, onChange }: SpoilerShieldProps): React.ReactElement {
+export function SpoilerShield({ seriesSlug, groupId, arcs, signedIn, onChange, embedded }: SpoilerShieldProps): React.ReactElement {
   const uid = useId();
   const state = useSpoilerProgress(seriesSlug, groupId, signedIn);
   const { progress, stored, ready } = state;
@@ -49,8 +49,8 @@ export function SpoilerShield({ seriesSlug, groupId, arcs, signedIn, onChange }:
     : showAll ? t('shield.current.all') : t('shield.current.arc', { arc: current ?? t('hub.arcFallback', { ord: progress.arc }) });
 
   return (
-    <section className="anime-o3-shield" aria-labelledby={`${uid}-h`} data-testid="spoiler-shield">
-      <h2 id={`${uid}-h`} className="anime-o3-shield-h"><Icon name="eye" />{t('shield.title')}</h2>
+    <section className="anime-o3-shield" {...(embedded ? { 'aria-label': t('shield.title') } : { 'aria-labelledby': `${uid}-h` })} data-testid="spoiler-shield">
+      {embedded ? null : <h2 id={`${uid}-h`} className="anime-o3-shield-h"><Icon name="eye" />{t('shield.title')}</h2>}
       {arcs.length === 0 ? (
         <p className="anime-o3-status">{t('shield.noArcs')}</p>
       ) : (
@@ -74,7 +74,7 @@ export function SpoilerShield({ seriesSlug, groupId, arcs, signedIn, onChange }:
             />
           </div>
           <div className="anime-o3-quick">
-            <UxButton variant={progress.arc <= 0 ? 'primary' : 'ghost'} size="sm" aria-pressed={progress.arc <= 0} onClick={() => set(SPOILER_FREE_VIEW)}>{t('shield.spoilerFree')}</UxButton>
+            {embedded ? null : <UxButton variant={progress.arc <= 0 ? 'primary' : 'ghost'} size="sm" aria-pressed={progress.arc <= 0} onClick={() => set(SPOILER_FREE_VIEW)}>{t('shield.spoilerFree')}</UxButton>}
             <UxButton variant={showAll ? 'primary' : 'ghost'} size="sm" aria-pressed={showAll} onClick={() => set(SHOW_EVERYTHING_VIEW)}>{t('shield.showEverything')}</UxButton>
           </div>
         </>

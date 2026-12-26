@@ -66,6 +66,9 @@ interface Args {
   origin?: string;
   /** A site's own block above the start buttons (the anime spoiler interstitial and shield). Default: none. */
   gate?: React.ReactNode;
+  /** P4QuizPage's answerBlock and spoilers (the anime quiz page only). */
+  answerBlock?: React.ReactNode;
+  spoilers?: { review: React.ReactNode; answers: React.ReactNode };
   /** UX-1 Q9: the group's other formats, read by the kpopquiz.org route (lib/groups/play-formats-server.ts). Absent: no line. */
   alsoFor?: AlsoForLink[];
 }
@@ -200,6 +203,8 @@ export async function renderUxQuizPage(a: Args): Promise<React.ReactElement> {
       articleLinks={getGroupArticleLinks(quiz.group_slug).map((l) => ({ slug: l.slug, label: l.label }))}
       creator={creator}
       {...(a.gate ? { gate: a.gate } : {})}
+      {...(a.answerBlock ? { answerBlock: a.answerBlock } : {})}
+      {...(a.spoilers ? { spoilers: a.spoilers } : {})}
       {...(a.alsoFor && a.alsoFor.length > 0 ? { alsoFor: a.alsoFor } : {})}
       embedAction={<P4EmbedButton slug={quiz.slug} title={quiz.title} />}
     />

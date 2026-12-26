@@ -144,7 +144,7 @@ describe.each(FIXTURE_SLUGS)('the blocks of the %s fixture', (slug) => {
     expect(out).toContain('>Manga<');
   });
 
-  it('A5 prints the interstitial on a quiz above arc 0, and no tagged question text anywhere', () => {
+  it('A5 prints a short note and the shield on a quiz above arc 0, and no tagged question text', () => {
     const tagged = readFixture(slug).quizzes.find((q) => q.expected_level.arc_ord > 0);
     if (!tagged) return;
     const arc = tagged.expected_level.arc_ord;
@@ -153,9 +153,10 @@ describe.each(FIXTURE_SLUGS)('the blocks of the %s fixture', (slug) => {
       arcName: hub.arcs.find((a) => a.ord === arc)!.name, arcs: shieldArcs(hub.arcs),
     }));
     expect(out).toContain(`This quiz can spoil ${hub.group.name}`);
-    expect(out).toContain('Show anyway');
-    expect(out).toContain('Set my progress');
-    expect(out).toContain('Spoiler shield');
+    expect(out).toContain('<aside class="anime-o3-interstitial"><div data-nosnippet=""><p>');
+    expect(out).not.toMatch(/<h2/);
+    expect(out).not.toContain('Show anyway');
+    expect(out.split('>Spoiler shield<').length - 1).toBe(1);
     for (const text of taggedTexts(slug)) expect(out).not.toContain(text);
   });
 

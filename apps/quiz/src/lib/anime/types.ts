@@ -183,4 +183,6 @@ export interface SpoilerShieldProps {
   readonly arcs: readonly SpoilerArc[];
   readonly signedIn: boolean;
   readonly onChange?: (progress: SpoilerProgress) => void;
+  /** Inside the quiz page's own "Spoiler shield" block: no second heading, and no button that repeats the menu's first choice. */
+  readonly embedded?: boolean;
 }
