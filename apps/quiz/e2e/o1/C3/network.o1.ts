@@ -184,8 +184,8 @@ test.describe('otakuquiz (anime)', () => {
     expect(textOf(r.body), 'the series name').toContain('Death Note');
   });
 
-  // The fixture quizzes above arc 0 (docs/o1/contracts/fixtures/series): the interstitial shows, and no question tagged
-  // above arc 0 reaches the HTML (visible text, attributes, page data) or the JSON-LD.
+  // The fixture quizzes above arc 0 (docs/o1/contracts/fixtures/series): the note shows, a question tagged above arc 0
+  // is in the HTML only inside a closed data-nosnippet block (A5, "never visible without a click"), and not in the JSON-LD.
   interface FxQuestion { question: string; fun_fact?: string; spoiler?: { arc: number } }
   interface FxQuiz { slug: string; title: string; expected_level?: { arc_ord: number }; questions: FxQuestion[] }
   const fxDir = path.join(REPO, 'docs/o1/contracts/fixtures/series');
@@ -206,19 +206,23 @@ test.describe('otakuquiz (anime)', () => {
     for (const q of above) expect(q.forbidden.length, `${q.slug} has tagged questions to look for`).toBeGreaterThan(0);
   });
   for (const q of above) {
-    test(`/q/${q.slug}: the interstitial shows, no tagged question in the HTML or JSON-LD`, async ({ page }) => {
+    test(`/q/${q.slug}: the note shows, tagged questions only in closed blocks and never in the JSON-LD`, async ({ page }) => {
       const s = await animeSeries();
       test.skip(s.status === 200 && s.slugs.length === 0, NOT_LOADED);
       const r = await get('anime', `/q/${q.slug}`);
       expect(r.status, `anime /q/${q.slug}`).toBe(200);
       expect(r.body, 'the gate is in the server HTML').toContain('data-testid="spoiler-gate"');
-      expect(textOf(r.body), 'the interstitial title').toMatch(/This quiz can spoil/);
-      const an = analyzeHtml(r.body);
+      expect(textOf(r.body), 'the note').toMatch(/This quiz can spoil/);
+      const blocks = /<div data-nosnippet=""><details class="p4-acc p4-review anime-o3-spoil">[\s\S]*?<\/details><\/div>/g;
+      expect(r.body.match(blocks)?.length ?? 0, 'the closed blocks').toBeGreaterThan(0);
+      // The page data (self.__next_f scripts) holds the blocks too: the visible layer is the HTML without blocks and scripts.
+      const an = analyzeHtml(r.body.replace(blocks, '').replace(/<script(?![^>]*ld\+json)[\s\S]*?<\/script>/g, ''));
       expect((checkForbidden({ an, forbidden: q.forbidden, layer: 'text' }) as Array<{ detail: string }>).map((v) => v.detail), 'tagged questions in the HTML').toEqual([]);
       expect((checkForbidden({ an, forbidden: q.forbidden, layer: 'jsonld' }) as Array<{ detail: string }>).map((v) => v.detail), 'tagged questions in the JSON-LD').toEqual([]);
       await page.goto(`${URLS.anime}/q/${q.slug}`);
       await expect(page.getByTestId('spoiler-gate'), 'the gate in the browser').toBeVisible();
-      await expect(page.getByRole('heading', { name: /This quiz can spoil/ }), 'the interstitial in the browser').toBeVisible();
+      await expect(page.getByText(/This quiz can spoil/), 'the note in the browser').toBeVisible();
+      for (const block of await page.locator('details.anime-o3-spoil').all()) await expect(block, 'a block is closed').not.toHaveAttribute('open', /.*/);
     });
   }
 });

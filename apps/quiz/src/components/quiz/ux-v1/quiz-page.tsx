@@ -103,6 +103,10 @@ export interface P4QuizPageProps {
   creator: P4Creator | null;
   /** A site's own block above the start buttons (the anime spoiler interstitial). Default: none. */
   gate?: React.ReactNode;
+  /** A site's own answer paragraph right after the H1; it replaces the intro paragraph. Default: none. */
+  answerBlock?: React.ReactNode;
+  /** A site's own closed blocks of the questions left out of `review` and `answers` (anime, A5). Default: none. */
+  spoilers?: { review: React.ReactNode; answers: React.ReactNode };
   /** SEO Mission 3, part F.1: the public "Embed this quiz" island, passed in by the route. */
   embedAction?: React.ReactNode;
   /** UX-1 Q9: the group's other formats ("Also for {Group}:"), kpopquiz.org only. Absent or empty: no line, the tree as it was. */
@@ -155,6 +159,54 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
     ? ' quiz. Try it first. Answers and explanations are at the bottom of the page (spoilers).'
     : ' quiz. The correct answers are revealed only when you play.';
 
+  const review = p.review.length > 0 ? (
+    <details className="p4-acc p4-review">
+      <summary>{p.spoilers ? 'Show ' : 'Show the '}{p.review.length}{p.spoilers ? (p.review.length === 1 ? ' question without spoilers' : ' questions without spoilers') : ' questions in this quiz'}<Icon name="chev" /></summary>
+      <div className="p4-ab">
+        <p>
+          {p.spoilers ? 'A preview of the questions without spoilers in this ' : 'A preview of every question in this '}{q.groupName}{reviewNote}
+          {p.inThisQuiz ? ` ${p.inThisQuiz.contextLine}. ${p.inThisQuiz.topicsLine.charAt(0).toUpperCase()}${p.inThisQuiz.topicsLine.slice(1)}.` : ''}
+        </p>
+        <ol>
+          {p.review.map((r, i) => {
+            const opts = r.options && r.options.length > 0 ? r.options : typeof r.correct === 'boolean' ? ['True', 'False'] : [];
+            return (
+              <li key={i}>
+                <p><b>{i + 1}.</b> {r.question}</p>
+                {r.clues && r.clues.length > 0 ? <ul>{r.clues.map((c, j) => <li key={j}>{c}</li>)}</ul> : null}
+                {opts.length > 0 ? (
+                  <ul>{opts.map((o, j) => <li key={j}>{typeof o === 'string' ? o : (o as { label?: string })?.label ?? ''}</li>)}</ul>
+                ) : null}
+                {r.fun_fact ? <p className="p4-fun"><b>Fun fact:</b> {r.fun_fact}</p> : null}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </details>
+  ) : null;
+  const answersBlock = hasAnswers ? (
+    <details className="p4-acc p4-review">
+      <summary>Answers &amp; explanations<Icon name="chev" /></summary>
+      <div className="p4-ab">
+        <p>Spoilers: the right answer to each question of this {q.groupName} quiz, with its explanation and source when we have one.</p>
+        <ol>
+          {(p.answers ?? []).map((a) => (
+            <li key={a.qIndex}>
+              <p><b>{a.n}.</b> {a.question}</p>
+              <p><b>Answer:</b> {a.answer}</p>
+              {a.explanation?.kind === 'verified' ? (
+                <p className="p4-fun">{a.explanation.text} <a href={a.explanation.sourceUrl} rel="nofollow noopener" target="_blank">Source</a></p>
+              ) : a.explanation?.kind === 'fun_fact' ? (
+                <p className="p4-fun"><b>Fun fact:</b> {a.explanation.text}</p>
+              ) : null}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </details>
+  ) : null;
+
   return (
     <UxPage width="full" padded={false} className="p4-page">
       {jsonLdScript(p.breadcrumbJsonLd)}
@@ -180,7 +232,7 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
           </div>
 
           <h1 className="p4-title">{q.heading ?? q.title}</h1>
-          {q.heading && q.heading !== q.title ? <p className="p4-subtitle">{q.title}</p> : null}
+          {p.answerBlock ? p.answerBlock : q.heading && q.heading !== q.title ? <p className="p4-subtitle">{q.title}</p> : null}
           <div className="p4-meta">
             <span><Icon name={QUIZ_TYPE_ICON[q.quizType] ?? 't-classic'} />{QUIZ_TYPE_LABEL[q.quizType] ?? 'Classic'}</span>
             <span>{LEVEL[q.difficulty] ?? q.difficulty}</span>
@@ -211,13 +263,13 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
                 {top.map((h, i) => (
                   <div className="p4-hrow" key={i}>
                     <span className="p4-rk">{i + 1}</span>
-                    <UxAvatar name={h.person?.username ?? '?'} src={h.person?.avatarUrl ?? null} />
+                    <UxAvatar name={h.person?.username ?? (SITE_ID === 'anime' ? 'Anonymous player' : '?')} src={h.person?.avatarUrl ?? null} />
                     {h.person ? (
                       <>
                         <span className="p4-nm"><PersonName name={h.person.username} accent={h.person.accent} font={h.person.font} href={`/u/${h.person.username}`} showBias={false} /></span>
                         <BiasTag bias={h.person.bias} accent={h.person.accent} />
                       </>
-                    ) : <span className="p4-nm is-guest">someone</span>}
+                    ) : <span className="p4-nm is-guest">{SITE_ID === 'anime' ? 'Anonymous player' : 'someone'}</span>}
                     <span className="p4-sc">{h.score}/{h.total * (q.quizType === 'guess_from_clues' ? 3 : 1)}</span>
                     <span className="p4-tm">{h.timeSeconds !== null && h.timeSeconds >= 0 ? formatDuration(h.timeSeconds) : ''}</span>
                   </div>
@@ -244,7 +296,15 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
             </section>
           ) : null}
 
-          <UxBox className="ux-sec p4-about" label="About this quiz">
+          {p.answerBlock ? (p.creatorNote || countsLine ? (
+            <UxBox className="ux-sec p4-about" label="About this quiz">
+              <h2 className="ux-h2">About this quiz</h2>
+              <div className="p4-prose">
+                {p.creatorNote ? <p>{p.creatorNote}</p> : null}
+                {countsLine ? <p className="p4-counts">{countsLine}</p> : null}
+              </div>
+            </UxBox>
+          ) : null) : <UxBox className="ux-sec p4-about" label="About this quiz">
             <h2 className="ux-h2">About this quiz</h2>
             <div className="p4-prose">
               <p>{p.intro}</p>
@@ -252,9 +312,9 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
               {p.creatorNote ? <p>{p.creatorNote}</p> : null}
               {countsLine ? <p className="p4-counts">{countsLine}</p> : null}
             </div>
-          </UxBox>
+          </UxBox>}
 
-          {p.prompts.length > 0 ? (
+          {p.prompts.length > 0 || p.spoilers ? (
             <section className="ux-sec" aria-labelledby="p4-inthis-h">
               <h2 className="ux-h2 p4-h2-tight" id="p4-inthis-h">In this quiz</h2>
               <div className="p4-qrows">
@@ -263,32 +323,7 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
                 ))}
                 {rest > 0 ? <div className="p4-qrow"><span className="p4-n" /><p className="ux-muted">{rest === 1 ? 'One more question.' : `${rest} more questions.`}</p></div> : null}
               </div>
-              {p.review.length > 0 ? (
-                <details className="p4-acc p4-review">
-                  <summary>Show the {p.review.length} questions in this quiz<Icon name="chev" /></summary>
-                  <div className="p4-ab">
-                    <p>
-                      A preview of every question in this {q.groupName}{reviewNote}
-                      {p.inThisQuiz ? ` ${p.inThisQuiz.contextLine}. ${p.inThisQuiz.topicsLine.charAt(0).toUpperCase()}${p.inThisQuiz.topicsLine.slice(1)}.` : ''}
-                    </p>
-                    <ol>
-                      {p.review.map((r, i) => {
-                        const opts = r.options && r.options.length > 0 ? r.options : typeof r.correct === 'boolean' ? ['True', 'False'] : [];
-                        return (
-                          <li key={i}>
-                            <p><b>{i + 1}.</b> {r.question}</p>
-                            {r.clues && r.clues.length > 0 ? <ul>{r.clues.map((c, j) => <li key={j}>{c}</li>)}</ul> : null}
-                            {opts.length > 0 ? (
-                              <ul>{opts.map((o, j) => <li key={j}>{typeof o === 'string' ? o : (o as { label?: string })?.label ?? ''}</li>)}</ul>
-                            ) : null}
-                            {r.fun_fact ? <p className="p4-fun"><b>Fun fact:</b> {r.fun_fact}</p> : null}
-                          </li>
-                        );
-                      })}
-                    </ol>
-                  </div>
-                </details>
-              ) : null}
+              {p.spoilers ? <>{review}{p.spoilers.review}</> : review}
             </section>
           ) : null}
 
@@ -337,27 +372,9 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
               <P4ReportButton quizId={q.id} withIcon />
             </div>
           </section>
-          {hasAnswers ? (
+          {hasAnswers || p.spoilers?.answers ? (
             <section className="ux-sec" aria-label="Answers and explanations">
-              <details className="p4-acc p4-review">
-                <summary>Answers &amp; explanations<Icon name="chev" /></summary>
-                <div className="p4-ab">
-                  <p>Spoilers: the right answer to each question of this {q.groupName} quiz, with its explanation and source when we have one.</p>
-                  <ol>
-                    {(p.answers ?? []).map((a) => (
-                      <li key={a.qIndex}>
-                        <p><b>{a.n}.</b> {a.question}</p>
-                        <p><b>Answer:</b> {a.answer}</p>
-                        {a.explanation?.kind === 'verified' ? (
-                          <p className="p4-fun">{a.explanation.text} <a href={a.explanation.sourceUrl} rel="nofollow noopener" target="_blank">Source</a></p>
-                        ) : a.explanation?.kind === 'fun_fact' ? (
-                          <p className="p4-fun"><b>Fun fact:</b> {a.explanation.text}</p>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              </details>
+              {p.spoilers ? <>{answersBlock}{p.spoilers.answers}</> : answersBlock}
             </section>
           ) : null}
           <div className="p4-owner"><QuizOwnerActions quizId={q.id} creatorId={q.creatorId} /></div>
