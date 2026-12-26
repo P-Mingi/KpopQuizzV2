@@ -32,7 +32,7 @@ function announce(rows: readonly unknown[], change: 'published' | 'removed'): vo
 }
 
 /** Auth has no "no end": a hundred years stands for it. 'none' lifts. */
-async function authBan(db: SupabaseClient, userId: string, duration: string): Promise<boolean> {
+export async function authBan(db: SupabaseClient, userId: string, duration: string): Promise<boolean> {
   try {
     const { error } = await db.auth.admin.updateUserById(userId, { ban_duration: duration });
     return !error;
@@ -40,7 +40,18 @@ async function authBan(db: SupabaseClient, userId: string, duration: string): Pr
     return false;
   }
 }
-const banDuration = (days: number | null): string => `${(days ?? 36_500) * 24}h`;
+export const banDuration = (days: number | null): string => `${(days ?? 36_500) * 24}h`;
+
+/** True unless no open suspension can be shown for the account: an unreadable table keeps the sign-in blocked, a missing one does not. */
+export async function hasOpenSuspension(db: SupabaseClient, userId: string): Promise<boolean> {
+  try {
+    const { data, error } = await db.from('account_suspensions').select('id').eq('user_id', userId).is('lifted_at', null).limit(1);
+    if (error) return error.code !== '42P01' && error.code !== 'PGRST205';
+    return (data ?? []).length > 0;
+  } catch {
+    return true;
+  }
+}
 
 /** `days` null: no end. */
 export async function suspendAccount(
