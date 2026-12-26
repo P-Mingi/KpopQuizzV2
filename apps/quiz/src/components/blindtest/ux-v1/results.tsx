@@ -133,7 +133,7 @@ export function BtResults({ run, board, onAgain, onBoard, kicker, slot, primary,
       <DailyQuizAlsoRow />
 
       {/* PU-1: the monthly ranking, on kpopquiz.org's English pages only (/data/pulse is a kpop page, written in English). */}
-      {SITE_ID === 'kpop' && s.lang === 'en' ? <p className="p6-rankline"><UxLink href="/data/pulse">The songs fans name fastest: the monthly K-pop Pulse</UxLink></p> : null}
+      {SITE_ID === 'kpop' && s.lang === 'en' ? <p className="p6-rankline"><UxLink href="/data/pulse">The songs players name fastest: the monthly K-pop Pulse</UxLink></p> : null}
 
       {challengeLink ? <BtChallengeLink run={run} link={link} strings={s} /> : null}
       {challenge}

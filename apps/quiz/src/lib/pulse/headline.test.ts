@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { approved, carryApproval, emptyHeadline, headlineCandidates } from './headline';
-import { citationText, methodSentences } from './text';
+import { citationText, leftOut, methodSentences } from './text';
 
 import type { PulseSong } from './speed';
 
@@ -13,7 +13,7 @@ const hard = song('Slow', 4000, 0.41, 250);
 describe('headline candidates', () => {
   it('takes every number from the data and claims no speed for a song that is not first', () => {
     const c = headlineCandidates([fast, red], hard);
-    expect(c.map((x) => x.text)).toEqual(['Fans name BAD in 1.7 seconds', 'REDRED gets named right 96.5% of the time', 'Only 41.0% of answers name Slow']);
+    expect(c.map((x) => x.text)).toEqual(['Players name BAD in 1.7 seconds', 'REDRED gets named right 96.5% of the time', 'Only 41.0% of answers name Slow']);
     expect(c[1]!.lead).toBe('96.5% of answers get the title right, over 1,273 listens in our blind test.');
     expect(c.filter((x) => x.kind === 'speed').map((x) => x.text).join()).not.toContain('REDRED');
     expect(c.map((x) => `${x.text} ${x.lead}`).join()).not.toMatch(/fastest|hardest|best|most/i);
@@ -32,12 +32,12 @@ describe('headline candidates', () => {
     const c = headlineCandidates([fast, red], null);
     const prev = { ...emptyHeadline(c), approvedId: c[0]!.id, approvedText: c[0]!.text, approvedAt: '2027-01-01T10:00:00Z' };
     const kept = carryApproval(prev, headlineCandidates([fast, red], null));
-    expect(approved(kept)?.text).toBe('Fans name BAD in 1.7 seconds');
+    expect(approved(kept)?.text).toBe('Players name BAD in 1.7 seconds');
     expect(kept.approvedAt).toBe('2027-01-01T10:00:00Z');
     const changed = carryApproval(prev, headlineCandidates([{ ...fast, ms: 1900 }, red], null));
     expect(approved(changed)).toBeNull();
-    expect(changed.droppedText).toBe('Fans name BAD in 1.7 seconds');
-    expect(carryApproval(changed, headlineCandidates([red], null)).droppedText).toBe('Fans name BAD in 1.7 seconds');
+    expect(changed.droppedText).toBe('Players name BAD in 1.7 seconds');
+    expect(carryApproval(changed, headlineCandidates([red], null)).droppedText).toBe('Players name BAD in 1.7 seconds');
   });
 });
 
@@ -52,6 +52,10 @@ describe('method and citation', () => {
     expect(text).toContain('60 duels or more');
     expect(text).toContain('most picked in our duels');
     expect(text).not.toMatch(/fans think/i);
+    expect(text).not.toContain('left out');
+    expect(leftOut({ ...m, minRate: 0.35, held: 0 })).toBe('Songs under 35% right answers are left out.');
+    expect(leftOut({ ...m, minRate: 0.35, held: 1 })).toBe('Songs under 35% right answers, and 1 song held for a check of its clip, are left out.');
+    expect(methodSentences({ ...m, minRate: 0.35, held: 2 })).toContain('Songs under 35% right answers, and 2 songs held for a check of their clip, are left out.');
     expect(citationText('December 2026', m)).toBe('Source: K-pop Pulse, December 2026, kpopquiz.org. Based on 148,649 blind test answers.');
   });
 });

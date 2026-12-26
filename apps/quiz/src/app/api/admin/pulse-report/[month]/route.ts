@@ -5,6 +5,7 @@ import { createServiceRoleClient } from '@/lib/supabase/server';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
 import { sameOrigin } from '@/lib/entity-images/route-kit';
 import { PULSE_MONTH_RE } from '@/lib/pulse/data';
+import { TITLE_MAX, titleLength } from '@/lib/pulse/headline';
 import { announceChange } from '@/lib/pulse/publish';
 
 import type { PulsePayload } from '@/lib/pulse/compute';
@@ -33,6 +34,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   const candidate = candidateId === null ? null : payload.headline.candidates.find((c) => c.id === candidateId);
   if (candidate === undefined) return NextResponse.json({ error: 'Unknown candidate' }, { status: 400 });
+  if (candidate && titleLength(candidate.text) > TITLE_MAX) return NextResponse.json({ error: `Title too long: ${titleLength(candidate.text)} characters with the site name, ${TITLE_MAX} at most` }, { status: 400 });
   if ((candidate?.id ?? null) === payload.headline.approvedId) return NextResponse.json({ ok: true, changed: false });
 
   const now = new Date().toISOString();

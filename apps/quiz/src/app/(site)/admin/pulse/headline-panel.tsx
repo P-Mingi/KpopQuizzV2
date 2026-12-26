@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { TITLE_MAX, titleLength } from '@/lib/pulse/headline';
 import { count, pct } from '@/lib/pulse/text';
 
 import type { ReportRow } from './page';
@@ -40,10 +41,10 @@ export function HeadlinePanel({ report, onSaved }: { report: ReportRow | null; o
       {headline.candidates.length === 0 && <p className="aiv-notes-text" style={{ margin: 0 }}>No candidate: no song reached the threshold.</p>}
       {headline.candidates.map((c) => (
         <div key={c.id} style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          <button type="button" className={`aiv-cited ${c.id === headline.approvedId ? 'yes' : 'no'}`} disabled={busy} onClick={() => approve(c.id === headline.approvedId ? null : c.id)} style={{ cursor: 'pointer', border: 'none', flex: 'none' }}>
+          <button type="button" className={`aiv-cited ${c.id === headline.approvedId ? 'yes' : 'no'}`} disabled={busy || (c.id !== headline.approvedId && titleLength(c.text) > TITLE_MAX)} onClick={() => approve(c.id === headline.approvedId ? null : c.id)} style={{ cursor: 'pointer', border: 'none', flex: 'none' }}>
             {c.id === headline.approvedId ? 'approved (undo)' : 'approve'}
           </button>
-          <p className="aiv-snippet-text" style={{ margin: 0 }}>{c.text}<br /><span className="aiv-notes-text">{c.lead}</span></p>
+          <p className="aiv-snippet-text" style={{ margin: 0 }}>{c.text}<br /><span className="aiv-notes-text">{c.lead}</span><br /><span className="aiv-notes-text">Page title: {titleLength(c.text)} of {TITLE_MAX} characters{titleLength(c.text) > TITLE_MAX ? ', too long to approve' : ''}</span></p>
         </div>
       ))}
       {error && <p className="aiv-snippet-text" style={{ margin: 0 }}>{error}</p>}

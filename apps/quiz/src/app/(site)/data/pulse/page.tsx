@@ -17,10 +17,10 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: 'Monthly K-pop Pulse: First-Party Fan Data',
   description:
-    'Monthly K-pop rankings from kpopquiz.org: the songs fans name fastest in our blind test and the ones most picked in our duels. Free to reuse with credit.',
+    'Monthly K-pop rankings from kpopquiz.org: the songs players name fastest in our blind test and the ones most picked in our duels. Free to reuse with credit.',
   openGraph: {
     title: 'Monthly K-pop Pulse',
-    description: 'The songs fans name fastest in our blind test and the ones most picked in our duels, measured each month on kpopquiz.org. Free to cite.',
+    description: 'The songs players name fastest in our blind test and the ones most picked in our duels, measured each month on kpopquiz.org. Free to cite.',
     url: '/data/pulse',
     images: [{ url: '/api/og/page?title=Monthly+K-pop+Pulse&subtitle=First-party+fan+data%2C+one+report+a+month&accent=%23e8457a', width: 1200, height: 630, alt: 'Monthly K-pop Pulse' }],
   },

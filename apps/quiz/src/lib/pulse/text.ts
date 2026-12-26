@@ -21,6 +21,19 @@ export interface MethodData {
   minListens: number;
   minVotes: number;
   minDuels: number;
+  /** Correct rate under which a song is held out, 0 to 1. */
+  minRate?: number;
+  /** Songs heard this month and held for a check of their clip (a number only, never their names). */
+  held?: number;
+}
+
+/** What is left out of the rankings. */
+export function leftOut(m: MethodData): string | null {
+  if (!m.minRate) return null;
+  const rate = `Songs under ${pct(m.minRate)} right answers`;
+  const held = m.held ?? 0;
+  if (held === 0) return `${rate} are left out.`;
+  return `${rate}, and ${count(held)} ${held === 1 ? 'song held for a check of its clip' : 'songs held for a check of their clip'}, are left out.`;
 }
 
 export function methodCount(m: MethodData): string | null {
@@ -29,9 +42,11 @@ export function methodCount(m: MethodData): string | null {
 
 export function methodSentences(m: MethodData): string[] {
   const first = methodCount(m);
+  const out = leftOut(m);
   return [
     ...(first ? [first, `Median time to pick the right title out of four, songs with ${count(m.minListens)} listens or more.`] : []),
     `Duel shares are the duels a song won out of the duels it played: the song most picked in our duels, in groups with ${count(m.minVotes)} valid votes or more in the month, for songs with ${count(m.minDuels)} duels or more.`,
+    ...(out ? [out] : []),
     'Players choose to play, so this shows our players, not every K-pop fan.',
     'Free to reuse with credit (CC BY 4.0).',
   ];

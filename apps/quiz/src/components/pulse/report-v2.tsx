@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { UxPage } from '@/components/ux-v1/page';
 import { UxBox } from '@/components/ux-v1/panel';
+import { normalise } from '@/lib/pulse/dedupe';
 import { approved } from '@/lib/pulse/headline';
 import { citationText, count, methodCount, methodSentences, pct, seconds } from '@/lib/pulse/text';
 import { FOUNDER } from '@/lib/seo/org';
@@ -19,6 +20,8 @@ interface Row {
   key: string;
   label: string;
   by: string;
+  /** The hub of the group named in `by`, when it is live and indexable. */
+  hub?: { href: string; name: string } | undefined;
   note?: string;
   value: string;
   /** 0 to 1, for the bar. */
@@ -38,7 +41,7 @@ function Ranking({ caption, valueLabel, rows }: { caption: string; valueLabel: s
             <tr key={r.key} className={s.row} role="row">
               <td className={s.rank} role="cell">{i + 1}</td>
               <td className={s.name} role="cell">
-                <b>{r.label}</b> <span>{r.by}</span>
+                <b>{r.label}</b> <span>{r.hub ? <Link href={r.hub.href}>{r.by}</Link> : r.by}</span>
                 {r.note ? <small>{r.note}</small> : null}
               </td>
               <td className={s.value} role="cell">{r.value}</td>
@@ -51,19 +54,33 @@ function Ranking({ caption, valueLabel, rows }: { caption: string; valueLabel: s
   );
 }
 
-export function PulseReportV2({ payload }: { payload: PulsePayload }): React.ReactElement {
+/** One link under a table, to the hub of its highest ranked linked group. */
+function PlayLink({ rows }: { rows: Row[] }): React.ReactElement | null {
+  const hub = rows.find((r) => r.hub)?.hub;
+  return hub ? <p className={s.play}><Link href={hub.href}>Play the {hub.name} quiz</Link></p> : null;
+}
+
+/** slug to hub link, for the groups whose hub is live and indexable. */
+export type PulseHubs = ReadonlyMap<string, { href: string; name: string }>;
+
+export function PulseReportV2({ payload, hubs = new Map() }: { payload: PulsePayload; hubs?: PulseHubs }): React.ReactElement {
+  // The anchor is the group's own name: a soloist filed under a group is not linked.
+  const hubOf = (slug: string | null, by: string): Row['hub'] => {
+    const hub = slug ? hubs.get(slug) : undefined;
+    return hub && normalise(hub.name) === normalise(by) ? hub : undefined;
+  };
   const { monthLabel, month, hard, method } = payload;
   const speed = payload.speed ?? [];
   const picks = payload.picks ?? [];
   const headline = approved(payload.headline);
   const slowest = Math.max(1, ...speed.map((x) => x.ms));
-  const speedRows: Row[] = speed.map((x) => ({ key: `${x.artist}:${x.title}`, label: x.title, by: x.artist, value: `${seconds(x.ms)} s`, width: x.ms / slowest }));
-  const pickRows: Row[] = picks.map((x) => ({ key: x.groupSlug, label: x.title, by: x.group, note: `Won ${count(x.wins)} of ${count(x.duels)} duels, ${count(x.votes)} votes in the group`, value: pct(x.share), width: x.share }));
+  const speedRows: Row[] = speed.map((x) => ({ key: `${x.artist}:${x.title}`, label: x.title, by: x.artist, hub: hubOf(x.groupSlug, x.artist), value: `${seconds(x.ms)} s`, width: x.ms / slowest }));
+  const pickRows: Row[] = picks.map((x) => ({ key: x.groupSlug, label: x.title, by: x.group, hub: hubOf(x.groupSlug, x.group), note: `Won ${count(x.wins)} of ${count(x.duels)} duels, ${count(x.votes)} votes in the group`, value: pct(x.share), width: x.share }));
   const citation = method ? citationText(monthLabel, method) : `Source: K-pop Pulse, ${monthLabel}, kpopquiz.org.`;
   const measured = method ? methodCount(method) : null;
   const charted = speedRows.length > 0 ? speedRows : pickRows;
   const chart: PulseChart | null = charted.length > 0 ? {
-    heading: speedRows.length > 0 ? `Songs fans recognise fastest, ${monthLabel}` : `The song each fandom picks, ${monthLabel}`,
+    heading: speedRows.length > 0 ? `Songs players name fastest, ${monthLabel}` : `Most picked in our duels, group by group, ${monthLabel}`,
     source: citation,
     fileName: `kpop-pulse-${month}.png`,
     rows: charted.map((r) => ({ label: `${r.label}, ${r.by}`, value: r.value, width: r.width })),
@@ -79,7 +96,7 @@ export function PulseReportV2({ payload }: { payload: PulsePayload }): React.Rea
         <span aria-current="page">{monthLabel}</span>
       </nav>
       <h1 className={`ux-h1 ${s.title}`}>{headline?.text ?? `K-pop Pulse: ${monthLabel}`}</h1>
-      <p className={s.lead}>{headline?.lead ?? `The songs fans name fastest in our blind test and the songs most picked in our duels, ${monthLabel}.`}</p>
+      <p className={s.lead}>{headline?.lead ?? `The songs players name fastest in our blind test and the songs most picked in our duels, ${monthLabel}.`}</p>
       {/* SEO Mission 1 (owner, 2026-10-14): a named author who links to /about. */}
       <p className={s.meta}>{measured ? `${measured} ` : ''}By <Link href="/about">{FOUNDER.name}</Link>, founder of kpopquiz.org</p>
       <PulseActions citation={citation} chart={chart} className={s.actions} />
@@ -88,9 +105,10 @@ export function PulseReportV2({ payload }: { payload: PulsePayload }): React.Rea
         <div className={s.two}>
           {speedRows.length > 0 ? (
             <section aria-labelledby="pulse-speed-h">
-              <h2 id="pulse-speed-h" className="ux-h2">The songs fans recognise fastest</h2>
+              <h2 id="pulse-speed-h" className="ux-h2">The songs players name fastest</h2>
               <p className={s.sub}>Median time to pick the right title out of four. {count(method?.minListens ?? 200)} listens or more.</p>
-              <Ranking caption={`Songs recognised fastest in our blind test, ${monthLabel}`} valueLabel="Median time" rows={speedRows} />
+              <Ranking caption={`Songs players name fastest in our blind test, ${monthLabel}`} valueLabel="Median time" rows={speedRows} />
+              <PlayLink rows={speedRows} />
               {hard ? (
                 <p className={s.hard}><b>A hard one:</b> {hard.title} by {hard.artist}, named right by {pct(hard.rate, 1)} of answers over {count(hard.listens)} listens.</p>
               ) : null}
@@ -98,9 +116,10 @@ export function PulseReportV2({ payload }: { payload: PulsePayload }): React.Rea
           ) : null}
           {pickRows.length > 0 ? (
             <section aria-labelledby="pulse-picks-h">
-              <h2 id="pulse-picks-h" className="ux-h2">The song each fandom picks</h2>
+              <h2 id="pulse-picks-h" className="ux-h2">The song most picked in our duels, group by group</h2>
               <p className={s.sub}>Most picked in our duels in {monthLabel}: share of its This or that duels a song won.</p>
               <Ranking caption={`Song most picked in our duels, group by group, ${monthLabel}`} valueLabel="Share of duels won" rows={pickRows} />
+              <PlayLink rows={pickRows} />
             </section>
           ) : null}
         </div>
@@ -129,10 +148,10 @@ export function PulseReportV2({ payload }: { payload: PulsePayload }): React.Rea
   );
 }
 
-export function PulseReportV2Page({ payload, children }: { payload: PulsePayload; children?: React.ReactNode }): React.ReactElement {
+export function PulseReportV2Page({ payload, hubs, children }: { payload: PulsePayload; hubs?: PulseHubs; children?: React.ReactNode }): React.ReactElement {
   return (
     <UxPage width="wide">
-      <PulseReportV2 payload={payload} />
+      <PulseReportV2 payload={payload} {...(hubs ? { hubs } : {})} />
       {children}
     </UxPage>
   );

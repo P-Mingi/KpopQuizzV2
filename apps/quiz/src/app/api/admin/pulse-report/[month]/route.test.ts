@@ -48,12 +48,21 @@ describe('POST /api/admin/pulse-report/[month]', () => {
     expect(store.writes).toEqual([]);
   });
 
+  it('refuses a title over 60 characters with the site name, and writes nothing', async () => {
+    const long = emptyHeadline(headlineCandidates([{ ...speed[0]!, title: 'A song title far too long to fit in a page title' }], null));
+    store = fakeDb({ pulse_reports: [{ month: '2026-12', payload: { headline: long } }] });
+    const res = await post({ candidateId: long.candidates[0]!.id });
+    expect(res.status).toBe(400);
+    expect(((await res.json()) as { error: string }).error).toContain('Title too long');
+    expect(store.writes).toEqual([]);
+  });
+
   it('approves a generated candidate only, then takes it back', async () => {
     expect((await post({ candidateId: 'my own title' })).status).toBe(400);
     expect((await post({ text: 'x' })).status).toBe(400);
     expect(store.writes).toEqual([]);
     expect((await post({ candidateId: headline.candidates[0]!.id })).status).toBe(200);
-    expect(stored().headline?.approvedText).toBe('Fans name BAD in 1.7 seconds');
+    expect(stored().headline?.approvedText).toBe('Players name BAD in 1.7 seconds');
     expect(changed).toHaveBeenCalledWith('2026-12');
     await post({ candidateId: null });
     expect(stored().headline?.approvedId).toBeNull();

@@ -30,7 +30,7 @@ export function headlineCandidates(songs: readonly PulseSong[], hard: PulseSong 
   const out: HeadlineCandidate[] = [];
   const first = songs[0];
   if (first) {
-    out.push({ id: id('speed', first), kind: 'speed', text: `Fans name ${first.title} in ${seconds(first.ms, 1)} seconds`, lead: `Median time ${seconds(first.ms)} s to pick the title out of four, ${listens(first)}.` });
+    out.push({ id: id('speed', first), kind: 'speed', text: `Players name ${first.title} in ${seconds(first.ms, 1)} seconds`, lead: `Median time ${seconds(first.ms)} s to pick the title out of four, ${listens(first)}.` });
   }
   const best = [...songs].sort((a, b) => b.rate - a.rate || b.listens - a.listens)[0];
   if (best) {
@@ -41,6 +41,11 @@ export function headlineCandidates(songs: readonly PulseSong[], hard: PulseSong 
   }
   return out;
 }
+
+/** The page title carries this suffix; search results cut past TITLE_MAX characters. */
+export const TITLE_SUFFIX = ' | KpopQuiz';
+export const TITLE_MAX = 60;
+export const titleLength = (text: string): number => text.length + TITLE_SUFFIX.length;
 
 export function emptyHeadline(candidates: HeadlineCandidate[]): PulseHeadline {
   return { candidates, approvedId: null, approvedText: null, approvedAt: null, droppedText: null };

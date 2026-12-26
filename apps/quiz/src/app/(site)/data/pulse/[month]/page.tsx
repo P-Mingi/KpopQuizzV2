@@ -9,6 +9,7 @@ import { CiteLicence } from '@/components/cite/cite-licence';
 import { getPulseReport, listPulseReports, PULSE_MONTH_RE } from '@/lib/pulse/data';
 import { pulseDatasetBase, pulseTitle } from '@/lib/pulse/dataset-ld';
 import { approved } from '@/lib/pulse/headline';
+import { getPulseHubs } from '@/lib/pulse/hubs';
 import { FOUNDER, founderPerson } from '@/lib/seo/org';
 
 import type { Metadata } from 'next';
@@ -137,10 +138,11 @@ export default async function PulseMonthPage({ params }: PageProps): Promise<Rea
   const licence = <CiteLicence credit={`Source: kpopquiz.org K-pop Pulse, ${payload.monthLabel}`} />;
 
   if (payload.version === 2) {
+    const hubs = await getPulseHubs();
     return (
       <>
         {scripts}
-        <PulseReportV2Page payload={payload}>{licence}</PulseReportV2Page>
+        <PulseReportV2Page payload={payload} hubs={hubs}>{licence}</PulseReportV2Page>
       </>
     );
   }

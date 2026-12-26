@@ -3,7 +3,7 @@ import { createRankingSource } from '@/lib/duel/server';
 import { duelKey, voterHash } from '@/lib/duel/token';
 
 import { songKey } from './dedupe';
-import { isExcluded } from './exclusions';
+import { MIN_CORRECT_RATE, isExcluded } from './exclusions';
 import { emptyHeadline, headlineCandidates } from './headline';
 import { MIN_QUESTION_VOTES, MIN_SONG_DUELS, computePicks } from './picks';
 import { MIN_LISTENS, computeSpeed } from './speed';
@@ -263,7 +263,7 @@ export async function computePulse(db: SupabaseClient, month: string, nowIso: st
     speed: speed.songs,
     hard: speed.hard,
     picks: picks ?? [],
-    method: { answers: speed.answers, from: speed.from, to: speed.to, minListens: MIN_LISTENS, minVotes: MIN_QUESTION_VOTES, minDuels: MIN_SONG_DUELS },
+    method: { answers: speed.answers, from: speed.from, to: speed.to, minListens: MIN_LISTENS, minVotes: MIN_QUESTION_VOTES, minDuels: MIN_SONG_DUELS, minRate: MIN_CORRECT_RATE, held: speed.review.excluded.length },
     headline: emptyHeadline(headlineCandidates(speed.songs, speed.hard)),
     review: { ...speed.review, picksSkipped: picks === null },
     publishedAt: nowIso,

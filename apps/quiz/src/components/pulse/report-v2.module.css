@@ -21,6 +21,8 @@
 .row .bar { display: block; grid-column: 2 / 4; margin-top: 6px; }
 .bar span { display: block; height: 6px; border-radius: 9px; background: var(--ux-pink-fill); }
 .hard { margin-top: 14px; font-size: 15px; }
+.name a, .play a { text-decoration: underline; text-underline-offset: 3px; }
+.play { margin-top: 14px; font-size: 15px; }
 .band { margin-top: 52px; padding: 26px; border-radius: 24px; background: var(--ux-qotd-bg); }
 .band p { margin-top: 8px; max-width: 60em; }
 .band .source { margin-top: 12px; color: var(--ux-muted); font-size: 14px; }

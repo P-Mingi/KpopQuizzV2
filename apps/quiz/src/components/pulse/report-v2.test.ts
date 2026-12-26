@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import { pulseDatasetBase, pulseTitle } from '@/lib/pulse/dataset-ld';
-import { emptyHeadline, headlineCandidates } from '@/lib/pulse/headline';
+import { TITLE_MAX, TITLE_SUFFIX, emptyHeadline, headlineCandidates } from '@/lib/pulse/headline';
 
 import { PulseReportV2 } from './report-v2';
 import { PulseReportView } from './report-view';
@@ -43,7 +43,7 @@ describe('the version 2 report', () => {
 
   it('keeps a neutral title until one is approved, then uses it in the H1, title and dataset', () => {
     expect(html(v2)).toContain('K-pop Pulse: December 2026</h1>');
-    expect(html(v2)).not.toContain('Fans name BAD');
+    expect(html(v2)).not.toContain('Players name BAD');
     expect(pulseTitle(v2)).toBe('K-pop Pulse: December 2026');
     const c = v2.headline!.candidates[0]!;
     const approved = { ...v2, headline: { ...v2.headline!, approvedId: c.id, approvedText: c.text } };
@@ -51,6 +51,35 @@ describe('the version 2 report', () => {
     expect(pulseTitle(approved)).toBe(c.text);
     expect(pulseDatasetBase(approved).description).toContain(c.text);
     for (const p of [v2, approved]) expect(pulseDatasetBase(p).description.length).toBeLessThanOrEqual(160);
+  });
+
+  it('links a group by its own name when its hub is live, and says what is left out', () => {
+    const hubs = new Map([['bts', { href: '/bts-quiz', name: 'BTS' }], ['ateez', { href: '/ateez-quiz', name: 'ATEEZ' }]]);
+    const held = { ...v2, method: { ...v2.method!, minRate: 0.35, held: 2 } };
+    const out = renderToStaticMarkup(createElement(PulseReportV2, { payload: held, hubs }));
+    expect(out.match(/<a href="\/bts-quiz">BTS<\/a>/g)).toHaveLength(1);
+    expect(out).toContain('<a href="/bts-quiz">Play the BTS quiz</a>');
+    expect(out).toContain('<a href="/ateez-quiz">Play the ATEEZ quiz</a>');
+    expect(out).toContain('Songs under 35% right answers, and 2 songs held for a check of their clip, are left out.');
+    expect(out).toContain('The songs players name fastest');
+    expect(out).toContain('The song most picked in our duels, group by group');
+    expect(out).not.toContain('Cortis</a>');
+    expect(html(v2)).not.toMatch(/-quiz"|Play the/);
+  });
+
+  it('keeps the description between 120 and 160 characters for any month and approvable headline', () => {
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    for (const month of months) {
+      const monthLabel = `${month} 2027`;
+      expect(pulseDatasetBase({ ...v2, monthLabel }).description.length, monthLabel).toSatisfy((n: number) => n >= 120 && n <= 160);
+      for (let len = 20; len <= TITLE_MAX - TITLE_SUFFIX.length; len += 1) {
+        const text = 'x'.repeat(len);
+        const headline = { ...v2.headline!, candidates: [{ id: 'a', kind: 'rate' as const, text, lead: '' }], approvedId: 'a', approvedText: text };
+        const d = pulseDatasetBase({ ...v2, monthLabel, headline }).description;
+        expect(d.length >= 120 && d.length <= 160, `${monthLabel} ${len}: ${d.length}`).toBe(true);
+        expect(d).toContain(text);
+      }
+    }
   });
 
   it('leaves a report of the old format to the old view, which still renders', () => {

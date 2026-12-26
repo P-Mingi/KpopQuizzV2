@@ -28,11 +28,19 @@ export function pulseTitle(payload: { monthLabel: string; headline?: PulseHeadli
   return approved(payload.headline)?.text ?? `K-pop Pulse: ${payload.monthLabel}`;
 }
 
-/** Version 2 description, within 160 characters (Bing). */
+/** Version 2 description, always 120 to 160 characters: the first wording that fits. No word is ever cut. */
 function rankingSummary(monthLabel: string, headline: string | null): string {
-  if (!headline) return `K-pop Pulse, ${monthLabel}: the songs fans name fastest in our blind test and the songs most picked in our duels, on kpopquiz.org.`;
-  const full = `${headline}. K-pop Pulse, ${monthLabel}: blind test and duel rankings from kpopquiz.org.`;
-  return full.length <= 160 ? full : `${headline}. K-pop Pulse, ${monthLabel}.`;
+  const plain = `K-pop Pulse, ${monthLabel}: the songs players name fastest in our blind test and the songs most picked in our duels, on kpopquiz.org.`;
+  if (!headline) return plain;
+  const start = `${headline}. K-pop Pulse, ${monthLabel}`;
+  const wordings = [
+    `${headline}. ${plain}`,
+    `${start}: the blind test speed ranking and the songs most picked in our duels, on kpopquiz.org.`,
+    `${start}: blind test and duel rankings from our players on kpopquiz.org.`,
+    `${start}: blind test and duel rankings.`,
+    `${start}.`,
+  ];
+  return wordings.find((w) => w.length >= 120 && w.length <= 160) ?? wordings[wordings.length - 1]!;
 }
 
 /** creator, license and description of the Dataset of one monthly report. */
