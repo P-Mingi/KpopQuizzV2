@@ -97,7 +97,7 @@ describe('Open 5 in the room of the single pack', () => {
     const v7 = read('src/components/cards/v7-opening.tsx');
     expect(v7).toContain('const day = opening4 && packs > 1;');
     expect(v7).toContain("<div ref={root} className={day ? 'kcu-v7 v7-day' : 'kcu-v7'} data-testid=\"cards-opening-v7\">");
-    expect(v7).toContain("{day ? <link rel=\"stylesheet\" href={withBasePath('/cards-opening4/open5.css')} precedence=\"kpopcards-o4\" /> : null}");
+    expect(v7).toContain("{day ? <link rel=\"stylesheet\" href={withBasePath('/cards-open5/room.css')} precedence=\"kpopcards-open5\" /> : null}");
     expect(v7).toContain('{day ? <div className="v7-day-veil" aria-hidden="true" /> : null}');
     expect(v7).toContain("...(day ? { onTear: () => { const h = root.current; if (!h?.classList.contains('v7-day')) return; h.classList.remove('v7-day'); h.querySelector('.v7-day-veil')?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-out' }); } } : {}),");
   });
@@ -107,7 +107,7 @@ describe('Open 5 in the room of the single pack', () => {
     expect(e).toContain("    G.phase = 'mdeal';\n    this.o.onTear?.();\n    this.setHint('');");
   });
   it('its stylesheet animates nothing and only the opening of several packs asks for it', () => {
-    const css = read('public/cards-opening4/open5.css');
+    const css = read('public/cards-open5/room.css');
     expect(css).not.toMatch(/@keyframes|transition|animation/);
     expect(css).toContain('.kcu-v7.v7-day .v7-day-veil{opacity:1}');
     const users: string[] = [];
@@ -115,7 +115,7 @@ describe('Open 5 in the room of the single pack', () => {
       for (const x of fs.readdirSync(d, { withFileTypes: true })) {
         const p = path.join(d, x.name);
         if (x.isDirectory()) walk(p);
-        else if (/\.(tsx?|css)$/.test(x.name) && !/\.test\./.test(x.name) && fs.readFileSync(p, 'utf8').includes('open5.css')) users.push(path.relative(APP, p));
+        else if (/\.(tsx?|css)$/.test(x.name) && !/\.test\./.test(x.name) && fs.readFileSync(p, 'utf8').includes('cards-open5/room.css')) users.push(path.relative(APP, p));
       }
     };
     walk(path.join(APP, 'src'));

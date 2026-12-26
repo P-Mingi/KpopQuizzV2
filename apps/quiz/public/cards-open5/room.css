@@ -1,5 +1,6 @@
 /* KpopQuiz, CARDS-V4 (Mingi 2026-12-26): Open 5 as the single pack of the v4 opening, the cream room before the tear and the dark room from the tear to the
-   summary. Drawn by today's opening (v7-opening.tsx) as a <link precedence> only while both v4 flags are on and several packs open; never in the first load.
+   summary. Drawn by today's opening (v7-opening.tsx) as a <link precedence> only while both v4 flags are on and several packs open: with the flags
+   off it is neither in the page nor requested. Its own folder: it belongs to today's opening of several packs, not to the v4 opening of one.
    The veil is the cream page of the v4 opening (opening4.css .kco4-page); the opening fades it out in 200 ms at the tear (opacity only). Nothing animates here. */
 .kcu-v7 .v7-day-veil{position:absolute;inset:0;pointer-events:none;opacity:0;background:#ECE8E2}
 .kcu-v7.v7-day .v7-day-veil{opacity:1}

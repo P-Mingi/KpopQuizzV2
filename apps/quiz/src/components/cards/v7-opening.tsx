@@ -163,7 +163,7 @@ export function PackOpeningV7({ cards, source, look, packs = 1, golden: goldenPr
 
   return (
     <div ref={root} className={day ? 'kcu-v7 v7-day' : 'kcu-v7'} data-testid="cards-opening-v7">
-      {day ? <link rel="stylesheet" href={withBasePath('/cards-opening4/open5.css')} precedence="kpopcards-o4" /> : null}
+      {day ? <link rel="stylesheet" href={withBasePath('/cards-open5/room.css')} precedence="kpopcards-open5" /> : null}
       {opening4 && !design3 && d3 ? <d3.Design3Defs /> : null}
       <div className="v7-room" aria-hidden="true">
         <div className="v7-r-far">{BOKEH.map(([c, s]) => <i key={s} style={{ '--c': c, ...styleOf(s) } as React.CSSProperties} />)}</div>
