@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server';
 
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
+import { journaled } from '@/lib/admin/journal';
 import { sameOrigin } from '@/lib/entity-images/route-kit';
 import { PULSE_MONTH_RE } from '@/lib/pulse/data';
 import { TITLE_MAX, titleLength } from '@/lib/pulse/headline';
@@ -42,7 +43,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const { error } = await svc.from('pulse_reports').update({ payload: { ...payload, headline }, updated_at: now }).eq('month', month);
   if (error) return NextResponse.json({ error: 'Write failed' }, { status: 500 });
   announceChange(month);
-  return NextResponse.json({ ok: true, changed: true });
+  // AD-1: the journal keeps the action only (the month and the candidate are no target type of the journal; no headline text is stored).
+  return journaled(NextResponse.json({ ok: true, changed: true }), gate.user.id, { action: candidate ? 'pulse.headline.approve' : 'pulse.headline.clear' });
 }
 
 // ADMIN-1: a method this route does not implement is the admin 404 too (Next would answer 405 and name the real ones).

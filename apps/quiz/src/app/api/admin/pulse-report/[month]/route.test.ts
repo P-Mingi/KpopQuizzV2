@@ -14,10 +14,12 @@ let admin = true;
 const changed = vi.fn();
 vi.mock('@/lib/supabase/server', () => ({ createServiceRoleClient: () => store.db, createPublicReadClient: () => store.db }));
 vi.mock('@/lib/admin/guard', () => ({
-  requireAdmin: async () => (admin ? { ok: true } : { ok: false, res: new Response(null, { status: 404 }) }),
+  requireAdmin: async () => (admin ? { ok: true, user: { id: 'admin-test' } } : { ok: false, res: new Response(null, { status: 404 }) }),
   adminNotFound: () => new Response(null, { status: 404 }),
 }));
 vi.mock('@/lib/pulse/publish', () => ({ announceChange: changed }));
+const journal = vi.fn();
+vi.mock('@/lib/admin/journal', () => ({ journaled: async (res: Response, adminId: string | null, entry: { action: string }) => { if (res.status < 400) journal(adminId, entry.action); return res; } }));
 
 // The admin page posts JSON from its own origin; `headers` lets a test send what another site would.
 const SAME = { origin: 'https://x.test', host: 'x.test', 'content-type': 'application/json' };
@@ -31,6 +33,7 @@ describe('POST /api/admin/pulse-report/[month]', () => {
   beforeEach(() => {
     admin = true;
     changed.mockClear();
+    journal.mockClear();
     store = fakeDb({ pulse_reports: [{ month: '2026-12', payload: { headline: structuredClone(headline) } }] });
   });
 
@@ -66,5 +69,6 @@ describe('POST /api/admin/pulse-report/[month]', () => {
     expect(changed).toHaveBeenCalledWith('2026-12');
     await post({ candidateId: null });
     expect(stored().headline?.approvedId).toBeNull();
+    expect(journal.mock.calls).toEqual([['admin-test', 'pulse.headline.approve'], ['admin-test', 'pulse.headline.clear']]);
   });
 });
