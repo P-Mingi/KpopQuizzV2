@@ -413,7 +413,7 @@ export function seriesHubMetadata(hub: SeriesHub, origin: string, brand: string)
     `${name} Quiz`,
   ];
   const title = wordings.find((w) => w.length <= max) ?? wordings[wordings.length - 1]!;
-  const play = n >= 2 ? `Play ${n} free ${name} quizzes written by the OtakuQuiz Team.` : `Play the free ${name} quiz written by the OtakuQuiz Team.`;
+  const play = n >= 2 ? `Play ${n} free ${name} quizzes on ${brand}.` : `Play the free ${name} quiz on ${brand}.`;
   const description = fitDescription(
     `${play} Set how far you have watched or read, and only get questions that are safe for you.`,
     `${play} Set your progress to get only the questions that are safe for you.`,
@@ -478,8 +478,8 @@ export function mixHubMetadata(group: { readonly slug: string; readonly name: st
       `${group.name} Quiz`,
     ),
     description: fitDescription(
-      `Play ${n >= 2 ? `${n} free ${group.name} quizzes` : `the free ${group.name} quiz`} written by the OtakuQuiz Team. Questions from many series, and only the ones safe for your progress.`,
-      `Play ${n >= 2 ? `${n} free ${group.name} quizzes` : `the free ${group.name} quiz`} written by the OtakuQuiz Team. Questions from many series.`,
+      `Play ${n >= 2 ? `${n} free ${group.name} quizzes` : `the free ${group.name} quiz`}. Questions from many series, and only the ones safe for your progress.`,
+      `Play ${n >= 2 ? `${n} free ${group.name} quizzes` : `the free ${group.name} quiz`}. Questions from many series.`,
     ),
     alternates: { canonical: `/${group.slug}-quiz` },
     openGraph: {

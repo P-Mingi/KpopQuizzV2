@@ -29,7 +29,7 @@ describe('the head of a series hub (audit A4, B4-03)', () => {
   it('Demon Slayer: the short title and the spoiler-free promise, as the audit wrote them', () => {
     const m = seriesHubMetadata(hub('Demon Slayer: Kimetsu no Yaiba', ['Demon Slayer'], 6), 'https://bunnyverse.org/anime', 'OtakuQuiz');
     expect(m.title).toBe('Demon Slayer Quiz: 6 Tests Without Spoilers');
-    expect(m.description).toBe('Play 6 free Demon Slayer quizzes written by the OtakuQuiz Team. Set how far you have watched or read, and only get questions that are safe for you.');
+    expect(m.description).toBe('Play 6 free Demon Slayer quizzes on OtakuQuiz. Set how far you have watched or read, and only get questions that are safe for you.');
     expect(m.openGraph).toMatchObject({ title: 'Demon Slayer Quiz | OtakuQuiz', description: '6 free Demon Slayer quizzes. Can you pass them all?' });
   });
   it('every title fits 60 characters with the brand suffix, and keeps the long wording when it fits', () => {
