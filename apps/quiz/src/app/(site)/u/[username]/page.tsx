@@ -32,12 +32,12 @@ import type { Metadata } from 'next';
 import type { BadgeDefinition, UserBadge } from '@/lib/db/types';
 
 // ISR: this page is now fully cookie-free (no auth.getUser on the server), so it
-// renders as STATIC/ISR and is indexable. COUTS-1: the hour is real now (a cache underneath made it 5 minutes), so the page is made
-// again at once when it matters: a profile edit, a new follower, a quiz created, edited or removed, and the owner's own visit after playing
-// (OwnPassportRefresh). Owner-only bits
+// renders as STATIC/ISR and is indexable. COUTS-1: 3 hours (owner, 2026-12-27; it was 1 hour, and 5 minutes in fact through a cache
+// underneath), so the page is made again at once when it matters: a profile edit, a new follower, a quiz created, edited or removed, and the
+// owner's own visit after playing (OwnPassportRefresh). Owner-only bits
 // (settings control, Liked tab) live in client islands that hit /api/auth/me,
 // never inline server auth. The public passport is the harmonized profile basis.
-export const revalidate = 3600;
+export const revalidate = 10800;
 // P3 (outage of 2026-12-20): a render or a call that waits on a database that no longer answers ends at 30 s, not at the platform's 300 s.
 export const maxDuration = 30;
 
@@ -123,7 +123,7 @@ export default async function ProfilePage({ params }: ProfilePageProps): Promise
   const db = createPublicReadClient();
 
   // Every read is tried twice (reads.ts). One that still fails leaves its block out (never a
-  // made-up zero) and the page is served with a 60 s revalidate instead of 1 h: never a 500.
+  // made-up zero) and the page is served with a 60 s revalidate instead of 3 h: never a 500.
   const got = await readAll({
     spine: () => read(readPassportSpine(db, profile.id), '[u/[username]] readPassportSpine'),
     groupStats: () => read(readPassportGroupStats(db, profile.id), '[u/[username]] readPassportGroupStats'),

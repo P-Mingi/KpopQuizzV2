@@ -37,7 +37,7 @@ async function pageOf(load: () => Promise<unknown>, params: Record<string, strin
 const PAGES: Array<{ name: string; load: () => Promise<unknown>; params?: Record<string, string>; revalidate: number; siteWide: string[] }> = [
   { name: '/bts-quiz (strengthened hub)', load: () => import('@/app/(site)/[slug]/page'), params: { slug: 'bts-quiz' }, revalidate: 10800, siteWide: [] },
   { name: '/twice-quiz', load: () => import('@/app/(site)/[slug]/page'), params: { slug: 'twice-quiz' }, revalidate: 10800, siteWide: [] },
-  { name: '/u/[username]', load: () => import('@/app/(site)/u/[username]/page'), params: { username: 'fan' }, revalidate: 3600, siteWide: [] },
+  { name: '/u/[username]', load: () => import('@/app/(site)/u/[username]/page'), params: { username: 'fan' }, revalidate: 10800, siteWide: [] },
   { name: '/community', load: () => import('@/app/(site)/community/page'), revalidate: 600, siteWide: [] },
   { name: '/leaderboard', load: () => import('@/app/(site)/leaderboard/page'), revalidate: 900, siteWide: ['groups', 'quizzes'] },
   { name: '/personality/[group]', load: () => import('@/app/(site)/personality/[group]/page'), params: { group: 'bts' }, revalidate: 10800, siteWide: [] },
