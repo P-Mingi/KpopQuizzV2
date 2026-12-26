@@ -12,6 +12,7 @@ import { hubFromFixture } from '@/lib/anime/test-support';
 import { recordingDb } from '@/lib/site/test-recorder';
 
 import { GUIDES, guideFor } from './index';
+import { GUIDES_PUBLISHED_DATE } from './published';
 import { guideView, keptText, quizSlugOf, sourceLink } from './view';
 
 import type { SeriesHub } from '@/lib/anime/series';
@@ -49,11 +50,11 @@ describe('the guide files', () => {
     expect([...KEPT_SERIES].sort()).toEqual(files);
   });
 
-  it.each(files)('%s: its own slug, a fixed publication day, a 40 to 60 word opening, Wikipedia sources, two quizzes, no banned sign', (slug) => {
+  it.each(files)('%s: its own slug, no date of its own, a 40 to 60 word opening, Wikipedia sources, two quizzes, no banned sign', (slug) => {
     const raw = readFileSync(new URL(`../../../content/anime-guides/${slug}.json`, import.meta.url), 'utf8');
     const guide = guideFor(slug)!;
     expect(guide.slug).toBe(slug);
-    expect(guide.published).toBe('2026-12-26');
+    expect(raw).not.toMatch(/"published"/);
     expect(words(guide.sections[0]!.paragraphs[0]!.text)).toBeGreaterThanOrEqual(40);
     expect(words(guide.sections[0]!.paragraphs[0]!.text)).toBeLessThanOrEqual(60);
     for (const p of guide.sections.flatMap((s) => s.paragraphs)) {
@@ -62,6 +63,13 @@ describe('the guide files', () => {
     expect(guide.quizzes).toHaveLength(2);
     for (const q of guide.quizzes) expect(q.url).toBe(`/anime/q/${quizSlugOf(q)}`);
     expect(raw).not.toMatch(/[\u2013\u2014\u2026]/);
+  });
+
+  it('have one publication day, a real date that is not in the future', () => {
+    expect(GUIDES_PUBLISHED_DATE).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(new Date(`${GUIDES_PUBLISHED_DATE}T00:00:00Z`).toISOString().slice(0, 10)).toBe(GUIDES_PUBLISHED_DATE);
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+    expect(GUIDES_PUBLISHED_DATE <= today).toBe(true);
   });
 
   it('names a source "Wikipedia, <article>"', () => {
@@ -166,7 +174,11 @@ describe('the series hub with its guide', () => {
     expect(out).toContain('>Wikipedia, Frieren (TV series)</a>');
     expect(out).not.toContain('<details class="guide');
     expect(out).not.toMatch(/"@type":"Article"/);
-    expect(out).toContain('"dateModified":"2026-12-26"');
+    // Signed and dated: the visible day is the one of the JSON-LD, published and modified, and the only date of the page.
+    expect(out).toContain(`By the OtakuQuiz Team. Published <time dateTime="${GUIDES_PUBLISHED_DATE}">`);
+    expect(out).toContain(`"datePublished":"${GUIDES_PUBLISHED_DATE}"`);
+    expect(out.match(/"dateModified":"[^"]*"/g)).toEqual([`"dateModified":"${GUIDES_PUBLISHED_DATE}"`]);
+    expect(out).not.toContain('class="p3-updated">Updated');
   });
 
   it('hides the button of a pending quiz and everything that names it', async () => {
@@ -184,7 +196,7 @@ describe('the series hub with its guide', () => {
     const { buildSeriesSlots } = await import('@/components/anime/series-hub-slots');
     const base = hubFromFixture('death-note', { trivia: 10 });
     const other = buildSeriesSlots({ ...base, group: { ...base.group, slug: 'black-clover' } }, [], { origin: 'https://bunnyverse.org/anime', brand: 'OtakuQuiz' });
-    expect('actions' in other || 'introSources' in other || 'modified' in other).toBe(false);
+    expect('actions' in other || 'introSources' in other || 'published' in other).toBe(false);
   });
 });
 
@@ -222,7 +234,7 @@ describe('the footer', () => {
 });
 
 describe('the sitemap date of a hub with a guide', () => {
-  it.each([['2026-10-04T00:00:00Z', '2026-12-26T00:00:00.000Z'], ['2027-02-01T10:00:00Z', '2027-02-01T10:00:00.000Z']])('newest quiz %s: the later of the two days', async (created, lastmod) => {
+  it.each([['2026-10-04T00:00:00Z', `${GUIDES_PUBLISHED_DATE}T00:00:00.000Z`], ['2099-02-01T10:00:00Z', '2099-02-01T10:00:00.000Z']])('newest quiz %s: the later of the two days', async (created, lastmod) => {
     state.db = recordingDb({
       series: [{ group_id: 1 }], groups: [{ id: 1, slug: 'death-note', name: 'Death Note' }],
       quizzes: (_: RecordedQuery) => [1, 2, 3].map((n) => ({ slug: `dn-${n}`, created_at: created, group_id: 1 })),

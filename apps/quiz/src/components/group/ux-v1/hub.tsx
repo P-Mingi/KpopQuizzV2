@@ -267,8 +267,8 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const faqChunks = chunks.map((c) => (c.question === genQuestion && genRec?.label ? { ...c, a: <GenerationAnswer name={g.name} label={genRec.label} /> } : c));
   const faqItems = mergeHubFaqs(groupFaqs.length >= 2 ? groupFaqs : [], faqChunks);
   const updated = formatContentMonth(contentDate);
-  // The newer of the newest published quiz and the day of the page's own text (a site that passes slots.modified).
-  const modified = [contentDate?.slice(0, 10), slots?.modified].filter(Boolean).sort().pop();
+  // A page with its own dated text (slots.published) gives that day, the one it shows; every other hub the day of its newest quiz.
+  const modified = slots?.published ?? contentDate?.slice(0, 10);
   // Articles are a kpop feature: a site that passes slots has none (the links are kpop articles).
   const articles = slots ? [] : getGroupArticleLinks(g.slug);
 
@@ -331,7 +331,9 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
 
   const aboutLinks = Boolean(triviaAvailable || verseLink || hasQuizzes);
   const hasMembers = Boolean(nameAllGame && nameAllGame.members.length > 0);
-  const hasAbout = Boolean(answerLead || hasMembers || updated || aboutLinks);
+  // One date per page: a hub that shows the day of its own text prints no "Updated" month beside it.
+  const showUpdated = !slots?.published;
+  const hasAbout = Boolean(answerLead || hasMembers || (showUpdated && updated) || aboutLinks);
   const art = slots?.heroArt ?? null;
   // Only a given grouping becomes a prop: without it the client island receives (and the RSC payload carries) today's props.
   const groupingProp = slots?.grouping ? { grouping: slots.grouping } : {};
@@ -412,7 +414,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
       {nameAllGame && nameAllGame.members.length > 0 ? (
         <MemberTiles label={`${g.name} members`} groupName={g.name} tiles={nameAllGame.members} />
       ) : null}
-      {updated && contentDate ? (
+      {showUpdated && updated && contentDate ? (
         <p className="p3-updated">Updated <time dateTime={contentDate.slice(0, 10)}>{updated}</time></p>
       ) : null}
       {aboutLinks ? (
@@ -747,6 +749,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
         // file holds, written by a script and never typed). The category hub and the series hubs of OtakuQuiz name no group.
         '@id': `${origin}/${g.slug}-quiz#page`,
         isPartOf: { '@id': `${origin.replace(/\/+$/, '')}/#website` },
+        ...(slots?.published ? { datePublished: slots.published } : {}),
         ...(modified ? { dateModified: modified } : {}),
         ...(category || slots ? {} : (() => { const about = musicGroupEntity(g.slug, g.name); return about ? { about } : {}; })()),
         mainEntity: {

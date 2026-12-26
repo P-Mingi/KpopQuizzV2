@@ -2,6 +2,7 @@ import { SpoilerShieldIsland } from '@/components/spoilers/spoiler-shield';
 import { t, VOCAB_VARS } from '@/lib/anime/copy';
 import { kindEyebrow, kindName } from '@/lib/anime/manhwa';
 import { guideFor } from '@/lib/anime/guides';
+import { GUIDES_PUBLISHED_DATE } from '@/lib/anime/guides/published';
 import { guideView, keptText } from '@/lib/anime/guides/view';
 import { SERIES_TRIVIA_MIN, groupQuizzesByArc, hubEyebrow, hubIntro, openingRows, quizLevels, safeUrl, seriesFaqs, seriesShortTitle, shieldArcs, splitCharacters, storyMap, uniqueFacts, withPortraits, HUB_FACT_LIMIT } from '@/lib/anime/series-model';
 
@@ -73,7 +74,7 @@ export function buildSeriesSlots(hub: SeriesHub, related: readonly RelatedSeries
   const guided = guide && view ? {
     intro: view.answer.text,
     introSources: view.answer.sources,
-    modified: guide.published,
+    published: GUIDES_PUBLISHED_DATE,
     ...(view.actions.length > 0 ? {
       actions: (
         <>
@@ -119,7 +120,7 @@ export function buildSeriesSlots(hub: SeriesHub, related: readonly RelatedSeries
     },
     main: (
       <>
-        {view ? <SeriesGuide view={view} intro={ownIntro} /> : null}
+        {view ? <SeriesGuide view={view} intro={ownIntro} author={`${site.brand} Team`} published={GUIDES_PUBLISHED_DATE} /> : null}
         <CharacterTiles seriesSlug={group.slug} groupId={group.id} name={group.name} open={characters.open} lockedCount={characters.lockedCount} />
         <OpeningsTable name={group.name} rows={openingRows(hub.themes)} />
         <SeriesFactList name={group.name} facts={facts.slice(0, HUB_FACT_LIMIT)} total={facts.length} triviaHref={facts.length >= SERIES_TRIVIA_MIN ? `/${group.slug}-trivia` : null} />

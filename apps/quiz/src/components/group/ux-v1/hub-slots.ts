@@ -55,8 +55,8 @@ export interface HubSlots {
   readonly introSources?: ReadonlyArray<{ label: string; url: string }>;
   /** The buttons of the hero, in place of the hub's own. */
   readonly actions?: React.ReactNode;
-  /** A day (YYYY-MM-DD) the page's own text was published: the dateModified of the page when newer than its newest quiz. */
-  readonly modified?: string;
+  /** A day (YYYY-MM-DD) the page's own dated text was published: the datePublished and dateModified of the page, the one date it shows. */
+  readonly published?: string;
   readonly startLabel?: string | undefined;
   /** In the photo column of the hero (a title card). */
   readonly heroArt?: ReactNode;

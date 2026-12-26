@@ -1,6 +1,6 @@
 // ADSENSE-2 lot C: the 20 written series guides, one JSON file each (content/anime-guides), bundled at build time: no
-// database read and no file read at render time. `published` is the day the guide goes live in production, set at merge
-// time and never changed after. The slug list is GUIDE_SERIES (lib/anime/release/pages.ts), and a test holds the two equal.
+// database read and no file read at render time. The day they go live is one value for all of them (./published.ts).
+// The slug list is GUIDE_SERIES (lib/anime/release/pages.ts), and a test holds the two equal.
 
 import apothecaryDiaries from '@/content/anime-guides/apothecary-diaries.json';
 import attackOnTitan from '@/content/anime-guides/attack-on-titan.json';
@@ -27,7 +27,6 @@ export interface GuideParagraph { readonly text: string; readonly sources: reado
 export interface GuideSection { readonly heading: string; readonly paragraphs: readonly GuideParagraph[] }
 export interface GuideQuiz { readonly url: string; readonly title: string }
 export interface Guide {
-  readonly published: string;
   readonly slug: string;
   readonly title: string;
   readonly sections: readonly GuideSection[];
