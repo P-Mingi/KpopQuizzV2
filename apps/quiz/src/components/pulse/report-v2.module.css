@@ -1,4 +1,5 @@
 /* PU-1, version 2 report: the layout of docs/chantier/pulse-proto/site-ui.html. Colours and fonts are the ux-v1 tokens only. */
+/* ux-v1 sets `.ux-page * { border-color: currentColor }`: every border colour here needs a selector stronger than one class. */
 .title { margin-top: 22px; max-width: 24ch; }
 .lead { margin: 8px 0 0; max-width: 44em; color: var(--ux-muted); font-size: clamp(16px, 2.4vw, 19px); line-height: 1.55; }
 .meta { margin-top: 8px; color: var(--ux-muted); font-size: 14px; }
@@ -10,15 +11,15 @@
 .card { margin-top: 14px; }
 .table { display: block; width: 100%; font-size: 16px; }
 .table tbody { display: block; }
-.row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px 0; align-items: baseline; border-top: 1px solid var(--ux-hair); }
-.row:first-child { border-top: 0; }
-.row td { display: block; padding: 0; text-align: left; }
+.table .row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px 0; align-items: baseline; border-top: 1px solid var(--ux-hair); }
+.table .row:first-child { border-top: 0; }
+.table .row td { display: block; padding: 0; text-align: left; }
 .rank { color: var(--ux-muted); font-variant-numeric: tabular-nums; }
 .name { overflow-wrap: anywhere; }
 .name span { color: var(--ux-muted); }
 .name small { display: block; color: var(--ux-muted); font-size: 13px; }
 .value { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.row .bar { display: block; grid-column: 2 / 4; margin-top: 6px; }
+.table .row .bar { display: block; grid-column: 2 / 4; margin-top: 6px; }
 .bar span { display: block; height: 6px; border-radius: 9px; background: var(--ux-pink-fill); }
 .hard { margin-top: 14px; font-size: 15px; }
 .name a, .play a { text-decoration: underline; text-underline-offset: 3px; }
@@ -27,6 +28,8 @@
 .band p { margin-top: 8px; max-width: 60em; }
 .band .source { margin-top: 12px; color: var(--ux-muted); font-size: 14px; }
 .context { margin-top: 52px; }
+/* The shared licence block, inside a ux-v1 page: a hairline, not the text colour. */
+div.licence > * { border-color: var(--ux-line); }
 .context li { padding: 12px 0; border-top: 1px solid var(--ux-hair); }
 .context li span { display: block; color: var(--ux-muted); font-size: 13px; }
 

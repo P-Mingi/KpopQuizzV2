@@ -152,7 +152,7 @@ export function PulseReportV2Page({ payload, hubs, children }: { payload: PulseP
   return (
     <UxPage width="wide">
       <PulseReportV2 payload={payload} {...(hubs ? { hubs } : {})} />
-      {children}
+      <div className={s.licence}>{children}</div>
     </UxPage>
   );
 }
