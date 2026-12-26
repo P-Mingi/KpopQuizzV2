@@ -1,0 +1,107 @@
+{
+  "slug": "the-alchemists-first-lesson-fma-basics",
+  "intro": "Ten easy questions for Fullmetal Alchemist newcomers: the author, the magazine and publisher, the volumes, the meaning of the Japanese title, and the studio, networks and episode counts of the two TV anime. No story knowledge is needed.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who wrote and drew the Fullmetal Alchemist manga all by herself?",
+      "answer": "Hiromu Arakawa",
+      "explanation": "Hiromu Arakawa is its sole author, and the manga has sold over 90 million copies around the world.",
+      "source_url": "https://en.wikipedia.org/wiki/Fullmetal_Alchemist",
+      "preuve": "a Japanese manga series written and illustrated by Hiromu Arakawa. [...] It has sold over 90 million copies worldwide, placing it among the best-selling manga series.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "In which magazine did the manga run?",
+      "answer": "Monthly Shōnen Gangan",
+      "explanation": "Monthly Shōnen Gangan, a shōnen anthology magazine, ran it from July 2001 to June 2010.",
+      "source_url": "https://en.wikipedia.org/wiki/Fullmetal_Alchemist",
+      "preuve": "It was serialized in Square Enix's shōnen manga anthology magazine Monthly Shōnen Gangan between July 2001 and June 2010",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "Which company published the manga?",
+      "answer": "Square Enix",
+      "explanation": "Square Enix took it from 2003, after Enix had published its first years. In North America, Viz Media localized it, and Yen Press has had the digital rights since 2014.",
+      "source_url": "https://en.wikipedia.org/wiki/Fullmetal_Alchemist",
+      "preuve": "publisher = Enix (2001-03), Square Enix (2003-10) [...] In North America, the manga was localized and published in English by Viz Media. Yen Press has owned the rights for the digital release of the volumes since 2014.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "How many collected volumes does the finished story fill?",
+      "answer": "27",
+      "explanation": "Twenty-seven tankōbon volumes hold the full story, and in 2004 it won the 49th Shogakukan Manga Award for shōnen.",
+      "source_url": "https://en.wikipedia.org/wiki/Fullmetal_Alchemist",
+      "preuve": "volumes = 27 [...] It received the 49th Shogakukan Manga Award for the shōnen category in 2004",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "Which studio produced the TV anime?",
+      "answer": "Bones",
+      "explanation": "Bones produced it, with Seiji Mizushima directing, Shō Aikawa writing and Michiru Ōshima composing the music.",
+      "source_url": "https://en.wikipedia.org/wiki/Fullmetal_Alchemist_(TV_series)",
+      "preuve": "studio = Bones [...] The series was directed by Seiji Mizushima, written by Shō Aikawa, and musically composed by Michiru Ōshima.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "How many episodes does Brotherhood run?",
+      "answer": "64",
+      "explanation": "Sixty-four episodes aired, and four OVAs were also released between August 2009 and August 2010.",
+      "source_url": "https://en.wikipedia.org/wiki/Fullmetal_Alchemist:_Brotherhood",
+      "preuve": "It ran for a total of 64 episodes on MBS, TBS, and its JNN affiliates from April 2009 to July 2010. The anime also received four original video animations (OVAs), which released from August 2009 to August 2010",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "How many episodes did the first TV anime have, shown from 2003 to 2004?",
+      "answer": "51",
+      "explanation": "Fifty-one episodes aired. In the United States, Funimation's English dub was broadcast on Adult Swim.",
+      "source_url": "https://en.wikipedia.org/wiki/Fullmetal_Alchemist_(TV_series)",
+      "preuve": "The anime series aired a total of 51 episodes on MBS, TBS and its affiliates from October 2003 to October 2004. It was originally licensed in North America by Funimation and broadcast English dubbed on Adult Swim in the United States",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "In which year did Brotherhood begin broadcasting?",
+      "answer": "2009",
+      "explanation": "2009, on April 5. Brotherhood was planned as a faithful version of the whole manga story, since the first anime had gone its own way.",
+      "source_url": "https://en.wikipedia.org/wiki/Fullmetal_Alchemist:_Brotherhood",
+      "preuve": "It was conceived to create a faithful adaptation that directly follows the entire story from the original manga, as the first anime adaptation strayed away from it [...] The series aired from April 5, 2009, to July 4, 2010",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "What does the Japanese title Hagane no Renkinjutsushi mean in English?",
+      "answer": "Alchemist of Steel",
+      "explanation": "Alchemist of Steel is the literal meaning of 鋼の錬金術師. The first volume cover shows the brothers Edward and Alphonse Elric.",
+      "source_url": "https://en.wikipedia.org/wiki/Fullmetal_Alchemist",
+      "preuve": "Fullmetal Alchemist (鋼の錬金術師, Hagane no Renkinjutsushi, lit. Alchemist of Steel) [...] First tankōbon volume cover, featuring siblings Edward (right) and Alphonse Elric (left)",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "Which pair of networks broadcast the first TV anime?",
+      "answer": "MBS and TBS",
+      "explanation": "MBS and TBS aired it, and MBS, the Mainichi Broadcasting System, was also one of the companies behind it, with Aniplex and Bones.",
+      "source_url": "https://en.wikipedia.org/wiki/Fullmetal_Alchemist_(TV_series)",
+      "preuve": "company = Mainichi Broadcasting System, Aniplex, Bones | network = MBS, TBS | first_aired 2003-10-4 | last_aired 2004-10-2",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": []
+}

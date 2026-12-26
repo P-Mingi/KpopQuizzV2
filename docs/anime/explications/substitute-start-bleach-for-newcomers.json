@@ -1,0 +1,107 @@
+{
+  "slug": "substitute-start-bleach-for-newcomers",
+  "intro": "Ten easy questions on who made Bleach, how long it ran and how big it got. No story knowledge is needed beyond the opening premise of how Ichigo gets his powers.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who both wrote and drew the Bleach manga?",
+      "answer": "Tite Kubo",
+      "explanation": "Tite Kubo both writes and draws the series, and more than 130 million copies were circulating worldwide by 2022.",
+      "source_url": "https://en.wikipedia.org/wiki/Bleach_(manga)",
+      "preuve": "Bleach (stylized in all caps) is a Japanese manga series written and illustrated by Tite Kubo. [...] The manga had over 130 million copies in circulation worldwide by 2022",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "Which magazine carried the Bleach manga?",
+      "answer": "Weekly Shōnen Jump",
+      "explanation": "Weekly Shōnen Jump, a Shueisha shōnen magazine, carried the series, which went on to inspire ten stage musicals among other media.",
+      "source_url": "https://en.wikipedia.org/wiki/Bleach_(manga)",
+      "preuve": "Bleach was serialized in Shueisha's shōnen manga magazine Weekly Shōnen Jump [...] The series has spawned a media franchise that includes [...] ten stage musicals",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "How long did Bleach run in Weekly Shōnen Jump?",
+      "answer": "Fifteen years",
+      "explanation": "Ending in August 2016, the run produced 698 chapters in all.",
+      "source_url": "https://en.wikipedia.org/wiki/Bleach_(manga)",
+      "preuve": "Bleach was serialized in Shueisha's shōnen manga magazine Weekly Shōnen Jump from August 2001 to August 2016 [...] Its 698 individual chapters",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "How many tankōbon volumes collect the finished manga?",
+      "answer": "74",
+      "explanation": "Seventy-four volumes were released, the first on January 5, 2002 and the last on November 4, 2016. Shueisha also reissued the first 21 as six omnibus collections called Resurrected Souls.",
+      "source_url": "https://en.wikipedia.org/wiki/Bleach_(manga)",
+      "preuve": "Its 698 individual chapters were collected in 74 tankōbon volumes released between January 5, 2002, and November 4, 2016. Shueisha published the first 21 volumes compiled into six omnibus collections under the name Resurrected Souls",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "How is the Japanese title of Bleach read?",
+      "answer": "Burīchi",
+      "explanation": "Burīchi is the reading, as the sequel's Japanese title BLEACH 千年血戦篇, read Burīchi Sennen Kessen-hen, shows. In Latin letters the title is stylized in all caps.",
+      "source_url": "https://en.wikipedia.org/wiki/Bleach_(TV_series)",
+      "preuve": "Bleach: Thousand-Year Blood War (BLEACH 千年血戦篇, Burīchi Sennen Kessen-hen) [...] Bleach (stylized in all caps)",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "Which studio made the first Bleach anime?",
+      "answer": "Pierrot",
+      "explanation": "Pierrot produced the original series, and the Thousand-Year Blood War sequel was animated by Studio Pierrot and then Pierrot Films.",
+      "source_url": "https://en.wikipedia.org/wiki/Bleach_(TV_series)",
+      "preuve": "It was produced by Studio Pierrot and directed by Noriyuki Abe. [...] Bleach: Thousand-Year Blood War, a follow-up series covering the manga's final story arc, also animated by Studio Pierrot (Studio Pierrot for its first two parts and Pierrot Films for its last two parts)",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "How many episodes did the first anime run?",
+      "answer": "366",
+      "explanation": "Three hundred sixty-six episodes aired, and besides adapting the manga the anime adds its own self-contained storylines and characters.",
+      "source_url": "https://en.wikipedia.org/wiki/Bleach_(TV_series)",
+      "preuve": "spanning 366 episodes. [...] In addition to adapting the manga series on which it is based, the anime features original, self-contained storylines and characters that are not found in the source material.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "Which channel aired the first anime?",
+      "answer": "TV Tokyo",
+      "explanation": "TV Tokyo and its TXN affiliates aired it from October 2004 to March 2012, and Adult Swim showed it in the United States from September 2006.",
+      "source_url": "https://en.wikipedia.org/wiki/Bleach_(TV_series)",
+      "preuve": "The series aired on TV Tokyo and its TXN affiliates from October 2004 to March 2012 [...] Bleach was broadcast in the United States on Adult Swim from September 2006 to November 2014.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "From whom does Ichigo get his Soul Reaper powers?",
+      "answer": "Rukia Kuchiki",
+      "explanation": "Rukia Kuchiki is a Soul Reaper hunting a Hollow when Ichigo meets her. With her powers he defends humans from Hollows and guides departed souls to the afterlife.",
+      "source_url": "https://en.wikipedia.org/wiki/Bleach_(manga)",
+      "preuve": "This gift leads him to encounter Rukia Kuchiki, a warrior from another world who is hunting a Hollow, a monstrous lost soul that preys on both the living and the dead. [...] He uses his newfound powers to defend humans from evil spirits called Hollows and guide departed souls to the afterlife",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "In which year did Bleach begin in Weekly Shōnen Jump?",
+      "answer": "2001",
+      "explanation": "2001, in August, saw the first chapter, and Studio Pierrot's anime adaptation followed from 2004.",
+      "source_url": "https://en.wikipedia.org/wiki/Bleach_(manga)",
+      "preuve": "Bleach was serialized in Shueisha's shōnen manga magazine Weekly Shōnen Jump from August 2001 [...] an anime television series adaptation produced by Studio Pierrot from 2004 to 2012",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": []
+}

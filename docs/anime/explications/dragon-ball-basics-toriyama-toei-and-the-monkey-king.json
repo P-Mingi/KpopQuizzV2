@@ -1,0 +1,107 @@
+{
+  "slug": "dragon-ball-basics-toriyama-toei-and-the-monkey-king",
+  "intro": "Ten spoiler-free questions on the Dragon Ball franchise: Akira Toriyama and his manga, its Journey to the West roots, Toei Animation, and the dates and episode counts of the TV series. No story knowledge is needed.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who created the Dragon Ball franchise and wrote and drew the original manga on his own?",
+      "answer": "Akira Toriyama",
+      "explanation": "Akira Toriyama created it. His manga runs to 519 chapters, which Shueisha collected in 42 tankōbon volumes.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball",
+      "preuve": "The original manga, written and illustrated by Toriyama, was serialized in Weekly Shōnen Jump from 1984 to 1995, with the 519 individual chapters collected in 42 tankōbon volumes by its publisher Shueisha.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "On which television network did the first Dragon Ball anime air?",
+      "answer": "Fuji Television",
+      "explanation": "Fuji Television and its FNS affiliates aired it from February 26, 1986, until April 19, 1989.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball_(TV_series)",
+      "preuve": "network = Fuji TV [...] It ran for a total of 153 episodes on Fuji Television and its FNS affiliates from February 26, 1986, to April 19, 1989.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "In which year did Dragon Ball Z end its run?",
+      "answer": "1996",
+      "explanation": "1996 marks the end: Dragon Ball Z first aired on April 26, 1989, and its last episode came on January 31, 1996.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball_Z",
+      "preuve": "first_aired 1989-4-26 [...] last_aired 1996-1-31",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "Which studio produced the Dragon Ball anime television series?",
+      "answer": "Toei Animation",
+      "explanation": "Toei Animation turned the manga into two anime series, Dragon Ball and then Dragon Ball Z.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball",
+      "preuve": "Toriyama's manga was adapted and divided into two anime series produced by Toei Animation: Dragon Ball and Dragon Ball Z",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "Which Chinese novel inspired the Dragon Ball story?",
+      "answer": "Journey to the West",
+      "explanation": "Journey to the West, a 16th-century Chinese classic, was blended with Hong Kong martial arts films, a genre Toriyama loved, Bruce Lee and Jackie Chan above all.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball",
+      "preuve": "Dragon Ball was originally inspired by the classical 16th-century Chinese novel Journey to the West, combined with elements of Hong Kong martial arts films. [...] particularly Bruce Lee films such as Enter the Dragon (1973) and Jackie Chan films such as Drunken Master (1978)",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "Goku's Japanese name, Son Goku, is how the Monkey King of Journey to the West is read. What is that Chinese name?",
+      "answer": "Sun Wukong",
+      "explanation": "Sun Wukong is the model for Goku. Toriyama also based Bulma on Tang Sanzang, Oolong on Zhu Bajie and Yamcha on Sha Wujing.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball",
+      "preuve": "with Goku being Sun Wukong (\"Son Goku\" in Japanese), Bulma as Tang Sanzang, Oolong as Zhu Bajie, and Yamcha being Sha Wujing.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "How many episodes does the first Dragon Ball anime have?",
+      "answer": "153",
+      "explanation": "One hundred fifty-three episodes were made, under directors Minoru Okazaki and Daisuke Nishio.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball_(TV_series)",
+      "preuve": "num_episodes = 153 [...] director = Minoru Okazaki, Daisuke Nishio",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "How many episodes did Dragon Ball Z air?",
+      "answer": "291",
+      "explanation": "Hironobu Kageyama sang both openings: Cha-La Head-Cha-La for episodes 1 to 199, then We Gotta Power through episode 291.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball_Z",
+      "preuve": "num_episodes = 291 [...] open_theme = Cha-La Head-Cha-La by Hironobu Kageyama (#1-199), We Gotta Power by Hironobu Kageyama (#200-291)",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "Dragon Ball Super returned to television in July of which year, after a long gap?",
+      "answer": "2015",
+      "explanation": "2015, on July 5: it was the franchise's first TV series with a new storyline in 18 years, and it ran to 131 episodes, ending in March 2018.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball_Super_(TV_series)",
+      "preuve": "Dragon Ball Super began airing on July 5, 2015 [...] It was the first television series in the franchise to feature a new storyline in 18 years [...] from July 2015 to March 2018, spanning a total of 131 episodes.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "In which year did the original Dragon Ball manga begin in Weekly Shonen Jump?",
+      "answer": "1984",
+      "explanation": "1984 saw the manga's debut in Weekly Shōnen Jump, where it ran until 1995. Its volumes have sold over 160 million copies in Japan alone.",
+      "source_url": "https://en.wikipedia.org/wiki/Dragon_Ball",
+      "preuve": "The original manga, written and illustrated by Toriyama, was serialized in Weekly Shōnen Jump from 1984 to 1995 [...] The manga's 42 collected tankōbon volumes have over 160 million copies sold in Japan",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": []
+}
