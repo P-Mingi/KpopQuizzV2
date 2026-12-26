@@ -36,6 +36,7 @@ const ROUTES: Array<[string, () => Promise<{ GET: (r: NextRequest) => Promise<Re
   ['ranked nightly', () => import('../ranked/cron/nightly/route')],
   ['quiz-corrections', () => import('./quiz-corrections/route')],
   ['award-prep', () => import('./award-prep/route')],
+  ['admin-daily-report', () => import('./admin-daily-report/route')],
 ];
 
 async function call(site: string, load: (typeof ROUTES)[number][1]): Promise<Response | Error> {

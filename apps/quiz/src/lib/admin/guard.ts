@@ -28,8 +28,9 @@ import { NextResponse } from 'next/server';
 
 import { createServerClient } from '@/lib/supabase/server';
 
+import { adminDoorOfRequest } from './door-guard';
 import { adminEnrolOpen, hasVerifiedFactor, isListedAdminId } from './list';
-import { ADMIN_MFA_CODE_PATH, ADMIN_MFA_SETUP_PATH } from './paths';
+import { adminPathsFor } from './paths';
 
 import type { User } from '@supabase/supabase-js';
 
@@ -102,8 +103,11 @@ export async function requireAdmin(mode: 'page' | 'api' | 'check' | 'mfa' = 'pag
   if (mode === 'check') return ctx;
   if (mode === 'api') return ctx ? { ok: true, ...ctx } : { ok: false, res: adminNotFound() };
   if (ctx) return ctx;
-  if (d.level === 'challenge') redirect(ADMIN_MFA_CODE_PATH);
-  if (d.level === 'enrol') redirect(ADMIN_MFA_SETUP_PATH);
+  if (d.level === 'challenge' || d.level === 'enrol') {
+    // AD-1: behind the secret door of the hub the two MFA pages are under the secret address.
+    const paths = adminPathsFor((await adminDoorOfRequest())?.prefix ?? null);
+    redirect(d.level === 'challenge' ? paths.code : paths.setup);
+  }
   notFound();
 }
 

@@ -18,6 +18,7 @@ import { getBrowseQuizzes, getQuizCardsByIds } from '@/lib/db/queries/quizzes';
 
 import { P2_PAGE_SIZE, p2PageIds, toBrowseSort, typeDb } from './filters';
 import { forSite } from '@/lib/site/scope';
+import { listed } from '@/lib/anime/release/state';
 
 import type { QuizCardData } from '@/lib/db/types';
 import type { P2FacetRow, P2Filters } from './filters';
@@ -48,7 +49,7 @@ async function fetchFacetRows(): Promise<P2FacetRow[]> {
     .select('id, quiz_type, difficulty, language, created_at, play_count, total_score_sum, total_completions, question_count, groups!inner (slug, name), profiles!quizzes_creator_id_fkey!inner (username)'))
     .eq('status', 'published')
     .order('id', { ascending: true }));
-  return rows
+  return (await listed(rows))
     .filter((r) => r.groups !== null)
     .map((r) => ({
       id: r.id,

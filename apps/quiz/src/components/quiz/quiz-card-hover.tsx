@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { showPlays } from '@/lib/anime/plays';
 
 import type { QuizTeaser } from '@/lib/quiz/teaser';
 
@@ -79,7 +80,7 @@ export function QuizCardHover({ teaser, children }: { teaser: QuizTeaser; childr
           <p className="qch-q">{teaser.firstQuestion}</p>
           <div className="qch-chips">
             <span className={`qch-chip qch-diff-${teaser.difficulty}`}>{DIFF_LABEL[teaser.difficulty] ?? teaser.difficulty}</span>
-            {teaser.playCount > 0 && <span className="qch-chip">{teaser.playCount.toLocaleString('en-US')} plays</span>}
+            {teaser.playCount > 0 && showPlays(teaser.playCount) && <span className="qch-chip">{teaser.playCount.toLocaleString('en-US')} plays</span>}
             {teaser.avgPct !== null && <span className="qch-chip">{teaser.avgPct}% avg</span>}
           </div>
           <span className="qch-play">Play now <Arrow /></span>

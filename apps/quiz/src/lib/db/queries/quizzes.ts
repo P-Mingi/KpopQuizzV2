@@ -6,6 +6,7 @@ import { avgScorePct } from '@/lib/quiz/scoring';
 import { SITE } from '@/lib/site/registry';
 import { forSite } from '@/lib/site/scope';
 import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
+import { listed, quizPage } from '@/lib/anime/release/state';
 
 import type { QuizCardData, QuizWithGroup } from '@/lib/db/types';
 import type { SiteId } from '@/lib/site/types';
@@ -99,7 +100,7 @@ export async function getQuizCardsByIds(ids: string[]): Promise<QuizCardData[]> 
     .select(QUIZ_CARD_SELECT))
     .in('id', ids)
     .eq('status', 'published');
-  return ((data ?? []) as unknown as RawQuizRow[]).map(toQuizCardData);
+  return (await listed((data ?? []) as unknown as RawQuizRow[])).map(toQuizCardData);
 }
 
 // FREE-VIABILITY: the quiz-row read behind /q/[slug]. Called TWICE per page
@@ -182,12 +183,11 @@ export async function getQuizById(id: string): Promise<QuizWithGroup | null> {
 export async function getAllQuizzes(offset: number, limit: number): Promise<QuizCardData[]> {
   const supabase = createPublicReadClient();
 
-  const { data, error } = await forSite(supabase
+  const { data, error } = await quizPage<RawQuizRow>(forSite(supabase
     .from('quizzes')
     .select(QUIZ_CARD_SELECT))
     .eq('status', 'published')
-    .order('play_count', { ascending: false })
-    .range(offset, offset + limit - 1);
+    .order('play_count', { ascending: false }), offset, limit);
 
   if (error) throw new Error(`Failed to fetch all quizzes: ${error.message}`);
   return (data as unknown as RawQuizRow[]).map(toQuizCardData);
@@ -259,7 +259,7 @@ async function fetchBrowseQuizzes({
       break;
   }
 
-  const { data, error } = await query.range(offset, offset + limit - 1);
+  const { data, error } = await quizPage<RawQuizRow>(query, offset, limit);
   if (error) throw new Error(`Failed to fetch browse quizzes: ${error.message}`);
 
   const cards = (data as unknown as RawQuizRow[]).map(toQuizCardData);
@@ -304,13 +304,12 @@ export async function getTrendingQuizzes(offset: number, limit: number): Promise
 
   // Try last 7 days first
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-  const { data, error } = await forSite(supabase
+  const { data, error } = await quizPage<RawQuizRow>(forSite(supabase
     .from('quizzes')
     .select(QUIZ_CARD_SELECT))
     .eq('status', 'published')
     .gte('created_at', sevenDaysAgo)
-    .order('play_count', { ascending: false })
-    .range(offset, offset + limit - 1);
+    .order('play_count', { ascending: false }), offset, limit);
 
   if (error) throw new Error(`Failed to fetch trending quizzes: ${error.message}`);
 
@@ -335,12 +334,11 @@ export async function getTrendingQuizzes(offset: number, limit: number): Promise
 export async function getNewQuizzes(offset: number, limit: number): Promise<QuizCardData[]> {
   const supabase = createPublicReadClient();
 
-  const { data, error } = await forSite(supabase
+  const { data, error } = await quizPage<RawQuizRow>(forSite(supabase
     .from('quizzes')
     .select(QUIZ_CARD_SELECT))
     .eq('status', 'published')
-    .order('created_at', { ascending: false })
-    .range(offset, offset + limit - 1);
+    .order('created_at', { ascending: false }), offset, limit);
 
   if (error) throw new Error(`Failed to fetch new quizzes: ${error.message}`);
   return (data as unknown as RawQuizRow[]).map(toQuizCardData);
@@ -349,14 +347,13 @@ export async function getNewQuizzes(offset: number, limit: number): Promise<Quiz
 export async function getHardestQuizzes(offset: number, limit: number): Promise<QuizCardData[]> {
   const supabase = createPublicReadClient();
 
-  const { data, error } = await forSite(supabase
+  const { data, error } = await quizPage<RawQuizRow>(forSite(supabase
     .from('quizzes')
     .select(QUIZ_CARD_SELECT))
     .eq('status', 'published')
     .gte('total_completions', 10)
     .order('difficulty', { ascending: false })
-    .order('total_completions', { ascending: false })
-    .range(offset, offset + limit - 1);
+    .order('total_completions', { ascending: false }), offset, limit);
 
   if (error) throw new Error(`Failed to fetch hardest quizzes: ${error.message}`);
 
@@ -370,14 +367,13 @@ export async function getHardestQuizzes(offset: number, limit: number): Promise<
 export async function getMostLikedQuizzes(offset: number, limit: number): Promise<QuizCardData[]> {
   const supabase = createPublicReadClient();
 
-  const { data, error } = await forSite(supabase
+  const { data, error } = await quizPage<RawQuizRow>(forSite(supabase
     .from('quizzes')
     .select(QUIZ_CARD_SELECT))
     .eq('status', 'published')
     .gt('like_count', 0)
     .order('like_count', { ascending: false })
-    .order('play_count', { ascending: false })
-    .range(offset, offset + limit - 1);
+    .order('play_count', { ascending: false }), offset, limit);
 
   if (error) throw new Error(`Failed to fetch most liked quizzes: ${error.message}`);
   return (data as unknown as RawQuizRow[]).map(toQuizCardData);
@@ -416,7 +412,7 @@ async function fetchQuizzesByGroup(
     query = query.gte('total_completions', 10).order('difficulty', { ascending: false });
   }
 
-  const { data, error } = await query.range(offset, offset + limit - 1);
+  const { data, error } = await quizPage<RawQuizRow>(query, offset, limit);
 
   if (error) throw new Error(`Failed to fetch group quizzes: ${error.message}`);
 
@@ -440,7 +436,7 @@ export const getQuizCardsBySlugs = unstable_cache(
       .eq('status', 'published')
       .in('slug', slugs);
     if (error) throw new Error(`Failed to fetch quiz cards: ${error.message}`);
-    const bySlug = new Map((data as unknown as RawQuizRow[]).map(toQuizCardData).map((c) => [c.slug, c]));
+    const bySlug = new Map((await listed(data as unknown as RawQuizRow[])).map(toQuizCardData).map((c) => [c.slug, c]));
     return slugs.map((s) => bySlug.get(s)).filter((c): c is QuizCardData => c !== undefined);
   },
   ['db:quizzes:getQuizCardsBySlugs:v1'],
@@ -474,7 +470,7 @@ async function fetchGroupQuizLinks(
     .order('play_count', { ascending: false });
 
   if (error) return [];
-  return (data ?? []) as Array<{ slug: string; title: string }>;
+  return listed((data ?? []) as Array<{ slug: string; title: string }>);
 }
 
 export async function getQuizzesByCreator(
@@ -484,13 +480,12 @@ export async function getQuizzesByCreator(
 ): Promise<QuizCardData[]> {
   const supabase = createPublicReadClient();
 
-  const { data, error } = await forSite(supabase
+  const { data, error } = await quizPage<RawQuizRow>(forSite(supabase
     .from('quizzes')
     .select(QUIZ_CARD_SELECT))
     .eq('status', 'published')
     .eq('creator_id', creatorId)
-    .order('created_at', { ascending: false })
-    .range(offset, offset + limit - 1);
+    .order('created_at', { ascending: false }), offset, limit);
 
   if (error) throw new Error(`Failed to fetch creator quizzes: ${error.message}`);
   return (data as unknown as RawQuizRow[]).map(toQuizCardData);
@@ -503,13 +498,12 @@ export async function getQuizzesByDifficulty(
 ): Promise<QuizCardData[]> {
   const supabase = createPublicReadClient();
 
-  const { data, error } = await forSite(supabase
+  const { data, error } = await quizPage<RawQuizRow>(forSite(supabase
     .from('quizzes')
     .select(QUIZ_CARD_SELECT))
     .eq('status', 'published')
     .eq('difficulty', difficulty)
-    .order('play_count', { ascending: false })
-    .range(offset, offset + limit - 1);
+    .order('play_count', { ascending: false }), offset, limit);
 
   if (error) throw new Error(`Failed to fetch ${difficulty} quizzes: ${error.message}`);
   return (data as unknown as RawQuizRow[]).map(toQuizCardData);
@@ -522,14 +516,13 @@ export async function getQuizzesByYear(
 ): Promise<QuizCardData[]> {
   const supabase = createPublicReadClient();
 
-  const { data, error } = await forSite(supabase
+  const { data, error } = await quizPage<RawQuizRow>(forSite(supabase
     .from('quizzes')
     .select(QUIZ_CARD_SELECT))
     .eq('status', 'published')
     .gte('created_at', `${year}-01-01`)
     .lt('created_at', `${year + 1}-01-01`)
-    .order('created_at', { ascending: false })
-    .range(offset, offset + limit - 1);
+    .order('created_at', { ascending: false }), offset, limit);
 
   if (error) throw new Error(`Failed to fetch ${year} quizzes: ${error.message}`);
   return (data as unknown as RawQuizRow[]).map(toQuizCardData);
@@ -542,13 +535,12 @@ export async function getQuizzesByType(
 ): Promise<QuizCardData[]> {
   const supabase = createPublicReadClient();
 
-  const { data, error } = await forSite(supabase
+  const { data, error } = await quizPage<RawQuizRow>(forSite(supabase
     .from('quizzes')
     .select(QUIZ_CARD_SELECT))
     .eq('status', 'published')
     .eq('quiz_type', quizType)
-    .order('play_count', { ascending: false })
-    .range(offset, offset + limit - 1);
+    .order('play_count', { ascending: false }), offset, limit);
 
   if (error) throw new Error(`Failed to fetch ${quizType} quizzes: ${error.message}`);
   return (data as unknown as RawQuizRow[]).map(toQuizCardData);
@@ -587,6 +579,7 @@ const getPublishedQotdForDate = unstable_cache(
       .eq('quiz_of_the_day_date', today)
       .maybeSingle();
     if (error) console.error('[getQuizOfTheDay]', error.message);
+    // ADSENSE-2: today's own pick is served even while it waits for its release: the daily quiz is played as the quiz of the day.
     return data ? toQuizCardData(data as unknown as RawQuizRow) : null;
   },
   ['db:quizzes:getPublishedQotd:v1'],
@@ -607,12 +600,20 @@ const getReplayQotdForDate = unstable_cache(
         .not('quiz_of_the_day_date', 'is', null)
         .order('quiz_of_the_day_date', { ascending: true });
       if (poolErr || !pool || pool.length === 0) return null;
+      let kept = await listed(pool as unknown as RawQuizRow[]);
+      if (kept.length === 0) {
+        // ADSENSE-2: every quiz ever featured is still pending: the day rotates over the released catalog instead.
+        const all = await quizPage<RawQuizRow>(forSite(admin.from('quizzes').select(QUIZ_CARD_SELECT), site)
+          .eq('status', 'published').order('id', { ascending: true }), 0, 1000);
+        kept = all.data ?? [];
+      }
+      if (kept.length === 0) return null;
 
       // Day 0 of the restart = 2026-06-18 (the day the original bank ran out).
       const RESTART_ANCHOR_MS = Date.parse('2026-06-18T00:00:00Z');
       const daysSinceAnchor = Math.max(0, Math.floor((Date.parse(`${today}T00:00:00Z`) - RESTART_ANCHOR_MS) / 86_400_000));
-      const pick = pool[daysSinceAnchor % pool.length];
-      return pick ? toQuizCardData(pick as unknown as RawQuizRow) : null;
+      const pick = kept[daysSinceAnchor % kept.length];
+      return pick ? toQuizCardData(pick) : null;
     } catch (err) {
       console.error('[getQuizOfTheDay] fallback failed:', err);
       return null;
@@ -637,7 +638,8 @@ const getQuizOfDateCached = unstable_cache(
       .limit(1)
       .maybeSingle();
     if (error || !data) return null;
-    return data as { slug: string; title: string };
+    const [pick] = await listed([data as { slug: string; title: string }]);
+    return pick ?? null;
   },
   ['db:quizzes:getQuizOfDate:v1'],
   { revalidate: CACHE_TTL.stats, tags: ['quizzes'] },

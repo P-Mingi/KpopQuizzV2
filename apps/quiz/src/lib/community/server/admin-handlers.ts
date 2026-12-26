@@ -7,6 +7,7 @@
 //                                                               POST spaces/{id}/moderator   cm_user_by_handle + cm_grant_role (CM-9, name a moderator by handle)
 //   GET    site-facts?site=            cm_site_facts + the unlock gates (unlock.ts)
 //   GET    staff?space=                cm_staff_list            POST staff                    cm_staff_set (global admins)
+//   GET    me                          { owner }, read from cm_staff_list (the console shows the appointment by name to the owner only)
 //   GET    applications?status=        cm_application_list      PATCH applications/{id}       cm_application_decide
 //   GET    requests?site=              cm_request_board
 //   GET    filters                     cm_filter_list           POST filters                  cm_filter_upsert    DELETE filters (same body)
@@ -35,7 +36,7 @@ import { unlockGates } from '../unlock';
 import { applyEffects } from './notify';
 import { dutySet, readCoverage, unstaffedNow } from './presence';
 import { mailDecision, notifierOfReport } from './notifier';
-import { cmAnon, cmService } from './rpc';
+import { cmAnon, cmService, plainRefusal } from './rpc';
 import { proposalRpc } from './space-proposals';
 import { fail, json, notFound, query, sameSiteOrigin, toInt } from './route-kit';
 import { bool, int, lit, nullable, obj, opt, str } from './shape';
@@ -144,9 +145,10 @@ export async function adminDispatch(method: string, req: NextRequest, segs: stri
           const r = await svc.call('cm_grant_role', { p_actor: actor, p_space: id, p_target: uid, p_role: 'moderator' });
           await applyEffects(r.effects);
         } catch (e) {
-          // not_eligible carries a reason field (max_spaces, or the age rule): the console never reads it, so it never leaves the server.
-          if (e instanceof CmError && e.code === 'not_eligible') return fail(new CmError('not_eligible'));
-          throw e;
+          // The appointment answers one generic refusal for everything that depends on the person, whoever asks: the console never reads a reason, so none leaves the server.
+          const refusal = plainRefusal(e);
+          if (refusal instanceof CmError) return fail(refusal);
+          throw refusal;
         }
         return json({ ok: true });
       }
@@ -185,6 +187,11 @@ export async function adminDispatch(method: string, req: NextRequest, segs: stri
                   ...unlockGates({ site: s, voters: r.eligible_voters, activeVoters: r.active_voters, plays90: r.plays90 ?? null, moderators: r.moderators_ready, openSpaces: facts.open_fandom_spaces, wap: facts.wap_mean_2w }),
                 }));
         return json({ facts, spaces, gates });
+      }
+      case 'GET me': {
+        // Whether the viewer is the owner: the console offers the appointment by name to the owner only (the database enforces it either way).
+        const owner = await svc.call('cm_staff_list', { p_actor: actor, p_space: null }).then((r) => r.staff.some((x) => x.role === 'owner' && x.user.id === actor), () => false);
+        return json({ owner });
       }
       case 'GET staff':
         return json(await svc.call('cm_staff_list', { p_actor: actor, p_space: toInt(q.space) ?? null }));

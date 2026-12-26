@@ -55,7 +55,7 @@ export default function EditorialPolicyPage(): React.ReactElement {
       </nav>
       <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">Editorial policy</h1>
       <p className="mt-3">
-        {`${siteAddress(SITE)} publishes anime quizzes written by fans, and a few pages written by the site itself. This page says `
+        {`${siteAddress(SITE)} publishes anime quizzes written by the OtakuQuiz Team and by players, and a few pages written by the site itself. This page says `
           + 'who creates what, how quizzes are moderated, which sources our facts come from, '
           + 'how we use AI, and how we correct mistakes. It is maintained by '}{FOUNDER.name}, the{' '}
         <Link href="/about" className={A}>founder</Link>.
@@ -63,10 +63,9 @@ export default function EditorialPolicyPage(): React.ReactElement {
 
       <h2 className={H2}>Who creates the content?</h2>
       <p>
-        Fans write the quizzes. Anyone with an account can create one, and the creator&apos;s name is shown on it. A few
-        accounts are labelled <b>Team</b>: they publish quizzes and articles for the site, only through an editorial
-        review, and they never post in community spaces as if they were fans. Articles and data pages carry the name of
-        their author.
+        The OtakuQuiz Team writes quizzes, and players can also create their own. Anyone with an account can create one, and
+        the creator&apos;s name is shown on it. Team quizzes are signed with the name of a team desk; those accounts never post
+        in community spaces as if they were players. Articles and data pages carry the name of their author.
       </p>
 
       <h2 className={H2}>How are quizzes moderated?</h2>

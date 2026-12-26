@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { journaled } from '@/lib/admin/journal';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
 import { onQuizChanged } from '@/lib/seo/quiz-freshness';
@@ -107,7 +108,7 @@ export async function PATCH(
     onQuizChanged(change, row.slug, [groupSlug]);
   }
 
-  return NextResponse.json({ success: true });
+  return journaled(NextResponse.json({ success: true }), gate.user.id, { action: 'quiz.edit', type: 'quiz', id, site: SITE_ID });
 }
 
 // ADMIN-1: a method this route does not implement is the admin 404 too (Next would answer 405 and name the real ones).

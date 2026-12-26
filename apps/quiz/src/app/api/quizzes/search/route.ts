@@ -7,6 +7,7 @@ import { groupSlugsForQuery, withAliasRows } from '@/lib/groups/renamed';
 
 import type { NextRequest } from 'next/server';
 import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
+import { quizTop } from '@/lib/anime/release/state';
 
 const QUIZ_CARD_SELECT = `
   id, title, slug, quiz_type, difficulty, language, play_count, total_score_sum, total_completions, like_count, question_count, created_at, cover_image_url,
@@ -30,13 +31,12 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const pattern = `%${query}%`;
 
     // First search quizzes by title
-    const { data: byTitle } = await forSite(supabase
+    const { data: byTitle } = await quizTop(forSite(supabase
       .from('quizzes')
       .select(QUIZ_CARD_SELECT))
       .eq('status', 'published')
       .ilike('title', pattern)
-      .order('play_count', { ascending: false })
-      .limit(50);
+      .order('play_count', { ascending: false }), 50);
 
     // Also search by group name to find quizzes in matching groups
     const { data: byName } = await forSite(supabase
@@ -54,13 +54,12 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     let byGroup: typeof byTitle = [];
     if (matchingGroups && matchingGroups.length > 0) {
       const groupIds = matchingGroups.map((g) => g.id);
-      const { data } = await forSite(supabase
+      const { data } = await quizTop(forSite(supabase
         .from('quizzes')
         .select(QUIZ_CARD_SELECT))
         .eq('status', 'published')
         .in('group_id', groupIds)
-        .order('play_count', { ascending: false })
-        .limit(30);
+        .order('play_count', { ascending: false }), 30);
       byGroup = data ?? [];
     }
 

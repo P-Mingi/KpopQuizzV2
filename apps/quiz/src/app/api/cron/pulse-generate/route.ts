@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { journalManualRun } from '@/lib/admin/journal-run';
 import { isCronAuthorized } from '@/lib/cron-auth';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
@@ -32,6 +33,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     const gate = await requireAdmin('api');
     if (!gate.ok) return gate.res;
   }
+  await journalManualRun(req, 'run.pulse_generate');
 
   const monthParam = req.nextUrl.searchParams.get('month');
   const month = /^\d{4}-\d{2}$/.test(monthParam ?? '') ? monthParam! : previousUtcMonth();

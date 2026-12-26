@@ -1,3 +1,4 @@
+import { journaled } from '@/lib/admin/journal';
 import { requireAdmin } from '@/lib/admin/guard';
 import { adminGifs } from '@/lib/community/server/admin-gifs';
 
@@ -15,13 +16,13 @@ export async function GET(req: NextRequest): Promise<Response> {
 export async function POST(req: NextRequest): Promise<Response> {
   const gate = await requireAdmin('api');
   if (!gate.ok) return gate.res;
-  return adminGifs('POST', req, gate.user.id);
+  return journaled(await adminGifs('POST', req, gate.user.id), gate.user.id, { action: 'gif.add' });
 }
 
 export async function DELETE(req: NextRequest): Promise<Response> {
   const gate = await requireAdmin('api');
   if (!gate.ok) return gate.res;
-  return adminGifs('DELETE', req, gate.user.id);
+  return journaled(await adminGifs('DELETE', req, gate.user.id), gate.user.id, { action: 'gif.delete' });
 }
 
 export async function PUT(): Promise<Response> {

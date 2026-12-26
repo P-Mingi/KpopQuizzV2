@@ -1,3 +1,4 @@
+import { journaled } from '@/lib/admin/journal';
 import { revalidateImage } from '@/lib/entity-images/cache';
 import { MAX_OUTPUT_BYTES } from '@/lib/entity-images/constants';
 import { ImageError } from '@/lib/entity-images/errors';
@@ -41,7 +42,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     if (action === 'remove') {
       const removed = await removePhoto(createServiceRoleClient(), kind, slug);
       if (kind === 'series' || kind === 'character') revalidateImage(kind, slug);
-      return ok({ removed });
+      return journaled(ok({ removed }), gate.userId, { action: 'photo.remove' });
     }
     if (action !== null && action !== 'save') throw new ImageError('bad_request', 400, 'Action inconnue.');
     let rawMeta: unknown;
@@ -60,7 +61,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     await assertPhotoEntity(db, kind, slug);
     const saved = await savePhoto(db, { kind, slug, files: anyFile ? { x1: x1!, x2: x2!, thumb: thumb! } : null, meta, verified, focal, userId: gate.userId });
     if (kind === 'series' || kind === 'character') revalidateImage(kind, slug);
-    return ok({ photo: saved });
+    return journaled(ok({ photo: saved }), gate.userId, { action: 'photo.save' });
   } catch (e) {
     return failure(e);
   }

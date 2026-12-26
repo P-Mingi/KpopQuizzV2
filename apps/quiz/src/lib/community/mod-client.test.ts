@@ -52,3 +52,19 @@ describe('CM-9 addModerator', () => {
     ]);
   });
 });
+
+describe('AM08 me', () => {
+  it('asks the owner route whether the viewer is the owner, under the build base path', async () => {
+    const seen: Array<{ url: string; method: string | undefined }> = [];
+    for (const base of ['/anime', undefined]) {
+      vi.resetModules();
+      vi.unstubAllEnvs();
+      if (base !== undefined) vi.stubEnv('__NEXT_ROUTER_BASEPATH', base);
+      vi.stubGlobal('fetch', async (u: string, init?: RequestInit) => { seen.push({ url: u, method: init?.method }); return new Response(JSON.stringify({ owner: false }), { status: 200 }); });
+      const api = await import('./mod-client');
+      const r = await api.adminApi.me();
+      expect(r.ok && r.data.owner).toBe(false);
+    }
+    expect(seen).toEqual([{ url: '/anime/api/admin/community/me', method: 'GET' }, { url: '/api/admin/community/me', method: 'GET' }]);
+  });
+});

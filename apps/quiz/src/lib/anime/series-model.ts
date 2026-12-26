@@ -2,6 +2,7 @@
 // No I/O: the loader (series.ts) reads, this file shapes what the blocks print. Nothing here knows a reader's
 // spoiler progress; the HTML is built for the spoiler-free view and the islands refine it in the browser.
 
+import { keptTrivia } from '@/lib/anime/release/pages';
 import { fitTitle } from '@/lib/seo/title-fit';
 import { normalizeFactKey } from '@/lib/trivia/fact-key';
 
@@ -428,7 +429,7 @@ export function seriesHubMetadata(hub: SeriesHub, origin: string, brand: string)
       images: [{ url: image, width: 1200, height: 630, alt: `${name} Quiz` }],
     },
     twitter: { card: 'summary_large_image', images: [image] },
-    ...(hubIndexable(n) ? {} : { robots: { index: false, follow: true } }),
+    ...((hub.indexable ?? hubIndexable(n)) ? {} : { robots: { index: false, follow: true } }),
   };
 }
 
@@ -454,6 +455,8 @@ export function seriesTriviaMetadata(hub: SeriesHub, factCount: number, origin: 
       images: [{ url: image, width: 1200, height: 630, alt: `${name} Trivia` }],
     },
     twitter: { card: 'summary_large_image', images: [image] },
+    // ADSENSE-2 A3: the planned cut of the trivia pages, off until the Search Console clicks are known (lib/anime/release/pages.ts).
+    ...(keptTrivia(slug) ? {} : { robots: { index: false, follow: true } }),
   };
 }
 

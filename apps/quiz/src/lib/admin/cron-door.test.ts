@@ -5,7 +5,10 @@
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const s = vi.hoisted(() => ({ reached: 0, authCalls: 0 }));
+const s = vi.hoisted(() => ({ reached: 0, authCalls: 0, recorded: [] as string[] }));
+
+// AD-1: a run started by hand leaves a journal line. The writer is stood in for, so `reached` still counts the route's own work only.
+vi.mock('@/lib/admin/journal', () => ({ logAdminAction: async (_id: string, e: { action: string }) => { s.recorded.push(e.action); } }));
 
 vi.mock('@/lib/supabase/server', async () => ({
   createServerClient: async () => {
@@ -58,6 +61,7 @@ beforeEach(() => {
   vi.stubEnv('CRON_SECRET', 'unit-test-cron-secret');
   s.reached = 0;
   s.authCalls = 0;
+  s.recorded = [];
 });
 afterEach(() => { vi.unstubAllEnvs(); });
 
@@ -71,12 +75,15 @@ describe.each(DOORS)('%s', (door) => {
   it.each(ACCEPTED)('an admin session on %s goes through', async (_n, headers) => {
     await call(door, headers);
     expect(s.reached).toBe(1);
+    expect(s.recorded).toHaveLength(1);
+    expect(s.recorded[0]).toMatch(/^run\./);
   });
 
   it.each(REFUSED)('the Bearer CRON_SECRET door is unchanged on %s', async (_n, headers) => {
     await call(door, { ...headers, authorization: 'Bearer unit-test-cron-secret' });
     expect(s.reached).toBe(1);
     expect(s.authCalls).toBe(0);
+    expect(s.recorded).toEqual([]);
   });
 
   it('a wrong secret on a cross-site request is the admin 404', async () => {

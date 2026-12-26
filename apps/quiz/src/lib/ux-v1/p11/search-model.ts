@@ -8,6 +8,7 @@
 
 import { groupAliases } from '@/lib/groups/renamed';
 import { formatCount } from '@/lib/utils';
+import { newBelow } from '@/lib/anime/plays';
 
 /** A search never reads more than this many characters (same cap as /api/search). */
 export const MAX_QUERY = 100;
@@ -113,7 +114,7 @@ export function quizzesLabel(n: number): string {
 }
 
 export function playsLabel(plays: number): string {
-  return plays < NEW_QUIZ_PLAY_THRESHOLD ? 'New' : `${formatCount(plays)} plays`;
+  return plays < newBelow(NEW_QUIZ_PLAY_THRESHOLD) ? 'New' : `${formatCount(plays)} plays`;
 }
 
 export interface QuizRow {

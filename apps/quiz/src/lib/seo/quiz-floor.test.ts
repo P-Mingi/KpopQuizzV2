@@ -54,7 +54,8 @@ describe('quiz floor', () => {
   });
   it('the anime quiz page puts noindex,follow on a thin quiz and the kpop page does not read the floor', () => {
     const anime = readFileSync(new URL('../../app/sites/[site]/(anime)/q/[slug]/page.tsx', import.meta.url), 'utf8');
-    expect(anime).toContain('...(belowQuizFloor(questionLen) ? { robots: robotsFor(false, true) } : {}),');
+    // ADSENSE-2 A1: the same noindex also covers a Team quiz that is not released yet.
+    expect(anime).toContain('...(belowQuizFloor(questionLen) || isPending(await getPendingQuizzes(), { slug: quiz.slug }) ? { robots: robotsFor(false, true) } : {}),');
     expect(readFileSync(new URL('../../app/(site)/q/[slug]/page.tsx', import.meta.url), 'utf8')).not.toContain('quiz-floor');
   });
 });

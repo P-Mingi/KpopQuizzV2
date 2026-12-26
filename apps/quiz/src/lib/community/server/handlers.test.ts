@@ -231,6 +231,22 @@ describe('report, queue, act, notice, appeal (flow-moderation)', () => {
     const refused = await postRole(req('POST', '/api/community/mod/roles', { space: d.world.space.stay, target: d.world.user.kai, role: 'moderator' }));
     expect([refused.status, await j(refused)]).toEqual([403, { error: 'not_eligible' }]);
   });
+  it('a space admin appoints from an approved application only: with none, an adult, a 16 year old and an unknown id read the same; the rank refusals stay as they are', async () => {
+    as('dawoon');
+    const body = (target: string) => ({ space: d.world.space.stay, target, role: 'moderator' });
+    const adult = await postRole(req('POST', '/api/community/mod/roles', body(d.world.user.noor!)));
+    const kai = await postRole(req('POST', '/api/community/mod/roles', body(d.world.user.kai!)));
+    const nobody = await postRole(req('POST', '/api/community/mod/roles', body('00000000-0000-4000-8000-00000000ffff')));
+    expect([adult.status, await j(adult)]).toEqual([403, { error: 'not_eligible' }]);
+    expect([kai.status, await j(kai)]).toEqual([403, { error: 'not_eligible' }]);
+    expect([nobody.status, await j(nobody)]).toEqual([403, { error: 'not_eligible' }]);
+    const asked = (await d.call('service', 'cm_apply', { p_actor: d.world.user.noor, p_space_target: 'stray-kids', p_site: 'kpop', p_answers: {}, p_adult: true, p_code_accepted: true })) as { application_id: number };
+    await d.call('service', 'cm_application_decide', { p_actor: d.world.user.mingi, p_application: asked.application_id, p_status: 'accepted' });
+    const ok = await postRole(req('POST', '/api/community/mod/roles', body(d.world.user.noor!)));
+    expect([ok.status, (await j(ok)).ok]).toEqual([200, true]);
+    const rank = await postRole(req('POST', '/api/community/mod/roles', { space: d.world.space.stay, target: d.world.user.mira, role: 'space_admin' }));
+    expect([rank.status, (await j(rank)).error]).toEqual([403, 'forbidden']);
+  });
 });
 
 describe('Block this GIF everywhere', () => {

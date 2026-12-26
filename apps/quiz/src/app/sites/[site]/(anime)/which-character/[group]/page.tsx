@@ -90,10 +90,10 @@ export default async function WhichMemberPage({ params }: Props): Promise<React.
       <SectionHeader id="pers-also-h" title={`Also on ${group.name}`} icon="users" />
       <WaysTiles columns={2}>
         <WaysTile href={hub} icon="layers" title={`${group.name} quizzes`}>
-          Every {group.name} quiz, made by fans.
+          Every {group.name} quiz on OtakuQuiz.
         </WaysTile>
         <WaysTile href="/series" icon="users" title="More series">
-          Every series with fan-made quizzes.
+          Every series with quizzes.
         </WaysTile>
       </WaysTiles>
     </section>

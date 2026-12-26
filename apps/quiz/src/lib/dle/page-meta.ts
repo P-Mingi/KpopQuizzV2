@@ -1,7 +1,7 @@
 // Daily games step 4: the metadata of the pages of the Terrier, from the reads the pages themselves make (cached): a page says index only when its game answers (rule 9: a page without its content is noindex). A game that is off or short of its pool says noindex; a read that fails does not: it throws, and ISR keeps the last good page (lib/dle/read.ts).
 import { dleGame } from './games';
 import { getDleDay, getDlePool } from './read';
-import { BURROW_SEO, GAME_SEO, dleMetadata } from './seo';
+import { BURROW_SEO, GAME_SEO, dleGameAnswers, dleMetadata } from './seo';
 import { DAILY_PATH, builtGames } from './games';
 
 import type { DleGameId } from './games';
@@ -23,5 +23,5 @@ export async function gameMetadata(game: DleGameId, locale: DleLocale, r?: strin
   const seo = GAME_SEO[game];
   if (!seo) return {};
   const [day, pool] = await Promise.all([getDleDay(game, { strict: true }), getDlePool(game, { strict: true })]);
-  return dleMetadata(dleGame(game).path, locale, seo, !!day && !!pool && pool.entities.length > 0, ogImage(game, locale, r));
+  return dleMetadata(dleGame(game).path, locale, seo, dleGameAnswers(day, pool), ogImage(game, locale, r));
 }

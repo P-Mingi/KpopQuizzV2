@@ -28,6 +28,7 @@ import { hubCached } from './cache';
 import {
   ageInDays, capPerKey, chunk, DAY_MS, HUB_SITES, isListable, must, NEW_DAYS, QUIZ_SELECT, resolveOrigins, toCard, utcDate,
 } from './util';
+import { listed, quizTop } from '@/lib/anime/release/state';
 
 import type { QuizRow } from './util';
 import type { HubHot, HubHotCard, HubOpts, HubOrigins, HubSite } from './types';
@@ -298,7 +299,7 @@ async function quizzesById(db: Db, ids: readonly string[]): Promise<QuizRow[]> {
   const out: QuizRow[] = [];
   for (const part of chunk(ids, 80)) {
     const rows = must<QuizRow[]>(await db.from('quizzes').select(QUIZ_SELECT).in('id', part).in('site_id', HUB_SITES).eq('status', 'published'), 'quizzes by id');
-    out.push(...rows);
+    out.push(...(await listed(rows)));
   }
   return out;
 }
@@ -306,7 +307,7 @@ async function quizzesById(db: Db, ids: readonly string[]): Promise<QuizRow[]> {
 /** The most played published quizzes of a site (completes a short list). */
 async function topOfSite(db: Db, site: HubSite, limit: number): Promise<QuizRow[]> {
   return must<QuizRow[]>(
-    await forSite(db.from('quizzes').select(QUIZ_SELECT), site).eq('status', 'published').order('play_count', { ascending: false }).limit(limit),
+    await quizTop(forSite(db.from('quizzes').select(QUIZ_SELECT), site).eq('status', 'published').order('play_count', { ascending: false }), limit),
     `top ${site}`,
   );
 }
@@ -315,7 +316,7 @@ async function topOfSite(db: Db, site: HubSite, limit: number): Promise<QuizRow[
 async function newestOfSite(db: Db, site: HubSite, now: Date, limit: number): Promise<QuizRow[]> {
   const since = new Date(now.getTime() - NEW_DAYS * DAY_MS).toISOString();
   return must<QuizRow[]>(
-    await forSite(db.from('quizzes').select(QUIZ_SELECT), site).eq('status', 'published').gte('created_at', since).order('created_at', { ascending: false }).limit(limit),
+    await quizTop(forSite(db.from('quizzes').select(QUIZ_SELECT), site).eq('status', 'published').gte('created_at', since).order('created_at', { ascending: false }), limit),
     `newest ${site}`,
   );
 }

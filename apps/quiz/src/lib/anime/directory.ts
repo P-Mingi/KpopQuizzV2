@@ -12,6 +12,7 @@ import { forSite } from '@/lib/site/scope';
 import { createPublicReadClient } from '@/lib/supabase/server';
 
 import { ANIME_MIX_SLUG } from './types';
+import { getPendingQuizzes, releasedCount } from '@/lib/anime/release/state';
 
 import type { DirectoryGroup } from '@/lib/db/queries/group-directory';
 import type { Group } from '@/lib/db/types';
@@ -19,7 +20,11 @@ import type { SeriesDb } from './series';
 import type { SeriesType } from './types';
 
 /** A row of the series directory: the shared directory row and the `series.type` of the series (a webtoon is a manhwa). */
-export type SeriesDirectoryRow = DirectoryGroup & { readonly seriesType?: SeriesType | undefined };
+export type SeriesDirectoryRow = DirectoryGroup & {
+  readonly seriesType?: SeriesType | undefined;
+  /** Every published quiz of the series, pending ones included (ADSENSE-2): what the trivia pages and the hubs follow. */
+  readonly published: number;
+};
 
 interface Result<T> { data: T | null; error: { message: string } | null }
 
@@ -33,6 +38,7 @@ export async function loadSeriesDirectory(db: SeriesDb): Promise<SeriesDirectory
   if (seriesRes.error) throw new Error(`series directory: series: ${seriesRes.error.message}`);
   if (groupsRes.error) throw new Error(`series directory: groups: ${groupsRes.error.message}`);
 
+  const pending = await getPendingQuizzes();
   const listed = new Map((seriesRes.data ?? []).map((s) => [s.group_id, s.type] as const));
   const counts = new Map<number, number>();
   for (const q of published) {
@@ -41,14 +47,15 @@ export async function loadSeriesDirectory(db: SeriesDb): Promise<SeriesDirectory
   }
   return (groupsRes.data ?? [])
     .filter((g) => listed.has(g.id))
-    .map((group) => ({ group, quizzes: counts.get(group.id) ?? 0, seriesType: listed.get(group.id) }))
-    .filter((row) => row.quizzes > 0)
+    .map((group) => ({ group, quizzes: releasedCount(pending, group.id, counts.get(group.id) ?? 0), published: counts.get(group.id) ?? 0, seriesType: listed.get(group.id) }))
+    // A series with a published quiz keeps its row even when all of them wait for their release (its pages stay).
+    .filter((row) => row.published > 0)
     .sort((a, b) => a.group.name.localeCompare(b.group.name, 'en'));
 }
 
 export const getSeriesDirectory = unstable_cache(
   async (): Promise<SeriesDirectoryRow[]> => loadSeriesDirectory(createPublicReadClient()),
-  ['db:anime:series-directory:v2'],
+  ['db:anime:series-directory:v3'],
   { revalidate: CACHE_TTL.stats, tags: ['groups', 'series', 'quizzes'] },
 );
 

@@ -81,7 +81,7 @@ describe('every sign-in invitation names the same free account', () => {
     expect(squash(read('../../styles/cards/kpopcards.css'))).toContain('@media (max-width:760px){ .bvc #help-demo-box{padding:14px 16px;row-gap:10px} .bvc #help-demo-box p{line-height:1.45} .bvc #help-demo-box .btn-primary{font-weight:700} }');
     expect(read('missions-view.tsx')).toContain('Sign in to see your missions. {ACCOUNT_LINE}');
     expect(read('ranking-view.tsx')).toContain('Sign in to see where you stand. {ACCOUNT_LINE}');
-    expect(landingQuestions().find((q) => q.id === 'free')?.more[0]).toBe("Sign in to keep your cards. It's the same free account on KpopQuiz and KpopCards. KpopCards is for players aged 15 and up.");
+    expect(landingQuestions().find((q) => q.id === 'free')?.more[0]).toBe("Sign in to keep your cards. It's the same free account on KpopQuiz and KpopCards.");
   });
 });
 

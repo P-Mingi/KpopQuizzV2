@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { SITE_ID } from '@/lib/site/registry';
+import { journaled } from '@/lib/admin/journal';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
 import { isCronAuthorized } from '@/lib/cron-auth';
 import { avgScorePct } from '@/lib/quiz/scoring';
@@ -7,9 +9,11 @@ import { forSite, withSite } from '@/lib/site/scope';
 
 export async function POST(req: Request): Promise<NextResponse> {
   // ADMIN-1: Bearer CRON_SECRET, or an admin that requireAdmin lets through (aal2); anyone else gets the admin 404.
+  let adminId: string | null = null;
   if (!isCronAuthorized(req)) {
     const gate = await requireAdmin('api');
     if (!gate.ok) return gate.res;
+    adminId = gate.user.id;
   }
 
   const supabase = createClient(
@@ -216,12 +220,12 @@ export async function POST(req: Request): Promise<NextResponse> {
     score: Math.round(winner.score * 100) / 100,
   }));
 
-  return NextResponse.json({
+  return journaled(NextResponse.json({
     message: 'QOTD set for tomorrow',
     quiz_id: winner.id,
     score: Math.round(winner.score * 100) / 100,
     date: tomorrowStr,
-  });
+  }), adminId, { action: 'qotd.auto', type: 'quiz', id: winner.id, site: SITE_ID });
 }
 
 // ADMIN-1: a method this route does not implement is the admin 404 too (Next would answer 405 and name the real ones).

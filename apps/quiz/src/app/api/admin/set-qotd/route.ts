@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 
+import { SITE_ID } from '@/lib/site/registry';
+import { journaled } from '@/lib/admin/journal';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
 import { forSite, withSite } from '@/lib/site/scope';
@@ -52,7 +54,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     { onConflict: 'site_id,featured_date' },
   );
 
-  return NextResponse.json({ success: true });
+  return journaled(NextResponse.json({ success: true }), gate.user.id, { action: 'qotd.set', type: 'quiz', id: quiz_id, site: SITE_ID });
 }
 
 // ADMIN-1: a method this route does not implement is the admin 404 too (Next would answer 405 and name the real ones).

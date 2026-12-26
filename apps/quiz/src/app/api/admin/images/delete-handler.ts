@@ -1,3 +1,4 @@
+import { journaled } from '@/lib/admin/journal';
 import { revalidateImage } from '@/lib/entity-images/cache';
 import { adminGate, failure, forbidden, ok, readJson, sameOrigin } from '@/lib/entity-images/route-kit';
 import { deleteImage } from '@/lib/entity-images/store';
@@ -19,7 +20,7 @@ export async function deleteHandler(req: NextRequest): Promise<NextResponse> {
     const body = req.headers.get('content-length') === '0' || !req.body ? {} : await readJson(req);
     const kind = parseKind(body.kind ?? q.get('kind'));
     const slug = parseSlug(kind, body.slug ?? q.get('slug'));
-    return ok({ image: await deleteImage(createServiceRoleClient(), kind, slug, revalidateImage) });
+    return journaled(ok({ image: await deleteImage(createServiceRoleClient(), kind, slug, revalidateImage) }), gate.userId, { action: 'image.delete' });
   } catch (e) {
     return failure(e);
   }

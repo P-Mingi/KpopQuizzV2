@@ -116,11 +116,14 @@ export const cmService = (): CmClient => cmRpc({ kind: 'service' });
 export const cmUser = (id: string): CmClient => cmRpc({ kind: 'user', id });
 export const cmAnon = (): CmClient => cmRpc({ kind: 'anon' });
 
+/** The refusals of an appointment that depend on the person who would be appointed. */
+const ABOUT_THE_PERSON: ReadonlySet<string> = new Set(['not_eligible', 'not_member', 'not_onboarded', 'no_stamp', 'not_found', 'team_account']);
+
 /**
- * A refusal to appoint someone to the staff, as the staff screens may know it. `not_eligible` carries a `reason` (a limit of spaces, or a check on
- * the person that rests on age); the reason never leaves the server, so every refusal reads the same: the same code, the same body, no field.
- * Any other error passes through unchanged.
+ * A refusal to appoint someone to the staff, as the staff screens may know it. The appointment answers one generic refusal: whatever depends on the person (an approved
+ * application, the checks on the account, the number of spaces) reads the same, for every role: the same code, the same body, no field. The detail stays in the database.
+ * Any other error (the space, the role asked, the rank of the actor) passes through unchanged.
  */
 export function plainRefusal(e: unknown): unknown {
-  return e instanceof CmError && e.code === 'not_eligible' ? new CmError('not_eligible') : e;
+  return e instanceof CmError && ABOUT_THE_PERSON.has(e.code) ? new CmError('not_eligible') : e;
 }

@@ -8,3 +8,18 @@ export const ADMIN_MFA_CODE_PATH = `${ADMIN_MFA_DIR}/code`;
 export const ADMIN_MFA_SETUP_PATH = `${ADMIN_MFA_DIR}/setup`;
 /** The one route of the two MFA pages (app/api/admin/k7q2m/route.ts). */
 export const ADMIN_MFA_API = '/api/admin/k7q2m';
+
+// AD-1: on the hub the MFA pages follow the secret address, /<ADMIN_PATH>/code and /<ADMIN_PATH>/setup. The prefix is read on the
+// server (lib/admin/door.ts) and handed to the two forms as a prop: this module, which client code imports, never reads it.
+export interface AdminPaths {
+  /** Where the admin lands after the code. */
+  readonly home: string;
+  readonly code: string;
+  readonly setup: string;
+}
+
+/** The paths of the admin behind a door prefix, or the fixed ones of the kpop and anime admins when `prefix` is null. */
+export function adminPathsFor(prefix: string | null): AdminPaths {
+  if (prefix === null) return { home: ADMIN_HOME_PATH, code: ADMIN_MFA_CODE_PATH, setup: ADMIN_MFA_SETUP_PATH };
+  return { home: prefix, code: `${prefix}/code`, setup: `${prefix}/setup` };
+}

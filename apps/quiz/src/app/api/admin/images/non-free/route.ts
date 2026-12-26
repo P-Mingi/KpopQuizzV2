@@ -1,5 +1,6 @@
 import { revalidateTag } from 'next/cache';
 
+import { journaled } from '@/lib/admin/journal';
 import { ImageError } from '@/lib/entity-images/errors';
 import { NON_FREE_MAX_ROWS, deleteNonFree, planNonFree } from '@/lib/entity-images/non-free';
 import { adminGate, failure, forbidden, notFoundHandler, ok, readJson, sameOrigin } from '@/lib/entity-images/route-kit';
@@ -41,7 +42,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
           try { revalidateTag(tag, { expire: 0 }); } catch { /* outside a request there is no cache to expire */ }
         }
       });
-      return ok({ report });
+      return journaled(ok({ report }), gate.userId, { action: 'image.delete_non_free' });
     }
     throw new ImageError('bad_request', 400, 'Action inconnue.');
   } catch (e) {

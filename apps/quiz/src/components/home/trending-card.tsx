@@ -5,6 +5,8 @@ import { QuizTypeIcon } from '@/components/quiz/quiz-type-icon';
 import { GroupLogo } from '@/components/ui/group-logo';
 import { formatCount } from '@/lib/utils';
 import { avgScorePct } from '@/lib/quiz/scoring';
+import { deskByline } from '@/lib/anime/desks';
+import { showPlays } from '@/lib/anime/plays';
 
 import type { QuizCardData } from '@/lib/db/types';
 
@@ -69,9 +71,11 @@ export function TrendingCard({ quiz, priority = false }: Props) {
         </div>
 
         {/* Plays + rating chips */}
-        <span className="absolute bottom-2 right-2 text-[10px] text-white font-medium tabular-nums drop-shadow">
-          {formatCount(quiz.play_count)} plays
-        </span>
+        {showPlays(quiz.play_count) ? (
+          <span className="absolute bottom-2 right-2 text-[10px] text-white font-medium tabular-nums drop-shadow">
+            {formatCount(quiz.play_count)} plays
+          </span>
+        ) : null}
         {avgPct !== null && (
           <span className="absolute bottom-2 left-2 text-[10px] font-semibold text-combo drop-shadow tabular-nums">
             {avgPct}%
@@ -84,7 +88,7 @@ export function TrendingCard({ quiz, priority = false }: Props) {
         <p className="text-[13px] font-semibold text-primary line-clamp-2 leading-tight">
           {quiz.title}
         </p>
-        <p className="text-[10px] text-tertiary mt-[3px] truncate">by {quiz.creator_username}</p>
+        <p className="text-[10px] text-tertiary mt-[3px] truncate">by {deskByline(quiz.creator_username, quiz.group_slug) ?? quiz.creator_username}</p>
       </div>
     </Link>
   );

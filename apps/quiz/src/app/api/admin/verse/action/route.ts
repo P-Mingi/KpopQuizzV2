@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 
+import { journaled } from '@/lib/admin/journal';
+import type { JournalEntry } from '@/lib/admin/journal';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
 import { runVerseRefresh } from '@/lib/verse/refresh';
@@ -26,6 +28,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const type = String(body.type ?? '');
   const svc = createServiceRoleClient();
 
+  // The journal line of whichever case succeeds: the kind of write and, when the body names one, the row's number.
+  const entry: JournalEntry = body.album_id != null ? { action: `verse.${type}`, type: 'album', id: body.album_id }
+    : body.idol_id != null ? { action: `verse.${type}`, type: 'idol', id: body.idol_id }
+      : body.group_id != null ? { action: `verse.${type}`, type: 'group', id: body.group_id } : { action: `verse.${type}` };
+
   try {
     switch (type) {
       case 'override': {
@@ -42,23 +49,23 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
           entity_type, entity_id, field, value, author: user.id, updated_at: new Date().toISOString(),
         }, { onConflict: 'entity_type,entity_id,field' });
         if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-        return NextResponse.json({ ok: true });
+        return journaled(NextResponse.json({ ok: true }), user.id, entry);
       }
       case 'override_delete': {
         const { error } = await svc.from('entity_overrides').delete()
           .eq('entity_type', String(body.entity_type ?? '')).eq('entity_id', String(body.entity_id ?? '')).eq('field', String(body.field ?? ''));
         if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-        return NextResponse.json({ ok: true });
+        return journaled(NextResponse.json({ ok: true }), user.id, entry);
       }
       case 'album_keep': {
         const { error } = await svc.from('albums').update({ review_flag: false, review_reason: null }).eq('id', Number(body.album_id));
         if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-        return NextResponse.json({ ok: true });
+        return journaled(NextResponse.json({ ok: true }), user.id, entry);
       }
       case 'album_drop': {
         const { error } = await svc.from('albums').delete().eq('id', Number(body.album_id));
         if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-        return NextResponse.json({ ok: true });
+        return journaled(NextResponse.json({ ok: true }), user.id, entry);
       }
       case 'idol_activate': {
         // Approve a review candidate (Wikidata mismatch OR curator-created) into a
@@ -72,7 +79,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         }
         const { error } = await svc.from('idols').update({ active: true, needs_review: false, review_reason: null }).eq('id', Number(body.idol_id));
         if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-        return NextResponse.json({ ok: true });
+        return journaled(NextResponse.json({ ok: true }), user.id, entry);
       }
       case 'idol_keep_hidden': {
         // "Keep hidden" on the curator-idol queue: reviewed, decided not to publish. The
@@ -80,16 +87,16 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         // inactive (active=false already 404s the page via getIdol). Not a delete.
         const { error } = await svc.from('idols').update({ needs_review: false }).eq('id', Number(body.idol_id)).eq('active', false);
         if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-        return NextResponse.json({ ok: true });
+        return journaled(NextResponse.json({ ok: true }), user.id, entry);
       }
       case 'idol_reject': {
         const { error } = await svc.from('idols').delete().eq('id', Number(body.idol_id));
         if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-        return NextResponse.json({ ok: true });
+        return journaled(NextResponse.json({ ok: true }), user.id, entry);
       }
       case 'refresh_group': {
         const stats = await runVerseRefresh(svc, { groupId: Number(body.group_id) });
-        return NextResponse.json({ ok: true, stats });
+        return journaled(NextResponse.json({ ok: true, stats }), user.id, entry);
       }
       default:
         return NextResponse.json({ error: 'unknown_action' }, { status: 400 });

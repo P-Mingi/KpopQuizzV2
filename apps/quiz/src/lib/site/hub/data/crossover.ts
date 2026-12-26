@@ -9,6 +9,7 @@ import { CROSSOVER_ENTRIES, CROSSOVER_FACTS } from './crossover-list';
 import { hubCached } from './cache';
 import { isListable, must, QUIZ_SELECT, resolveOrigins, siteName, toCard } from './util';
 import { sourceName } from './did-you-know';
+import { listed } from '@/lib/anime/release/state';
 
 import type { Db } from './catalog';
 import type { CrossoverEntry, CrossoverFactEntry } from './crossover-list';
@@ -87,7 +88,7 @@ export async function readCrossover(origins: HubOrigins, now: Date, reads: Cross
 export function dbCrossoverReads(db: Db): CrossoverReads {
   return {
     quizzes: async (site, slugs) =>
-      must<QuizRow[]>(await forSite(db.from('quizzes').select(QUIZ_SELECT), site).eq('status', 'published').in('slug', [...slugs]), 'crossover quizzes'),
+      listed(must<QuizRow[]>(await forSite(db.from('quizzes').select(QUIZ_SELECT), site).eq('status', 'published').in('slug', [...slugs]), 'crossover quizzes')),
     facts: async (site, texts) =>
       must<Array<{ fact: string; source: string | null; source_url: string | null }>>(
         await forSite(db.from('trivia').select('fact, source, source_url'), site).eq('status', 'published').in('fact', [...texts]),

@@ -81,7 +81,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
       note(`guest lobby ${w}: ${k} button not clipped`, !!x && x.sw <= x.cw + 1 && x.l >= 0 && x.r <= x.w + 0.5, JSON.stringify(x));
     }
     note(`guest lobby ${w}: main label inside its button`, !!box.label && box.label.l >= -0.5 && box.label.r >= -0.5, JSON.stringify(box.label));
-    note(`guest lobby ${w}: age line`, t.includes('KpopCards is for players aged 15 and up.'));
+    note(`guest lobby ${w}: no age line`, !/aged 15|15 and up/.test(t));
     note(`guest lobby ${w}: no banned words`, !/Paris time|passport|Something shines|timer packs today/i.test(t));
   });
   await shot('guest-lobby');

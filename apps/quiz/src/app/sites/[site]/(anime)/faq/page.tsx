@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 const FAQS: { q: string; a: string }[] = [
   {
     q: 'What is OtakuQuiz?',
-    a: 'OtakuQuiz is a free, fan-made platform where you can play and create anime quizzes about your favorite series, play mini-games, and compete with other fans on the leaderboards.',
+    a: 'OtakuQuiz is a free platform where you can play and create anime quizzes about your favorite series, play mini-games, and compete with other fans on the leaderboards.',
   },
   {
     q: 'Is OtakuQuiz free?',
@@ -59,7 +59,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'Are the quizzes accurate?',
-    a: 'Quizzes are made by fans who know their series. The community reports mistakes, and the most-played quizzes rise to the top, so popular quizzes are easy to find.',
+    a: 'The OtakuQuiz Team writes quizzes, and players can also create their own. The community reports mistakes, and the most-played quizzes rise to the top, so popular quizzes are easy to find.',
   },
 ];
 

@@ -12,6 +12,7 @@ import {
 } from '@/lib/quiz-bank-scheduling';
 import { SITE_ID } from '@/lib/site/registry';
 import { forSite, withSite } from '@/lib/site/scope';
+import { listed } from '@/lib/anime/release/state';
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { CatalogQuiz, OpenBankEntry, QotdLogRow } from '@/lib/quiz-bank-scheduling';
@@ -113,10 +114,10 @@ export function supabaseQotdStore(db: SupabaseClient, site: SiteId = SITE_ID): Q
       return !error && Array.isArray(data) && data.length === 1;
     },
     async catalogCandidates() {
-      return fetchAllRows<CatalogQuiz>(() => forSite(db.from('quizzes')
+      return listed(await fetchAllRows<CatalogQuiz>(() => forSite(db.from('quizzes')
         .select('id, group_id, quiz_type, play_count, like_count, total_completions, total_score_sum, question_count, report_count, created_at'), site)
         .eq('status', 'published')
-        .order('id'));
+        .order('id')));
     },
     async logSince(date) {
       const { data } = await forSite(db.from('qotd_log').select('quiz_id, featured_date'), site).gte('featured_date', date).limit(1000);

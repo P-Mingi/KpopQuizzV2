@@ -13,6 +13,7 @@ import { formatCount } from '@/lib/utils';
 import { getLevelInfo } from '@/lib/constants';
 import { getTitleForLevel } from '@/lib/level-titles';
 import { SearchForm } from '@/app/(site)/search/search-form';
+import { quizTop } from '@/lib/anime/release/state';
 
 import type { Metadata } from 'next';
 import type { QuizCardData } from '@/lib/db/types';
@@ -96,9 +97,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps): Pro
   const hasGroups = groupIds.length > 0;
 
   const [qTitle, qGroup, peopleRes] = await Promise.all([
-    supabase.from('quizzes').select(QUIZ_SELECT).eq('status', 'published').ilike('title', pattern).order('play_count', { ascending: false }).limit(12),
+    quizTop(supabase.from('quizzes').select(QUIZ_SELECT).eq('status', 'published').ilike('title', pattern).order('play_count', { ascending: false }), 12),
     hasGroups
-      ? supabase.from('quizzes').select(QUIZ_SELECT).eq('status', 'published').in('group_id', groupIds).order('play_count', { ascending: false }).limit(12)
+      ? quizTop(supabase.from('quizzes').select(QUIZ_SELECT).eq('status', 'published').in('group_id', groupIds).order('play_count', { ascending: false }), 12)
       : Promise.resolve({ data: [] as unknown[] }),
     // M1.9 people search: username OR display_name, banned excluded, index-backed
     // (mig 094 trigram GIN). Cookie-free public read, NANO-cheap, limit 20.
@@ -128,7 +129,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps): Pro
   // Fuzzy "always-propose" fallback: nothing matched → show popular picks.
   let fbQuizzes: QuizCardData[] = [];
   if (!hasResults) {
-    const pq = await supabase.from('quizzes').select(QUIZ_SELECT).eq('status', 'published').order('play_count', { ascending: false }).limit(6);
+    const pq = await quizTop(supabase.from('quizzes').select(QUIZ_SELECT).eq('status', 'published').order('play_count', { ascending: false }), 6);
     fbQuizzes = ((pq.data ?? []) as unknown as RawQuizRow[]).map(toQuizCardData);
   }
 
