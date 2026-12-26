@@ -65,6 +65,9 @@ const short = (t: string): string => {
   const space = cut.lastIndexOf(' ');
   return (space > 0 ? cut.slice(0, space) : cut).replace(/[\s,.;:]+$/, '');
 };
+/** Catalog text goes into Discord and Reddit markdown: its markdown characters are escaped, so a title cannot open a spoiler or a masked link. */
+const md = (t: string): string => t.replace(/[\\*_~`|\[\]()<>#]/g, (c) => `\\${c}`);
+const cell = (t: string): string => md(short(t));
 const LISTED = 5;
 
 function rankingLines(payload: PulsePayload): string[] {
@@ -73,11 +76,11 @@ function rankingLines(payload: PulsePayload): string[] {
   const picks = (payload.picks ?? []).slice(0, LISTED);
   if (speed.length > 0) {
     lines.push('', '**Songs named fastest in our blind test:**');
-    speed.forEach((s, i) => lines.push(`${i + 1}. ${short(s.title)}, ${short(s.artist)}: ${seconds(s.ms)} s`));
+    speed.forEach((s, i) => lines.push(`${i + 1}. ${cell(s.title)}, ${cell(s.artist)}: ${seconds(s.ms)} s`));
   }
   if (picks.length > 0) {
     lines.push('', '**Most picked in our duels, group by group:**');
-    picks.forEach((p) => lines.push(`${short(p.group)}: ${short(p.title)} (${pct(p.share)} of its duels)`));
+    picks.forEach((p) => lines.push(`${cell(p.group)}: ${cell(p.title)} (${pct(p.share)} of its duels)`));
   }
   return lines;
 }

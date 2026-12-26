@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
 
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
+import { sameOrigin } from '@/lib/entity-images/route-kit';
 import { PULSE_MONTH_RE } from '@/lib/pulse/data';
 import { announceChange } from '@/lib/pulse/publish';
 
@@ -10,9 +12,12 @@ import type { PulsePayload } from '@/lib/pulse/compute';
 // PU-1: the owner approves one of the headline candidates of a month (or takes the approval back with candidateId null).
 // Only a candidate written by the generator can be approved: no free text ever reaches the public page.
 
-export async function POST(request: Request, { params }: { params: Promise<{ month: string }> }): Promise<NextResponse> {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ month: string }> }): Promise<NextResponse> {
   const gate = await requireAdmin('api');
   if (!gate.ok) return gate.res;
+  // A write comes from the admin page only: same origin, and a JSON body (a cross-site text/plain form is refused).
+  if (!sameOrigin(request)) return adminNotFound();
+  if ((request.headers.get('content-type') ?? '').split(';')[0]!.trim().toLowerCase() !== 'application/json') return adminNotFound();
 
   const { month } = await params;
   let body: unknown;
@@ -22,7 +27,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ mon
 
   const svc = createServiceRoleClient();
   const { data, error: readError } = await svc.from('pulse_reports').select('payload').eq('month', month).maybeSingle();
-  if (readError) return NextResponse.json({ error: readError.message }, { status: 500 });
+  if (readError) return NextResponse.json({ error: 'Read failed' }, { status: 500 });
   const payload = data?.payload as PulsePayload | undefined;
   if (!payload?.headline) return NextResponse.json({ error: 'No version 2 report for this month: regenerate it first' }, { status: 404 });
 
@@ -33,7 +38,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ mon
   const now = new Date().toISOString();
   const headline = { ...payload.headline, approvedId: candidate?.id ?? null, approvedText: candidate?.text ?? null, approvedAt: candidate ? now : null, droppedText: null };
   const { error } = await svc.from('pulse_reports').update({ payload: { ...payload, headline }, updated_at: now }).eq('month', month);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return NextResponse.json({ error: 'Write failed' }, { status: 500 });
   announceChange(month);
   return NextResponse.json({ ok: true, changed: true });
 }

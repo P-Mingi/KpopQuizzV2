@@ -37,3 +37,18 @@ describe('the version 2 announcement', () => {
     expect(buildRedditDraft(approvedPayload).title).toBe(c.text);
   });
 });
+
+describe('catalog text in the announcement', () => {
+  it('cannot open a spoiler block or a masked link', () => {
+    const odd = [{ title: '||Hidden|| [Click](https://e.test)', artist: '*Star*', groupSlug: null, ms: 1500, rate: 0.9, listens: 300 }];
+    const p = { ...payload, speed: odd, picks: [], headline: emptyHeadline(headlineCandidates(odd, null)) };
+    const m = buildPulseDiscordMessage(p);
+    const draft = buildRedditDraft(p).body;
+    const bare = (s: string, re: RegExp): number => (s.match(re) ?? []).length;
+    // The Discord post wraps the Reddit draft in one spoiler block on purpose: exactly one opening and one closing bar pair.
+    expect(bare(m.content, /(?<!\\)\|\|/g)).toBe(2);
+    expect(bare(draft + JSON.stringify(m.embeds), /(?<!\\)\|\|/g)).toBe(0);
+    expect(bare(m.content + draft, /(?<!\\)\]\(/g)).toBe(0);
+    expect(draft).toContain('\\|\\|Hidden');
+  });
+});

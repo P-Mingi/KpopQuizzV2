@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeDb } from '@/lib/pulse/fake-db.test-support';
 import { emptyHeadline, headlineCandidates } from '@/lib/pulse/headline';
 
+import type { NextRequest } from 'next/server';
+
 import type { PulsePayload } from '@/lib/pulse/compute';
 
 const speed = [{ title: 'BAD', artist: 'ATEEZ', groupSlug: null, ms: 1700, rate: 0.9, listens: 300 }];
@@ -17,9 +19,11 @@ vi.mock('@/lib/admin/guard', () => ({
 }));
 vi.mock('@/lib/pulse/publish', () => ({ announceChange: changed }));
 
-const post = async (body: unknown, month = '2026-12'): Promise<Response> => {
+// The admin page posts JSON from its own origin; `headers` lets a test send what another site would.
+const SAME = { origin: 'https://x.test', host: 'x.test', 'content-type': 'application/json' };
+const post = async (body: unknown, month = '2026-12', headers: Record<string, string> = SAME): Promise<Response> => {
   const { POST } = await import('./route');
-  return POST(new Request('https://x.test', { method: 'POST', body: JSON.stringify(body) }), { params: Promise.resolve({ month }) });
+  return POST(new Request('https://x.test', { method: 'POST', headers, body: JSON.stringify(body) }) as unknown as NextRequest, { params: Promise.resolve({ month }) });
 };
 const stored = (): PulsePayload => store.tables.pulse_reports![0]!.payload as PulsePayload;
 
@@ -33,6 +37,14 @@ describe('POST /api/admin/pulse-report/[month]', () => {
   it('is the admin 404 to anyone else, and writes nothing', async () => {
     admin = false;
     expect((await post({ candidateId: headline.candidates[0]!.id })).status).toBe(404);
+    expect(store.writes).toEqual([]);
+  });
+
+  it('refuses a write from another site or without a JSON body, and writes nothing', async () => {
+    const id = headline.candidates[0]!.id;
+    expect((await post({ candidateId: id }, '2026-12', { origin: 'https://evil.test', host: 'x.test', 'content-type': 'application/json' })).status).toBe(404);
+    expect((await post({ candidateId: id }, '2026-12', { origin: 'https://x.test', host: 'x.test', 'content-type': 'text/plain' })).status).toBe(404);
+    expect((await post({ candidateId: id }, '2026-12', { host: 'x.test', 'content-type': 'application/json' })).status).toBe(404);
     expect(store.writes).toEqual([]);
   });
 
