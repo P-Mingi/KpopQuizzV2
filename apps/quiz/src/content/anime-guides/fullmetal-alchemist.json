@@ -1,0 +1,74 @@
+{
+  "published": "2026-12-26",
+  "slug": "fullmetal-alchemist",
+  "title": "Brotherhood or 2003? Sorting out Fullmetal Alchemist",
+  "description": "Two anime, one manga: meet the Elric brothers, pick the version that suits you and see what our two Fullmetal Alchemist quizzes ask.",
+  "sections": [
+    {
+      "heading": "What the story is",
+      "paragraphs": [
+        {
+          "text": "Fullmetal Alchemist is set in Amestris, a country where alchemy is a working science. It can reshape matter, but it obeys rules: to gain something, something of equal value has to be given up. Skilled alchemists can serve the government as State Alchemists.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fullmetal_Alchemist"
+          ]
+        },
+        {
+          "text": "Brothers Edward and Alphonse Elric break a serious alchemical taboo by trying to bring their mother back. The attempt fails and costs them dearly: Edward loses limbs and Alphonse loses his whole body, with his soul bound to a suit of armor. They set off to find the Philosopher's Stone in the hope of getting their bodies back.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fullmetal_Alchemist:_Brotherhood",
+            "https://en.wikipedia.org/wiki/Fullmetal_Alchemist"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Where to start",
+      "paragraphs": [
+        {
+          "text": "There are two television series, both animated by Bones, and the choice matters. The 2003 series, called simply Fullmetal Alchemist, moves away from the manga and tells a mostly original story. Fullmetal Alchemist: Brotherhood, from 2009, was made to adapt the manga faithfully from start to finish.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fullmetal_Alchemist",
+            "https://en.wikipedia.org/wiki/Fullmetal_Alchemist:_Brotherhood"
+          ]
+        },
+        {
+          "text": "Brotherhood has 64 episodes, broadcast from April 2009 to July 2010, and is the simpler pick if you want Hiromu Arakawa's own story. The 2003 version is still a good second visit for anyone who would like a different path with familiar people.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fullmetal_Alchemist:_Brotherhood"
+          ]
+        },
+        {
+          "text": "The manga ran in Square Enix's Monthly Shonen Gangan from 2001 to 2010 and is complete in 27 volumes, published in English by Viz Media. Films, novels and live-action movies also exist, and they can wait.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fullmetal_Alchemist"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "What our quizzes ask",
+      "paragraphs": [
+        {
+          "text": "The Alchemist's First Lesson: Fullmetal Alchemist Basics is for newcomers. It asks about the author, the magazine and publisher, the volume count, the Japanese title, and the studio, networks and lengths of the two anime. No story knowledge is needed.",
+          "sources": []
+        },
+        {
+          "text": "Which One Is Not a Homunculus? Fullmetal Alchemist Odd One Out gives four names per round and one intruder. It covers soldiers, State Alchemists, visitors from the land of Xing, automail, places and the live-action films. Names come from all over the story, but no twist or ending is revealed. Finish a good part of Brotherhood or the manga before you try it.",
+          "sources": []
+        }
+      ]
+    }
+  ],
+  "quizzes": [
+    {
+      "url": "/anime/q/the-alchemists-first-lesson-fma-basics",
+      "title": "The Alchemist's First Lesson: Fullmetal Alchemist Basics"
+    },
+    {
+      "url": "/anime/q/which-one-is-not-a-homunculus-fullmetal-alchemist-odd-one-out",
+      "title": "Which One Is Not a Homunculus? Fullmetal Alchemist Odd One Out"
+    }
+  ],
+  "word_count": 330
+}

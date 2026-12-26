@@ -51,6 +51,12 @@ export interface HubSlots {
   /** The H1 text; the tail is the second line (null: none). Default: "<name> Quiz" and "Test How Well You Know <name>". */
   readonly h1?: { readonly main: string; readonly tail: string | null } | undefined;
   readonly intro: string;
+  /** Sources printed right after the intro. */
+  readonly introSources?: ReadonlyArray<{ label: string; url: string }>;
+  /** The buttons of the hero, in place of the hub's own. */
+  readonly actions?: React.ReactNode;
+  /** A day (YYYY-MM-DD) the page's own text was published: the dateModified of the page when newer than its newest quiz. */
+  readonly modified?: string;
   readonly startLabel?: string | undefined;
   /** In the photo column of the hero (a title card). */
   readonly heroArt?: ReactNode;

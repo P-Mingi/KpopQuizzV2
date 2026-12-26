@@ -1,0 +1,74 @@
+{
+  "published": "2026-12-26",
+  "slug": "jojo",
+  "title": "JoJo's Bizarre Adventure and its parts, in plain terms",
+  "description": "Parts, Stands and Joestars made simple: the anime order for JoJo's Bizarre Adventure and what our two JoJo quizzes will ask.",
+  "sections": [
+    {
+      "heading": "What the story is",
+      "paragraphs": [
+        {
+          "text": "JoJo's Bizarre Adventure, by Hirohiko Araki, is a long saga about the Joestar family. It is split into parts, and each part follows a new hero who carries the JoJo nickname. The first one opens in England in the late 19th century, where Jonathan Joestar gains an adopted brother, Dio Brando, who wants to take his place.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/JoJo's_Bizarre_Adventure"
+          ]
+        },
+        {
+          "text": "Later parts move to other decades and places. Fighting styles change too. Early on there is Hamon, a breathing technique, and later come Stands, which are manifestations of a person's fighting spirit with their own powers.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/JoJo's_Bizarre_Adventure",
+            "https://en.wikipedia.org/wiki/JoJo's_Bizarre_Adventure_(TV_series)"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Where to start",
+      "paragraphs": [
+        {
+          "text": "Start at the beginning. The first season, by David Production, covers Phantom Blood and Battle Tendency and aired from October 2012 to April 2013. Stardust Crusaders followed in 2014 and 2015, then Diamond Is Unbreakable in 2016 and Golden Wind from 2018 to 2019.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/JoJo's_Bizarre_Adventure_(TV_series)"
+          ]
+        },
+        {
+          "text": "Stone Ocean came to Netflix between December 2021 and December 2022. Steel Ball Run, the seventh part, began there in March 2026. The last three parts of the manga belong to a second continuity with a changed Joestar family tree, so they stand somewhat apart.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/JoJo's_Bizarre_Adventure_(TV_series)",
+            "https://en.wikipedia.org/wiki/JoJo's_Bizarre_Adventure"
+          ]
+        },
+        {
+          "text": "The manga started in Weekly Shonen Jump in 1987 and moved to the monthly Ultra Jump in 2005. It reached 140 volumes by September 2026, and Viz Media has released English editions. Pick the part you want, since each one has its own lead.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/JoJo's_Bizarre_Adventure"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "What our quizzes ask",
+      "paragraphs": [
+        {
+          "text": "Joestars and Their Rivals: Who Is This? gives three clues about a hero, rival or traveler from Parts 1 to 3, with the last clue often in Japanese. It stays clear of Stand details and of how anyone ends up. Watch through Stardust Crusaders before you try it.",
+          "sources": []
+        },
+        {
+          "text": "Ora or Muda: True or False is a quick round of statements about the creator, the magazines and volumes, the Japanese title, two characters and the songs of the first anime season. It is written for newcomers and stays at the opening of Part 1. Read each statement twice, because a small detail like a year or a publisher can flip the answer.",
+          "sources": []
+        }
+      ]
+    }
+  ],
+  "quizzes": [
+    {
+      "url": "/anime/q/joestars-and-their-rivals-who-is-this",
+      "title": "Joestars and Their Rivals: Who Is This?"
+    },
+    {
+      "url": "/anime/q/ora-or-muda-jojo-true-or-false",
+      "title": "Ora or Muda: True or False"
+    }
+  ],
+  "word_count": 342
+}

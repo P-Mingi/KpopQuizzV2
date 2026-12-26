@@ -16,10 +16,10 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   robots: robotsFor(false),
   title: 'New anime Quizzes',
-  description: 'The newest anime quizzes just published by fans, updated as they go live. Fresh trivia about your favorite series: be the first to play.',
+  description: 'The newest anime quizzes just published, updated as they go live. Fresh trivia about your favorite series: be the first to play.',
   openGraph: {
     title: 'New anime Quizzes | OtakuQuiz',
-    description: 'The newest anime quizzes just published by fans.',
+    description: 'The newest anime quizzes just published.',
     url: '/new',
     images: [DEFAULT_OG_IMAGE],
   },

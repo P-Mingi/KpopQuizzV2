@@ -1,0 +1,74 @@
+{
+  "published": "2026-12-26",
+  "slug": "hunter-x-hunter",
+  "title": "Hunter x Hunter: exam day and the two anime versions",
+  "description": "Gon's goal, the 1999 and 2011 anime, the unfinished manga and the two quizzes we offer on Hunter x Hunter, all light on spoilers.",
+  "sections": [
+    {
+      "heading": "What the story is",
+      "paragraphs": [
+        {
+          "text": "Hunter x Hunter, by Yoshihiro Togashi, follows Gon Freecss, a 12-year-old boy from Whale Island. He learns that the father he barely knew, Ging, is a renowned Hunter. A Hunter is a licensed adventurer who might track rare animals, look for treasure, explore unknown places or chase criminals.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hunter_×_Hunter",
+            "https://en.wikipedia.org/wiki/Hunter_×_Hunter_(2011_TV_series)"
+          ]
+        },
+        {
+          "text": "To find his father, Gon decides to earn the license himself, which means passing a very hard exam. Along the way he makes friends with Killua, Kurapika and Leorio. Later the story brings in Nen, the power to control one's own life energy, which shapes how characters fight.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hunter_×_Hunter_(2011_TV_series)",
+            "https://en.wikipedia.org/wiki/Hunter_×_Hunter"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Where to start",
+      "paragraphs": [
+        {
+          "text": "Newcomers usually face one question: which anime? The 2011 series was made by Madhouse, directed by Hiroshi Kojina and aired on Nippon Television until September 2014, for 148 episodes. It restarts from the beginning of the manga and does not continue the older show, so it works on its own.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hunter_×_Hunter_(2011_TV_series)"
+          ]
+        },
+        {
+          "text": "The earlier anime came from Nippon Animation, ran for 62 episodes on Fuji Television from 1999 to 2001 and was followed by three sets of video releases. It is a fine extra once you know the story and want to see another take on it.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hunter_×_Hunter"
+          ]
+        },
+        {
+          "text": "The manga has run in Shueisha's Weekly Shonen Jump since March 1998, with 39 volumes collected as of July 2026 and an English edition from Viz Media. It has often paused for long stretches since 2006, so expect an unfinished story. Two animated films from 2013 are side trips for later.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hunter_×_Hunter"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "What our quizzes ask",
+      "paragraphs": [
+        {
+          "text": "Exam Day: Hunter x Hunter for Beginners covers the creator, the magazine and publisher, the start date, the volume count, the studio and length of the 2011 anime and how it relates to the 1999 one. It asks nothing about the plot, so it is a good warm-up before episode one.",
+          "sources": []
+        },
+        {
+          "text": "Behind the Madhouse Curtain: Screens, Songs and Films is for people who sat through the credits. It asks about channels, opening and ending songs, the singers, the finish of the 2011 run and the two cinema releases. It also stays away from the story, but it is hard if you skipped every theme. Listen to a few endings before you try it.",
+          "sources": []
+        }
+      ]
+    }
+  ],
+  "quizzes": [
+    {
+      "url": "/anime/q/exam-day-hunter-x-hunter-for-beginners",
+      "title": "Exam Day: Hunter x Hunter for Beginners"
+    },
+    {
+      "url": "/anime/q/behind-the-madhouse-curtain-screens-songs-and-films",
+      "title": "Behind the Madhouse Curtain: Screens, Songs and Films"
+    }
+  ],
+  "word_count": 355
+}

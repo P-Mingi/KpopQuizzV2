@@ -126,6 +126,8 @@ export interface SideAdServerEnv {
   NET_QUIZ_SIDE_AD_CONSENT_REGIONS?: string | undefined;
 }
 
+// ADSENSE-2 (owner, 2026-12-25): the anime site loads no ad script and no AdSense tag today (a test renders its pages). Rule for the day
+// ads come to it: never on a quiz that is pending release, never on the hub of a cut series, never on a page served with noindex.
 /** The route answers only when both flags are on and this is the kpopquiz.org build: otherwise a 404, and nobody is eligible. */
 export function sideServerOn(env: SideAdServerEnv, site: string): boolean {
   return site === 'kpop' && on(env.NET_QUIZ_SIDE_AD) && on(env.NEXT_PUBLIC_NET_QUIZ_SIDE_AD);

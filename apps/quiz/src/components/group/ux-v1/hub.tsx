@@ -230,7 +230,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
       // SEO-2 R1-G3 (rule 4.2): the default intro of a hub with no curated one counts the published list too (gc), like the lead and the FAQ; only a failed read keeps the counter.
       : g.seo_intro || hubIntro?.text || generateDefaultIntro(got.quizzes === READ_FAILED ? g : gc);
   // The sources of the opening sentence, linked right after it (rulebook 3.8); none for a curated or default intro.
-  const introSources = hubIntro && intro === hubIntro.text ? hubIntro.sources : [];
+  const introSources = slots ? slots.introSources ?? [] : hubIntro && intro === hubIntro.text ? hubIntro.sources : [];
   // SEO-2B, A4-04 (check S2B-G6): a page the opening names (SEVENTEEN's Which member page) is linked on its words; the text stays the same.
   const introLink = hubIntro && intro === hubIntro.text ? hubIntro.link ?? null : null;
   const introNode = introLink && intro.includes(introLink.anchor)
@@ -267,6 +267,8 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const faqChunks = chunks.map((c) => (c.question === genQuestion && genRec?.label ? { ...c, a: <GenerationAnswer name={g.name} label={genRec.label} /> } : c));
   const faqItems = mergeHubFaqs(groupFaqs.length >= 2 ? groupFaqs : [], faqChunks);
   const updated = formatContentMonth(contentDate);
+  // The newer of the newest published quiz and the day of the page's own text (a site that passes slots.modified).
+  const modified = [contentDate?.slice(0, 10), slots?.modified].filter(Boolean).sort().pop();
   // Articles are a kpop feature: a site that passes slots has none (the links are kpop articles).
   const articles = slots ? [] : getGroupArticleLinks(g.slug);
 
@@ -385,9 +387,11 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
 
   // The two blocks of the main column of the lower band. They are built here, unchanged, so that a site's own block
   // (slots.main) can come first without a slot that is undefined on the kpop page (the tree keeps today's two children).
+  // A site that passes slots can be left with links alone here: no heading over them.
+  const aboutHead = !slots || Boolean(answerLead || hasMembers);
   const aboutSection = hasAbout ? (
-    <section aria-labelledby="p3-about-h">
-      <h2 id="p3-about-h" className="ux-h2">About {g.name}</h2>
+    <section {...(aboutHead ? { 'aria-labelledby': 'p3-about-h' } : {})}>
+      {aboutHead ? <h2 id="p3-about-h" className="ux-h2">About {g.name}</h2> : null}
       {answerLead && events.length > 0 ? (
         <div className="p3-prose">
           <p>{answerLead}</p>
@@ -511,7 +515,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
           )}
           {playRow ? <>{lead}{playRow}</> : lead}
           <div className="p3-actions" id="ghub-play">
-            {isEmptyGroup ? (
+            {slots?.actions ? slots.actions : isEmptyGroup ? (
               <>
                 <UxButton href={`/create?group=${g.slug}`} size="lg" icon="plus">Make the first quiz</UxButton>
                 <HubNotifyLoader groupId={g.id} groupName={g.name} />
@@ -743,7 +747,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
         // file holds, written by a script and never typed). The category hub and the series hubs of OtakuQuiz name no group.
         '@id': `${origin}/${g.slug}-quiz#page`,
         isPartOf: { '@id': `${origin.replace(/\/+$/, '')}/#website` },
-        ...(contentDate ? { dateModified: contentDate.slice(0, 10) } : {}),
+        ...(modified ? { dateModified: modified } : {}),
         ...(category || slots ? {} : (() => { const about = musicGroupEntity(g.slug, g.name); return about ? { about } : {}; })()),
         mainEntity: {
           '@type': 'ItemList',

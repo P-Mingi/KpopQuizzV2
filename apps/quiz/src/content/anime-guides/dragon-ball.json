@@ -1,0 +1,74 @@
+{
+  "published": "2026-12-26",
+  "slug": "dragon-ball",
+  "title": "Where does Dragon Ball begin? A newcomer's route",
+  "description": "Goku's story from the start: which Dragon Ball series to watch first, how the manga fits in and what our two quizzes ask you.",
+  "sections": [
+    {
+      "heading": "What the story is",
+      "paragraphs": [
+        {
+          "text": "Dragon Ball starts with a boy named Goku who has a monkey tail, great strength and a home alone in the forest. He meets Bulma, a teenage girl looking for the seven Dragon Balls. When all seven are gathered, a dragon appears and grants a wish.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dragon_Ball",
+            "https://en.wikipedia.org/wiki/Dragon_Ball_(TV_series)"
+          ]
+        },
+        {
+          "text": "Their search turns into a long string of adventures, rivalries and fights. Early on Goku trains with Master Roshi and enters a martial arts tournament, where he also gets to know a monk called Krillin. Akira Toriyama drew his first inspiration from the Chinese novel Journey to the West and from Hong Kong martial arts films.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dragon_Ball",
+            "https://en.wikipedia.org/wiki/Dragon_Ball_(TV_series)"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Where to start",
+      "paragraphs": [
+        {
+          "text": "The original series is the place to meet the characters. Toei Animation produced 153 episodes of Dragon Ball, shown on Fuji Television from February 1986 to April 1989. Its story covers the manga's opening 194 chapters.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dragon_Ball_(TV_series)"
+          ]
+        },
+        {
+          "text": "Dragon Ball Z comes next and aired from 1989 to 1996. If you want a tighter version, Dragon Ball Z Kai revised it from 2009 to follow the manga more closely by cutting most material made only for television. Later entries include Dragon Ball GT, Dragon Ball Super and Dragon Ball Daima, so there is no rush.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dragon_Ball"
+          ]
+        },
+        {
+          "text": "On paper the story is simpler to follow. Toriyama's manga ran in Weekly Shonen Jump from 1984 to 1995 and Shueisha collected it in 42 volumes. Both Z and the first series come from that single manga.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dragon_Ball"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "What our quizzes ask",
+      "paragraphs": [
+        {
+          "text": "Dragon Ball Basics: Toriyama, Toei and the Monkey King asks about the creator, the Chinese novel behind the story, the studio, the television network, and the dates and episode counts of the series. It needs no story knowledge, although number lovers will have an edge.",
+          "sources": []
+        },
+        {
+          "text": "Dragon Ball Cast Call: Who Is This Fighter? gives three clues about a hero, a rival or a villain and asks for the name. The cast runs from Goku's first adventures up to the Frieza arc of Dragon Ball Z. The clues avoid later family ties and losses. If you have watched only the original series, expect a couple of faces from further on.",
+          "sources": []
+        }
+      ]
+    }
+  ],
+  "quizzes": [
+    {
+      "url": "/anime/q/dragon-ball-basics-toriyama-toei-and-the-monkey-king",
+      "title": "Dragon Ball Basics: Toriyama, Toei and the Monkey King"
+    },
+    {
+      "url": "/anime/q/dragon-ball-cast-call-who-is-this-fighter",
+      "title": "Dragon Ball Cast Call: Who Is This Fighter?"
+    }
+  ],
+  "word_count": 341
+}
