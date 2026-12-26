@@ -4,9 +4,8 @@
 import { UxButton } from '@/components/ux-v1/button';
 import { gameCopy } from '@/lib/dle/copy';
 import { dleGame } from '@/lib/dle/games';
-import { readDay } from '@/lib/dle/read';
+import { readDayOnce } from '@/lib/dle/read';
 import { editorialHref } from '@/lib/network/links';
-import { createPublicReadClient } from '@/lib/supabase/server';
 
 import type { DleGameId } from '@/lib/dle/games';
 
@@ -44,7 +43,7 @@ export function SeriesDailyCardView({ game, gameNo }: { game: DleGameId; gameNo:
 
 export async function SeriesDailyCard({ game }: { game: DleGameId }): Promise<React.ReactElement | null> {
   try {
-    const day = await readDay(createPublicReadClient(), game);
+    const day = await readDayOnce(game);
     if (!day || day.game !== game || !Number.isInteger(day.game_no) || day.game_no < 1) return null;
     return <SeriesDailyCardView game={game} gameNo={day.game_no} />;
   } catch (err) {

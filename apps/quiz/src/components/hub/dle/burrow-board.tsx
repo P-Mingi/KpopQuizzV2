@@ -76,8 +76,8 @@ export function BurrowBoard({ locale, dateLabel, answer, facts, images, icons, q
     readStreaks();
     window.addEventListener('dle:history', readStreaks);
     for (const g of builtGames()) {
-      client.day(g.id).then((d) => {
-        if (!alive) return;
+      client.dayIfPlayed(g.id).then((d) => {
+        if (!alive || !d) return;
         const p = d.play;
         if (!p || p.guesses.length === 0) return;
         if (p.status === 'playing') {

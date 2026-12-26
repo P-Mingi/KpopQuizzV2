@@ -42,8 +42,8 @@ export function HomeDayProvider({ games, children }: { games: readonly DayGame[]
     setReady(true);
     window.addEventListener('dle:history', read);
     for (const g of games) {
-      client.day(DAY_GAME_ID[g]).then((d) => {
-        const p = d.play;
+      client.dayIfPlayed(DAY_GAME_ID[g]).then((d) => {
+        const p = d?.play;
         if (!alive || !p || p.guesses.length === 0) return;
         if (p.status === 'playing') {
           setProgress((x) => ({ ...x, [g]: p.guesses.length }));
