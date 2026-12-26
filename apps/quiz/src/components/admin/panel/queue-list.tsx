@@ -2,7 +2,7 @@
 
 // AD-2: the items of the queue: choose some, keep or remove them, undo. Every batch and every removal asks first. The actions
 // re-check the lock on the server.
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 
 import type { QueueResult } from '@/app/sites/[site]/(hub)/door-panel/traiter/actions';
 import type { QueueItem } from '@/lib/admin/queue';
@@ -11,13 +11,19 @@ interface Props {
   readonly items: readonly QueueItem[];
   readonly keepAction: (keys: string[]) => Promise<QueueResult>;
   readonly removeAction: (keys: string[]) => Promise<QueueResult>;
-  readonly undoAction: (steps: QueueResult['undo'][number][]) => Promise<QueueResult>;
+  readonly undoAction: (token: string) => Promise<QueueResult>;
 }
 
 export function QueueList({ items, keepAction, removeAction, undoAction }: Props): React.ReactElement {
   const [chosen, setChosen] = useState<readonly string[]>([]);
   const [result, setResult] = useState<QueueResult | null>(null);
   const [busy, start] = useTransition();
+  // The server refuses an undo after 15 minutes: the button goes then too.
+  useEffect(() => {
+    if (!result?.undo) return undefined;
+    const timer = window.setTimeout(() => setResult({ ...result, undo: null }), result.undoForMs);
+    return () => window.clearTimeout(timer);
+  }, [result]);
   const present = chosen.filter((k) => items.some((i) => i.key === k));
   const selectable = items.filter((i) => i.keep || i.remove);
   const keepKeys = present.filter((k) => items.find((i) => i.key === k)?.keep);
@@ -28,7 +34,7 @@ export function QueueList({ items, keepAction, removeAction, undoAction }: Props
       setResult(await action());
       setChosen([]);
     } catch {
-      setResult({ text: 'L\'action a échoué, rechargez la page.', undo: [] });
+      setResult({ text: 'L\'action a échoué, rechargez la page.', undo: null, undoForMs: 0 });
     }
   });
 
@@ -46,7 +52,7 @@ export function QueueList({ items, keepAction, removeAction, undoAction }: Props
     <>
       <p role="status">
         {result?.text}
-        {result && result.undo.length > 0 ? <> <button type="button" disabled={busy} onClick={() => run(() => undoAction([...result.undo]))}>Annuler</button></> : null}
+        {result?.undo ? <> <button type="button" disabled={busy} onClick={() => run(() => undoAction(result.undo!))}>Annuler</button></> : null}
       </p>
       <p className="bva-act">
         <button type="button" disabled={busy || selectable.length === 0} onClick={() => setChosen(present.length > 0 ? [] : selectable.map((i) => i.key))}>

@@ -1,7 +1,9 @@
 // AD-2: what "Garder" and "Retirer" do, and their undo. "Garder" files a report, "Retirer" hides the content; nothing is deleted.
-// Each change returns a typed step; an undo replays only well formed steps, and only from the state the action left. One journal line
-// per item. Writes with the service key: the caller has passed requireAdmin.
+// Each change returns a typed step; an undo replays only a list this server signed (undo-token.ts), and only rows still in the state the
+// action left, marked with its own time where the table has one. One journal line per item. Writes with the service key: the caller has passed requireAdmin.
 import { logAdminAction, type TargetType } from '@/lib/admin/journal';
+
+import { openUndo } from './undo-token';
 
 import type { QueueKind } from './queue';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -23,6 +25,8 @@ export interface Outcome {
   readonly done: number;
   readonly failed: number;
   readonly undo: readonly UndoStep[];
+  /** The time written on the rows: what the undo asks to find again. */
+  readonly at: string;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -156,26 +160,23 @@ export async function applyQueue(db: SupabaseClient, op: Op, keys: readonly unkn
       failed += 1;
     }
   }
-  return { done, failed, undo };
+  return { done, failed, undo, at: now };
 }
 
-async function undoOne(db: SupabaseClient, s: UndoStep, now: string): Promise<void> {
+/** False: the row is no longer as the action left it, so it is not touched. */
+async function undoOne(db: SupabaseClient, s: UndoStep, at: string, now: string): Promise<boolean> {
   switch (s.k) {
     case 'report':
-      rowsOf(await db.from('reports').update({ status: 'pending' }).in('id', [...s.ids]).in('status', ['reviewed', 'resolved']).select('id'));
-      return;
+      return rowsOf(await db.from('reports').update({ status: 'pending' }).in('id', [...s.ids]).in('status', ['reviewed', 'resolved']).select('id')).length > 0;
     case 'quiz':
-      rowsOf(await db.from('quizzes').update({ status: s.prev, updated_at: now }).eq('id', s.id).eq('status', 'removed').select('id'));
-      return;
+      // Only the removal of that action: a quiz changed since (deleted by its creator, edited, removed again) keeps what it has.
+      return rowsOf(await db.from('quizzes').update({ status: s.prev, updated_at: now }).eq('id', s.id).eq('status', 'removed').eq('updated_at', at).select('id')).length > 0;
     case 'debate':
-      rowsOf(await db.from('debate_votes').update({ comment_hidden_at: null }).eq('id', s.id).select('id'));
-      return;
+      return rowsOf(await db.from('debate_votes').update({ comment_hidden_at: null }).eq('id', s.id).eq('comment_hidden_at', at).select('id')).length > 0;
     case 'group':
-      rowsOf(await db.from('groups').update({ needs_review: true }).eq('id', s.id).select('id'));
-      return;
+      return rowsOf(await db.from('groups').update({ needs_review: true }).eq('id', s.id).eq('needs_review', false).select('id')).length > 0;
     case 'suggestion':
-      rowsOf(await db.from('verse_edit_suggestions').update({ status: 'pending', reviewer: null, reviewed_at: null }).eq('id', s.id).eq('status', 'rejected').select('id'));
-      return;
+      return rowsOf(await db.from('verse_edit_suggestions').update({ status: 'pending', reviewer: null, reviewed_at: null }).eq('id', s.id).eq('status', 'rejected').select('id')).length > 0;
     case 'restored': {
       const { data } = await db.from('community_autohidden').select('id, target_type, target_id, target_ref, prev_status').eq('id', s.id).maybeSingle();
       const row = data as HiddenRow | null;
@@ -184,10 +185,10 @@ async function undoOne(db: SupabaseClient, s: UndoStep, now: string): Promise<vo
       else rowsOf(await db.from(HIDDEN_TABLE[row.target_type]!).update({ status: 'hidden' }).eq('id', row.target_id).eq('status', row.prev_status).select('id'));
       if (s.flags.length > 0) rowsOf(await db.from('verse_flags').update({ status: 'open', resolved_by: null, resolved_at: null }).in('id', [...s.flags]).select('id'));
       rowsOf(await db.from('community_autohidden').update({ restored_at: null, restored_by: null }).eq('id', s.id).select('id'));
-      return;
+      return true;
     }
     case 'kept_hidden':
-      return;
+      return true;
   }
 }
 
@@ -198,15 +199,16 @@ const STEP_TARGET = (s: UndoStep): { type: TargetType; id: unknown } =>
         : s.k === 'restored' || s.k === 'kept_hidden' ? { type: 'hidden', id: s.id }
           : { type: s.k, id: s.id };
 
-export async function undoQueue(db: SupabaseClient, input: unknown, adminId: string): Promise<Outcome> {
-  const steps = parseSteps(input);
-  if (!steps) return { done: 0, failed: 1, undo: [] };
+export async function undoQueue(db: SupabaseClient, token: unknown, adminId: string): Promise<Outcome> {
+  const signed = openUndo(token, adminId);
+  const steps = signed ? parseSteps(signed.steps) : null;
+  if (!signed || !steps) return { done: 0, failed: 1, undo: [], at: '' };
   let done = 0;
   let failed = 0;
   const now = new Date().toISOString();
   for (const step of steps) {
     try {
-      await undoOne(db, step, now);
+      if (!(await undoOne(db, step, signed.at, now))) { failed += 1; continue; }
       done += 1;
       const target = STEP_TARGET(step);
       // 'queue.undo.hidden' is what brings a "left hidden" post back into the queue (queue.ts).
@@ -216,5 +218,5 @@ export async function undoQueue(db: SupabaseClient, input: unknown, adminId: str
       failed += 1;
     }
   }
-  return { done, failed, undo: [] };
+  return { done, failed, undo: [], at: signed.at };
 }

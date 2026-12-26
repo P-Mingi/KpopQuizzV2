@@ -3,7 +3,18 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 export type Tables = Record<string, Record<string, unknown>[]>;
 
-export function memoryDb(tables: Tables): { db: SupabaseClient; tables: Tables } {
+export interface Faults { update?: (table: string, patch: Record<string, unknown>) => boolean; auth?: boolean }
+
+export function memoryDb(tables: Tables, faults: Faults = {}): { db: SupabaseClient; tables: Tables; bans: [string, string][] } {
+  const bans: [string, string][] = [];
+  const auth = { admin: {
+    updateUserById: async (id: string, p: { ban_duration: string }) => {
+      if (faults.auth) return { error: { message: 'refused' } };
+      bans.push([id, p.ban_duration]);
+      return { error: null };
+    },
+    getUserById: async () => ({ data: { user: { email: 'player@example.test' } }, error: null }),
+  } };
   const from = (name: string): unknown => {
     const filters: ((r: Record<string, unknown>) => boolean)[] = [];
     let patch: Record<string, unknown> | null = null;
@@ -26,11 +37,12 @@ export function memoryDb(tables: Tables): { db: SupabaseClient; tables: Tables }
     q['then'] = (ok: (v: unknown) => unknown) => {
       if (!tables[name]) return Promise.resolve({ data: null, error: { code: '42P01' }, count: null }).then(ok);
       const rows = tables[name].filter((r) => filters.every((f) => f(r))).slice(from_, from_ + max);
+      if (patch && faults.update?.(name, patch)) return Promise.resolve({ data: null, error: { code: 'XX000' }, count: null }).then(ok);
       if (patch) for (const r of rows) Object.assign(r, patch);
       const copy = rows.map((r) => ({ ...r }));
       return Promise.resolve({ data: head ? null : one ? copy[0] ?? null : copy, error: null, count: rows.length }).then(ok);
     };
     return q;
   };
-  return { db: { from } as unknown as SupabaseClient, tables };
+  return { db: { from, auth } as unknown as SupabaseClient, tables, bans };
 }
