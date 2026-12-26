@@ -1,5 +1,18 @@
 import { fetchAllRows } from '@/lib/db/fetch-all';
+import { createRankingSource } from '@/lib/duel/server';
+import { duelKey, voterHash } from '@/lib/duel/token';
 
+import { songKey } from './dedupe';
+import { isExcluded } from './exclusions';
+import { emptyHeadline, headlineCandidates } from './headline';
+import { MIN_QUESTION_VOTES, MIN_SONG_DUELS, computePicks } from './picks';
+import { MIN_LISTENS, computeSpeed } from './speed';
+
+import type { SongRef } from './dedupe';
+import type { PulseHeadline } from './headline';
+import type { PickQuestion, PulsePick } from './picks';
+import type { BtRunRow, PulseSong, SpeedReview } from './speed';
+import type { MethodData } from './text';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 // Workstream T0: compute the Monthly K-pop Pulse payload from REAL first-party
@@ -7,6 +20,11 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 // over a UTC month window. Thin sections return null and hide. Every number is
 // traceable to a query here and dated by the window. No external scraping; the
 // context corner is owner-curated pulse_citations.
+//
+// PU-1 (version 2): the songs named fastest in the blind test, a hard one, the song
+// each fandom picks in the duels, the method and the headline candidates. Every new
+// field is optional, so a report stored before still renders. kpopquiz.org only:
+// quizzes and songs are read with an explicit site_id, never through forSite.
 
 export interface PulseFandom { name: string; slug: string; plays: number; sentence: string }
 export interface PulseQuiz { title: string; slug: string; group: string; plays: number }
@@ -28,6 +46,15 @@ export interface PulsePayload {
   community: PulseCommunity;
   recognition: null;     // GATED: hidden until >= 30 recognitions/song exist (see note)
   citations: PulseCitation[];
+  version?: 2;
+  speed?: PulseSong[];
+  hard?: PulseSong | null;
+  picks?: PulsePick[];
+  method?: MethodData;
+  headline?: PulseHeadline;
+  review?: SpeedReview & { picksSkipped: boolean };
+  /** First publication of the month; generatedAt is the last computation that changed something. */
+  publishedAt?: string;
 }
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -35,6 +62,8 @@ const DEBATE_MIN_VOTES = 20; // thin-metric gate: hide the debate section below 
 // The cross-group catch-all bucket is not a real fandom, so it cannot "win"
 // fandom of the month over the misc pile. Mirrors getFandomWarMap (community.ts).
 const NON_FANDOM_SLUGS = new Set(['general-kpop']);
+const SITE = 'kpop';
+const PAGE = 1000;
 
 function monthWindow(month: string): { start: string; end: string; label: string } {
   const [y, m] = month.split('-').map(Number) as [number, number];
@@ -45,6 +74,57 @@ function monthWindow(month: string): { start: string; end: string; label: string
 
 interface PlayRow { quiz_id: string; quizzes: { slug: string; title: string; group_id: number | null; groups: { name: string; slug: string } | null } | null }
 
+/** Every catalogue song of the site, inactive ones included (they were played). */
+async function readSongs(db: SupabaseClient): Promise<Map<string, SongRef>> {
+  const rows = await fetchAllRows<{ id: string; title: string; artist_name: string; groups: { slug: string } | null }>(() => db
+    .from('songs').select('id, title, artist_name, groups(slug)').eq('site_id', SITE).order('id'));
+  return new Map(rows.map((r) => [r.id, { id: r.id, title: r.title, artist: r.artist_name, groupSlug: r.groups?.slug ?? null }]));
+}
+
+/** The month's blind test runs of real players, read by key (id) so a run is never skipped or read twice. */
+async function readRuns(db: SupabaseClient, start: string, end: string): Promise<BtRunRow[]> {
+  const out: BtRunRow[] = [];
+  let last: string | null = null;
+  for (;;) {
+    let q = db.from('bt_runs').select('id, created_at, is_test, user_agent_class, songs')
+      .gte('created_at', start).lt('created_at', end).eq('is_test', false).neq('user_agent_class', 'bot')
+      .order('id').limit(PAGE);
+    if (last) q = q.gt('id', last);
+    const { data, error } = await q;
+    if (error) throw new Error(`bt_runs: ${error.message}`);
+    const rows = (data ?? []) as Array<BtRunRow & { id: string }>;
+    out.push(...rows);
+    if (rows.length < PAGE) return out;
+    last = rows[rows.length - 1]!.id;
+  }
+}
+
+/**
+ * The song questions of the duels with their names and vote logs. Team accounts are excluded by voter hash; with no key
+ * they cannot be recognised, so no pick is published (null).
+ */
+async function readPicks(db: SupabaseClient, start: string, end: string, heldIds: ReadonlySet<string>, heldKeys: ReadonlySet<string>): Promise<PulsePick[] | null> {
+  const key = duelKey();
+  if (!key) return null;
+  const source = createRankingSource(db);
+  const questions = await source.questions();
+  if (questions.length === 0) return [];
+  const excludedVoters = new Set((await source.editorialUserIds()).map((id) => voterHash(key, `u:${id}`)));
+  const { data: groupRows, error } = await db.from('groups').select('slug, name').in('slug', questions.map((q) => q.groupSlug));
+  if (error) throw new Error(`groups: ${error.message}`);
+  const groupNames = new Map(((groupRows ?? []) as Array<{ slug: string; name: string }>).map((g) => [g.slug, g.name]));
+  const input: PickQuestion[] = [];
+  for (const q of questions) {
+    const group = groupNames.get(q.groupSlug);
+    if (!group) continue;
+    const { data, error: namesError } = await db.from('duel_ratings').select('entity_id, entity_name').eq('question_id', q.id).limit(PAGE);
+    if (namesError) throw new Error(`duel_ratings: ${namesError.message}`);
+    const songs = ((data ?? []) as Array<{ entity_id: string; entity_name: string }>).map((r) => ({ id: r.entity_id, title: r.entity_name }));
+    input.push({ groupSlug: q.groupSlug, group, songs, votes: await source.votes(q.id) });
+  }
+  return computePicks({ questions: input, start: Date.parse(start), end: Date.parse(end), excludedVoters, heldIds, heldKeys });
+}
+
 export async function computePulse(db: SupabaseClient, month: string, nowIso: string): Promise<PulsePayload> {
   const { start, end, label } = monthWindow(month);
 
@@ -53,9 +133,12 @@ export async function computePulse(db: SupabaseClient, month: string, nowIso: st
   // silently truncate the fandom winner + top quizzes (V-REPAIR sweep B).
   const plays = await fetchAllRows<PlayRow>(() => db
     .from('plays')
-    .select('quiz_id, quizzes!inner(slug, title, group_id, groups(name, slug))')
+    .select('quiz_id, quizzes!inner(slug, title, group_id, site_id, groups(name, slug))')
+    .eq('quizzes.site_id', SITE)
     .gte('created_at', start)
-    .lt('created_at', end));
+    .lt('created_at', end)
+    .order('created_at')
+    .order('id'));
 
   // 1. Fandom of the month (most-played real fandom; the catch-all bucket cannot win).
   const byGroup = new Map<string, { name: string; slug: string; plays: number }>();
@@ -86,7 +169,9 @@ export async function computePulse(db: SupabaseClient, month: string, nowIso: st
     .from('duel_votes')
     .select('question_id, winner_id')
     .gte('created_at', start)
-    .lt('created_at', end));
+    .lt('created_at', end)
+    .order('created_at')
+    .order('id'));
   const duelByQ = new Map<string, { total: number; wins: Map<string, number> }>();
   for (const v of votes) {
     const q = duelByQ.get(v.question_id) ?? { total: 0, wins: new Map() };
@@ -96,6 +181,7 @@ export async function computePulse(db: SupabaseClient, month: string, nowIso: st
   }
   const topDuelEntry = [...duelByQ.entries()].sort((a, b) => b[1].total - a[1].total || a[0].localeCompare(b[0]))[0];
   let duel: PulseDuel | null = null;
+  let duelHeld = false;
   if (topDuelEntry) {
     const [qid, agg] = topDuelEntry;
     const topWinnerId = [...agg.wins.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
@@ -105,6 +191,7 @@ export async function computePulse(db: SupabaseClient, month: string, nowIso: st
     ]);
     const prompt = (q?.prompt as string) ?? 'Fan matchup';
     const winner = (rating?.entity_name as string) ?? 'the fan pick';
+    duelHeld = isExcluded('KATSEYE', winner);
     duel = { prompt, winner, votes: agg.total, sentence: `Fans cast ${agg.total.toLocaleString('en-US')} votes on "${prompt}" in ${label}, and ${winner} came out on top.` };
   }
 
@@ -136,8 +223,8 @@ export async function computePulse(db: SupabaseClient, month: string, nowIso: st
 
   // 5. Community growth (honest absolute numbers).
   const [playsCount, quizzesCount, fansCount] = await Promise.all([
-    db.from('plays').select('id', { count: 'exact', head: true }).gte('created_at', start).lt('created_at', end).then((r) => r.count ?? 0),
-    db.from('quizzes').select('id', { count: 'exact', head: true }).gte('created_at', start).lt('created_at', end).then((r) => r.count ?? 0),
+    db.from('plays').select('id, quizzes!inner(site_id)', { count: 'exact', head: true }).eq('quizzes.site_id', SITE).gte('created_at', start).lt('created_at', end).then((r) => r.count ?? 0),
+    db.from('quizzes').select('id', { count: 'exact', head: true }).eq('site_id', SITE).gte('created_at', start).lt('created_at', end).then((r) => r.count ?? 0),
     db.from('profiles').select('id', { count: 'exact', head: true }).gte('created_at', start).lt('created_at', end).then((r) => r.count ?? 0),
   ]);
   const community: PulseCommunity = { plays: playsCount, quizzesCreated: quizzesCount, newFans: fansCount };
@@ -150,6 +237,14 @@ export async function computePulse(db: SupabaseClient, month: string, nowIso: st
     .order('ord');
   const citations = (citeRows ?? []) as PulseCitation[];
 
+  // PU-1: blind test speed, then the duel picks (which hold out the same songs).
+  const [refs, runs] = await Promise.all([readSongs(db), readRuns(db, start, end)]);
+  const speed = computeSpeed(runs, refs);
+  const heldKeys = new Set([...speed.review.excluded, ...speed.review.lowRate].map((s) => songKey(s.artist, s.title)));
+  const picks = await readPicks(db, start, end, speed.heldIds, heldKeys);
+  // The older verdict never names an excluded song either.
+  if (duel && duelHeld) duel = null;
+
   return {
     month,
     monthLabel: label,
@@ -161,11 +256,16 @@ export async function computePulse(db: SupabaseClient, month: string, nowIso: st
     duel,
     debate,
     community,
-    // 6. Blind-test recognition: the blind test does not persist per-song answer
-    // times in a queryable table yet (plays.per_question_times is quiz-question
-    // times, not song recognition), so this section stays hidden. It unhides
-    // once a per-song source with >= 30 recognitions/song exists.
+    // Kept for the reports stored before version 2; recognition is `speed` now.
     recognition: null,
     citations,
+    version: 2,
+    speed: speed.songs,
+    hard: speed.hard,
+    picks: picks ?? [],
+    method: { answers: speed.answers, from: speed.from, to: speed.to, minListens: MIN_LISTENS, minVotes: MIN_QUESTION_VOTES, minDuels: MIN_SONG_DUELS },
+    headline: emptyHeadline(headlineCandidates(speed.songs, speed.hard)),
+    review: { ...speed.review, picksSkipped: picks === null },
+    publishedAt: nowIso,
   };
 }

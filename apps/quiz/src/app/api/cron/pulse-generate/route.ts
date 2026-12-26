@@ -6,8 +6,11 @@ import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
 import { sameOrigin } from '@/lib/entity-images/route-kit';
 import { computePulse } from '@/lib/pulse/compute';
 import { announcePulse } from '@/lib/pulse/announce';
+import { approved } from '@/lib/pulse/headline';
+import { announceChange, overPrevious } from '@/lib/pulse/publish';
 
 import type { AnnounceResult } from '@/lib/pulse/announce';
+import type { PulsePayload } from '@/lib/pulse/compute';
 import type { NextRequest } from 'next/server';
 
 // Workstream T0: monthly K-pop Pulse generator. Vercel cron (1st of month
@@ -15,6 +18,8 @@ import type { NextRequest } from 'next/server';
 // pulse_reports row. Idempotent: re-running a month recomputes the same row.
 // Auth: Bearer CRON_SECRET (Vercel sends it on cron invocations) or a signed-in admin.
 export const dynamic = 'force-dynamic';
+// PU-1: the month's blind test runs and duel votes are read page by page.
+export const maxDuration = 120;
 
 /** The previous UTC month as 'YYYY-MM' (what a 1st-of-month run reports on). */
 function previousUtcMonth(): string {
@@ -46,23 +51,30 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     // Detect the first-ever generation for this month so the scheduled 1st-of-
     // month run announces exactly once; re-runs (manual regenerate) stay silent
     // unless forced. This is the idempotent "post once" guard, no extra column.
-    const { data: existing } = await svc.from('pulse_reports').select('month').eq('month', month).maybeSingle();
+    const { data: existing, error: readError } = await svc.from('pulse_reports').select('payload').eq('month', month).maybeSingle();
+    if (readError) throw new Error(readError.message); // an approval must not be lost to a failed read
     const isFirstGeneration = !existing;
 
-    const payload = await computePulse(svc, month, nowIso);
-    const { error } = await svc
-      .from('pulse_reports')
-      .upsert({ month, payload, updated_at: nowIso }, { onConflict: 'month' });
-    if (error) {
-      console.error('[pulse-generate] upsert failed:', error.message);
-      return NextResponse.json({ error: 'Failed to store report' }, { status: 500 });
+    const { payload, changed } = overPrevious((existing?.payload ?? null) as PulsePayload | null, await computePulse(svc, month, nowIso));
+    if (changed) {
+      const { error } = await svc
+        .from('pulse_reports')
+        .upsert({ month, payload, updated_at: nowIso }, { onConflict: 'month' });
+      if (error) {
+        console.error('[pulse-generate] upsert failed:', error.message);
+        return NextResponse.json({ error: 'Failed to store report' }, { status: 500 });
+      }
+      announceChange(month);
     }
 
     // Announce to Discord (which carries the Reddit draft as a spoiler). A
     // failed post never fails generation, since the row is already written.
     let announced: AnnounceResult | null = null;
     const shouldAnnounce = announceMode === '1' || announceMode === 'preview' || (announceMode !== '0' && isFirstGeneration);
-    if (shouldAnnounce) {
+    if (announceMode === '1' && !approved(payload.headline)) {
+      // A forced post needs an approved headline. The automatic first post goes out without one (owner, 2026-12-26).
+      announced = { ok: false, skipped: 'no_approved_headline' };
+    } else if (shouldAnnounce) {
       announced = await announcePulse(payload, { preview: announceMode === 'preview' });
     }
 
@@ -70,6 +82,8 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       ok: true,
       month,
       firstGeneration: isFirstGeneration,
+      changed,
+      droppedHeadline: payload.headline?.droppedText ?? null,
       headline: {
         fandom: payload.fandom?.name ?? null,
         plays: payload.community.plays,
