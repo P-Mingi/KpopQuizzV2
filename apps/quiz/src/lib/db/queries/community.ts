@@ -318,9 +318,15 @@ interface FeedRow {
   group_slug: string | null; payload: Record<string, unknown>; created_at: string;
 }
 
+/** The gate of the pages (MIN_LIVE of happening-now.tsx and lib/ux-v1/p9/data.ts). */
+const RECENT_ENOUGH = 4;
+
 /**
  * The Happening now feed: the full version of the one-line home ticker, same
  * activity_events table, zero new writes.
+ *
+ * recentCount stops at RECENT_ENOUGH (COUTS-1): the gate only asks "4 or more?", and the
+ * exact count of 48 hours of events read thousands of rows for it.
  *
  * Returns { events, recentCount } so the page can apply the liveness gate
  * without a second query: below 4 events in 48h the section renders its quiet
@@ -330,11 +336,11 @@ export async function getHappeningNow(limit = 12): Promise<{ events: FeedEvent[]
   const db = createPublicReadClient();
   const since = new Date(Date.now() - 48 * 3600_000).toISOString();
   const team = await teamIdsToExclude();
-  let recentQ = forSite(db.from('activity_events').select('id', { count: 'exact', head: true })).gte('created_at', since);
+  let recentQ = forSite(db.from('activity_events').select('id')).gte('created_at', since);
   // v12: an editorial account's events are not fan activity (anonymous rows stay).
   if (team) recentQ = recentQ.or(`user_id.is.null,user_id.not.in.${pgList(team)}`);
 
-  const [{ data: rows }, { data: groups }, { count }] = await Promise.all([
+  const [{ data: rows }, { data: groups }, { data: recent }] = await Promise.all([
     forSite(db.from('activity_events')
       .select('id, event_type, user_id, display_name, group_slug, payload, created_at'))
       .order('created_at', { ascending: false })
@@ -343,7 +349,7 @@ export async function getHappeningNow(limit = 12): Promise<{ events: FeedEvent[]
       // feed with more than two faces in it.
       .limit(400),
     forSite(db.from('groups').select('slug, name')),
-    recentQ,
+    recentQ.order('created_at', { ascending: false }).limit(RECENT_ENOUGH),
   ]);
 
   // activity_events.user_id references auth.users, NOT profiles, so PostgREST
@@ -466,7 +472,7 @@ export async function getHappeningNow(limit = 12): Promise<{ events: FeedEvent[]
     for (const e of events) e.cheerCount = byEvent.get(e.id) ?? 0;
   }
 
-  return { events, recentCount: count ?? 0 };
+  return { events, recentCount: recent?.length ?? 0 };
 }
 
 export interface BadgeEarn {
