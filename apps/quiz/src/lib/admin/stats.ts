@@ -1,6 +1,10 @@
-// AD-3: the figures of the panel, from public.admin_daily_stats only (one row per UTC day, site and metric). A day counts only when its
+// AD-3: the figures of the panel, from public.admin_daily_stats only (one row per UTC day, site and metric), never from the play tables;
+// the pages read it through a five minute cache (tag 'admin-stats'). A day counts only when its
 // row was computed after it ended; a period with a missing day is "non mesuré", never a partial total. Today is shown apart, partial.
+import { unstable_cache } from 'next/cache';
+
 import { fetchAllRows } from '@/lib/db/fetch-all';
+import { createServiceRoleClient } from '@/lib/supabase/server';
 
 import { isDrop, type StatRow } from './daily-report';
 
@@ -110,17 +114,35 @@ export function computeStats(rows: readonly StatRow[], options: { days: Period; 
   return { days, games, drops, yesterday };
 }
 
-export async function loadStats(db: SupabaseClient, options: { days: Period; site: SiteId | null; now?: Date }): Promise<Stats> {
-  const now = options.now ?? new Date();
-  const from = dayAt(now, Math.max(2 * options.days, 8));
+/** Numbers only, no personal data. A failed read throws, so it is never cached. */
+function readDaily(db: SupabaseClient, from: string): Promise<StatRow[]> {
+  return fetchAllRows<StatRow>(() => db.from('admin_daily_stats').select('day, site_id, metric, value, computed_at')
+    .gte('day', from).order('day').order('site_id').order('metric'));
+}
+
+async function statsFrom(read: () => Promise<StatRow[]>, options: { days: Period; site: SiteId | null; now: Date }): Promise<Stats> {
   try {
-    const rows = await fetchAllRows<StatRow>(() => db.from('admin_daily_stats').select('day, site_id, metric, value, computed_at')
-      .gte('day', from).order('day').order('site_id').order('metric'));
-    return { state: 'ok', ...computeStats(rows, { ...options, now }) };
+    return { state: 'ok', ...computeStats(await read(), options) };
   } catch (e) {
     const missing = e instanceof Error && /admin_daily_stats|schema cache|does not exist/i.test(e.message);
-    return { state: missing ? 'missing' : 'error', ...computeStats([], { ...options, now }) };
+    return { state: missing ? 'missing' : 'error', ...computeStats([], options) };
   }
+}
+
+export async function loadStats(db: SupabaseClient, options: { days: Period; site: SiteId | null; now?: Date }): Promise<Stats> {
+  const now = options.now ?? new Date();
+  return statsFrom(() => readDaily(db, dayAt(now, Math.max(2 * options.days, 8))), { ...options, now });
+}
+
+export const STATS_CACHE_SECONDS = 300;
+
+const cachedDaily = unstable_cache((from: string) => readDaily(createServiceRoleClient(), from), ['admin:daily-stats:v1'],
+  { revalidate: STATS_CACHE_SECONDS, tags: ['admin-stats'] });
+
+/** What the pages call, after their guards: one cached window of 56 days serves both periods and every site. */
+export async function loadPanelStats(options: { days: Period; site: SiteId | null; now?: Date }): Promise<Stats> {
+  const now = options.now ?? new Date();
+  return statsFrom(() => cachedDaily(dayAt(now, 2 * Math.max(...PERIODS))), { ...options, now });
 }
 
 /** Semicolons and a French header, for a spreadsheet: one line a day, one column a figure. Numbers and fixed words only. */

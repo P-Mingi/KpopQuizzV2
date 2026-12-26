@@ -9,7 +9,7 @@ import { readJournal } from '@/lib/admin/journal';
 import { adminHref } from '@/lib/admin/menu';
 import { CATEGORIES, loadQueue } from '@/lib/admin/queue';
 import { parseSite } from '@/lib/admin/site';
-import { loadStats } from '@/lib/admin/stats';
+import { loadPanelStats } from '@/lib/admin/stats';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -24,7 +24,7 @@ export default async function HubAdminHomePage({ searchParams }: Props): Promise
   const site = parseSite((await searchParams)?.site);
   const db = createServiceRoleClient();
   const [journal, week, month, queue] = await Promise.all([
-    readJournal(site, 8), loadStats(db, { days: 7, site }), loadStats(db, { days: 28, site }), loadQueue(db, { site, cat: null, page: 1 }),
+    readJournal(site, 8), loadPanelStats({ days: 7, site }), loadPanelStats({ days: 28, site }), loadQueue(db, { site, cat: null, page: 1 }),
   ]);
   const waiting = CATEGORIES.flatMap((c) => (c.key === 'tout' || queue.counts[c.key] === 0 ? [] : [{ key: c.key, label: c.label, n: queue.counts[c.key] }]));
   const cards = week.games.filter((g) => HOME_GAMES.includes(g.game.key));

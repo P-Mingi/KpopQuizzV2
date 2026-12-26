@@ -1,12 +1,11 @@
-// AD-3: the figures per game over 7 or 28 complete days, against the period before, from the daily table only, with a CSV.
+// AD-3: the figures per game over 7 or 28 complete days, against the period before, from the daily table only (cached five minutes), with a CSV.
 import { Change, dropWords, number } from '@/components/admin/panel/figure';
 import { LineChart } from '@/components/admin/panel/line-chart';
 import { Box, PanelShell } from '@/components/admin/panel/panel-shell';
 import { requireAdminDoor } from '@/lib/admin/door-guard';
 import { requireAdmin } from '@/lib/admin/guard';
 import { first, parseSite } from '@/lib/admin/site';
-import { loadStats, PERIODS, statsCsv, type Period } from '@/lib/admin/stats';
-import { createServiceRoleClient } from '@/lib/supabase/server';
+import { loadPanelStats, PERIODS, statsCsv, type Period } from '@/lib/admin/stats';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +17,7 @@ export default async function HubAdminStatsPage({ searchParams }: Props): Promis
   const params = await searchParams;
   const site = parseSite(params?.site);
   const days: Period = first(params?.jours) === '28' ? 28 : 7;
-  const stats = await loadStats(createServiceRoleClient(), { days, site });
+  const stats = await loadPanelStats({ days, site });
   const href = (n: number): string => `${prefix}/statistiques?jours=${n}${site ? `&site=${site}` : ''}`;
 
   return (

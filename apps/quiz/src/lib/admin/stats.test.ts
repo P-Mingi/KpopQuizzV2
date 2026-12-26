@@ -1,10 +1,27 @@
 // AD-3: periods against the period before, "non mesuré" instead of a partial total, today apart, the drop rule, the CSV.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { computeStats, GAMES, loadStats, statsCsv } from './stats';
+import { computeStats, GAMES, loadPanelStats, loadStats, statsCsv } from './stats';
 
 import type { StatRow } from './daily-report';
 import type { SupabaseClient } from '@supabase/supabase-js';
+
+const panel = vi.hoisted(() => ({ cached: [] as { keys: string[]; options: unknown }[], asked: [] as string[], tables: [] as string[] }));
+vi.mock('next/cache', () => ({
+  unstable_cache: (fn: (from: string) => unknown, keys: string[], options: unknown) => {
+    panel.cached.push({ keys, options });
+    return (from: string) => { panel.asked.push(from); return fn(from); };
+  },
+}));
+vi.mock('@/lib/supabase/server', () => ({
+  createServiceRoleClient: () => ({
+    from: (table: string) => {
+      panel.tables.push(table);
+      const q = { select: () => q, gte: () => q, order: () => q, range: async () => ({ data: [], error: null }) };
+      return q;
+    },
+  }),
+}));
 
 const NOW = new Date('2026-12-26T12:00:00Z');
 const dayAt = (back: number): string => new Date(NOW.getTime() - back * 86_400_000).toISOString().slice(0, 10);
@@ -63,5 +80,15 @@ describe('computeStats', () => {
     const s = await loadStats({ from: () => q } as unknown as SupabaseClient, { days: 7, site: null, now: NOW });
     expect(s.state).toBe('missing');
     expect(s.games.every((g) => g.total === null)).toBe(true);
+  });
+});
+
+describe('loadPanelStats', () => {
+  it('reads the daily table only, through a five minute cache, one window for both periods and every site', async () => {
+    await loadPanelStats({ days: 7, site: null, now: NOW });
+    await loadPanelStats({ days: 28, site: 'anime', now: NOW });
+    expect(panel.cached).toEqual([{ keys: ['admin:daily-stats:v1'], options: { revalidate: 300, tags: ['admin-stats'] } }]);
+    expect(panel.asked).toEqual([dayAt(56), dayAt(56)]);
+    expect(new Set(panel.tables)).toEqual(new Set(['admin_daily_stats']));
   });
 });
