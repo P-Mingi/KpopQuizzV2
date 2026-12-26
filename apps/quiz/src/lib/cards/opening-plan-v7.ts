@@ -303,6 +303,11 @@ export function rowValue(x: Pick<RowV7, 'r' | 'converted' | 'shards'>): number {
 export const fill = (t: string, v: Record<string, string | number>): string => t.replace(/\{(\w+)\}/g, (_m, k: string) => String(v[k] ?? ''));
 export const plural = (n: number, one: string, many: string): string => (n === 1 ? one : many);
 
+/** The line under a duplicate kept in the binder: the copy it is when the server said so, and what one copy of its edition is worth (COPY_VALUE).
+ *  Also drawn by the v4 opening (opening4-plan.ts worthLine4), so both say the same words. */
+export const dupKept = (x: Pick<RowV7, 'r' | 'copy'>): string =>
+  `Duplicate kept · ${x.copy > 1 ? `x${x.copy} · ` : ''}worth ${COPY_VALUE[x.r]} shard${COPY_VALUE[x.r] > 1 ? 's' : ''}`;
+
 /** The words under a card once it is shown: the edition, then New, or the duplicate line. The Gold guarantee, the Full Art guarantee and the wished flag join the row. */
 export function cardTags(x: RowV7, demo: boolean): { kind: string; text: string }[] {
   const t: { kind: string; text: string }[] = [{ kind: `t-${x.r}`, text: LABEL[x.r] }];
@@ -310,7 +315,7 @@ export function cardTags(x: RowV7, demo: boolean): { kind: string; text: string 
   // CARDS-DESIGN-2: New is quieter than the rarity: a small chip below Holo, an ink stamp from Holo (the engine draws it after the rarity line), never a tag here.
   if (x.isNew) { if (ri(x.r) < 2) t.push({ kind: 'new', text: 'New' }); }
   else if (x.converted) t.push({ kind: 'dup', text: dupShards(x.shards) });
-  else t.push({ kind: 'dup', text: `Duplicate kept · ${x.copy > 1 ? `x${x.copy} · ` : ''}worth ${COPY_VALUE[x.r]} shard${COPY_VALUE[x.r] > 1 ? 's' : ''}` });
+  else t.push({ kind: 'dup', text: dupKept(x) });
   if (x.pair) t.push({ kind: 'half', text: 'Completes the pair' });
   if (x.pity) t.push({ kind: 'pity', text: 'Gold guarantee' });
   if (x.fullArtGuarantee) t.push({ kind: 'pity', text: FULL_ART_GUARANTEED });

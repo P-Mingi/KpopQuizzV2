@@ -156,3 +156,18 @@ describe('the engine', () => {
     expect(kf(50, 0, 0, 100, 1)).toBeCloseTo(0.5);
   });
 });
+
+describe('the shards line in the v4 opening (Mingi 2026-12-26)', () => {
+  it('the opening gives every card its shards line, and the stage draws it as one more label of the prototype', () => {
+    expect(read('src/components/cards/o4-opening.tsx')).toMatch(/tags: cardTags4\(x, count, o\), worth: worthLine4\(x, o\),/);
+    const st = read('src/components/cards/o4-stage.ts');
+    expect(st).toContain("(r.worth ? `<span class=\"rtag dup worth\">${esc(r.worth)}</span>` : '')");
+    // the next-card hint keeps the kit's place (card bottom + 56); a second row of labels takes that place and the hint is not drawn for that card
+    expect(st).toContain('hintNext.style.top = `${G.cy + G.hh / 2 + 56}px`;');
+    expect(st).toContain("hintNext.style.display = l && l.el.offsetHeight > 44 ? 'none' : '';");
+  });
+  it('puts back none of the three lines Mingi left out: the Wished ribbon and toast, the headline, the Full Art odds line', () => {
+    const o = read('src/components/cards/o4-opening.tsx') + read('src/components/cards/o4-stage.ts');
+    expect(o).not.toMatch(/wishedToast|Wished!|headline|FULL_ART_ODDS|fullArtOdds/);
+  });
+});

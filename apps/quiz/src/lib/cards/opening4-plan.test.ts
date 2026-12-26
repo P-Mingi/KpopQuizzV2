@@ -5,7 +5,9 @@ import fs from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { CUT, FAN, FUSE, HOLD, MAX_FLASHES, SUM, T, cardTags4, copyCounts, fanOrder, fanTag, firstStillMs, flashGate, flashWhite, fuses, nextStillMs, revealPlan } from './opening4-plan';
+import { CUT, FAN, FUSE, HOLD, MAX_FLASHES, SUM, T, cardTags4, copyCounts, fanOrder, fanTag, firstStillMs, flashGate, flashWhite, fuses, nextStillMs, revealPlan, worthLine4 } from './opening4-plan';
+import { cardTags } from './opening-plan-v7';
+import type { RowV7 } from './opening-plan-v7';
 
 import type { Rarity } from './types';
 
@@ -146,5 +148,30 @@ describe('the flash gate (never more than 3 white flashes in any second)', () =>
     expect(src).not.toMatch(/flash\(\)\s*\?/);
     expect(src.match(/flashWhite\(flash\(\), /g)?.length).toBe(4);
     expect(src).toMatch(/function flash\(\): boolean \{ const g = flashGate\(flashes, performance\.now\(\)\);/);
+  });
+});
+
+describe('the shards line under a kept duplicate (Mingi 2026-12-26: put back beside the count of the merge)', () => {
+  const v7 = (r: Rarity, copy: number): RowV7 => ({ r, isNew: false, copy, converted: false, shards: 0, kept: true, wished: false, fullArtGuarantee: false, pity: false, pair: false, name: 'A' });
+  it('says today\'s words with the value of one copy of the edition', () => {
+    expect(worthLine4({ r: 'R', isNew: false })).toBe('Duplicate kept · worth 5 shards');
+    expect(worthLine4({ r: 'C', isNew: false, copy: 0 })).toBe('Duplicate kept · worth 1 shard');
+    expect(worthLine4({ r: 'L', isNew: false, copy: 3 })).toBe('Duplicate kept · x3 · worth 80 shards');
+  });
+  it('is word for word the line of today\'s opening for the same card, for every edition and copy', () => {
+    for (const r of ['C', 'U', 'R', 'SR', 'UR', 'L'] as const) for (const copy of [0, 2, 5]) {
+      const today = cardTags(v7(r, copy), false).find((t) => t.kind === 'dup')!.text;
+      expect(worthLine4({ r, isNew: false, copy }), `${r} ${copy}`).toBe(today);
+    }
+  });
+  it('sits beside the real count of the merge, which stays (the number, else +1 copy)', () => {
+    expect(cardTags4({ r: 'R', isNew: false }, { before: 2, after: 3 }).map((t) => t.text)).toEqual(['Holo', '+1 copy', 'x2']);
+    expect(cardTags4({ r: 'R', isNew: false }, null).map((t) => t.text)).toEqual(['Holo', '+1 copy']);
+    expect(worthLine4({ r: 'R', isNew: false })).not.toBe('');
+  });
+  it('is absent for a new card, a copy the server turned into shards, and a demo', () => {
+    expect(worthLine4({ r: 'R', isNew: true })).toBe('');
+    expect(worthLine4({ r: 'R', isNew: false, converted: true, shards: 5 })).toBe('');
+    expect(worthLine4({ r: 'R', isNew: false }, { demo: true })).toBe('');
   });
 });

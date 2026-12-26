@@ -35,6 +35,8 @@ export interface StageRow {
   fuse: boolean;
   count: CopyCount | null;
   tags: O4Tag[];
+  /** Today's shards line under a duplicate kept in the binder (worthLine4 of opening4-plan.ts), drawn as one more label; '' for none. */
+  worth: string;
   /** The tag on the card while it lands ("New", "New copy") and on the summary fan. */
   landTag: string;
   fanTag: string;
@@ -114,7 +116,7 @@ export function createStage(o: StageOpts): Stage {
     box(N.deck.el, G.hw, G.hh); box(N.top.el, G.pw, G.ph); box(N.main.el, G.pw, G.ph); box(N.cut.el, G.pw * 0.94, 3); box(N.mouth.el, 340, 340); box(N.halo.el, G.pw * 1.9, G.ph * 1.35); box(N.shadow.el, G.pw * 1.3, 60);
     box(N.blade.el, G.hw * 0.3, G.hh * 0.62);
     slots.forEach((s, i) => { s.style.cssText = `left:${G.slot[i]! - G.sw / 2}px;top:${G.ty - G.sh / 2}px;width:${G.sw}px;height:${G.sh}px`; });
-    hintPack.style.top = `${G.py - G.ph / 2 - 52}px`; hintNext.style.top = `${G.cy + G.hh / 2 + 56}px`;
+    hintPack.style.top = `${G.py - G.ph / 2 - 52}px`; placeHint();
     labels.style.top = `${G.cy + G.hh / 2 + 12}px`;
     hit.style.cssText = `left:${G.cx - G.hw / 2}px;top:${G.cy - G.hh / 2}px;width:${G.hw}px;height:${G.hh}px;display:${hit.dataset.on ? 'block' : 'none'}`;
     fx.resize();
@@ -171,6 +173,13 @@ export function createStage(o: StageOpts): Stage {
     if (fx.native) { const sp = fx.sweepSprite(id); if (sp) { p.sweep.classList.add('k'); p.sweep.appendChild(sp); } }
     return new OCard(el, p);
   }
+  /** The next-card hint keeps the kit's place (card bottom + 56). When the shards line of a kept duplicate wraps the labels onto a second row, that
+   *  row takes the hint's place and the hint is not drawn for that card (the tap area keeps its label, "Reveal the next card"). */
+  function placeHint(): void {
+    const l = S.i >= 0 ? labs[S.i] : undefined;
+    hintNext.style.top = `${G.cy + G.hh / 2 + 56}px`;
+    hintNext.style.display = l && l.el.offsetHeight > 44 ? 'none' : '';
+  }
   function setTag(c: OCard, txt: string, isNew = false): void { const s = c.q!.tag.firstChild as HTMLElement; s.textContent = txt; s.className = isNew ? 'new' : ''; }
   const gem = (id: Rarity): string => `<svg class="gem gc-${id}" viewBox="0 0 24 24" aria-hidden="true"><path d="${GEM[id]}"/></svg>`;
   function tagHTML(id: Rarity, t: O4Tag): string {
@@ -186,7 +195,7 @@ export function createStage(o: StageOpts): Stage {
     // the copy already in the binder, one per duplicate that fuses (two duplicates in a pack each have their own)
     twins = rows.map((r) => { if (!r.fuse) return null; const t = makeCard(r.r, r.face); setTag(t, 'Yours'); return t; });
     labs = rows.map((r) => {
-      const el = mk('n lab', r.tags.map((t) => tagHTML(r.r, t)).join(''), labels);
+      const el = mk('n lab', r.tags.map((t) => tagHTML(r.r, t)).join('') + (r.worth ? `<span class="rtag dup worth">${esc(r.worth)}</span>` : ''), labels);
       el.style.width = '100%'; const l = new ONode(el) as Lab, c = el.querySelector<HTMLElement>('.cnt'); l.cnt = c; if (c) l.cn = new ONode(c, { o: 1 }); return l;
     });
     Eng.nodes = [...cards, ...allTwins(), ...labs, ...labs.flatMap((l) => (l.cn ? [l.cn] : [])), N.deck, N.main, N.mouth, N.top, N.cut, N.halo, N.shadow, N.blade, N.room, N.tone, N.scrim, N.tray, N.sum, N.hintP, N.hintN, N.fx];
@@ -279,7 +288,7 @@ export function createStage(o: StageOpts): Stage {
     const r = rows[i]!, id = r.r, t0 = T[id], c = cards[i]!, s = c.s, dk = N.deck.s, L0 = labs[i]!, first = i === 0, hk = HIT[id];
     const plan = revealPlan(id, first, r.fuse), A = plan.A, X = plan.X, L = plan.L, D = plan.D;
     S.i = i; S.phase = 'reveal'; setHit(true); if (S.keys) { S.keys = false; hit.focus({ preventScroll: true }); }
-    hintNext.innerHTML = i < n - 1 ? '<b>Tap</b> for the next card' : '<b>Tap</b> to see your pull'; hit.setAttribute('aria-label', 'Reveal the next card');
+    placeHint(); hintNext.innerHTML = i < n - 1 ? '<b>Tap</b> for the next card' : '<b>Tap</b> to see your pull'; hit.setAttribute('aria-label', 'Reveal the next card');
     if (rm) { rmReveal(i); return; }
     const total = plan.total, dir = i % 2 ? -1 : 1, rare = ri(id) >= 3;
     let white = 1;

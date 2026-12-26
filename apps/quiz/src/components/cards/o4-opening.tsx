@@ -15,7 +15,7 @@ import { kcPath } from '@/lib/cards/kc-paths';
 import { announce, firstLine, openingTitle, ownedBeforeByRarity, sortRows } from '@/lib/cards/opening-plan-d2';
 import { BONUS_OFFER, packHint, summaryText, VIBE_V7 } from '@/lib/cards/opening-plan-v7';
 import type { RowV7 } from '@/lib/cards/opening-plan-v7';
-import { cardTags4, copyCounts, fanTag, fuses } from '@/lib/cards/opening4-plan';
+import { cardTags4, copyCounts, fanTag, fuses, worthLine4 } from '@/lib/cards/opening4-plan';
 import { PACK_SIZE, RARITIES } from '@/lib/cards/rules';
 import { withBasePath } from '@/lib/site/base-path';
 
@@ -125,7 +125,7 @@ export function PackOpeningV4({ cards, source, look, golden: goldenProp, finishe
       const count = counts[i] ?? null;
       const o = { demo: !!demo };
       const row: Row4 = {
-        card: x.card, v7: x.v7, r: x.r, count, face: '', fuse: fuses(x, o), tags: cardTags4(x, count, o), landTag: o.demo ? '' : x.isNew ? 'New' : '+1 copy', fanTag: fanTag(x, count, o),
+        card: x.card, v7: x.v7, r: x.r, count, face: '', fuse: fuses(x, o), tags: cardTags4(x, count, o), worth: worthLine4(x, o), landTag: o.demo ? '' : x.isNew ? 'New' : '+1 copy', fanTag: fanTag(x, count, o),
         say: announce(x.r, x.card.name, x.card.group ?? null, { isNew: x.isNew, ...(count ? { copy: count.after } : {}), first: firstLine(base, i, before), demo: !!demo }),
         ...(x.panorama ? { pano: true, panorama: x.panorama } : {}),
       };
