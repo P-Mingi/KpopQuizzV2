@@ -127,6 +127,12 @@ describe('the anime quiz page: never visible without a click', () => {
     expect([...at].sort((a, b) => a - b)).toEqual(at);
   });
 
+  it('says question in the singular when one question is left without spoilers', async () => {
+    const { html } = await page([0, 2, 2]);
+    expect(html).toContain('Show 1 question without spoilers');
+    expect(html).not.toContain('Show 1 questions');
+  });
+
   it('shows the note once as a paragraph, the answer paragraph in place of the template sentence, and the anime words', async () => {
     const { html } = await page([0, 2], 15);
     const rest = split(html).rest;

@@ -161,7 +161,7 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
 
   const review = p.review.length > 0 ? (
     <details className="p4-acc p4-review">
-      <summary>{p.spoilers ? 'Show ' : 'Show the '}{p.review.length}{p.spoilers ? ' questions without spoilers' : ' questions in this quiz'}<Icon name="chev" /></summary>
+      <summary>{p.spoilers ? 'Show ' : 'Show the '}{p.review.length}{p.spoilers ? (p.review.length === 1 ? ' question without spoilers' : ' questions without spoilers') : ' questions in this quiz'}<Icon name="chev" /></summary>
       <div className="p4-ab">
         <p>
           {p.spoilers ? 'A preview of the questions without spoilers in this ' : 'A preview of every question in this '}{q.groupName}{reviewNote}
