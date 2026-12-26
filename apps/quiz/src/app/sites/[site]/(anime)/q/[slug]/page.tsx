@@ -33,6 +33,10 @@ import { sanitizeCreatorNote } from '@/lib/quiz/creator-note';
 import { UX_V1 } from '@/lib/ux-v1';
 import { renderUxQuizPage } from '@/app/(site)/q/[slug]/ux-page';
 import { SpoilerGate } from '@/components/spoilers/spoiler-gate';
+import { SpoilerAnswers, SpoilerQuestions } from '@/components/anime/quiz-spoilers';
+import { answerBlockFor } from '@/lib/anime/quiz-answer-blocks';
+import { tPlural } from '@/lib/anime/copy';
+import type { P4ReviewQuestion } from '@/components/quiz/ux-v1/quiz-page';
 import { getSeriesHub } from '@/lib/anime/series';
 import { arcName, hasTriviaPage as seriesHasTrivia, quizSpoilerLevel, shieldArcs, uniqueFacts } from '@/lib/anime/series-model';
 import { maskTaggedQuestions, withoutTaggedQuestions } from '@/lib/anime/spoilers';
@@ -210,7 +214,8 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
   // unique quiz content (questions, options, fun facts) is crawlable. The
   // `correct` index is deliberately NOT read or rendered here - options are
   // listed plainly so the answer is never given away in the markup.
-  // A5: a question tagged with an arc above 0 never reaches the HTML or the JSON-LD, so it is dropped here.
+  // A5: a question tagged with an arc above 0 is never visible without a click and never in the JSON-LD, so it is dropped
+  // here and printed in the closed blocks further down.
   const seoQuestions = withoutTaggedQuestions((quiz.questions as Array<{
     question?: string;
     options?: string[];
@@ -261,7 +266,7 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
     socialProof = 'Be one of the first to take it on and set the score to beat.';
   } else if (plays < RANKING_UNLOCK_VOTES) {
     // Branch B: honest smallness - never fake community activity
-    socialProof = `${plays.toLocaleString('en-US')} ${plays === 1 ? 'player has' : 'players have'} tried it so far.`;
+    socialProof = `${plays.toLocaleString('en-US')} ${plays === 1 ? 'play' : 'plays'} so far.`;
   } else if (plays < 1000) {
     // Branch C: standard social proof (avg is gated by threshold-30 above
     // AND by perQuestionScore below)
@@ -480,7 +485,25 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
     // their index in quiz.questions (the key of quiz_explanations); the JSON-LD carries the same answers.
     const shown = withoutTaggedQuestions(((quiz.questions as Array<{ question?: string; options?: string[]; correct?: number | boolean; fun_fact?: string; spoiler?: QuestionSpoiler }>) ?? [])
       .map((q, qIndex) => ({ q, qIndex, spoiler: q.spoiler })));
-    const answers = buildAnswerRows(shown, await safeFetch(getQuizExplanations(quiz.id, quiz.slug), [], '[q/[slug]] explanations'), { labelOptions: true });
+    const explanations = await safeFetch(getQuizExplanations(quiz.id, quiz.slug), [], '[q/[slug]] explanations');
+    const answers = buildAnswerRows(shown, explanations, { labelOptions: true });
+    // The questions above arc 0, for the closed blocks (components/anime/quiz-spoilers.tsx).
+    const hidden = (taggedQuestions as Array<P4ReviewQuestion & { spoiler?: QuestionSpoiler; fun_fact?: string }>)
+      .map((q, qIndex) => ({ q, qIndex }))
+      .filter(({ q }) => (q.spoiler?.arc ?? 0) > 0);
+    let spoilers: { review: React.ReactNode; answers: React.ReactNode } | undefined;
+    if (hidden.length > 0) {
+      const upTo = arcName(hub?.arcs ?? [], Math.max(...hidden.map(({ q }) => q.spoiler?.arc ?? 0)));
+      const words = { name: quiz.group_name, arc: upTo };
+      const rows = buildAnswerRows(hidden, explanations, { labelOptions: true });
+      spoilers = {
+        review: <SpoilerQuestions from={seoQuestions.length} questions={hidden.map(({ q }) => q)} summary={tPlural('spoiler.questions', hidden.length, words)} />,
+        answers: rows.length > 0
+          ? <SpoilerAnswers from={shown.length} rows={rows} summary={tPlural('spoiler.answers', rows.length, words)} />
+          : null,
+      };
+    }
+    const answerText = answerBlockFor(quiz.slug);
     return renderUxQuizPage({
       quiz,
       // Fusion A5: main's page takes the shown title; the anime H1 stays the stored title until the SEO lot of the quiz pages.
@@ -503,6 +526,8 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
       answers,
       origin: SITE.url,
       ...(gate ? { gate } : {}),
+      ...(answerText ? { answerBlock: <p className="anime-answer">{answerText}</p> } : {}),
+      ...(spoilers ? { spoilers } : {}),
     });
   }
 

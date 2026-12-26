@@ -20,7 +20,8 @@ html.ux-v1[data-site="anime"] .anime-o3-note-covers { background: var(--ux-lav-s
 /* A quiz page: the interstitial, then the shield in a drawer. */
 html.ux-v1[data-site="anime"] .anime-o3-gate { display: grid; gap: 12px; margin: 16px 0; }
 html.ux-v1[data-site="anime"] .anime-o3-interstitial { padding: 16px 18px; border: 1px solid var(--ux-warn); border-radius: var(--anime-o3-radius); background: var(--ux-surface); display: grid; gap: 8px; }
-html.ux-v1[data-site="anime"] .anime-o3-interstitial-h { margin: 0; font-size: 16px; font-weight: 600; color: var(--ux-ink); }
+html.ux-v1[data-site="anime"] .anime-answer { margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: var(--ux-ink); }
+html.ux-v1[data-site="anime"] .anime-spoil { margin-top: 12px; }
 html.ux-v1[data-site="anime"] .anime-o3-interstitial p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ux-ink); }
 html.ux-v1[data-site="anime"] .anime-o3-gate-shield > summary { cursor: pointer; width: fit-content; font-size: 14px; font-weight: 600; color: var(--ux-pink-ink); }
 html.ux-v1[data-site="anime"] .anime-o3-gate-shield[open] > summary { margin-bottom: 8px; }
