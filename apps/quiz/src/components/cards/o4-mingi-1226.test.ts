@@ -6,7 +6,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { THEMES, packLook } from '@/lib/cards/kc-themes';
-import { shareOf } from '@/lib/cards/opening4-plan';
+import { cardTags4, copyCounts, shareOf, worthLine4 } from '@/lib/cards/opening4-plan';
 
 import { packColors4, packInks4 } from './o4-opening';
 import { colorwayOf, groupInks, themeInks } from './pack-inks';
@@ -119,5 +119,47 @@ describe('the dark room from the first frame to the summary (Mingi 2026-12-26, h
     const css = read('src/styles/cards/cards-opening-v7.css');
     expect(css).toContain('--room-0:#05020B;');
     expect(css).toMatch(/background:var\(--room-0\)/);
+  });
+});
+
+describe('the reveal with both flags on: under each card, the prototype\'s words and no idol ladder (Mingi 2026-12-26)', () => {
+  // The kit's label (page/open/opening.js, the validated prototype): the edition with its gem and name, then "New", or "+1 copy" and the count of
+  // copies (x1, then x2 once merged); plus Mingi's shards line of the same day ("Duplicate kept · worth N shards", today's dupKept).
+  const label = (x: Parameters<typeof cardTags4>[0] & { copy?: number }, count: Parameters<typeof cardTags4>[1]): string[] => {
+    const w = worthLine4(x);
+    return [...cardTags4(x, count).map((t) => t.text), ...(w ? [w] : [])];
+  };
+  it('where the cards are revealed: one pack goes to the v4 opening, Open 5 to today\'s deal of the grid, which writes no line under a card', () => {
+    expect(read('src/components/cards/opening-mount.tsx')).toContain('const Shown = opening4 && extra.packs === 1 ? PackOpeningV4 : Opening;');
+    const e = read('src/components/cards/v7-engine.tsx');
+    const multi = e.slice(e.indexOf('  private setupMulti('), e.indexOf('  private multiSummary('));
+    expect(multi.length).toBeGreaterThan(1000);
+    expect(multi).not.toMatch(/startCard\(|showLine\(|ladderHTML|v7-el-lad/);
+    // the line with the ladder is drawn by showLine only, and showLine only from startCard, the reveal of one pack
+    expect(e.split('this.showLine(').length - 1).toBe(2);
+    expect(e.slice(e.indexOf('  private startCard('), e.indexOf('  private showLine(')).split('this.showLine(').length - 1).toBe(2);
+  });
+  it('the v4 opening draws no idol ladder anywhere', () => {
+    for (const f of ['src/components/cards/o4-opening.tsx', 'src/components/cards/o4-stage.ts', 'src/lib/cards/opening4-plan.ts', 'public/cards-opening4/opening4.css']) {
+      expect(read(f), f).not.toMatch(/EditionLadder|ladderHTML|ladderLine|v7-el-lad|of 6 editions/);
+    }
+    // its label: the tags in order, then the shards line
+    expect(read('src/components/cards/o4-stage.ts')).toContain("r.tags.map((t) => tagHTML(r.r, t)).join('') + (r.worth ? `<span class=\"rtag dup worth\">${esc(r.worth)}</span>` : '')");
+    expect(read('src/components/cards/o4-opening.tsx')).toContain('tags: cardTags4(x, count, o), worth: worthLine4(x, o),');
+  });
+  it('the words, in the prototype\'s order: the edition, New; or the edition, +1 copy, the count, the shards line', () => {
+    expect(label({ r: 'R', isNew: true }, null)).toEqual(['Holo', 'New']);
+    const counts = copyCounts([{ n: 7, isNew: false, copy: 0, converted: false }], () => 2);
+    expect(counts[0]).toEqual({ before: 1, after: 2 });
+    expect(label({ r: 'U', isNew: false, copy: 0 }, counts[0]!)).toEqual(['Stage', '+1 copy', 'x1', 'Duplicate kept · worth 2 shards']);
+    // a number is never guessed: no count, the line stays
+    expect(label({ r: 'C', isNew: false, copy: 0 }, null)).toEqual(['Standard', '+1 copy', 'Duplicate kept · worth 1 shard']);
+  });
+  it('flags off, or one flag only: today\'s v7 reveal, its idol ladder included, untouched', () => {
+    const e = read('src/components/cards/v7-engine.tsx');
+    expect(e).toContain('      if (!this.o.demo && info.exists.length) {');
+    expect(e).toContain('const lad = this.o.ladderHTML?.(info.owned, info.exists, c.r) ?? \'\';');
+    expect(e).not.toMatch(/under4|opening4/);
+    expect(read('src/components/cards/v7-opening.tsx')).toContain('ladderHTML: (owned, exists, fresh) => renderToStaticMarkup(createElement(EditionLadder,');
   });
 });
