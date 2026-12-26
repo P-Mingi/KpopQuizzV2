@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 
+import { journalManualRun } from '@/lib/admin/journal-run';
 import { isCronAuthorized } from '@/lib/cron-auth';
 import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
 import { sameOrigin } from '@/lib/entity-images/route-kit';
@@ -24,6 +25,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     const gate = await requireAdmin('api');
     if (!gate.ok) return gate.res;
   }
+  await journalManualRun(req, 'run.qotd_publish');
 
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

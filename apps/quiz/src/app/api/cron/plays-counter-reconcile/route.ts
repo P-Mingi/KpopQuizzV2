@@ -1,4 +1,5 @@
 import { cronForSite, isCronAuthorized } from '@/lib/cron-auth';
+import { refreshDailyStats } from '@/lib/admin/cron-tasks';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 
@@ -30,6 +31,9 @@ export async function GET(req: NextRequest): Promise<NextResponse | Response> {
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
+
+  // AD-1: the daily figures of the admin panel (yesterday and today); it never changes the answer of this cron.
+  await refreshDailyStats(supabase);
 
   const fixed = typeof data === 'number' ? data : Number(data ?? 0);
   console.log(`[plays-counter-reconcile] fixed ${fixed} quiz counter(s)`);

@@ -8,6 +8,7 @@
 // written on this answer by the server client.
 import { NextResponse } from 'next/server';
 
+import { journaled } from '@/lib/admin/journal';
 import { ADMIN_RESPONSE_HEADERS, adminNotFound, requireAdmin } from '@/lib/admin/guard';
 import { confirmSetup, startSetup, verifyCode } from '@/lib/admin/mfa';
 import { sameOrigin } from '@/lib/entity-images/route-kit';
@@ -41,7 +42,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     : body.action === 'confirm' ? await confirmSetup(ctx, body.factorId, body.code)
       : null;
   if (!r) return adminNotFound();
-  return answer(r, r.ok ? 200 : 400);
+  return journaled(answer(r, r.ok ? 200 : 400), ctx.user.id, { action: `admin.${body.action === 'confirm' ? 'enrol' : 'code'}` });
 }
 
 export const GET = adminNotFound;

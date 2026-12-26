@@ -1,3 +1,4 @@
+import { journaled } from '@/lib/admin/journal';
 import { requireAdmin } from '@/lib/admin/guard';
 import { adminDispatch } from '@/lib/community/server/admin-handlers';
 
@@ -18,19 +19,22 @@ export async function GET(req: NextRequest, { params }: P): Promise<Response> {
 export async function POST(req: NextRequest, { params }: P): Promise<Response> {
   const gate = await requireAdmin('api');
   if (!gate.ok) return gate.res;
-  return adminDispatch('POST', req, (await params).path, gate.user.id);
+  const path = (await params).path;
+  return journaled(await adminDispatch('POST', req, path, gate.user.id), gate.user.id, { action: `community.${path[0] ?? 'root'}.post` });
 }
 
 export async function PATCH(req: NextRequest, { params }: P): Promise<Response> {
   const gate = await requireAdmin('api');
   if (!gate.ok) return gate.res;
-  return adminDispatch('PATCH', req, (await params).path, gate.user.id);
+  const path = (await params).path;
+  return journaled(await adminDispatch('PATCH', req, path, gate.user.id), gate.user.id, { action: `community.${path[0] ?? 'root'}.patch` });
 }
 
 export async function DELETE(req: NextRequest, { params }: P): Promise<Response> {
   const gate = await requireAdmin('api');
   if (!gate.ok) return gate.res;
-  return adminDispatch('DELETE', req, (await params).path, gate.user.id);
+  const path = (await params).path;
+  return journaled(await adminDispatch('DELETE', req, path, gate.user.id), gate.user.id, { action: `community.${path[0] ?? 'root'}.delete` });
 }
 
 export async function PUT(): Promise<Response> {

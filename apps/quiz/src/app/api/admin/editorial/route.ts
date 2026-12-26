@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { journaled } from '@/lib/admin/journal';
 import { adminNotFound } from '@/lib/admin/guard';
 
 import { adminGate, generateTemplateDrafts } from '@/lib/editorial/admin-api';
@@ -39,17 +40,17 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const b = (body ?? {}) as { action?: unknown; draft?: unknown };
   try {
     if (b.action === 'generate') {
-      return NextResponse.json({ ok: true, ...(await generateTemplateDrafts(g.store, Date.now())) });
+      return journaled(NextResponse.json({ ok: true, ...(await generateTemplateDrafts(g.store, Date.now())) }), g.adminId, { action: 'editorial.generate' });
     }
     if (b.action === 'create') {
       const c = checkDraftInput(b.draft);
       if (!c.ok) return NextResponse.json({ error: c.error }, { status: 400 });
       const r = await createDraft(g.store, c.value, { adminId: g.adminId });
       if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status });
-      return NextResponse.json({ ok: true, draft: r.value });
+      return journaled(NextResponse.json({ ok: true, draft: r.value }), g.adminId, { action: 'editorial.create', type: 'draft', id: r.value.id });
     }
     const quiz = await quizPostAction((body ?? {}) as Record<string, unknown>, g.adminId);
-    if (quiz) return quiz;
+    if (quiz) return journaled(quiz, g.adminId, { action: `editorial.quiz_${String(b.action)}` });
     return NextResponse.json({ error: 'bad_action' }, { status: 400 });
   } catch (err) {
     console.error('[admin/editorial] failed:', err instanceof Error ? err.message : err);

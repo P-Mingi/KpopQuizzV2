@@ -1,3 +1,4 @@
+import { journaled } from '@/lib/admin/journal';
 import { MAX_SOURCE_BYTES } from '@/lib/entity-images/constants';
 import { ImageError } from '@/lib/entity-images/errors';
 import { revalidateImage } from '@/lib/entity-images/cache';
@@ -40,7 +41,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const db = createServiceRoleClient();
     await assertEntity(db, kind, slug);
     const image = await processImage(new Uint8Array(await file.arrayBuffer()), kind);
-    return ok({ image: await saveImage(db, { kind, slug, image, meta, userId: gate.userId }, revalidateImage) });
+    return journaled(ok({ image: await saveImage(db, { kind, slug, image, meta, userId: gate.userId }, revalidateImage) }), gate.userId, { action: 'image.upload' });
   } catch (e) {
     return failure(e);
   }

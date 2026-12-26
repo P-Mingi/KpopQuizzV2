@@ -7,11 +7,13 @@ import { revalidatePath, revalidateTag } from 'next/cache';
 import { unstable_rethrow } from 'next/navigation';
 
 import { done, refused } from '@/app/(site)/admin/insta/action-types';
+import { logAdminAction } from '@/lib/admin/journal';
 import { requireAdmin } from '@/lib/admin/guard';
 import { postedUrl, SOCIAL_TAG } from '@/lib/social/contract';
 import { socialSite } from '@/lib/social/flags';
 import { approveAllGuarded, approvePost, getPost, markPosted, socialDb, unapprovePost, withdrawPost } from '@/lib/social/store';
 
+import type { JournalEntry } from '@/lib/admin/journal';
 import type { ActionState } from '@/app/(site)/admin/insta/action-types';
 import type { Db } from '@/lib/social/store';
 
@@ -23,13 +25,14 @@ const idOf = (fd: FormData): string | null => {
 
 type Ctx = { adminId: string; db: Db };
 
-async function guarded(fn: (c: Ctx) => Promise<ActionState>): Promise<ActionState> {
+async function guarded(what: JournalEntry, fn: (c: Ctx) => Promise<ActionState>): Promise<ActionState> {
   if (!socialSite()) return refused('Le panneau social existe sur kpopquiz.org seulement.');
   const ctx = await requireAdmin('check');
   if (!ctx) return refused('Accès refusé.');
   try {
     const r = await fn({ adminId: ctx.user.id, db: socialDb() });
     if (r.ok) {
+      await logAdminAction(ctx.user.id, what);
       revalidatePath('/admin/social');
       try { revalidateTag(SOCIAL_TAG, { expire: 0 }); } catch { /* outside a request there is no cache to expire */ }
     }
@@ -44,7 +47,7 @@ async function guarded(fn: (c: Ctx) => Promise<ActionState>): Promise<ActionStat
 const STALE = refused('Ce post a changé entre-temps : rechargez la page.');
 
 export async function approveAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'social.approve', type: 'post', id: fd.get('postId') }, async (c) => {
     const id = idOf(fd);
     if (!id) return refused('Post invalide.');
     const post = await getPost(c.db, id);
@@ -58,7 +61,7 @@ export async function approveAction(_prev: ActionState, fd: FormData): Promise<A
 }
 
 export async function unapproveAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'social.unapprove', type: 'post', id: fd.get('postId') }, async (c) => {
     const id = idOf(fd);
     if (!id) return refused('Post invalide.');
     return (await unapprovePost(c.db, id)) ? done('Approbation annulée : le post revient à approuver.') : STALE;
@@ -66,7 +69,7 @@ export async function unapproveAction(_prev: ActionState, fd: FormData): Promise
 }
 
 export async function withdrawAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'social.withdraw', type: 'post', id: fd.get('postId') }, async (c) => {
     const id = idOf(fd);
     if (!id) return refused('Post invalide.');
     return (await withdrawPost(c.db, id)) ? done('Retiré de la file.') : STALE;
@@ -75,7 +78,7 @@ export async function withdrawAction(_prev: ActionState, fd: FormData): Promise<
 
 /** "Approuver tout ce qui est PASS": the ids of the guarded posts the owner sees (field ids, comma separated, at most 200). */
 export async function approveAllAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'social.approve_all' }, async (c) => {
     const ids = String(fd.get('ids') ?? '').split(',').map((s) => s.trim().toLowerCase()).filter((s) => UUID.test(s));
     if (ids.length === 0) return refused('Aucun post à approuver.');
     if (ids.length > 200) return refused('Trop de posts d\'un coup (200 au plus).');
@@ -86,7 +89,7 @@ export async function approveAllAction(_prev: ActionState, fd: FormData): Promis
 
 /** "Marquer comme posté": the URL of the post the owner made by hand (Reddit, manual Instagram), on the platform's own host. */
 export async function markPostedAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'social.mark_posted', type: 'post', id: fd.get('postId') }, async (c) => {
     const id = idOf(fd);
     if (!id) return refused('Post invalide.');
     const post = await getPost(c.db, id);

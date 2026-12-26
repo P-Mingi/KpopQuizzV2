@@ -2972,6 +2972,140 @@
       "owner": "CMD",
       "body": "shared",
       "notes": "COMMUNITY-V2 CM-1: the hub has no quizzes, so the page answers 404 there (SITE_ID is not anime). One file for the anime and the hub builds (one path cannot have two files)."
+    },
+    {
+      "id": "77",
+      "site": "hub",
+      "route": "/<ADMIN_PATH>",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/door-panel/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/admin/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/admin/panel/panel-shell.tsx"
+      ],
+      "allowed": [
+        "C"
+      ],
+      "owner": "H1",
+      "body": "local",
+      "notes": "AD-1: home of the one admin panel, behind the secret door (lib/admin/door.ts). /admin of the hub stays an unknown URL. Never indexed, never linked."
+    },
+    {
+      "id": "78",
+      "site": "hub",
+      "route": "/<ADMIN_PATH>/journal",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/door-panel/journal/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/admin/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/admin/panel/panel-shell.tsx"
+      ],
+      "allowed": [
+        "C"
+      ],
+      "owner": "H1",
+      "body": "local",
+      "notes": "AD-1: the journal of the admin writes, read only. No kpop page of its own: the twin named is the admin dashboard."
+    },
+    {
+      "id": "79",
+      "site": "hub",
+      "route": "/<ADMIN_PATH>/recherche",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/door-panel/recherche/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/admin/quiz/search/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/admin/panel/panel-shell.tsx"
+      ],
+      "allowed": [
+        "C"
+      ],
+      "owner": "H1",
+      "body": "local",
+      "notes": "AD-1: search over players, quizzes and groups, service key after the guard."
+    },
+    {
+      "id": "80",
+      "site": "hub",
+      "route": "/<ADMIN_PATH>/[section]",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/door-panel/[section]/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/admin/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/admin/panel/panel-shell.tsx"
+      ],
+      "allowed": [
+        "C"
+      ],
+      "owner": "H1",
+      "body": "local",
+      "notes": "AD-1: the sections the next lots build; each says what it will hold."
+    },
+    {
+      "id": "81",
+      "site": "hub",
+      "route": "/<ADMIN_PATH>/code",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/door-panel/code/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/admin/k7q2m/code/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/admin/mfa/mfa-page.tsx"
+      ],
+      "allowed": [
+        "C"
+      ],
+      "owner": "H1",
+      "body": "shared",
+      "notes": "AD-1: the code page under the secret address. 404 without the door or to anyone requireAdmin refuses."
+    },
+    {
+      "id": "82",
+      "site": "hub",
+      "route": "/<ADMIN_PATH>/setup",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/door-panel/setup/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/admin/k7q2m/setup/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/admin/mfa/mfa-page.tsx"
+      ],
+      "allowed": [
+        "C"
+      ],
+      "owner": "H1",
+      "body": "shared",
+      "notes": "AD-1: the setup page under the secret address, open only while ADMIN_MFA_ENROL_OPEN=1."
+    },
+    {
+      "id": "83",
+      "site": "hub",
+      "route": "guard layout of the hub admin tree",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/door-panel/layout.tsx",
+      "twin": null,
+      "mustImport": [],
+      "allowed": [],
+      "notes": "AD-1: technical, like row 45: the door then requireAdmin('mfa') answer 404 before any admin page runs.",
+      "renders": [
+        "nothing visible: an admin guard that renders its children, or a 404"
+      ],
+      "owner": "H1",
+      "body": "none"
+    },
+    {
+      "id": "84",
+      "site": "hub",
+      "route": "/<ADMIN_PATH>/systeme",
+      "file": "apps/quiz/src/app/sites/[site]/(hub)/door-panel/systeme/page.tsx",
+      "twin": "apps/quiz/src/app/(site)/admin/page.tsx",
+      "mustImport": [],
+      "renders": [
+        "components/admin/panel/panel-shell.tsx"
+      ],
+      "allowed": [
+        "C"
+      ],
+      "owner": "H1",
+      "body": "local",
+      "notes": "AD-7 bis: the Discord rooms, their switch and the test button, behind the secret door."
     }
   ]
 }

@@ -2,6 +2,7 @@
 
 // INSTA-1 lane C: every mutation of the panel. Each action re-checks the flag and the admin lock (gate.ts), validates its own input, writes through lane A's store,
 // and answers a French sentence. Nothing here calls Meta: "Publier maintenant" only approves the post with scheduled_at = now, the publish cron does the rest.
+import { logAdminAction } from '@/lib/admin/journal';
 import { randomUUID } from 'node:crypto';
 
 import { revalidatePath } from 'next/cache';
@@ -26,6 +27,7 @@ import { done, refused } from './action-types';
 import { actionGate } from './gate';
 import { captionProblem, checkReady, formatFor, modeFor, storeMedia, withCreditLine, withoutCreditLine } from './logic';
 
+import type { JournalEntry } from '@/lib/admin/journal';
 import type { ArticlePayload, ExplainerPayload, PostPayload, QuizColor } from '@/lib/insta/contract';
 import type { InstaPostRow, InstaSlotRow } from '@/lib/insta/rows';
 import type { Db } from '@/lib/insta/store';
@@ -42,12 +44,15 @@ const int = (fd: FormData, k: string): number | null => {
 };
 const on = (fd: FormData, k: string): boolean => fd.get(k) === 'on' || fd.get(k) === 'true' || fd.get(k) === '1';
 
-async function guarded(fn: (c: Ctx) => Promise<ActionState>): Promise<ActionState> {
+async function guarded(what: JournalEntry, fn: (c: Ctx) => Promise<ActionState>): Promise<ActionState> {
   const g = await actionGate();
   if (!g.ok) return refused(g.message);
   try {
     const r = await fn({ adminId: g.adminId, db: g.db });
-    if (r.ok) revalidatePath('/admin/insta', 'layout');
+    if (r.ok) {
+      await logAdminAction(g.adminId, what);
+      revalidatePath('/admin/insta', 'layout');
+    }
     return r;
   } catch (e) {
     unstable_rethrow(e);
@@ -92,7 +97,7 @@ async function placePost(c: Ctx, post: InstaPostRow, at: Date, slotId: number | 
 
 /** Calendar: a card dropped on a slot (postId, slotId, at = ISO instant of that slot), or the "Déplacer" form (postId, target = "slotId|ISO instant"). */
 export async function moveAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'insta.move', type: 'insta_post', id: fd.get('postId') }, async (c) => {
     const id = int(fd, 'postId');
     const target = str(fd, 'target', 60).split('|');
     const slotId = target.length === 2 ? (Number.isInteger(Number(target[0])) && Number(target[0]) > 0 ? Number(target[0]) : null) : int(fd, 'slotId');
@@ -111,7 +116,7 @@ export async function moveAction(_prev: ActionState, fd: FormData): Promise<Acti
 
 /** "Reprogrammer": a free date and time in UTC (field whenUtc, "YYYY-MM-DDTHH:MM"). */
 export async function rescheduleAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'insta.reschedule', type: 'insta_post', id: fd.get('postId') }, async (c) => {
     const id = int(fd, 'postId');
     const when = str(fd, 'whenUtc', 20);
     if (id === null || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(when)) return refused('Date invalide (format attendu : jour et heure UTC).');
@@ -175,7 +180,7 @@ async function approveAt(c: Ctx, post: InstaPostRow, reviewed: boolean, when: 's
 }
 
 export async function approveAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'insta.approve', type: 'insta_post', id: fd.get('postId') }, async (c) => {
     const id = int(fd, 'postId');
     if (id === null) return NOT_FOUND;
     const post = await getPost(c.db, id);
@@ -185,7 +190,7 @@ export async function approveAction(_prev: ActionState, fd: FormData): Promise<A
 
 /** "Publier maintenant": approved with scheduled_at = now. The publish cron (lane D) does the rest; the panel never calls Meta. */
 export async function publishNowAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'insta.publish_now', type: 'insta_post', id: fd.get('postId') }, async (c) => {
     const id = int(fd, 'postId');
     if (id === null) return NOT_FOUND;
     if (!on(fd, 'confirm')) return refused('Cochez la case pour confirmer la publication immédiate.');
@@ -197,7 +202,7 @@ export async function publishNowAction(_prev: ActionState, fd: FormData): Promis
 }
 
 export async function rejectAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'insta.reject', type: 'insta_post', id: fd.get('postId') }, async (c) => {
     const id = int(fd, 'postId');
     if (id === null) return NOT_FOUND;
     const row = await rejectPost(c.db, id, str(fd, 'reason', 200) || 'rejeté');
@@ -208,7 +213,7 @@ export async function rejectAction(_prev: ActionState, fd: FormData): Promise<Ac
 }
 
 export async function restoreAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'insta.restore', type: 'insta_post', id: fd.get('postId') }, async (c) => {
     const id = int(fd, 'postId');
     if (id === null) return NOT_FOUND;
     const row = await transitionPost(c.db, id, ['rejected'], 'draft', { rejected_reason: null });
@@ -220,7 +225,7 @@ export async function restoreAction(_prev: ActionState, fd: FormData): Promise<A
 
 /** "Retirer du créneau": back to "à approuver", the approval cleared. */
 export async function unscheduleAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'insta.unschedule', type: 'insta_post', id: fd.get('postId') }, async (c) => {
     const id = int(fd, 'postId');
     if (id === null) return NOT_FOUND;
     const row = await transitionPost(c.db, id, ['scheduled'], 'to_approve', { scheduled_at: null, slot_id: null, approved_by: null, approved_at: null, claim_token: null, claimed_at: null, ig_container_id: null, ig_child_ids: [], attempts: 0, next_attempt_at: null, last_error: null });
@@ -231,7 +236,7 @@ export async function unscheduleAction(_prev: ActionState, fd: FormData): Promis
 }
 
 export async function markHandAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'insta.mark_hand', type: 'insta_post', id: fd.get('postId') }, async (c) => {
     const id = int(fd, 'postId');
     if (id === null) return NOT_FOUND;
     const link = str(fd, 'permalink', 300);
@@ -262,7 +267,7 @@ function textProblem(label: string, value: string, max: number): string | null {
 
 /** Saves the caption, the template, the colour and the text fields of the post. Any edit sends it back to "Brouillon" with its approval cleared. */
 export async function saveContentAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'insta.save_content', type: 'insta_post', id: fd.get('postId') }, async (c) => {
     const id = int(fd, 'postId');
     if (id === null) return NOT_FOUND;
     const post = await getPost(c.db, id);
@@ -339,7 +344,7 @@ export async function saveContentAction(_prev: ActionState, fd: FormData): Promi
 
 /** The image slot: pick a verified asset, or remove it (assetId empty). */
 export async function attachImageAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'insta.attach_image', type: 'insta_post', id: fd.get('postId') }, async (c) => {
     const id = int(fd, 'postId');
     if (id === null) return NOT_FOUND;
     const post = await getPost(c.db, id);
@@ -370,7 +375,7 @@ export async function attachImageAction(_prev: ActionState, fd: FormData): Promi
 }
 
 export async function verifyAssetAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'insta.verify_asset', type: 'insta_asset', id: fd.get('assetId') }, async (c) => {
     const id = int(fd, 'assetId');
     if (id === null) return refused('Image invalide.');
     const asset = (await listAssets(c.db)).find((a) => a.id === id);
@@ -388,7 +393,7 @@ export async function verifyAssetAction(_prev: ActionState, fd: FormData): Promi
 // ---------- AI draft ----------
 
 export async function aiDraftAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'insta.ai_draft', type: 'insta_post', id: fd.get('postId') }, async (c) => {
     if (!aiDraftsOn()) return refused('Les brouillons IA sont désactivés (INSTA_AI_DRAFTS).');
     const id = int(fd, 'postId');
     if (id === null) return NOT_FOUND;
@@ -421,7 +426,7 @@ const SOURCE_NAME = { yg_life_rss: 'YG Life', hello82_atom: 'hello82' } as const
 
 export async function acceptIdeaAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
   let target: number | null = null;
-  const res = await guarded(async (c) => {
+  const res = await guarded({ action: 'insta.accept_idea', type: 'insta_idea', id: fd.get('ideaId') }, async (c) => {
     const id = int(fd, 'ideaId');
     if (id === null) return refused('Idée invalide.');
     const idea = (await listIdeas(c.db, 'new', 500)).find((i) => i.id === id);
@@ -444,7 +449,7 @@ export async function acceptIdeaAction(_prev: ActionState, fd: FormData): Promis
 }
 
 export async function dismissIdeaAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'insta.dismiss_idea', type: 'insta_idea', id: fd.get('ideaId') }, async (c) => {
     const id = int(fd, 'ideaId');
     if (id === null) return refused('Idée invalide.');
     await setIdeaStatus(c.db, id, 'dismissed');
@@ -453,7 +458,7 @@ export async function dismissIdeaAction(_prev: ActionState, fd: FormData): Promi
 }
 
 export async function refreshIdeasAction(): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'insta.refresh_ideas' }, async (c) => {
     const r = await refreshIdeas(c.db, (url, init) => fetch(url, { ...init, cache: 'no-store' }), new Date(), randomUUID());
     const read = Object.values(r.read).reduce((a, b) => a + b, 0);
     return r.errors.length > 0 && read === 0 ? refused(`Aucun flux n'a répondu (${r.errors.join(', ')}).`) : done(`${r.added} nouvelle(s) idée(s) sur ${read} lues.${r.errors.length > 0 ? ` Flux en erreur : ${r.errors.join(', ')}.` : ''}`);
@@ -463,7 +468,7 @@ export async function refreshIdeasAction(): Promise<ActionState> {
 // ---------- settings ----------
 
 export async function setPausedAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'insta.set_paused' }, async (c) => {
     const paused = fd.get('paused') === 'true';
     await updateSettings(c.db, { paused, paused_reason: paused ? str(fd, 'reason', 200) || 'pause depuis le panneau' : null, updated_by: c.adminId });
     await audit(c.db, paused ? 'pause' : 'resume', null);
@@ -472,7 +477,7 @@ export async function setPausedAction(_prev: ActionState, fd: FormData): Promise
 }
 
 export async function saveSettingsAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'insta.save_settings' }, async (c) => {
     const feed = Number(fd.get('feedPerDay'));
     const story = Number(fd.get('storyPerDay'));
     const gap = Number(fd.get('minGapHours'));
@@ -501,7 +506,7 @@ export async function saveSettingsAction(_prev: ActionState, fd: FormData): Prom
 }
 
 export async function saveSlotAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'insta.save_slot', type: 'insta_slot', id: fd.get('slotId') }, async (c) => {
     const weekday = Number(fd.get('weekday'));
     const time = str(fd, 'timeUtc', 5);
     const lane = str(fd, 'lane', 5);
@@ -517,7 +522,7 @@ export async function saveSlotAction(_prev: ActionState, fd: FormData): Promise<
 }
 
 export async function deleteSlotAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'insta.delete_slot', type: 'insta_slot', id: fd.get('slotId') }, async (c) => {
     const id = int(fd, 'slotId');
     if (id === null) return refused('Créneau invalide.');
     await deleteSlot(c.db, id);
@@ -531,7 +536,7 @@ export async function deleteSlotAction(_prev: ActionState, fd: FormData): Promis
 type SourceChoice = 'wikidata' | 'musicbrainz';
 
 export async function resolveDisputeAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'insta.resolve_dispute', type: 'idol', id: fd.get('idolId') }, async (c) => {
     const idol = int(fd, 'idolId');
     const source = str(fd, 'source', 12) as SourceChoice;
     if (idol === null || (source !== 'wikidata' && source !== 'musicbrainz')) return refused('Choix invalide.');
@@ -550,7 +555,7 @@ export async function resolveDisputeAction(_prev: ActionState, fd: FormData): Pr
 }
 
 export async function setControversyAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded(async (c) => {
+  return guarded({ action: 'insta.set_controversy', type: 'idol', id: fd.get('idolId') }, async (c) => {
     const idol = int(fd, 'idolId');
     if (idol === null) return refused('Choix invalide.');
     const flag = on(fd, 'controversy');

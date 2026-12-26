@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { isCronAuthorized, cronForSite } from '@/lib/cron-auth';
 import { runSweep } from '@/lib/community/server/crons';
 import { runCoverSweep } from '@/lib/community/server/covers';
+import { liftExpiredSuspensions } from '@/lib/admin/cron-tasks';
 
 import type { NextRequest } from 'next/server';
 
@@ -13,6 +14,8 @@ export async function GET(req: NextRequest): Promise<NextResponse | Response> {
   if (!isCronAuthorized(req)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const skipped = cronForSite(['kpop']);
   if (skipped) return skipped;
+  // AD-1: suspensions past their end are lifted first; it never changes the answer of the sweep.
+  await liftExpiredSuspensions();
   try {
     const out = await runSweep();
     // CM-5: expired and refused cover photos leave the storage (the same hour, never a reason to fail the sweep above).

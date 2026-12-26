@@ -910,6 +910,16 @@ describe('page register: the admin tree', () => {
   });
 });
 
+describe('page register: the one admin panel of the hub (AD-1)', () => {
+  const tree = PAGE_TREES.find((t) => t.proof === 'metadata' && t.site === 'hub');
+  const pages = tree ? treePages(tree) : [];
+
+  it('every page of the folder is noindex, from its metadata or its layout (read)', () => {
+    expect(pages.length).toBeGreaterThan(0);
+    expect(pages.filter((f) => verdictOf(f, 'hub').index !== 'no')).toEqual([]);
+  });
+});
+
 describe('page register: the admin tree of the anime site', () => {
   const tree = PAGE_TREES.find((t) => t.proof === 'metadata');
   const pages = tree ? treePages(tree) : [];
