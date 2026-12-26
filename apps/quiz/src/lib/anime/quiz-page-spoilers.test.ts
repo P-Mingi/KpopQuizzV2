@@ -55,18 +55,19 @@ function render(el: React.ReactElement): Promise<string> {
   });
 }
 
-async function page(arcs: number[], plays = 15): Promise<{ html: string; meta: string }> {
+async function page(arcs: number[], plays = 15, stored = 0, completions = 0, slug = SLUG): Promise<{ html: string; meta: string }> {
   const quiz = {
-    id: 'q1', slug: SLUG, title: 'Faces of Konoha: Who Is This Ninja?', description: '', status: 'published', quiz_type: 'guess_from_clues', difficulty: 'medium',
+    id: 'q1', slug, title: 'Faces of Konoha: Who Is This Ninja?', description: '', status: 'published', quiz_type: 'guess_from_clues', difficulty: 'medium',
     play_count: plays, like_count: 0, question_count: arcs.length, questions: arcs.map((a, i) => question(i + 1, a)), settings: {}, language: 'en',
-    created_at: '2026-10-01T00:00:00Z', updated_at: '2026-10-01T00:00:00Z', creator_id: 'u1', group_id: 1, total_completions: 0, total_score_sum: 0,
+    created_at: '2026-10-01T00:00:00Z', updated_at: '2026-10-01T00:00:00Z', creator_id: 'u1', group_id: 1, total_completions: completions, total_score_sum: completions,
     group_name: 'Death Note', group_slug: 'death-note', creator_username: 'writer', fandom_name: '',
   };
   state.db = recordingDb({ series: (_: RecordedQuery) => [], groups: [], quizzes: (_: RecordedQuery) => [quiz], trivia: (_: RecordedQuery) => [] });
   vi.doMock('@/lib/anime/series', async (orig) => {
     const { hubFromFixture } = await import('@/lib/anime/test-support');
     const base = hubFromFixture('death-note', { trivia: 0 });
-    return { ...(await orig<object>()), getSeriesHub: async () => ({ ...base, quizzes: [] }), getRelatedSeries: async () => [] };
+    const quizzes = stored > 0 ? [{ ...base.quizzes[0]!, slug: SLUG, spoiler_arc_ord: stored, spoiler_scope: 'both' as const }] : [];
+    return { ...(await orig<object>()), getSeriesHub: async () => ({ ...base, quizzes }), getRelatedSeries: async () => [] };
   });
   vi.doMock('@/lib/db/queries/quizzes', async (orig) => ({ ...(await orig<object>()), getQuizBySlug: async () => quiz }));
   vi.doMock('@/lib/ux-v1/p4/queries', async (orig) => ({
@@ -74,7 +75,7 @@ async function page(arcs: number[], plays = 15): Promise<{ html: string; meta: s
     getP4HallOfFame: async () => [{ person: null, score: 3, total: 9, timeSeconds: 20 }],
   }));
   const { default: QuizPage, generateMetadata } = await import('@/app/sites/[site]/(anime)/q/[slug]/page');
-  const params = Promise.resolve({ slug: SLUG });
+  const params = Promise.resolve({ slug });
   return { html: await render(await QuizPage({ params })), meta: JSON.stringify(await generateMetadata({ params })) };
 }
 
@@ -130,12 +131,29 @@ describe('the anime quiz page: never visible without a click', () => {
     const { html } = await page([0, 2], 15);
     const rest = split(html).rest;
     expect(rest.split('This quiz can spoil').length - 1).toBe(1);
-    expect(rest).toContain('<aside class="anime-o3-interstitial"><p>This quiz can spoil Death Note: it covers Part 2.</p></aside>');
+    expect(rest).toContain('<aside class="anime-o3-interstitial"><div data-nosnippet=""><p>This quiz can spoil Death Note: it covers Part 2.</p></div></aside>');
     expect(rest).not.toMatch(/<h2[^>]*>[^<]*can spoil/);
     expect(rest.split('>Spoiler shield<').length - 1).toBe(1);
     expect(rest).not.toContain('Test your Death Note knowledge');
     expect(rest).toContain('Anonymous player');
     expect(rest).not.toContain('>someone<');
+  });
+
+  it('the note and the summaries name one arc, the higher of the stored level and the tags', async () => {
+    const { html } = await page([0, 1], 15, 2);
+    expect(html).toContain('This quiz can spoil Death Note: it covers Part 2.');
+    expect(split(html).blocks[0]).toContain('Spoilers for Death Note up to Part 2: open to read 1 question<');
+    expect(split(html).blocks[1]).toContain('Spoilers for Death Note up to Part 2: open to read 1 question and its answer<');
+  });
+
+  it('counts plays as plays, never as fans', async () => {
+    for (const [plays, completions] of [[40, 0], [2000, 0], [40, 40], [2000, 40]] as const) {
+      // With the answer paragraph the intro is not drawn, so it is read from a slug that has none.
+      vi.resetModules();
+      const { html } = await page([0, 0], plays, 0, completions, 'no-answer-block');
+      expect(html.match(/<p>Test your [^<]*<\/p>/)?.[0] ?? 'no intro').toContain(`${plays.toLocaleString('en-US')} plays so far`);
+      expect(html).not.toMatch(/fans have/);
+    }
   });
 
   it('a quiz with no question above arc 0 has no block and no note', async () => {

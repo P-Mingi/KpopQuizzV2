@@ -153,7 +153,7 @@ describe.each(FIXTURE_SLUGS)('the blocks of the %s fixture', (slug) => {
       arcName: hub.arcs.find((a) => a.ord === arc)!.name, arcs: shieldArcs(hub.arcs),
     }));
     expect(out).toContain(`This quiz can spoil ${hub.group.name}`);
-    expect(out).toContain('<aside class="anime-o3-interstitial"><p>');
+    expect(out).toContain('<aside class="anime-o3-interstitial"><div data-nosnippet=""><p>');
     expect(out).not.toMatch(/<h2/);
     expect(out).not.toContain('Show anyway');
     expect(out.split('>Spoiler shield<').length - 1).toBe(1);

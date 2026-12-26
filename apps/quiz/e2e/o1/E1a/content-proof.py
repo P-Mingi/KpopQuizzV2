@@ -49,7 +49,9 @@ SPOILER_BLOCK = re.compile(r'<div data-nosnippet=""><details class="p4-acc p4-re
 
 
 def outside_spoiler_blocks(html):
-    return SPOILER_BLOCK.sub('', html)
+    """The page without the closed blocks and without its scripts but JSON-LD: the page data (self.__next_f) holds the
+    blocks' text too. The same cut as e2e/o1/C3/network.o1.ts."""
+    return re.sub(r'<script(?![^>]*ld\+json)[\s\S]*?</script>', '', SPOILER_BLOCK.sub('', html))
 
 
 def tagged_text_in(html, x, quiz):

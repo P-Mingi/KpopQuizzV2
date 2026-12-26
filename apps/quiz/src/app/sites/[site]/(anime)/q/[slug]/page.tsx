@@ -271,19 +271,19 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
     // Branch C: standard social proof (avg is gated by threshold-30 above
     // AND by perQuestionScore below)
     socialProof = pageAverage
-      ? `${plays.toLocaleString('en-US')} fans have taken it (${averageText(pageAverage)}). Think you can beat that?`
-      : `${plays.toLocaleString('en-US')} fans have already tried it.`;
+      ? `${plays.toLocaleString('en-US')} plays so far (${averageText(pageAverage)}). Think you can beat that?`
+      : `${plays.toLocaleString('en-US')} plays so far.`;
   } else {
     // Branch D: popular quiz - vary the framing by score profile.
     // R5: no editorial. State the perfect-count figure without judgement.
     // C4: falls through to the generic arm when perQuestionScore is false,
     // since introAvg and introPerfCount are both suppressed for those types.
     if (introPerfCount > 0 && pageAverage && pageAverage.pct < 60) {
-      socialProof = `${plays.toLocaleString('en-US')} fans have battled it (${averageText(pageAverage)}), and ${introPerfCount.toLocaleString('en-US')} have scored perfect. Join them?`;
+      socialProof = `${plays.toLocaleString('en-US')} plays so far (${averageText(pageAverage)}), with ${introPerfCount.toLocaleString('en-US')} perfect ${introPerfCount === 1 ? 'score' : 'scores'}. Can you add one?`;
     } else if (pageAverage) {
-      socialProof = `${plays.toLocaleString('en-US')} fans have taken it (${averageText(pageAverage)}). See where you land.`;
+      socialProof = `${plays.toLocaleString('en-US')} plays so far (${averageText(pageAverage)}). See where you land.`;
     } else {
-      socialProof = `${plays.toLocaleString('en-US')} fans have played it.`;
+      socialProof = `${plays.toLocaleString('en-US')} plays so far.`;
     }
   }
   const intro = socialProof ? `${base} ${socialProof}` : base;
@@ -493,8 +493,8 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
       .filter(({ q }) => (q.spoiler?.arc ?? 0) > 0);
     let spoilers: { review: React.ReactNode; answers: React.ReactNode } | undefined;
     if (hidden.length > 0) {
-      const upTo = arcName(hub?.arcs ?? [], Math.max(...hidden.map(({ q }) => q.spoiler?.arc ?? 0)));
-      const words = { name: quiz.group_name, arc: upTo };
+      // The same arc as the note: spoilerLevel is the higher of the stored level and the questions' tags.
+      const words = { name: quiz.group_name, arc: arcName(hub?.arcs ?? [], spoilerLevel.arcOrd) };
       const rows = buildAnswerRows(hidden, explanations, { labelOptions: true });
       spoilers = {
         review: <SpoilerQuestions from={seoQuestions.length} questions={hidden.map(({ q }) => q)} summary={tPlural('spoiler.questions', hidden.length, words)} />,

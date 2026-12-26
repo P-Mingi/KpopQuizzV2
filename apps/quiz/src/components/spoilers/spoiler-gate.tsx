@@ -36,7 +36,10 @@ export function SpoilerGate({ seriesSlug, groupId, name, level, arcName, arcs }:
     <div className="anime-o3-gate" data-testid="spoiler-gate">
       {!safe ? (
         <aside className="anime-o3-interstitial">
-          <p>{`${t('spoiler.note', { name, arc: arcName })}${mangaOnly ? ` ${t('spoiler.mangaNote')}` : ''}`}</p>
+          {/* Google reads data-nosnippet on div, span and section only, so it sits inside the aside. */}
+          <div data-nosnippet="">
+            <p>{`${t('spoiler.note', { name, arc: arcName })}${mangaOnly ? ` ${t('spoiler.mangaNote')}` : ''}`}</p>
+          </div>
         </aside>
       ) : null}
       <details className="anime-o3-gate-shield" open={shieldOpen} onToggle={(e) => setShieldOpen(e.currentTarget.open)}>
