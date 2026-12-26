@@ -5,6 +5,9 @@
 # (checked before the run). The proxy reads the real env file itself, passes reads and the 22 read-only RPCs, refuses
 # every write with 403 and logs it; the count and the list go to the evidence folder.
 set -uo pipefail
+# Owner 2026-12-26 (PROMPT-WORKER-26-12-J point 2): page comparisons never read production, not even through this
+# read-only proxy or at night. They froze the 1 GB production database for real players. Use scripts/o1/parity.sh (o1-dev).
+echo "parity-prod: refused, page comparisons never read production (owner 2026-12-26); use scripts/o1/parity.sh, which reads o1-dev" >&2; exit 5
 O1=/Users/louis/IT/Dev/projects/KpopQuizzV2/.claude/worktrees/o1
 KPQ="${O1_KPQ_REAL:-$HOME/kpq-o1}"
 REAL="$KPQ/secrets/kpop-parity.env"
