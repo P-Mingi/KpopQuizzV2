@@ -2,6 +2,8 @@
 // only an open debate the visitor has not voted on, signed-in visitors only. This file is the pure decision;
 // the component only renders what it says. The decision is taken ONCE, before the block takes any space.
 
+import { hasAuthCookie } from '@/lib/auth/use-me';
+
 import type { Site } from '@/lib/analytics';
 
 /** About one result in three. rand < this shows the block (rand is in [0, 1)). */
@@ -104,7 +106,7 @@ let current: ResultDebateSlot | null = null;
 /** Start the one read of this visit (idempotent). Fire and forget. */
 export function prefetchResultDebate(basePath: string, doFetch: typeof fetch = fetch): void {
   if (pending) return;
-  pending = doFetch(`${basePath}/api/debate/open`, { credentials: 'include' })
+  pending = (hasAuthCookie() ? doFetch(`${basePath}/api/debate/open`, { credentials: 'include' }) : doFetch(`${basePath}/api/debate/open/guest`))
     .then((r) => (r.ok ? r.json() : null))
     .then((raw: unknown) => { current = parseSlot(raw); })
     .catch(() => { current = null; });
