@@ -58,6 +58,29 @@ describe('the face renderer on demand', () => {
     expect(slot.design3Api()).not.toBeNull();
   }, COLD_IMPORT_MS);
 
+  it('every render with the flag on calls use() on the one promise of the slot, never only until the renderer is there (React forbids skipping a use() that suspended)', async () => {
+    const ctx = fs.readFileSync(path.join(SRC, 'components/cards/card-design3-ctx.tsx'), 'utf8');
+    const art = fs.readFileSync(path.join(SRC, 'components/cards/card-art.tsx'), 'utf8');
+    expect(ctx).toContain('  if (load) use(loadDesign3());');
+    expect(art.split('const m = d3 ? use(loadDesign3()) : null;').length - 1).toBe(2);
+    expect(ctx + art).not.toMatch(/\?\? use\(|design3Api\(\)/);
+    // fetched on demand: one promise, fulfilled once loaded
+    const slot = await import('./card-design3-slot');
+    const p = slot.loadDesign3() as Promise<unknown> & { status?: string };
+    expect(slot.loadDesign3()).toBe(p);
+    await p;
+    expect(p.status).toBe('fulfilled');
+  }, COLD_IMPORT_MS);
+
+  it('a renderer evaluated first (a server render, a test) gives a promise fulfilled from the start: use() never waits for it', async () => {
+    await import('./card-design3');
+    const slot = await import('./card-design3-slot');
+    const p = slot.loadDesign3() as Promise<unknown> & { status?: string; value?: unknown };
+    expect(p.status).toBe('fulfilled');
+    expect(p.value).toBe(slot.design3Api());
+    expect(slot.loadDesign3()).toBe(p);
+  }, COLD_IMPORT_MS);
+
   it('no module of the app imports card-design3.tsx, except the slot (on demand) and the Cards layout (a server component, behind the flag)', () => {
     const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
     const users = walk(SRC)
