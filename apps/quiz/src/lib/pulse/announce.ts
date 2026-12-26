@@ -97,7 +97,8 @@ function redditDraftV2(payload: PulsePayload): { title: string; body: string } {
     '',
     '(Mods, please remove if this is not allowed. Not trying to spam, just sharing fan data.)',
   ];
-  return { title: approved(payload.headline)?.text ?? `K-pop Pulse, ${monthLabel}`, body: lines.join('\n') };
+  const head = approved(payload.headline)?.text;
+  return { title: head ? md(head) : `K-pop Pulse, ${monthLabel}`, body: lines.join('\n') };
 }
 
 export interface PulseDiscordMessage { content: string; embeds: Array<Record<string, unknown>> }
@@ -118,7 +119,7 @@ export function buildPulseDiscordMessage(payload: PulsePayload): PulseDiscordMes
   desc.push(`**${community.plays.toLocaleString('en-US')}** quiz plays  ·  **${community.quizzesCreated.toLocaleString('en-US')}** quizzes created  ·  **${community.newFans.toLocaleString('en-US')}** new fans`);
   if (duel) desc.push(`Duel verdict: **${duel.winner}** won "${duel.prompt}" with **${duel.votes.toLocaleString('en-US')}** votes`);
   // Version 2: the two rankings, never the older fandom and duel lines (a held song must not slip back in).
-  if (payload.version === 2) desc.splice(0, desc.length, ...[approved(payload.headline)?.text ?? '', ...rankingLines(payload)].filter((l, i) => i > 0 || l));
+  if (payload.version === 2) desc.splice(0, desc.length, ...[md(approved(payload.headline)?.text ?? ''), ...rankingLines(payload)].filter((l, i) => i > 0 || l));
 
   const embed: Record<string, unknown> = {
     title: `K-pop Pulse: ${monthLabel}`,

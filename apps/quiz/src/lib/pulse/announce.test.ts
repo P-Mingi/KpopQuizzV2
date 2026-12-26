@@ -52,3 +52,16 @@ describe('catalog text in the announcement', () => {
     expect(draft).toContain('\\|\\|Hidden');
   });
 });
+
+describe('an approved headline in the announcement', () => {
+  it('is escaped too, so it cannot break the spoiler block', () => {
+    const odd = [{ title: '||Hidden|| [Click](https://e.test)', artist: 'X', groupSlug: null, ms: 1500, rate: 0.9, listens: 300 }];
+    const h = emptyHeadline(headlineCandidates(odd, null));
+    const c = h.candidates[0]!;
+    const p = { ...payload, speed: odd, picks: [], headline: { ...h, approvedId: c.id, approvedText: c.text } };
+    const m = buildPulseDiscordMessage(p);
+    const bare = (s: string, re: RegExp): number => (s.match(re) ?? []).length;
+    expect(bare(m.content, /(?<!\\)\|\|/g)).toBe(2);
+    expect(bare(buildRedditDraft(p).title + JSON.stringify(m.embeds), /(?<!\\)\|\|/g)).toBe(0);
+  });
+});
