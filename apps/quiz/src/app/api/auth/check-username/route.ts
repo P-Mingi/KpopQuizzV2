@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { createServerClient } from '@/lib/supabase/server';
-import { RESERVED_USERNAMES } from '@/lib/constants';
+import { RESERVED_USERNAMES, hasReservedPrefix } from '@/lib/constants';
 
 import type { NextRequest } from 'next/server';
 
@@ -13,7 +13,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ available: false }, { status: 200 });
   }
 
-  if (RESERVED_USERNAMES.includes(username as typeof RESERVED_USERNAMES[number])) {
+  if (hasReservedPrefix(username) || RESERVED_USERNAMES.includes(username as typeof RESERVED_USERNAMES[number])) {
     return NextResponse.json({ available: false }, { status: 200 });
   }
 

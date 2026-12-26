@@ -23,8 +23,10 @@ import { aboutMinutes, cardAverage, fastestLabel, introStatLine } from '@/lib/ux
 import { averageText } from '@/lib/quiz/quiz-average';
 
 // client islands through code-split loaders (flag-off pages never download them)
+import { deskByline } from '@/lib/anime/desks';
 import { P4Follow, P4HofMine, P4ReportButton, P4Run, P4StartActions, P4StickyStart } from './islands';
 import { AlsoFor } from './also-for';
+import { showPlays } from '@/lib/anime/plays';
 
 import type { AnswerRow } from '@/lib/quiz/answers';
 import type { AlsoForLink } from '@/lib/groups/play-formats';
@@ -119,6 +121,8 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
   const lv = getLevelInfo(p.creator?.xp ?? q.creatorXp);
   // v12 F5a: an editorial (team) account carries the Team badge and no level (SYSTEM.md 5.6)
   const team = p.creator?.team === true && isUxV12();
+  // A Team quiz of the anime site is signed by its desk: no profile to open and nobody to follow (lib/anime/desks.ts).
+  const desk = p.creator?.team === true ? deskByline(q.creatorUsername, q.groupSlug) : null;
   const perfect = p.perQuestionScore && p.extra.perfectScoreCount > 0 ? p.extra.perfectScoreCount : 0;
   // UX-1 Q7: no fastest time under 1 s per question; "4.2 s" under 10 s, else "0:17"
   const fastest = p.perQuestionScore ? fastestLabel(p.extra.fastestTimeSeconds, q.questionCount) : null;
@@ -184,13 +188,15 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
             <span>{aboutMinutes(q.questionCount, p.run.timerOn, p.run.timerSeconds)}</span>
           </div>
           {/* UX-1 Q7 (prototype A .statl): the plays and the average in one line, the shared number said once */}
-          <p className="p4-statl">{introStatLine(q.playCount, p.introAvg !== null && p.introAvgOf ? averageText({ pct: p.introAvg, completions: p.introAvgOf }) : null, p.introAvgOf ?? null)}</p>
+          {showPlays(q.playCount) ? <p className="p4-statl">{introStatLine(q.playCount, p.introAvg !== null && p.introAvgOf ? averageText({ pct: p.introAvg, completions: p.introAvgOf }) : null, p.introAvgOf ?? null)}</p> : null}
           <div className="p4-author">
             <UxAvatar name={q.creatorUsername} src={p.creator?.avatarUrl ?? q.creatorAvatarUrl} size={28} team={team} />
-            {team
+            {desk
+              ? <span>by {desk}</span>
+              : team
               ? <span>by <PersonName name={q.creatorUsername} className="p4-handle" href={`/u/${q.creatorUsername}`} isTeam /></span>
               : <span>by <Link className="p4-handle" href={`/u/${q.creatorUsername}`}>{q.creatorUsername}</Link> · Lv {lv.level} {lv.name}</span>}
-            <P4Follow username={q.creatorUsername} />
+            {desk ? null : <P4Follow username={q.creatorUsername} />}
           </div>
 
           {p.gate ? <>{p.gate}<P4StartActions /></> : <P4StartActions />}
@@ -308,17 +314,19 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
           <section className="ux-sec p4-madeby-sec" aria-label="Made by">
             <div className="p4-madeby">
               <UxAvatar name={q.creatorUsername} src={p.creator?.avatarUrl ?? q.creatorAvatarUrl} size={40} team={team} />
-              {team && p.creator ? (
+              {desk ? (
+                <div><b className="p4-handle">{desk}</b></div>
+              ) : team && p.creator ? (
                 <div>
                   <PersonName name={q.creatorUsername} className="p4-handle" href={`/u/${q.creatorUsername}`} isTeam />
-                  <div>{`${p.creator.quizzes.toLocaleString('en-US')} ${p.creator.quizzes === 1 ? 'quiz' : 'quizzes'} · ${formatCount(p.creator.playsReceived)} plays`}</div>
+                  {showPlays(p.creator.playsReceived) ? <div>{`${p.creator.quizzes.toLocaleString('en-US')} ${p.creator.quizzes === 1 ? 'quiz' : 'quizzes'} · ${formatCount(p.creator.playsReceived)} plays`}</div> : null}
                 </div>
               ) : (
               <div>
                 <Link className="p4-handle" href={`/u/${q.creatorUsername}`}>{q.creatorUsername}</Link>
                 <div>
                   Lv {lv.level} {lv.name}
-                  {p.creator ? ` · ${p.creator.quizzes.toLocaleString('en-US')} ${p.creator.quizzes === 1 ? 'quiz' : 'quizzes'} · ${formatCount(p.creator.playsReceived)} plays` : ''}
+                  {p.creator && showPlays(p.creator.playsReceived) ? ` · ${p.creator.quizzes.toLocaleString('en-US')} ${p.creator.quizzes === 1 ? 'quiz' : 'quizzes'} · ${formatCount(p.creator.playsReceived)} plays` : ''}
                 </div>
               </div>
               )}

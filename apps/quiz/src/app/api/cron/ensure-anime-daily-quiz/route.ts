@@ -1,4 +1,5 @@
 import { cronForSite, isCronAuthorized } from '@/lib/cron-auth';
+import { holdTeamQuizzes } from '@/lib/anime/release/hold';
 import { bankRefillAlert } from '@/lib/quiz-bank-scheduling';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { forSite } from '@/lib/site/scope';
@@ -25,6 +26,9 @@ import type { NextRequest } from 'next/server';
  *
  * Dates (UTC): always TODAY first; after 12:00 UTC also TOMORROW (the "eve" behaviour of publishTarget), so a late run never skips
  * today. A date that stays empty (method none) or throws answers 500 so the cron shows as failed.
+ *
+ * ADSENSE-2: the quiz this publishes under a Team account (otakuquiz_team) is held pending right after (anime_release_hold):
+ * played as the quiz of the day, noindex and out of the lists until the release cron releases it.
  *
  * The anime caches are not busted from here (separate Vercel project): its pages show the new quiz after their cache TTL.
  */
@@ -85,6 +89,8 @@ export async function GET(req: NextRequest): Promise<NextResponse | Response> {
       results.push({ date, ok: false, error: message });
     }
   }
+
+  await holdTeamQuizzes(db);
 
   const ok = results.every((r) => r.ok);
   return NextResponse.json({ ok, site: ANIME, dates: results, ...(await animeBankStatus(db)) }, { status: ok ? 200 : 500 });

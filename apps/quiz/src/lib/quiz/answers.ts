@@ -71,12 +71,16 @@ function text(v: unknown): string | null {
  * The right answer as the explanation lots stored it, mirroring the SQL guard of gen-expl-sql.py:
  * a boolean `correct` is 'True' or 'False'; a numeric one is the option text at that index. An
  * option that is not a string (picture and intruder quizzes) has no stored key, so it never matches.
+ * ADSENSE-2: the anime lots store the label of a labelled option; `labelOptions` reads it (the anime quiz page only).
  */
-export function storedAnswerKey(q: RawQuestion): string | null {
+export function storedAnswerKey(q: RawQuestion, labelOptions = false): string | null {
   if (typeof q.correct === 'boolean') return q.correct ? 'True' : 'False';
   if (typeof q.correct !== 'number' || !Array.isArray(q.options)) return null;
   const option: unknown = q.options[q.correct];
-  return typeof option === 'string' ? option : null;
+  if (typeof option === 'string') return option;
+  if (!labelOptions || !option || typeof option !== 'object') return null;
+  const label: unknown = (option as { label?: unknown }).label;
+  return typeof label === 'string' ? label : null;
 }
 
 /** The right answer as a reader sees it in the quiz (the option text, or the label of a picture option). */
@@ -95,7 +99,7 @@ export function displayAnswer(q: RawQuestion): string | null {
 }
 
 /** The answer rows of the questions a page shows, in that order. A question without text or answer is left out. */
-export function buildAnswerRows(questions: Array<{ q: RawQuestion; qIndex: number }>, explanations: StoredExplanation[]): AnswerRow[] {
+export function buildAnswerRows(questions: Array<{ q: RawQuestion; qIndex: number }>, explanations: StoredExplanation[], { labelOptions = false }: { labelOptions?: boolean } = {}): AnswerRow[] {
   const byIndex = new Map(explanations.map((e) => [e.q_index, e]));
   const rows: AnswerRow[] = [];
   for (const [i, { q, qIndex }] of questions.entries()) {
@@ -103,7 +107,7 @@ export function buildAnswerRows(questions: Array<{ q: RawQuestion; qIndex: numbe
     const answer = displayAnswer(q);
     if (!question || !answer) continue;
     const e = byIndex.get(qIndex);
-    const key = storedAnswerKey(q);
+    const key = storedAnswerKey(q, labelOptions);
     // the checked question and answer must still be the live ones, word for word
     const checked = e && e.question === q.question && key !== null && e.answer === key ? e : null;
     const verifiedText = checked && HTTPS.test(checked.source_url) ? text(checked.explanation) : null;

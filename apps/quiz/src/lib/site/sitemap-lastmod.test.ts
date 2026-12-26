@@ -66,13 +66,16 @@ describe('A3-06: the anime sitemap dates its hubs with the quizzes they list', (
   });
 });
 
+/** A game's page and sitemap row need its day and a pool with entries (lib/dle/seo.ts, dleGameAnswers). */
+const POOL = { entities: [{ id: 'e1', thumb: null }], attributes: [] };
+
 describe('A3-07: the hub home and the children of the index are dated', () => {
   it('the hub home row has the date of the daily games, the same instant as their own rows; with no game answering it has none', async () => {
     vi.stubEnv('NET_INDEXING', '1');
     const { REGISTRY } = await import('./registry');
     const { sitemapEntriesFor } = await import('./root-files');
     const day = { game: 'g', now: '2026-11-27T10:00:00Z', date: '2026-11-27', game_no: 4, seconds_left: 3600, stats: null, play: null, yesterday: null };
-    const answer = { rpc: vi.fn(async () => ({ data: day, error: null })) };
+    const answer = { rpc: vi.fn(async (fn: string) => ({ data: fn === 'dle_pool' ? POOL : day, error: null })) };
     const dated = await sitemapEntriesFor(REGISTRY.hub, answer as never);
     expect(iso(dated.find((e) => e.path === '/')?.lastModified)).toBe('2026-11-27T00:05:00.000Z');
     expect(iso(dated.find((e) => e.path === '/kpopdle')?.lastModified)).toBe('2026-11-27T00:05:00.000Z');
@@ -92,7 +95,7 @@ describe('A3-07: the hub home and the children of the index are dated', () => {
     vi.stubEnv('NET_INDEXING', '1');
     const { REGISTRY } = await import('./registry');
     const { zoneSitemapRows } = await import('./root-files');
-    const both = { ...animeDb(), rpc: async () => ({ data: { game: 'g', now: '', date: '2026-11-27', game_no: 1, seconds_left: 1, stats: null, play: null, yesterday: null }, error: null }) };
+    const both = { ...animeDb(), rpc: async (fn: string) => ({ data: fn === 'dle_pool' ? POOL : { game: 'g', now: '', date: '2026-11-27', game_no: 1, seconds_left: 1, stats: null, play: null, yesterday: null }, error: null }) };
     const rows = await zoneSitemapRows(REGISTRY.hub, [REGISTRY.anime], '1', both as never);
     expect(rows.map((r) => r.loc)).toEqual(['https://bunnyverse.org/sitemap-hub.xml', 'https://bunnyverse.org/anime/sitemap.xml']);
     expect(iso(rows[0]!.lastmod)).toBe('2026-11-27T00:05:00.000Z');

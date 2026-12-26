@@ -146,7 +146,7 @@ export async function UxHome({ head, afterHeader, afterTrending, foot }: {
               card (the O2 sheet of the anime site, owner 2026-10-29); kpop renders what it did. */}
           <div className={SERIES_ART.dress ? 'p1-trend anime-o2-trend' : 'p1-trend'}>
             <UxQuizGrid>
-              {lists.trending.map((q, i) => (IS_KPOP ? <UxQuizCard key={q.id} quiz={q} rank={i + 1} groupTag /> : <UxQuizCard key={q.id} quiz={q} />))}
+              {lists.trending.map((q, i) => (IS_KPOP ? <UxQuizCard key={q.id} quiz={q} rank={i + 1} groupTag /> : <UxQuizCard key={q.id} quiz={q} newFrom={7} />))}
             </UxQuizGrid>
           </div>
           {IS_KPOP && afterTrending ? <div className="kqh-tsur">{afterTrending}</div> : null}

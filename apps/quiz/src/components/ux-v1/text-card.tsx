@@ -5,6 +5,7 @@ import { QUIZ_TYPE_ICON, QUIZ_TYPE_LABEL } from '@/lib/ux-v1/a0/icons';
 
 import { Icon } from './icon';
 import { levelOf } from './quiz-card';
+import { showPlays } from '@/lib/anime/plays';
 
 interface TextCardProps {
   href: string;
@@ -50,7 +51,7 @@ export function TextCard({ href, title, quizType, difficulty, plays, averagePct,
         {ty}
         <T className="ux-tcard-t">{title}</T>
         <span className="ux-meta">
-          <i className="ux-num">{formatCount(plays)} plays</i>
+          {showPlays(plays) ? <i className="ux-num">{formatCount(plays)} plays</i> : null}
           {typeof averagePct === 'number' ? <i className="ux-num">average {averagePct}%</i> : null}
         </span>
       </Link>
@@ -61,7 +62,7 @@ export function TextCard({ href, title, quizType, difficulty, plays, averagePct,
       {ty}
       <T className="ux-tcard-t">{title}</T>
       <span className="ux-meta">
-        <i className="ux-num">{formatCount(plays)} plays</i>
+        {showPlays(plays) ? <i className="ux-num">{formatCount(plays)} plays</i> : null}
         {typeof averagePct === 'number' ? <i className="ux-num">average {averagePct}%</i> : null}
       </span>
       {note}
