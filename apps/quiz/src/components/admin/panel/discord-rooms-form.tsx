@@ -23,6 +23,7 @@ export function DiscordRoomForm({ room, label, on, canTest, switchAction, testAc
     <li>
       <b>{label}</b>
       <span className="bva-m">{on ? 'Activé' : 'Coupé'}</span>
+      {room === 'urgent' ? <p>Attention : couper ce salon coupe aussi les alertes P0, les plus graves.</p> : null}
       <form action={toggle}>
         <input type="hidden" name="room" value={room} />
         <input type="hidden" name="on" value={on ? '0' : '1'} />
