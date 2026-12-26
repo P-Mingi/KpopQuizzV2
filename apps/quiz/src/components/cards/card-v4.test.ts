@@ -101,7 +101,8 @@ describe('the photo in its window', () => {
     expect(html).not.toContain('kd3-hair');
   });
   it('lets the hair of a Full Art cut-out pass in front of the rail, in the zone of the kit only', () => {
-    const cut = createElement('img', { className: 'c-cut', src: '/test/cut.webp', alt: '' });
+    // Mingi 2026-12-26: the hair passes in front only for a validated cut-out (card-design3-cutout.test.ts has the cases without)
+    const cut = { src: '/test/cut.webp', validated: true };
     const face = (r: 'L' | 'UR'): string => renderToStaticMarkup(createElement(Design3Face, { rarity: r, art: { photo: () => null }, name: 'N', group: 'G', num: 'BV1-0001', year: null, missing: false, cutout: cut }));
     const l = face('L');
     expect(l.indexOf('kd3-hair')).toBeGreaterThan(l.indexOf('class="kd3-frame"'));

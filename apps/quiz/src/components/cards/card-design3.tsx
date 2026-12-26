@@ -161,12 +161,18 @@ export interface Design3Props {
   year: number | null;
   missing: boolean;
   chip?: React.ReactNode;
-  /** A cut-out of the person (transparent around them), once the owner has approved the cut-outs: the backdrop shows around the person, and on Full Art the
-   *  hair passes in front of the rail. Absent: the whole photo fills the window. */
-  cutout?: React.ReactNode;
+  /** The cut-out of the person (transparent around them), per card. Drawn only when validated (cutoutOf): the backdrop shows around the person, and on Full
+   *  Art the hair passes in front of the frame. Absent or not validated: the whole photo fills the window and the hair stays behind the frame. */
+  cutout?: CardCutout | null | undefined;
 }
 
 export const soloistLine = (g: string | null): string => g ?? SOLOIST;
+
+/** Mingi 2026-12-26: the cut-out of one card and whether it is validated, which means ORCH checked its sheet and Mingi gave a go. There is no default yes:
+ *  a cut-out is used only when validated is exactly true, and CardFront passes none today (no card has a validated cut-out yet). */
+export interface CardCutout { readonly src: string; readonly validated: boolean }
+/** The cut-out a face may use: a validated one with a source, else null (no cut-out at all, never a dimmer one). */
+export const cutoutOf = (c: CardCutout | null | undefined): CardCutout | null => (c && c.validated === true && typeof c.src === 'string' && c.src !== '' ? c : null);
 
 const pc = (v: number, of: number): string => `${Math.round((v / of) * 1000) / 10}%`;
 
@@ -197,7 +203,10 @@ export function Design3Face({ rarity: r, art, name, group, num, year, missing, c
   const oddsS = R1(Math.min(sl.odd.cap / 0.46, (100 * sl.odd.w) / textWidth(pct, 'tech', 100)));
   const oddsY = R1(sl.odd.cy + 0.23 * oddsS);
   const mid = (on: boolean): { textAnchor?: 'middle' } => (on ? { textAnchor: 'middle' } : {});
-  const person = cutout ?? art.drawn ?? art.photo(1);
+  const ok = cutoutOf(cutout);
+  // eslint-disable-next-line @next/next/no-img-element
+  const cut = ok ? <img className="c-cut" src={ok.src} alt="" draggable={false} /> : null;
+  const person = cut ?? art.drawn ?? art.photo(1);
   // The name: its edge under its fill (two layers of one text; the edge is decoration, the fill is the text).
   const name2 = (t: string, x: number, y: number, s: number, fill: string, anchor: boolean, cls: string): React.ReactElement => (
     <g className={cls}>
@@ -210,9 +219,9 @@ export function Design3Face({ rarity: r, art, name, group, num, year, missing, c
       <link rel="stylesheet" href={DESIGN3_CSS} precedence="kpopcards-d3" />
       <div className="kb-face kd3-face">
         <i className="kd3-bd" />
-        <div className={`kb-win kd3-win${missing ? ' kd3-dim' : ''}${cutout ? ' kd3-cut' : ''}`} style={windowStyle(r)}>{person}{chip}</div>
+        <div className={`kb-win kd3-win${missing ? ' kd3-dim' : ''}${cut ? ' kd3-cut' : ''}`} style={windowStyle(r)}>{person}{chip}</div>
         <i className="kd3-frame" />
-        {cutout && r === 'L' ? <div className="kd3-hair" aria-hidden="true" style={hairStyle()}>{cutout}</div> : null}
+        {cut && r === 'L' ? <div className="kd3-hair" aria-hidden="true" style={hairStyle()}>{cut}</div> : null}
         <svg className="kd3-type" viewBox={`0 0 1000 ${CARD_H}`} preserveAspectRatio="none" role="img" aria-label={readingOf({ name, group, edition: ed, num: printed, pct })}>
           <g aria-hidden="true">
             {sl.sparks ? (
@@ -252,7 +261,7 @@ export function design3Vars(r: Rarity): Vars {
 /** CARDS-V4: the whole front of a card in the new face. card-art.tsx's CardFront hands it over through the slot (card-design3-slot.ts), so this code is
  *  fetched only with the flag on. `tag` is card-art's kindTag ("Group · 1/2"); the classes and the colour variables are those of the face of before, plus
  *  the edition's own. */
-export function Design3Card({ card, art, chip, tag, className = '', numberLine, missing, live }: { card: SlimCard; art: FaceArt; chip: React.ReactNode; tag: string | null; className?: string; numberLine?: string | null | undefined; missing?: boolean | undefined; live?: boolean | undefined }): React.ReactElement {
+export function Design3Card({ card, art, chip, tag, className = '', numberLine, missing, live, cutout = null }: { card: SlimCard; art: FaceArt; chip: React.ReactNode; tag: string | null; className?: string; numberLine?: string | null | undefined; missing?: boolean | undefined; live?: boolean | undefined; cutout?: CardCutout | null }): React.ReactElement {
   const half = card.part === 1 || card.part === 2 || card.part === 3;
   // The line under the name: the group of an idol ("Soloist" for none), "Group" (with the half of a pair), or the type of an event.
   const group = card.kind === 'idol' ? soloistLine(card.group) : card.kind === 'group' ? tag ?? 'Group' : card.sub ?? 'Event';
@@ -263,7 +272,7 @@ export function Design3Card({ card, art, chip, tag, className = '', numberLine, 
     >
       <Design3Face
         rarity={card.rarity} art={art} chip={chip} missing={missing === true}
-        name={card.name} group={group} num={numberLine ?? card.num} year={card.rarity === 'SR' ? eraYear({ photoYear: card.photoYear ?? null, debutYear: null }) : null}
+        name={card.name} group={group} cutout={cutout} num={numberLine ?? card.num} year={card.rarity === 'SR' ? eraYear({ photoYear: card.photoYear ?? null, debutYear: null }) : null}
       />
       <i className="c-sheen" />
     </div>
