@@ -21,8 +21,15 @@ export function registerDesign3(a: Design3Api): void {
 export function design3Api(): Design3Api | null {
   return api;
 }
-/** Fetches card-design3.tsx once. The promise says it is fulfilled (status and value, as React's use() reads them), so a render after it resolves never waits. */
+/** Fetches card-design3.tsx once. The promise says it is fulfilled (status and value, as React's use() reads them), so a render after it resolves never waits.
+ *  Every render with the flag on calls use() on this one promise, whether the renderer is there yet or not: React forbids a component that suspended on
+ *  use() to skip it when it renders again. When card-design3.tsx was evaluated first (a server render, a test), the promise is fulfilled from the start. */
 export function loadDesign3(): Promise<Design3Api> {
+  if (!loading && api) {
+    const done: Promise<Design3Api> & { status?: string; value?: Design3Api } = Promise.resolve(api);
+    done.status = 'fulfilled'; done.value = api;
+    loading = done;
+  }
   if (!loading) {
     const p: Promise<Design3Api> & { status?: string; value?: Design3Api } = import('./card-design3').then(() => api!);
     p.then((a) => { p.status = 'fulfilled'; p.value = a; }, () => { loading = null; });
