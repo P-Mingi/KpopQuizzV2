@@ -13,6 +13,9 @@ import { CACHE_TTL } from '@/lib/db/cache-policy';
 import { fetchAllRows } from '@/lib/db/fetch-all';
 import { forSite } from '@/lib/site/scope';
 import { createPublicReadClient } from '@/lib/supabase/server';
+import { hubIndexable } from '@/lib/anime/series-model';
+import { CUT_SERIES_HUBS, isClicked, keptHub } from '@/lib/anime/release/pages';
+import { getPendingQuizzes, listed, releasedCount } from '@/lib/anime/release/state';
 
 import type { Group } from '@/lib/db/types';
 import type { ArcRow, CharacterRow, SeriesRow, SeriesThemeRow, SeriesType } from './types';
@@ -72,6 +75,8 @@ export interface SeriesHub {
   readonly quizzes: readonly SeriesQuizRow[];
   /** Picks per character id, only the characters at 30 picks or more (the favourite_character_counts view). */
   readonly oshiCounts: Readonly<Record<number, number>>;
+  /** ADSENSE-2 A3: set only while quizzes are pending, and then it decides the hub's robots. */
+  readonly indexable?: boolean;
 }
 
 /** The part of the supabase-js client the loader uses (a test passes a fake). */
@@ -124,15 +129,20 @@ export async function loadSeriesHub(db: SeriesDb, slug: string): Promise<SeriesH
     const themeRows = [...(must(themes, 'series_themes') ?? [])]
       .sort((a, b) => (THEME_ORDER[a.kind] ?? 9) - (THEME_ORDER[b.kind] ?? 9) || a.number - b.number);
 
+    // ADSENSE-2: a pending Team quiz is not listed, counted or linked (lib/anime/release/state.ts).
+    const released = await listed(quizzes);
     return {
-      group: { ...group, quiz_count: quizzes.length },
+      group: { ...group, quiz_count: released.length },
       series: seriesRow,
       arcs: must(arcs, 'arcs') ?? [],
       characters: must(characters, 'characters') ?? [],
       themes: themeRows,
       trivia: must(trivia, 'trivia') ?? [],
       sources: must(sources, 'entity_sources') ?? [],
-      quizzes: quizzes.map((q) => ({
+      // ADSENSE-2 A3: while quizzes are pending the hub's robots are decided here: today's rule on the published count, and
+      // the kept hubs only once CUT_SERIES_HUBS is on (lib/anime/release/pages.ts).
+      ...((await getPendingQuizzes()).ids.size > 0 ? { indexable: CUT_SERIES_HUBS ? keptHub(group.slug, released.length) : hubIndexable(quizzes.length) } : {}),
+      quizzes: released.map((q) => ({
         ...q,
         play_count: q.play_count ?? 0,
         like_count: q.like_count ?? 0,
@@ -195,8 +205,11 @@ export async function loadRelatedSeries(db: SeriesDb, groupId: number, limit = 4
       (await forSite(db.from('groups').select('id, slug, name, quiz_count'), 'anime').in('id', ids)) as Result<{ id: number; slug: string; name: string; quiz_count: number | null }[]>,
       'groups',
     ) ?? [];
+    const pending = await getPendingQuizzes();
     return groups
-      .map((g) => ({ slug: g.slug, name: g.name, quizzes: g.quiz_count ?? 0, type: typeOf.get(g.id) }))
+      .map((g) => ({ slug: g.slug, name: g.name, quizzes: releasedCount(pending, g.id, g.quiz_count ?? 0), type: typeOf.get(g.id) }))
+      // ADSENSE-2 A3: while quizzes are pending, a series with none released is not linked from the others.
+      .filter((g) => !CUT_SERIES_HUBS || pending.ids.size === 0 || g.quizzes > 0 || isClicked(`/${g.slug}-quiz`))
       .sort((a, b) => b.quizzes - a.quizzes || a.name.localeCompare(b.name))
       .slice(0, limit);
   } catch {

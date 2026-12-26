@@ -5,14 +5,16 @@
 
 import { communitySitemapEntries } from '@/lib/community/seo/sitemap';
 import { builtGames, DAILY_PATH } from '@/lib/dle/games';
-import { readDay, settleDleRead } from '@/lib/dle/read';
-import { dleSitemapRows } from '@/lib/dle/seo';
+import { readDay, readPool, settleDleRead } from '@/lib/dle/read';
+import { dleGameAnswers, dleSitemapRows } from '@/lib/dle/seo';
 import { cardsSitemapRows } from '@/lib/kpopcards/seo';
 import { hubBurrowOpen, hubGameOpen } from '@/lib/passerelles/open';
 import { HUB_ABOUT_PATH, HUB_ABOUT_UPDATED } from '@/lib/site/hub/about';
 import { fetchAllRows } from '@/lib/db/fetch-all';
 import { createPublicReadClient } from '@/lib/supabase/server';
 import { belowQuizFloor, floorQuestionCount, QUIZ_MIN_QUESTIONS } from '@/lib/seo/quiz-floor';
+import { CUT_SERIES_HUBS, keptHub, keptTrivia } from '@/lib/anime/release/pages';
+import { getPendingQuizzes, releasedOnly } from '@/lib/anime/release/state';
 import { loadSeriesDirectory } from '@/lib/anime/directory';
 import { SERIES_TRIVIA_MIN, uniqueFacts } from '@/lib/anime/series-model';
 import { whichCharacterPath } from '@/lib/personality/series';
@@ -181,8 +183,11 @@ export async function zoneSitemapRows(
  * (dle_unavailable), under its minimum pool, is left out, like its page says noindex (lib/dle/page-meta.ts). A read that FAILS is not a game that is off: the error reaches the caller (a 500 the crawler retries), so one failed read never drops a game from the sitemap.
  */
 async function liveDleGames(db: SeriesDb): Promise<{ readonly ids: readonly DleGameId[]; readonly date: string | null }> {
-  const days = await Promise.all(builtGames().map(async (g) => ({ id: g.id, day: await readDay(db, g.id).catch(settleDleRead) })));
-  const answering = days.filter((d) => d.day !== null);
+  const days = await Promise.all(builtGames().map(async (g) => {
+    const [day, pool] = await Promise.all([readDay(db, g.id).catch(settleDleRead), readPool(db, g.id).catch(settleDleRead)]);
+    return { id: g.id, day, pool };
+  }));
+  const answering = days.filter((d) => dleGameAnswers(d.day, d.pool));
   return { ids: answering.map((d) => d.id), date: answering[0]?.day?.date ?? null };
 }
 
@@ -245,16 +250,19 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
   // SEO-2 A3-06: a series hub changes when one of its quizzes is added, so its lastmod is the newest created_at of its published quizzes (created_at, never updated_at:
   // record_play bumps that on every play, owner decision of 2026-10-13); the home and /series list every series, so theirs is the newest created_at of all of them.
   // The Which character pages have no true date and stay without one.
+  // ADSENSE-2: pending Team quizzes are noindex, so none is listed or dates a page (lib/anime/release/state.ts).
+  const pending = await getPendingQuizzes(site.id);
   const newestOf = new Map<number, Date>();
   let newestAll: Date | undefined;
-  for (const q of quizzes) {
+  const released = releasedOnly(pending, quizzes);
+  for (const q of released) {
     const at = new Date(q.created_at);
     if (Number.isNaN(at.getTime())) continue;
     if (!newestAll || at > newestAll) newestAll = at;
     if (q.group_id != null && (!newestOf.get(q.group_id) || at > newestOf.get(q.group_id)!)) newestOf.set(q.group_id, at);
   }
   const hubs = series
-    .filter((row) => row.quizzes >= site.seo.minPublishedForIndexableHub)
+    .filter((row) => (CUT_SERIES_HUBS && pending.ids.size > 0 ? keptHub(row.group.slug, row.quizzes) : row.published >= site.seo.minPublishedForIndexableHub))
     .map((row): SitemapEntry => {
       const at = newestOf.get(row.group.id);
       return { path: `/${row.group.slug}-quiz`, ...(at ? { lastModified: at } : {}), changeFrequency: 'weekly', priority: 0.8 };
@@ -262,7 +270,7 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
   const characterQuizzes = sets.map((slug): SitemapEntry => ({ path: whichCharacterPath(slug), changeFrequency: 'monthly', priority: 0.6 }));
   // SEO-2 R1-G7: the same count as the page's noindex (the length of its questions; the column only without them): a quiz edited past the floor is listed, one
   // edited under it leaves, with its page. An unknown count is not thin.
-  const plays = quizzes.filter((q) => !belowQuizFloor(floorQuestionCount(q.questions, q.question_count) ?? QUIZ_MIN_QUESTIONS))
+  const plays = released.filter((q) => !belowQuizFloor(floorQuestionCount(q.questions, q.question_count) ?? QUIZ_MIN_QUESTIONS))
     .slice(0, QUIZZES_LIMIT).map((q): SitemapEntry => ({
     path: `/q/${q.slug}`, lastModified: new Date(q.created_at), changeFrequency: 'monthly', priority: 0.6,
   }));
@@ -274,7 +282,7 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
   const trivia = series.flatMap((row): SitemapEntry[] => {
     const rows = factsOf.get(row.group.id) ?? [];
     const unique = uniqueFacts(rows.map((r) => ({ fact: r.fact, category: 'fun' as const, source: '', source_url: null })));
-    if (unique.length < SERIES_TRIVIA_MIN) return [];
+    if (unique.length < SERIES_TRIVIA_MIN || !keptTrivia(row.group.slug)) return [];
     const dates = rows.flatMap((r) => (r.updated_at ? [r.updated_at] : [])).sort();
     const newest = dates[dates.length - 1];
     return [{ path: `/${row.group.slug}-trivia`, ...(newest ? { lastModified: new Date(newest) } : {}), changeFrequency: 'monthly', priority: 0.6 }];

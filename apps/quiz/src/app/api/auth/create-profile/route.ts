@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { createServerClient } from '@/lib/supabase/server';
 import { getAvatarColors } from '@/lib/utils';
-import { RESERVED_USERNAMES } from '@/lib/constants';
+import { RESERVED_USERNAMES, hasReservedPrefix } from '@/lib/constants';
 import { VIA_RE } from '@/lib/network/types';
 import { SITE_ID } from '@/lib/site/registry';
 
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     );
   }
 
-  if (RESERVED_USERNAMES.includes(trimmed as typeof RESERVED_USERNAMES[number])) {
+  if (hasReservedPrefix(trimmed) || RESERVED_USERNAMES.includes(trimmed as typeof RESERVED_USERNAMES[number])) {
     return NextResponse.json({ error: 'This username is reserved' }, { status: 400 });
   }
 

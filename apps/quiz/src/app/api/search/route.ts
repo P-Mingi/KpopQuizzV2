@@ -7,6 +7,7 @@ import { getTitleForLevel } from '@/lib/level-titles';
 import { forSite } from '@/lib/site/scope';
 import { findGroups } from '@/lib/search/group-match';
 import { getSearchGroups } from '@/lib/search/group-search';
+import { quizTop } from '@/lib/anime/release/state';
 
 import type { NextRequest } from 'next/server';
 
@@ -49,7 +50,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     // KQ-FIX-1 P3) find their group, and its count is the hub's (published quizzes, rulebook 4.2).
     const [quizzesResult, searchGroups, creatorsResult, peopleResult] = await Promise.all([
       // Quizzes by title
-      forSite(supabase
+      quizTop(forSite(supabase
         .from('quizzes')
         .select(`
           id, title, slug, play_count,
@@ -57,8 +58,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         `))
         .eq('status', 'published')
         .ilike('title', pattern)
-        .order('play_count', { ascending: false })
-        .limit(5),
+        .order('play_count', { ascending: false }), 5),
 
       // Groups: the cached list with its aliases (never throws; a failed read gives no group)
       getSearchGroups(),

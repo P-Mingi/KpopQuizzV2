@@ -18,7 +18,7 @@ import type { Metadata } from 'next';
 const animeMetadata: Metadata = {
   title: 'About OtakuQuiz',
   description:
-    'OtakuQuiz is a free fan-made site to play and create anime quizzes about every series, with leaderboards and mini-games. Each quiz shows its creator.',
+    'OtakuQuiz is a free site to play and create anime quizzes about every series, with leaderboards and mini-games. Each quiz shows who wrote it.',
   alternates: {
     canonical: '/about',
     languages: {
@@ -28,7 +28,7 @@ const animeMetadata: Metadata = {
   },
   openGraph: {
     title: 'About OtakuQuiz',
-    description: 'A free, fan-made home for anime quizzes, mini-games, and leaderboards.',
+    description: 'A free home for anime quizzes, mini-games, and leaderboards.',
     url: '/about',
     images: [DEFAULT_OG_IMAGE],
   },
@@ -83,8 +83,8 @@ const FEATURES = [
     ),
   },
   {
-    title: 'Made by fans',
-    desc: 'Fans write the quizzes. Make your own in a couple of minutes.',
+    title: 'Create your own',
+    desc: 'The team writes quizzes and players can too. Make yours in a couple of minutes.',
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
@@ -101,7 +101,7 @@ async function AnimeAboutPage(): Promise<React.ReactElement> {
       {/* Hero */}
       <div className="text-center">
         <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[var(--accent-bg)] text-[var(--accent)] anime-c1-pill text-xs font-semibold">
-          Made by fans, for fans
+          For anime fans
         </span>
         <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
           About <span className="text-[var(--accent)] anime-c1-link">OtakuQuiz</span>
@@ -140,9 +140,9 @@ async function AnimeAboutPage(): Promise<React.ReactElement> {
         <div>
           <h2 className="mb-2 text-lg font-bold text-[var(--text-primary)]">How are the quizzes made?</h2>
           <p>
-            Fans write the quizzes. Anyone with an account can create one, and their name is shown on it. A few accounts
-            are labelled <b>Team</b>: they publish quizzes and articles for the site, through an editorial review. Play
-            counts, scores and averages come from real recorded plays, never from estimates.
+            The OtakuQuiz Team writes quizzes, and players can also create their own with an account. Each quiz shows who
+            wrote it. Team quizzes are signed with the name of a team desk. Play counts, scores and averages come from real
+            recorded plays, never from estimates.
           </p>
           <p className="mt-2">
             Players can report a quiz. A quiz is hidden from the site when 5 different signed-in accounts report it, until

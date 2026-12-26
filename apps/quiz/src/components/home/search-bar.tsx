@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import { GroupLogo } from '@/components/ui/group-logo';
 import { formatCount } from '@/lib/utils';
+import { showPlays } from '@/lib/anime/plays';
 
 interface SearchQuiz {
   id: string;
@@ -181,9 +182,11 @@ export function SearchBar(): React.ReactElement {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-baseline justify-between gap-2">
                           <p className="text-sm text-primary truncate">{q.title}</p>
-                          <span className="text-xs text-tertiary flex-shrink-0 whitespace-nowrap">
-                            {formatCount(q.play_count)} plays
-                          </span>
+                          {showPlays(q.play_count) ? (
+                            <span className="text-xs text-tertiary flex-shrink-0 whitespace-nowrap">
+                              {formatCount(q.play_count)} plays
+                            </span>
+                          ) : null}
                         </div>
                         <div className="flex items-center gap-1.5 mt-1">
                           <span

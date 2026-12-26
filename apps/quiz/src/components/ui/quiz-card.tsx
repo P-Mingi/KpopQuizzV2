@@ -9,6 +9,8 @@ import { languageChip } from '@/lib/languages';
 import { UX_V1 } from '@/lib/ux-v1';
 import { avgScorePct } from '@/lib/quiz/scoring';
 import { UxQuizCard } from '@/components/ux-v1/quiz-card';
+import { deskByline } from '@/lib/anime/desks';
+import { newBelow } from '@/lib/anime/plays';
 
 import type { QuizCardData, QuizType, Difficulty } from '@/lib/db/types';
 
@@ -101,7 +103,7 @@ export function QuizCard({ quiz, index = 0, showScore = true }: Props): React.Re
         <p className="quiz-title">{quiz.title}</p>
 
         <div className="quiz-meta">
-          {quiz.play_count < NEW_QUIZ_PLAY_THRESHOLD ? (
+          {quiz.play_count < newBelow(NEW_QUIZ_PLAY_THRESHOLD) ? (
             <span className="quiz-new-badge">New</span>
           ) : (
             <span className="quiz-plays">
@@ -115,7 +117,7 @@ export function QuizCard({ quiz, index = 0, showScore = true }: Props): React.Re
             <span className={`quiz-score ${scoreClass(pct)}`}>{pct}%</span>
           )}
           <span className="quiz-author">
-            {quiz.creator_username}
+            {deskByline(quiz.creator_username, quiz.group_slug) ?? quiz.creator_username}
             {quiz.creator_xp != null && quiz.creator_xp > 0 && (
               <FanTitle level={getLevelInfo(quiz.creator_xp).level} className="quiz-author-title" />
             )}

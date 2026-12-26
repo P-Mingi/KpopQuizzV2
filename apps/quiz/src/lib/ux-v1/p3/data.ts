@@ -16,6 +16,7 @@ import { groupPhotoUrl } from '@/lib/ux-v1/a0/group-photos';
 
 import { directoryStats, isCategoryGroup, isHiddenGroup, knownGeneration } from './model';
 import { forSite } from '@/lib/site/scope';
+import { getPendingQuizzes, listed, releasedCount } from '@/lib/anime/release/state';
 
 import type { GroupsIndex, HubQuiz, IndexGroup } from './model';
 
@@ -51,6 +52,8 @@ async function fetchGroupsIndex(): Promise<GroupsIndex> {
   // General K-pop is a category, not a group: out of the list and of the counts (owner, 2026-10-06).
   const rows = ((groupsRes.data ?? []) as { id: number; slug: string; name: string; generation: string | null }[])
     .filter((g) => !isCategoryGroup(g.slug));
+  const pending = await getPendingQuizzes();
+  for (const [id, n] of count) count.set(id, releasedCount(pending, id, n));
   return {
     groups: rows
       .filter((g) => !isHiddenGroup(g.slug))
@@ -99,7 +102,7 @@ export const getHubQuizzes = unstable_cache(
         .order('play_count', { ascending: false })
         .order('created_at', { ascending: false }),
     );
-    return rows.map((r) => ({
+    return (await listed(rows)).map((r) => ({
       slug: r.slug,
       title: r.title,
       quiz_type: r.quiz_type,

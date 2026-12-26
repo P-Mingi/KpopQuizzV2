@@ -38,7 +38,10 @@ import { arcName, hasTriviaPage as seriesHasTrivia, quizSpoilerLevel, shieldArcs
 import { maskTaggedQuestions, withoutTaggedQuestions } from '@/lib/anime/spoilers';
 
 import { isTeamQuizCreator } from '@/lib/editorial/accounts';
+import { deskByline } from '@/lib/anime/desks';
+import { getPendingQuizzes, isPending } from '@/lib/anime/release/state';
 import { quizAuthorJsonLd, quizDescription, quizTitle, TEAM_BYLINE } from '@/lib/seo/quiz-meta';
+import { showPlays } from '@/lib/anime/plays';
 
 import type { Metadata } from 'next';
 import type { BreadcrumbItem } from '@/components/ui/breadcrumbs';
@@ -138,9 +141,10 @@ export async function generateMetadata({ params }: QuizPageProps): Promise<Metad
   // SEO indexguard PART 4 + 2026-10-13: the creator's note when it says something, else a
   // sentence from the quiz's real data; the title never cut inside a word (lib/seo/quiz-meta.ts).
   const creatorNote = sanitizeCreatorNote(quiz.settings?.creator_note);
+  const teamQuiz = await isTeamQuizCreator((quiz as { creator_id?: string }).creator_id);
   const description = quizDescription({
     title: quiz.title, difficulty: quiz.difficulty, questionCount: questionLen, groupName: quiz.group_name,
-    creator: quiz.creator_username, creatorIsTeam: await isTeamQuizCreator((quiz as { creator_id?: string }).creator_id), plays: quiz.play_count, creatorNote: creatorNote ?? null,
+    creator: quiz.creator_username, creatorIsTeam: teamQuiz, teamByline: (teamQuiz ? deskByline(quiz.creator_username, quiz.group_slug) : null) ?? undefined, plays: quiz.play_count, creatorNote: creatorNote ?? null,
   });
   const title = quizTitle(quiz.title, questionLen);
   const ogImageUrl = `/api/og/${slug}`;
@@ -164,7 +168,8 @@ export async function generateMetadata({ params }: QuizPageProps): Promise<Metad
     alternates: { canonical: `/q/${slug}` },
     // SEO-2 A7-12: a thin quiz (under the floor: fewer than QUIZ_MIN_QUESTIONS questions; no switch, it applies from the merge, reason (c) of the PR body) stays playable
     // and linked but out of the index; the sitemap leaves it out too, reading the same count (lib/seo/quiz-floor.ts, floorQuestionCount, SEO-2 R1-G7).
-    ...(belowQuizFloor(questionLen) ? { robots: robotsFor(false, true) } : {}),
+    // ADSENSE-2 A1: so is a Team quiz that is not released yet; the sitemap and every list leave it out (lib/anime/release/state.ts).
+    ...(belowQuizFloor(questionLen) || isPending(await getPendingQuizzes(), { slug: quiz.slug }) ? { robots: robotsFor(false, true) } : {}),
   };
 }
 
@@ -244,9 +249,14 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
   // otherwise the underlying rows do not match "perfect" as a user reads it.
   const introPerfCount = perQuestionScore ? extraStats.perfectScoreCount : 0;
   const teamQuiz = await isTeamQuizCreator((quiz as { creator_id?: string }).creator_id);
-  const base = `Test your ${quiz.group_name} knowledge with this ${quiz.difficulty} ${questionCount}-question quiz by ${teamQuiz ? TEAM_BYLINE : quiz.creator_username}.`;
+  const desk = teamQuiz ? deskByline(quiz.creator_username, quiz.group_slug) : null;
+  const byline = desk ?? (teamQuiz ? TEAM_BYLINE : quiz.creator_username);
+  const base = `Test your ${quiz.group_name} knowledge with this ${quiz.difficulty} ${questionCount}-question quiz by ${byline}.`;
   let socialProof: string;
-  if (plays === 0) {
+  if (!showPlays(plays)) {
+    // ADSENSE-2 A5: under 10 plays OtakuQuiz says nothing about players.
+    socialProof = '';
+  } else if (plays === 0) {
     // Branch A: brand new
     socialProof = 'Be one of the first to take it on and set the score to beat.';
   } else if (plays < RANKING_UNLOCK_VOTES) {
@@ -271,7 +281,7 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
       socialProof = `${plays.toLocaleString('en-US')} fans have played it.`;
     }
   }
-  const intro = `${base} ${socialProof}`;
+  const intro = socialProof ? `${base} ${socialProof}` : base;
 
   // SEO Fix 3: related quizzes - same group first (by plays), topped up with
   // popular quizzes so every quiz page exposes 4-6 crawlable <a href> links.
@@ -403,7 +413,7 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
     '@context': 'https://schema.org',
     '@type': 'Quiz',
     name: quiz.title,
-    description: `A ${quiz.group_name} quiz created by ${teamQuiz ? TEAM_BYLINE : quiz.creator_username} on OtakuQuiz`,
+    description: `A ${quiz.group_name} quiz created by ${byline} on OtakuQuiz`,
     educationalAlignment: {
       '@type': 'AlignmentObject',
       alignmentType: 'educationalSubject',
@@ -412,16 +422,15 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
     educationalLevel: quiz.difficulty,
     assesses: quiz.group_name,
     keywords: `${quiz.group_name}, anime, ${quiz.difficulty} quiz`,
-    author: quizAuthorJsonLd(quiz.creator_username, teamQuiz),
+    author: quizAuthorJsonLd(quiz.creator_username, teamQuiz, desk ?? undefined),
     dateCreated: quiz.created_at,
     // Not updated_at: record_play bumps it on every play (a play is not an edit).
     dateModified: quiz.created_at,
     interactionStatistic: [
-      {
-        '@type': 'InteractionCounter',
-        interactionType: 'https://schema.org/PlayAction',
-        userInteractionCount: quiz.play_count,
-      },
+      // The structured data says no more than the page: no play count under the number the page shows.
+      ...(showPlays(quiz.play_count)
+        ? [{ '@type': 'InteractionCounter', interactionType: 'https://schema.org/PlayAction', userInteractionCount: quiz.play_count }]
+        : []),
       ...(quiz.total_completions > 0
         ? [
             {
@@ -471,7 +480,7 @@ export default async function QuizPage({ params }: QuizPageProps): Promise<React
     // their index in quiz.questions (the key of quiz_explanations); the JSON-LD carries the same answers.
     const shown = withoutTaggedQuestions(((quiz.questions as Array<{ question?: string; options?: string[]; correct?: number | boolean; fun_fact?: string; spoiler?: QuestionSpoiler }>) ?? [])
       .map((q, qIndex) => ({ q, qIndex, spoiler: q.spoiler })));
-    const answers = buildAnswerRows(shown, await safeFetch(getQuizExplanations(quiz.id, quiz.slug), [], '[q/[slug]] explanations'));
+    const answers = buildAnswerRows(shown, await safeFetch(getQuizExplanations(quiz.id, quiz.slug), [], '[q/[slug]] explanations'), { labelOptions: true });
     return renderUxQuizPage({
       quiz,
       // Fusion A5: main's page takes the shown title; the anime H1 stays the stored title until the SEO lot of the quiz pages.

@@ -133,8 +133,10 @@ describe('the flag off (before launch day, or after a revert of the K8c PR): the
 describe('the sitemap of the hub, the flag on', () => {
   const hubOn = { ...REGISTRY.hub, features: { ...REGISTRY.hub.features, dailyGuess: true } };
   const dbOf = (answers: Readonly<Record<string, string | Error | null>>): { rpc: ReturnType<typeof vi.fn> } => ({
-    rpc: vi.fn(async (_fn: string, args: { p_game: string }) => {
+    rpc: vi.fn(async (fn: string, args: { p_game: string }) => {
       const a = answers[args.p_game] ?? null;
+      // The sitemap reads the pool too, like the page (dleGameAnswers): a game that answers has entries.
+      if (typeof a === 'string' && fn === 'dle_pool') return { data: { entities: [{ id: 'e1', thumb: null }], attributes: [] }, error: null };
       if (typeof a === 'string') return { data: { ...dayOf(args.p_game), date: a }, error: null };
       return { data: null, error: { message: a instanceof Error ? a.message : 'dle_unavailable' } };
     }),

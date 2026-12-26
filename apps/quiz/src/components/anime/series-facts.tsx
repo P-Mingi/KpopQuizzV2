@@ -55,7 +55,6 @@ export function SeriesFacts({ series, sources, name }: SeriesFactsProps): React.
               {links.map((l) => (
                 <li key={l.key}>
                   {l.url ? <a href={l.url} rel="nofollow noopener" target="_blank">{l.label}</a> : l.label}
-                  {l.fields.length > 0 ? <small>{l.fields.join(', ')}</small> : null}
                 </li>
               ))}
             </ul>

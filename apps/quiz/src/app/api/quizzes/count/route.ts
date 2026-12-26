@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { forSite } from '@/lib/site/scope';
 import { createPublicReadClient } from '@/lib/supabase/server';
 import { UX_V1 } from '@/lib/ux-v1';
+import { getPendingQuizzes } from '@/lib/anime/release/state';
 
 // UX v1 sidebar badge: the real published-quiz total (contract rule 3 - no
 // invented numbers). Public, cookie-free, and slow-moving, so it is cached for an
@@ -21,7 +22,7 @@ export async function GET(): Promise<NextResponse> {
       .eq('status', 'published');
     if (error) throw error;
     return NextResponse.json(
-      { count: count ?? 0 },
+      { count: Math.max(0, (count ?? 0) - (await getPendingQuizzes()).ids.size) },
       { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400' } },
     );
   } catch {
