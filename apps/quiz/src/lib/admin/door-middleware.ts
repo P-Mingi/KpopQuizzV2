@@ -27,7 +27,7 @@ function unknownUrl(request: NextRequest): NextResponse {
 }
 
 /**
- * The rewrite of the door. `internalPath` is adminDoorTarget's answer ('/admin', '/admin/code', ...); the hub's catch-all rewrite puts
+ * The rewrite of the door. `internalPath` is adminDoorTarget's answer ('/door-panel', '/door-panel/code', ...); the hub's catch-all rewrite puts
  * /sites/hub in front of it. The session cookies the refresh set ride on the answer. If the refresh fails or the door value cannot be made
  * (no ADMIN_PATH: cannot happen here), the request is still not granted anything: the answer is the unknown URL or the page's own guard.
  */

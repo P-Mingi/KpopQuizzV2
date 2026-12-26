@@ -12,6 +12,7 @@ import { getAdvertisablePlaylists } from '@/lib/blind-test-playlists';
 import { isEditorialUser } from '@/lib/editorial/accounts';
 import { pgList, teamIdsToExclude } from '@/lib/db/queries/profiles';
 import { forSite } from '@/lib/site/scope';
+import { getPendingQuizzes, releasedCount } from '@/lib/anime/release/state';
 
 /** Profile columns a hall of fame row may show (what /u/[username] already shows). */
 const PERSON_COLS = 'username, avatar_url, name_accent, name_font, bias';
@@ -199,7 +200,7 @@ export const getP4GroupQuizCount = unstable_cache(
       .eq('group_id', groupId)
       .eq('status', 'published');
     if (error) throw new Error(`p4 group count: ${error.message}`);
-    return count ?? 0;
+    return releasedCount(await getPendingQuizzes(), groupId, count ?? 0);
   },
   ['p4:group-quiz-count:v1'],
   { revalidate: CACHE_TTL.stats, tags: ['quizzes'] },

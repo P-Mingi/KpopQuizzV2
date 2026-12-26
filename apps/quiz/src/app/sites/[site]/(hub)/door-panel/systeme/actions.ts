@@ -41,7 +41,7 @@ export async function switchRoomAction(_prev: RoomState | null, fd: FormData): P
     if (!room) return { ok: false, text: 'Salon inconnu.' };
     const saved = await setSwitch(room, on, adminId);
     if (saved !== 'ok') return { ok: false, text: saved === 'missing' ? 'Réglage impossible : la table des interrupteurs n\'est pas encore créée.' : 'Réglage non enregistré, réessayez.' };
-    revalidatePath('/sites/[site]/admin/systeme', 'page');
+    revalidatePath('/sites/[site]/door-panel/systeme', 'page');
     return { ok: true, text: `${ROOM_LABELS[room]} : ${on ? 'activé' : 'coupé'}.` };
   });
 }

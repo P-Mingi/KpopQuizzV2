@@ -48,7 +48,7 @@ describe('every admin write leaves a journal line', () => {
   });
 
   it('a server action of an admin tree goes through a wrapper that records', () => {
-    const files = [...walk('app/(site)/admin'), ...walk('app/sites/[site]/(anime)/admin'), ...walk('app/sites/[site]/(hub)/admin')]
+    const files = [...walk('app/(site)/admin'), ...walk('app/sites/[site]/(anime)/admin'), ...walk('app/sites/[site]/(hub)/door-panel')]
       .filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f) && /^'use server';/m.test(read(f)));
     expect(files.length).toBeGreaterThanOrEqual(2);
     for (const f of files) {

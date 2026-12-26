@@ -4,7 +4,7 @@
 // re-check the lock on the server.
 import { useState, useTransition } from 'react';
 
-import type { QueueResult } from '@/app/sites/[site]/(hub)/admin/traiter/actions';
+import type { QueueResult } from '@/app/sites/[site]/(hub)/door-panel/traiter/actions';
 import type { QueueItem } from '@/lib/admin/queue';
 
 interface Props {

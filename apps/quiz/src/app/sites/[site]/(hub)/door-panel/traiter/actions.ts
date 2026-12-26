@@ -26,7 +26,7 @@ async function guarded(what: JournalEntry, fn: (adminId: string) => Promise<Outc
   const r = await fn(ctx.user.id);
   if (r.done > 0) {
     await logAdminAction(ctx.user.id, what);
-    revalidatePath('/sites/[site]/admin/traiter', 'page');
+    revalidatePath('/sites/[site]/door-panel/traiter', 'page');
   }
   return { text: r.text, undo: r.undo };
 }

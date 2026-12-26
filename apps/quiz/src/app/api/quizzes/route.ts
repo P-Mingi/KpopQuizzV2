@@ -8,6 +8,7 @@ import { avgScorePct } from '@/lib/quiz/scoring';
 import type { NextRequest } from 'next/server';
 import type { QuizCardData, QuizType, Difficulty } from '@/lib/db/types';
 import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
+import { quizPage } from '@/lib/anime/release/state';
 
 const QUIZ_CARD_SELECT = `
   id, title, slug, quiz_type, difficulty, language, play_count, total_score_sum, total_completions, like_count, question_count, created_at, cover_image_url,
@@ -93,7 +94,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         break;
     }
 
-    const { data, error } = await query.range(offset, offset + limit - 1);
+    const { data, error } = await quizPage(query, offset, limit);
 
     if (error) throw new Error(error.message);
 

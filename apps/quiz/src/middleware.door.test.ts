@@ -41,7 +41,7 @@ afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
 describe('the hub build opens the door', () => {
   it('rewrites /<door> to the internal admin root with the door header and the asked address', async () => {
     const res = await (await mw('hub'))(req(`/${DOOR}`));
-    expect(rewriteOf(res)).toBe('/admin');
+    expect(rewriteOf(res)).toBe('/door-panel');
     const { adminDoorValue } = await import('@/lib/admin/door');
     const value = await adminDoorValue();
     expect(value).toMatch(/^[0-9a-f]{64}$/);
@@ -63,18 +63,18 @@ describe('the hub build opens the door', () => {
   });
 
   it.each([
-    [`/${DOOR}/code`, '/admin/code'],
-    [`/${DOOR}/setup`, '/admin/setup'],
-    [`/${DOOR}/quizzes`, '/admin/quizzes'],
-    [`/${DOOR}/journal`, '/admin/journal'],
-    [`/${DOOR}/`, '/admin'],
+    [`/${DOOR}/code`, '/door-panel/code'],
+    [`/${DOOR}/setup`, '/door-panel/setup'],
+    [`/${DOOR}/quizzes`, '/door-panel/quizzes'],
+    [`/${DOOR}/journal`, '/door-panel/journal'],
+    [`/${DOOR}/`, '/door-panel'],
   ])('%s opens %s', async (path, internal) => {
     expect(rewriteOf(await (await mw('hub'))(req(path)))).toBe(internal);
   });
 
   it('keeps the query string on the rewrite and the asked address in the next header', async () => {
     const res = await (await mw('hub'))(req(`/${DOOR}/quizzes?site=anime`));
-    expect(res.headers.get('x-middleware-rewrite')).toContain('/admin/quizzes?site=anime');
+    expect(res.headers.get('x-middleware-rewrite')).toContain('/door-panel/quizzes?site=anime');
     expect(res.headers.get(`x-middleware-request-${ADMIN_DOOR_NEXT_HEADER}`)).toBe(`/${DOOR}/quizzes?site=anime`);
   });
 
@@ -107,12 +107,13 @@ describe('what is not the door', () => {
     expect(res.headers.get(`x-middleware-request-${ADMIN_DOOR_HEADER}`)).toBeNull();
     expect(res.headers.get(`x-middleware-request-${ADMIN_DOOR_NEXT_HEADER}`)).toBeNull();
     expect(rewriteOf(res) ?? '').not.toMatch(/^\/admin/);
+    expect(rewriteOf(res) ?? '').not.toMatch(/^\/door-panel/);
   });
 
   it('without ADMIN_PATH there is no door, and /admin of the hub is an unknown URL', async () => {
     vi.stubEnv('ADMIN_PATH', '');
     const run = await mw('hub');
-    for (const path of [`/${DOOR}`, `/${DOOR}/code`, '/admin', '/admin/code', '/admin/quizzes']) {
+    for (const path of [`/${DOOR}`, `/${DOOR}/code`, '/admin', '/admin/code', '/admin/quizzes', '/door-panel', '/door-panel/code']) {
       const res = await run(req(path));
       expect(rewriteOf(res), path).toBe('/page-not-found');
       expect(res.headers.get(`x-middleware-request-${ADMIN_DOOR_HEADER}`), path).toBeNull();
@@ -127,11 +128,12 @@ describe('what is not the door', () => {
       const res = await (await mw('hub'))(req(path));
       expect(res.headers.get(`x-middleware-request-${ADMIN_DOOR_HEADER}`)).toBeNull();
       expect(rewriteOf(res)).not.toBe('/admin');
+      expect(rewriteOf(res)).not.toBe('/door-panel');
     },
   );
 
   it('the hub /admin, reached directly, is an unknown URL even with the right ADMIN_PATH set and a listed admin signed in', async () => {
-    for (const path of ['/admin', '/admin/code', '/admin/quizzes', '/sites/hub/admin', '/sites/hub/admin/quizzes']) {
+    for (const path of ['/admin', '/admin/code', '/admin/quizzes', '/sites/hub/admin', '/sites/hub/admin/quizzes', '/door-panel', '/door-panel/code', '/door-panel/quizzes', '/sites/hub/door-panel', '/sites/hub/door-panel/quizzes']) {
       const res = await (await mw('hub'))(req(path));
       expect(res.headers.get(`x-middleware-request-${ADMIN_DOOR_HEADER}`), path).toBeNull();
       if (!path.startsWith('/sites')) expect(rewriteOf(res), path).toBe('/page-not-found');
@@ -142,12 +144,13 @@ describe('what is not the door', () => {
     const res = await (await mw(site))(req(`/${DOOR}`));
     expect(res.headers.get(`x-middleware-request-${ADMIN_DOOR_HEADER}`)).toBeNull();
     expect(rewriteOf(res)).not.toBe('/admin');
+    expect(rewriteOf(res)).not.toBe('/door-panel');
   });
 });
 
 describe('a door header from outside is stripped, on every build and path', () => {
   const FORGED = { [ADMIN_DOOR_HEADER]: 'not-a-real-value', [ADMIN_DOOR_NEXT_HEADER]: '/anything', 'x-keep': 'kept' };
-  const PATHS = ['/', '/admin', '/admin/code', `/${DOOR}x`, '/not-a-page', '/settings', '/login', '/series', '/robots.txt'];
+  const PATHS = ['/', '/admin', '/admin/code', '/door-panel', '/door-panel/code', `/${DOOR}x`, '/not-a-page', '/settings', '/login', '/series', '/robots.txt'];
 
   for (const site of ['hub', 'anime', 'kpop'] as const) {
     it.each(PATHS)(`${site} build, %s: neither header reaches the page, other headers stay`, async (path) => {

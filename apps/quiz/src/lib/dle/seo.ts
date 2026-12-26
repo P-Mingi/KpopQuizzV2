@@ -122,6 +122,11 @@ export function dleAlternates(enPath: string, locale: DleLocale, hreflang: boole
   return hreflang ? { canonical, languages: { en: enPath, fr, 'x-default': enPath } } : { canonical };
 }
 
+/** A daily game has its content when it answers its day AND its pool has entries: the one rule of its page and of the sitemap. */
+export function dleGameAnswers(day: unknown, pool: { readonly entities: readonly unknown[] } | null | undefined): boolean {
+  return !!day && !!pool && pool.entities.length > 0;
+}
+
 /** A page says index only when it has its content and, in French, once the owner reviewed it. */
 export function dleRobots(locale: DleLocale, hasContent: boolean): NonNullable<Metadata['robots']> {
   return robotsFor(hasContent && (locale === 'en' || DLE_FR_REVIEWED));

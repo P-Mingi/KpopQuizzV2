@@ -2,6 +2,7 @@ import { unstable_cache } from 'next/cache';
 
 import { createPublicReadClient } from '@/lib/supabase/server';
 import { CACHE_TTL } from '@/lib/db/cache-policy';
+import { SITE_ID } from '@/lib/site/registry';
 import { forSite } from '@/lib/site/scope';
 
 import type { Group } from '@/lib/db/types';
@@ -66,6 +67,11 @@ export const getGroupBySlug = unstable_cache(
       .eq('group_id', group.id)
       .eq('status', 'published');
     if (!countError && typeof count === 'number') group.quiz_count = count;
+    // ADSENSE-2: without the pending Team quizzes. Loaded on the other builds only, so kpop runs no code of it.
+    if (SITE_ID !== 'kpop') {
+      const { getPendingQuizzes, releasedCount } = await import('@/lib/anime/release/state');
+      group.quiz_count = releasedCount(await getPendingQuizzes(), group.id, group.quiz_count);
+    }
     return group;
   },
   ['db:groups:getGroupBySlug:v2'],

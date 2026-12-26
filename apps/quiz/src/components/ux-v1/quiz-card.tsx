@@ -10,6 +10,7 @@ import { generalKpopFallbackCover } from '@/lib/ux-v1/a0/general-kpop-cover';
 import { groupPhotoUrl, photoFocal, SERIES_ART } from '@/lib/ux-v1/a0/group-photos';
 import { QUIZ_TYPE_GLYPH, TYPE_GLYPHS } from '@/lib/ux-v1/a0/type-glyphs';
 import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
+import { newBelow } from '@/lib/anime/plays';
 
 /** The type glyph of the typographic cover (own tiny map: this card is imported by
  *  legacy client lists, so it must not pull the whole icon set flag-off). */
@@ -54,6 +55,8 @@ function fbTone(seed: string): number {
 }
 
 interface UxQuizCardProps {
+  /** Plays under which the card says "New". Default: the card's rule. The OtakuQuiz home keeps its own (7). */
+  newFrom?: number | undefined;
   quiz: UxQuizCardData;
   /** Heading level of the title (h3 in section grids, as the prototype). */
   titleAs?: 'h2' | 'h3' | 'p' | undefined;
@@ -86,7 +89,7 @@ const DEFAULT_SIZES = '(max-width: 760px) 72vw, (max-width: 1100px) 33vw, 262px'
  * since the owner's "Retire" of 2026-12-07, R1-G6), else the typographic cover (type glyph +
  * group name). Server component; in a stacked phone list use <UxQuizGrid stack>.
  */
-export function UxQuizCard({ quiz, titleAs: T = 'h3', priority, sizes = DEFAULT_SIZES, className, preview, previewLabel, rank, groupTag }: UxQuizCardProps): React.ReactElement {
+export function UxQuizCard({ quiz, titleAs: T = 'h3', priority, sizes = DEFAULT_SIZES, className, preview, previewLabel, rank, groupTag, newFrom }: UxQuizCardProps): React.ReactElement {
   const local = preview && quiz.cover_image_url && /^(data:image\/|blob:)/.test(quiz.cover_image_url) ? quiz.cover_image_url : null;
   const stored = local ? null : recordedPhotoOrNull(quiz.cover_image_url);
   const own = stored && isConfiguredImageHost(stored) ? stored : null;
@@ -95,7 +98,7 @@ export function UxQuizCard({ quiz, titleAs: T = 'h3', priority, sizes = DEFAULT_
   const general = !own && !local && !groupPhoto ? generalKpopFallbackCover(quiz.group_slug) : null;
   const photo = own ?? groupPhoto ?? general;
   const level = levelOf(quiz.difficulty);
-  const plays = quiz.play_count < NEW_QUIZ_PLAY_THRESHOLD ? 'New' : `${formatCount(quiz.play_count)} plays`;
+  const plays = quiz.play_count < (newFrom ?? newBelow(NEW_QUIZ_PLAY_THRESHOLD)) ? 'New' : `${formatCount(quiz.play_count)} plays`;
 
   const cover = (
     local ? (

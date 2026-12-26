@@ -1,6 +1,6 @@
 // ADMIN-2 (owner, 2026-10-30; docs/o1/admin/PLAN-ADMIN-2.md section 1): the secret door of the one admin. The admin of the three sites
 // lives on the hub build of bunnyverse.org at /<ADMIN_PATH>. The hub middleware, and it alone, rewrites that address to the internal tree
-// (app/sites/[site]/(hub)/admin/...) and sets a request header on the rewrite; the layout of the tree answers notFound() without it.
+// (app/sites/[site]/(hub)/door-panel/...) and sets a request header on the rewrite; the layout of the tree answers notFound() without it.
 //
 // ADMIN_PATH is a secret (a Sensitive variable of the fandomverse project only). This module is its ONE reader (admin-door.static.test.ts):
 // it is free of imports so the edge middleware can use it, it never logs the value, and nothing here is inlined in a client bundle (the
@@ -13,8 +13,11 @@
 export const ADMIN_DOOR_HEADER = 'x-admin-door';
 /** The public path the visitor asked for (prefix included), so a code page can send the admin back to it. Only trusted behind a valid door header. */
 export const ADMIN_DOOR_NEXT_HEADER = 'x-admin-door-next';
-/** The internal folder of the admin tree, as a public-style path: the catch-all of the hub build puts /sites/hub in front of it. */
-export const ADMIN_INTERNAL_ROOT = '/admin';
+/**
+ * The internal folder of the admin tree, as a public-style path: the catch-all of the hub build puts /sites/hub in front of it. Not '/admin':
+ * the anime tree holds sites/[site]/(anime)/admin, and two route groups may not resolve to one path (Next refuses the build).
+ */
+export const ADMIN_INTERNAL_ROOT = '/door-panel';
 
 type Env = Readonly<Record<string, string | undefined>>;
 
@@ -42,7 +45,7 @@ export function adminDoorPrefix(env: Env = process.env): string | null {
 const TAIL_RE = /^(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/;
 
 /**
- * The internal path a public path opens, or null when it is not the door. '/<door>' gives '/admin', '/<door>/code' gives '/admin/code'.
+ * The internal path a public path opens, or null when it is not the door. '/<door>' gives '/door-panel', '/<door>/code' gives '/door-panel/code'.
  * A longer first segment that merely starts like the door (a partial prefix), a tail that is no page name and any other path give null,
  * so they get the answer of an unknown URL.
  */

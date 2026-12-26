@@ -34,7 +34,7 @@ async function guarded(what: JournalEntry, fn: (adminId: string) => Promise<Play
   const r = await fn(ctx.user.id);
   if (r.ok) {
     await logAdminAction(ctx.user.id, what);
-    revalidatePath('/sites/[site]/admin/joueurs', 'page');
+    revalidatePath('/sites/[site]/door-panel/joueurs', 'page');
   }
   return r;
 }

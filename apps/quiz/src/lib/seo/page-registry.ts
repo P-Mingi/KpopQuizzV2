@@ -80,7 +80,7 @@
 // The trees (PAGE_TREES) hold pages without an entry of their own:
 //   (site)/admin  closed twice: the headers of next.config.ts send X-Robots-Tag noindex (executed) and the layout says
 //                 noindex (read). No admin page sets robots to index.
-//   sites/[site]/(hub)/admin    the one admin panel (AD-1): its layout says noindex and it is reached by the secret door only.
+//   sites/[site]/(hub)/door-panel    the one admin panel (AD-1): its layout says noindex and it is reached by the secret door only.
 //   sites/[site]/(anime)/admin  every page sets noindex in its own metadata (read). One line for the folder and not one per
 //                 page: the addresses of the admin lock are named by its own files only (admin-lock.static.test.ts).
 //   (site)/verse  closed by the middleware: while VERSE_PUBLIC is not "true" every address under /verse and /build
@@ -326,8 +326,8 @@ export const PAGES: readonly PageEntry[] = [
   { file: 'embed/q/[slug]/page.tsx', site: 'kpop', urls: ['/embed/q/[slug]'], type: 'quiz', index: 'no', by: 'metadata' },
   {
     file: 'sites/[site]/(anime)/[slug]/page.tsx', site: 'anime', urls: ['/[slug]-quiz', '/[slug]-trivia'], type: 'group-hub', index: 'conditional',
-    on: ['hubIndexable(n)'],
-    when: 'noindex while the series lists fewer published quizzes than the floor',
+    on: ['(hub.indexable ?? hubIndexable(n))', 'hubIndexable(n)', 'keptTrivia(slug)'],
+    when: 'noindex under the quiz floor; while Team quizzes are pending only the kept series hubs are indexed; trivia pages follow their keep list',
     canonical: ['lib/anime/series-model.ts'], schema: [], sitemap: 'rows', inbound: 'app/sites/[site]/(anime)/series/page.tsx',
   },
   { file: 'sites/[site]/(anime)/blindtest/[mode]/page.tsx', site: 'anime', urls: ['/blindtest/[mode]'], type: 'game', index: 'no', by: 'unreachable-mode' },
@@ -348,8 +348,8 @@ export const PAGES: readonly PageEntry[] = [
   { file: 'sites/[site]/(anime)/profile/page.tsx', site: 'anime', urls: ['/profile'], type: 'account', index: 'no', by: 'redirect' },
   {
     file: 'sites/[site]/(anime)/q/[slug]/page.tsx', site: 'anime', urls: ['/q/[slug]'], type: 'quiz', index: 'conditional',
-    on: ['belowQuizFloor(questionLen)'],
-    when: 'noindex while the quiz is under the question floor',
+    on: ['belowQuizFloor(questionLen) || isPending(await getPendingQuizzes(), { slug: quiz.slug })'],
+    when: 'noindex while the quiz is under the question floor or not released yet',
     canonical: ['page'], schema: ['AlignmentObject', 'InteractionCounter', 'Question', 'Quiz', 'TVSeries'], sitemap: 'rows', inbound: 'components/community/community-picks.tsx',
   },
   {
@@ -364,7 +364,12 @@ export const PAGES: readonly PageEntry[] = [
   { file: 'sites/[site]/(anime)/search/page.tsx', site: 'anime', urls: ['/search'], type: 'list', index: 'no', by: 'metadata' },
   { file: 'sites/[site]/(anime)/series/page.tsx', site: 'anime', urls: ['/series'], type: 'list', index: 'yes', by: 'open', canonical: ['page'], schema: [], sitemap: 'rows', inbound: 'lib/ux-v1/a0/nav.ts' },
   { file: 'sites/[site]/(anime)/trending/page.tsx', site: 'anime', urls: ['/trending'], type: 'list', index: 'no', by: 'metadata' },
-  { file: 'sites/[site]/(anime)/trivia/page.tsx', site: 'anime', urls: ['/trivia'], type: 'list', index: 'yes', by: 'open', canonical: ['page'], schema: ['CollectionPage', 'ItemList', 'ListItem'], sitemap: 'rows', inbound: 'components/layout/footer.tsx' },
+  {
+    file: 'sites/[site]/(anime)/trivia/page.tsx', site: 'anime', urls: ['/trivia'], type: 'list', index: 'conditional',
+    on: ['keptTriviaIndex()'],
+    when: 'noindex while none of the trivia pages it lists is kept in the index',
+    canonical: ['page'], schema: ['CollectionPage', 'ItemList', 'ListItem'], sitemap: 'rows', inbound: 'components/layout/footer.tsx',
+  },
   { file: 'sites/[site]/(anime)/which-character/[group]/page.tsx', site: 'anime', urls: ['/which-[group]-character-are-you'], type: 'game', index: 'yes', by: 'open', canonical: ['page'], schema: ['BreadcrumbList', 'ListItem'], sitemap: 'which', inbound: 'lib/ux-v1/p3/growth-data.ts' },
   {
     file: 'sites/[site]/(hub)/burrow/page.tsx', site: 'hub', urls: ['/daily'], type: 'game', index: 'conditional',
@@ -517,7 +522,7 @@ export interface PageTree {
 export const PAGE_TREES: readonly PageTree[] = [
   { dir: '(site)/admin', site: 'kpop', proof: 'admin', except: [], openIfPublic: 0 },
   { dir: 'sites/[site]/(anime)/admin', site: 'anime', proof: 'metadata', except: [], openIfPublic: 0 },
-  { dir: 'sites/[site]/(hub)/admin', site: 'hub', proof: 'metadata', except: [], openIfPublic: 0 },
+  { dir: 'sites/[site]/(hub)/door-panel', site: 'hub', proof: 'metadata', except: [], openIfPublic: 0 },
   { dir: '(site)/verse', site: 'kpop', proof: 'verse-gate', except: ['(site)/verse/page.tsx', '(site)/verse/promises/page.tsx'], openIfPublic: 33 },
   { dir: 'cm-k', site: 'kpop', proof: 'community-gate', except: [], openIfPublic: 8 },
   { dir: 'sites/[site]/cm', site: 'hub', proof: 'community-gate', except: [], openIfPublic: 16 },

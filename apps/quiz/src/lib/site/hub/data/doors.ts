@@ -9,6 +9,7 @@ import { REGISTRY } from '@/lib/site/registry';
 import { hubCached } from './cache';
 import { getHot } from './hot';
 import { HUB_SITES, isListable, must, QUIZ_SELECT, resolveOrigins, siteName, toCard } from './util';
+import { getPendingQuizzes } from '@/lib/anime/release/state';
 
 import type { Db } from './catalog';
 import type { QuizRow } from './util';
@@ -17,7 +18,8 @@ import type { HubDoor, HubDoors, HubHot, HubOpts, HubOrigins, HubQuizCard, HubSi
 export async function countQuizzes(db: Db, site: HubSite): Promise<number> {
   const res = await forSite(db.from('quizzes').select('id', { count: 'exact', head: true }), site).eq('status', 'published');
   if (res.error) throw new Error(`quiz count ${site}: ${res.error.message}`);
-  return res.count ?? 0;
+  const pending = site === 'anime' ? (await getPendingQuizzes()).ids.size : 0;
+  return Math.max(0, (res.count ?? 0) - pending);
 }
 
 /** Groups (K-pop) or series (anime) with at least one published quiz (groups.quiz_count). */

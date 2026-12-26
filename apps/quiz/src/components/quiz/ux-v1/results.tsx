@@ -51,6 +51,7 @@ import type { RunState } from '@/lib/ux-v1/p4/engine';
 import type { P4Standing } from '@/lib/ux-v1/p4/standing';
 import type { RunExtras } from './quiz-run';
 import { beatLine } from '@/lib/quiz/beat-line';
+import { showPlays } from '@/lib/anime/plays';
 import type { P4RunQuiz } from './run-context';
 
 // Bunnyverse: this build's base path, inlined by Next at build time ('' on kpop and hub, so the code is today's; '/anime' on the anime build).
@@ -345,7 +346,7 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
                 <span className="ux-thumb is-glyph"><Icon name={QUIZ_TYPE_ICON[q.quizType] ?? 't-classic'} /></span>
                 <span className="ux-row-grow">
                   <span className="ux-rt">{q.title}</span>
-                  <span className="ux-rs">{QUIZ_TYPE_LABEL[q.quizType] ?? 'Classic'} · {LEVEL[q.difficulty] ?? q.difficulty} · {formatCount(q.plays)} plays</span>
+                  <span className="ux-rs">{QUIZ_TYPE_LABEL[q.quizType] ?? 'Classic'} · {LEVEL[q.difficulty] ?? q.difficulty}{showPlays(q.plays) ? <> · {formatCount(q.plays)} plays</> : null}</span>
                 </span>
               </Link>
             ))}

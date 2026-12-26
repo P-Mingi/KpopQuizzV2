@@ -3,7 +3,7 @@
 // AD-4: suspend (length and reason) or lift, each after a question. The actions re-check the lock on the server.
 import { useActionState } from 'react';
 
-import type { PlayerState } from '@/app/sites/[site]/(hub)/admin/joueurs/actions';
+import type { PlayerState } from '@/app/sites/[site]/(hub)/door-panel/joueurs/actions';
 
 type Action = (prev: PlayerState | null, fd: FormData) => Promise<PlayerState>;
 

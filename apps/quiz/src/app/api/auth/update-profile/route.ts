@@ -3,7 +3,7 @@ import { revalidatePath } from 'next/cache';
 
 import { createServerClient } from '@/lib/supabase/server';
 import { getAvatarColors } from '@/lib/utils';
-import { RESERVED_USERNAMES } from '@/lib/constants';
+import { RESERVED_USERNAMES, hasReservedPrefix } from '@/lib/constants';
 import { isHiddenBadge } from '@/lib/badges/hidden';
 import { isValidTheme, ULT_MAX, BIAS_MAX } from '@/lib/passport-themes';
 import { communityOn } from '@/lib/community/flags';
@@ -56,6 +56,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return NextResponse.json({ error: 'Username must be 3-20 characters, lowercase letters, numbers, and underscores only' }, { status: 400 });
     }
     if (RESERVED_USERNAMES.includes(trimmed as typeof RESERVED_USERNAMES[number])) {
+      return NextResponse.json({ error: 'This username is reserved' }, { status: 400 });
+    }
+    // A Team handle is never given to a member; the account that already holds it may keep it.
+    if (trimmed !== currentProfile.username && hasReservedPrefix(trimmed)) {
       return NextResponse.json({ error: 'This username is reserved' }, { status: 400 });
     }
     if (trimmed !== currentProfile.username) {

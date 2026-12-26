@@ -4,6 +4,7 @@ import { createPublicReadClient } from '@/lib/supabase/server';
 import { fetchAllRows } from '@/lib/db/fetch-all';
 import { forSite } from '@/lib/site/scope';
 import { groupLetter } from '@/lib/groups/sort-key';
+import { getPendingQuizzes, releasedCount } from '@/lib/anime/release/state';
 
 import type { Group } from '@/lib/db/types';
 
@@ -45,9 +46,10 @@ async function fetchDirectoryGroups(): Promise<DirectoryGroup[]> {
   }
 
   const groups = (groupsRes.data ?? []) as Group[];
+  const pending = await getPendingQuizzes();
 
   return groups
-    .map(group => ({ group, quizzes: counts.get(group.id) ?? 0 }))
+    .map(group => ({ group, quizzes: releasedCount(pending, group.id, counts.get(group.id) ?? 0) }))
     // A group earns a row by having something to play, never by existing.
     .filter(row => row.quizzes > 0)
     .sort((a, b) => a.group.name.localeCompare(b.group.name, 'en'));

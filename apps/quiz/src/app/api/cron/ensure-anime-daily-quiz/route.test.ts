@@ -8,6 +8,8 @@ const state = vi.hoisted(() => ({
   answer: (date: string): { date: string; method: string; quizId: string | null; reason?: string } => ({ date, method: 'existing', quizId: `q-${date}` }),
   throwOn: null as string | null,
   bank: 500 as number | null,
+  held: [] as Array<{ fn: string; after: number }>,
+  holdFails: false,
 }));
 
 vi.mock('@/lib/supabase/server', () => ({
@@ -19,6 +21,11 @@ vi.mock('@/lib/supabase/server', () => ({
       b.eq = () => b;
       b.in = async () => (state.bank === null ? { count: null, error: null } : { count: state.bank, error: null });
       return b;
+    },
+    rpc: async (fn: string) => {
+      if (state.holdFails) throw new Error('no function');
+      state.held.push({ fn, after: state.rotated.length });
+      return { data: 1, error: null };
     },
   }),
 }));
@@ -53,6 +60,8 @@ beforeEach(() => {
   state.answer = (date) => ({ date, method: 'existing', quizId: `q-${date}` });
   state.throwOn = null;
   state.bank = 500;
+  state.held = [];
+  state.holdFails = false;
   at('2026-11-12T00:23:00Z');
 });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
@@ -135,6 +144,21 @@ describe('ensure-anime-daily-quiz', () => {
     const res = await call('hub');
     expect(res.status).toBe(500);
     expect(state.rotated).toHaveLength(2);
+  });
+
+  it('holds the Team quizzes pending after the dates are published, and on no other build', async () => {
+    at('2026-11-12T12:00:00Z');
+    await call('hub');
+    expect(state.held).toEqual([{ fn: 'anime_release_hold', after: 2 }]);
+    state.held = [];
+    for (const site of ['kpop', 'anime']) await call(site);
+    expect(state.held).toEqual([]);
+  });
+
+  it('a hold that fails never fails the run', async () => {
+    state.holdFails = true;
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    expect((await call('hub')).status).toBe(200);
   });
 
   it('a failed bank count never fails the run', async () => {

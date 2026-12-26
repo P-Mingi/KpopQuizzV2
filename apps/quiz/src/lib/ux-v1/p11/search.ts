@@ -29,6 +29,7 @@ import {
 import type { IndexGroup } from '@/lib/ux-v1/p3/model';
 import type { P11SearchGroup, P11SearchQuiz, P11SearchResult, QuizRow, SongRow } from './search-model';
 import { recordedPhotoOrNull } from '@/lib/ux-v1/a0/unrecorded-photos';
+import { quizTop } from '@/lib/anime/release/state';
 
 const QUIZ_COLS = 'slug, title, play_count, cover_image_url, groups!inner(name, slug)';
 const SONG_COLS = 'id, title, artist_name, play_count, groups(slug)';
@@ -96,7 +97,7 @@ const cachedPopular = unstable_cache(
     const db = createPublicReadClient();
     const [groups, top] = await Promise.all([
       getGroupsIndex(),
-      Promise.resolve(forSite(db.from('quizzes').select(QUIZ_COLS)).eq('status', 'published').order('play_count', { ascending: false }).limit(POPULAR_QUIZZES))
+      Promise.resolve(quizTop(forSite(db.from('quizzes').select(QUIZ_COLS)).eq('status', 'published').order('play_count', { ascending: false }), POPULAR_QUIZZES))
         .then(pgRows('popular quizzes', toQuizRows)),
     ]);
     if (groups.length === 0 || top.length === 0) throw new Error('p11 popular search: empty read');
@@ -133,12 +134,12 @@ export async function searchCatalog(q: string): Promise<P11SearchPayload> {
 
   const none = <T,>(): Promise<Attempt<T[]>> => Promise.resolve({ value: [] as T[], ok: true });
   const quizByTitle = pattern
-    ? attempt(() => forSite(db.from('quizzes').select(QUIZ_COLS)).eq('status', 'published').ilike('title', pattern)
-      .order('play_count', { ascending: false }).order('title', { ascending: true }).limit(MAX_QUIZZES).then(pgRows('quizzes by title', toQuizRows)), [] as QuizRow[], 'quizzes by title')
+    ? attempt(() => quizTop(forSite(db.from('quizzes').select(QUIZ_COLS)).eq('status', 'published').ilike('title', pattern)
+      .order('play_count', { ascending: false }).order('title', { ascending: true }), MAX_QUIZZES).then(pgRows('quizzes by title', toQuizRows)), [] as QuizRow[], 'quizzes by title')
     : none<QuizRow>();
   const quizByGroup = slugs.length
-    ? attempt(() => forSite(db.from('quizzes').select(QUIZ_COLS)).eq('status', 'published').in('groups.slug', slugs)
-      .order('play_count', { ascending: false }).order('title', { ascending: true }).limit(MAX_QUIZZES).then(pgRows('quizzes by group', toQuizRows)), [] as QuizRow[], 'quizzes by group')
+    ? attempt(() => quizTop(forSite(db.from('quizzes').select(QUIZ_COLS)).eq('status', 'published').in('groups.slug', slugs)
+      .order('play_count', { ascending: false }).order('title', { ascending: true }), MAX_QUIZZES).then(pgRows('quizzes by group', toQuizRows)), [] as QuizRow[], 'quizzes by group')
     : none<QuizRow>();
   // The blindtest pool rules (lib/blind-test-playlists.ts cleanSongs): active,
   // no remix / instrumental / karaoke rows.

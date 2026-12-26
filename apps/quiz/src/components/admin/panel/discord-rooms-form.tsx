@@ -3,7 +3,7 @@
 // AD-7 bis: one Discord room: its state, the switch and the test button. The actions re-check the lock on the server.
 import { useActionState } from 'react';
 
-import type { RoomState } from '@/app/sites/[site]/(hub)/admin/systeme/actions';
+import type { RoomState } from '@/app/sites/[site]/(hub)/door-panel/systeme/actions';
 
 type Action = (prev: RoomState | null, fd: FormData) => Promise<RoomState>;
 
