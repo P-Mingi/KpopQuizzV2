@@ -20,6 +20,10 @@ async function html(el: React.ReactElement): Promise<string> {
   return s;
 }
 
+// kq-guardian 2026-12-26: an explicit timeout. Each case resets the module graph and imports card-art, the provider and the renderer afresh, which
+// can pass vitest's 5 s default on a loaded machine; the time is what a cold import takes, never a wait for something that may not come.
+const COLD_IMPORT_MS = 30_000;
+
 describe('the face renderer on demand', () => {
   beforeEach(() => { vi.resetModules(); });
 
@@ -30,7 +34,7 @@ describe('the face renderer on demand', () => {
     const off = renderToStaticMarkup(createElement(Design3Provider, { value: false, children: [createElement(CardFront, { card: SIX[0]!, key: 'f' }), createElement(CardBack, { key: 'b' })] }));
     expect(off).not.toMatch(/kd3/);
     expect(slot.design3Api()).toBeNull();
-  });
+  }, COLD_IMPORT_MS);
 
   it('with the flag on: the provider waits for the renderer once, then every card below draws the new face and the new back', async () => {
     const slot = await import('./card-design3-slot');
@@ -43,7 +47,7 @@ describe('the face renderer on demand', () => {
     expect(slot.design3Api()).not.toBeNull();
     // loaded: a static render (the opening's cardHTML) draws at once, with nothing to wait for
     expect(renderToStaticMarkup(createElement(Design3Provider, { value: true, children: createElement(CardFront, { card: SIX[0]! }) }))).toMatch(/kd3 kd3-C/);
-  });
+  }, COLD_IMPORT_MS);
 
   it('the opening\'s flag can load the renderer without changing the faces of the binder (load without value)', async () => {
     const slot = await import('./card-design3-slot');
@@ -52,7 +56,7 @@ describe('the face renderer on demand', () => {
     const out = await html(createElement(Design3Provider, { value: false, load: true, children: createElement(CardFront, { card: SIX[1]! }) }));
     expect(out).not.toMatch(/kd3/);
     expect(slot.design3Api()).not.toBeNull();
-  });
+  }, COLD_IMPORT_MS);
 
   it('no module of the app imports card-design3.tsx, except the slot (on demand) and the Cards layout (a server component, behind the flag)', () => {
     const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
