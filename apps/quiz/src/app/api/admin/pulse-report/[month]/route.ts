@@ -1,0 +1,47 @@
+import { NextResponse } from 'next/server';
+
+import { createServiceRoleClient } from '@/lib/supabase/server';
+import { adminNotFound, requireAdmin } from '@/lib/admin/guard';
+import { PULSE_MONTH_RE } from '@/lib/pulse/data';
+import { announceChange } from '@/lib/pulse/publish';
+
+import type { PulsePayload } from '@/lib/pulse/compute';
+
+// PU-1: the owner approves one of the headline candidates of a month (or takes the approval back with candidateId null).
+// Only a candidate written by the generator can be approved: no free text ever reaches the public page.
+
+export async function POST(request: Request, { params }: { params: Promise<{ month: string }> }): Promise<NextResponse> {
+  const gate = await requireAdmin('api');
+  if (!gate.ok) return gate.res;
+
+  const { month } = await params;
+  let body: unknown;
+  try { body = await request.json(); } catch { return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 }); }
+  const candidateId = (body as { candidateId?: unknown } | null)?.candidateId;
+  if (!PULSE_MONTH_RE.test(month) || (candidateId !== null && typeof candidateId !== 'string')) return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
+
+  const svc = createServiceRoleClient();
+  const { data, error: readError } = await svc.from('pulse_reports').select('payload').eq('month', month).maybeSingle();
+  if (readError) return NextResponse.json({ error: readError.message }, { status: 500 });
+  const payload = data?.payload as PulsePayload | undefined;
+  if (!payload?.headline) return NextResponse.json({ error: 'No version 2 report for this month: regenerate it first' }, { status: 404 });
+
+  const candidate = candidateId === null ? null : payload.headline.candidates.find((c) => c.id === candidateId);
+  if (candidate === undefined) return NextResponse.json({ error: 'Unknown candidate' }, { status: 400 });
+  if ((candidate?.id ?? null) === payload.headline.approvedId) return NextResponse.json({ ok: true, changed: false });
+
+  const now = new Date().toISOString();
+  const headline = { ...payload.headline, approvedId: candidate?.id ?? null, approvedText: candidate?.text ?? null, approvedAt: candidate ? now : null, droppedText: null };
+  const { error } = await svc.from('pulse_reports').update({ payload: { ...payload, headline }, updated_at: now }).eq('month', month);
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  announceChange(month);
+  return NextResponse.json({ ok: true, changed: true });
+}
+
+// ADMIN-1: a method this route does not implement is the admin 404 too (Next would answer 405 and name the real ones).
+export const GET = adminNotFound;
+export const PUT = adminNotFound;
+export const PATCH = adminNotFound;
+export const DELETE = adminNotFound;
+export const HEAD = adminNotFound;
+export const OPTIONS = adminNotFound;

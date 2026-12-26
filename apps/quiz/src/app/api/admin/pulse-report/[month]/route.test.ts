@@ -1,0 +1,49 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { fakeDb } from '@/lib/pulse/fake-db.test-support';
+import { emptyHeadline, headlineCandidates } from '@/lib/pulse/headline';
+
+import type { PulsePayload } from '@/lib/pulse/compute';
+
+const speed = [{ title: 'BAD', artist: 'ATEEZ', groupSlug: null, ms: 1700, rate: 0.9, listens: 300 }];
+const headline = emptyHeadline(headlineCandidates(speed, null));
+let store = fakeDb({ pulse_reports: [] });
+let admin = true;
+const changed = vi.fn();
+vi.mock('@/lib/supabase/server', () => ({ createServiceRoleClient: () => store.db, createPublicReadClient: () => store.db }));
+vi.mock('@/lib/admin/guard', () => ({
+  requireAdmin: async () => (admin ? { ok: true } : { ok: false, res: new Response(null, { status: 404 }) }),
+  adminNotFound: () => new Response(null, { status: 404 }),
+}));
+vi.mock('@/lib/pulse/publish', () => ({ announceChange: changed }));
+
+const post = async (body: unknown, month = '2026-12'): Promise<Response> => {
+  const { POST } = await import('./route');
+  return POST(new Request('https://x.test', { method: 'POST', body: JSON.stringify(body) }), { params: Promise.resolve({ month }) });
+};
+const stored = (): PulsePayload => store.tables.pulse_reports![0]!.payload as PulsePayload;
+
+describe('POST /api/admin/pulse-report/[month]', () => {
+  beforeEach(() => {
+    admin = true;
+    changed.mockClear();
+    store = fakeDb({ pulse_reports: [{ month: '2026-12', payload: { headline: structuredClone(headline) } }] });
+  });
+
+  it('is the admin 404 to anyone else, and writes nothing', async () => {
+    admin = false;
+    expect((await post({ candidateId: headline.candidates[0]!.id })).status).toBe(404);
+    expect(store.writes).toEqual([]);
+  });
+
+  it('approves a generated candidate only, then takes it back', async () => {
+    expect((await post({ candidateId: 'my own title' })).status).toBe(400);
+    expect((await post({ text: 'x' })).status).toBe(400);
+    expect(store.writes).toEqual([]);
+    expect((await post({ candidateId: headline.candidates[0]!.id })).status).toBe(200);
+    expect(stored().headline?.approvedText).toBe('Fans name BAD in 1.7 seconds');
+    expect(changed).toHaveBeenCalledWith('2026-12');
+    await post({ candidateId: null });
+    expect(stored().headline?.approvedId).toBeNull();
+  });
+});

@@ -3,6 +3,8 @@ import { requireAdmin } from '@/lib/admin/guard';
 
 import { PulseAdmin } from './pulse-admin';
 
+import type { PulsePayload } from '@/lib/pulse/compute';
+
 export const dynamic = 'force-dynamic';
 
 export interface CitationRow {
@@ -20,10 +22,15 @@ export interface ReportRow {
   updated_at: string;
   fandom: string | null;
   plays: number;
+  /** Version 2 reports only. */
+  headline: NonNullable<PulsePayload['headline']> | null;
+  review: NonNullable<PulsePayload['review']> | null;
 }
 
-function currentUtcMonth(): string {
-  const d = new Date();
+/** The month a report is generated for: the one that just ended. */
+function previousUtcMonth(): string {
+  const now = new Date();
+  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
@@ -38,12 +45,14 @@ export default async function PulseAdminPage(): Promise<React.ReactElement> {
   ]);
 
   const citations = (citeRows ?? []) as CitationRow[];
-  const reports: ReportRow[] = ((reportRows ?? []) as Array<{ month: string; updated_at: string; payload: { fandom: { name: string } | null; community: { plays: number } } }>).map((r) => ({
+  const reports: ReportRow[] = ((reportRows ?? []) as Array<{ month: string; updated_at: string; payload: PulsePayload }>).map((r) => ({
     month: r.month,
     updated_at: r.updated_at,
     fandom: r.payload?.fandom?.name ?? null,
     plays: r.payload?.community?.plays ?? 0,
+    headline: r.payload?.headline ?? null,
+    review: r.payload?.review ?? null,
   }));
 
-  return <PulseAdmin citations={citations} reports={reports} currentMonth={currentUtcMonth()} />;
+  return <PulseAdmin citations={citations} reports={reports} defaultMonth={previousUtcMonth()} />;
 }

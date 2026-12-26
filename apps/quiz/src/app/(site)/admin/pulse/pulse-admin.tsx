@@ -3,17 +3,19 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
+import { HeadlinePanel } from './headline-panel';
+
 import type { CitationRow, ReportRow } from './page';
 
 interface Props {
   citations: CitationRow[];
   reports: ReportRow[];
-  currentMonth: string;
+  defaultMonth: string;
 }
 
 const EMPTY = { source: 'soridata', claim: '', url: 'https://soridata.com', as_of_date: '', active: true, ord: 0 };
 
-export function PulseAdmin({ citations, reports, currentMonth }: Props): React.ReactElement {
+export function PulseAdmin({ citations, reports, defaultMonth }: Props): React.ReactElement {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -25,7 +27,7 @@ export function PulseAdmin({ citations, reports, currentMonth }: Props): React.R
   const [error, setError] = useState<string | null>(null);
 
   // Regenerate.
-  const [regenMonth, setRegenMonth] = useState(currentMonth);
+  const [regenMonth, setRegenMonth] = useState(defaultMonth);
   const [regenerating, setRegenerating] = useState(false);
   const [regenMsg, setRegenMsg] = useState<string | null>(null);
 
@@ -125,6 +127,8 @@ export function PulseAdmin({ citations, reports, currentMonth }: Props): React.R
           </p>
         )}
       </div>
+
+      <HeadlinePanel report={reports.find((r) => r.month === regenMonth) ?? null} onSaved={() => startTransition(() => router.refresh())} />
 
       {/* Citation form */}
       {showForm && (
