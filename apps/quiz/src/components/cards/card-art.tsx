@@ -8,8 +8,10 @@ import '@/styles/cards/cards-face.css';
 
 import { withBasePath } from '@/lib/site/base-path';
 import { MASCOT_PATH } from '@/lib/cards/ui-logo';
-import { Design3Back, Design3Face, design3Class, design3Vars, soloistLine } from './card-design3';
+import { use } from 'react';
+
 import { useDesign3 } from './card-design3-ctx';
+import { design3Api, loadDesign3 } from './card-design3-slot';
 import { faceOf } from './card-face-ext';
 import { EditionFace, eraYear, faceVars, longClass, plateMeta } from './card-face';
 import { eventShort, monogram, paletteFor } from '@/lib/cards/ui-palette';
@@ -145,7 +147,7 @@ export function artOf(card: SlimCard): FaceArt {
 }
 
 /** The line under the name on the new face: the group of an idol ("Soloist" for none), "Group" (with the half of a pair), or the type of an event. */
-function groupLine(card: SlimCard): string {
+function groupLine(card: SlimCard, soloistLine: (g: string | null) => string): string {
   if (card.kind === 'idol') return soloistLine(card.group);
   if (card.kind === 'group') return kindTag(card) ?? 'Group';
   return card.sub ?? 'Event';
@@ -184,16 +186,18 @@ export interface CardFrontExt {
 export function CardFront({ card, className = '', numberLine, missing, live }: { card: SlimCard; className?: string; live?: boolean } & CardFrontExt): React.ReactElement {
   // CARDS-UPGRADE-1 seam (lane E, wave 2): a card of a new type draws the face registered for its variant; no entry, no variant: today's face.
   const d3 = useDesign3();
+  // CARDS-V4: the renderer of the new face is fetched on demand (card-design3-slot.ts); the provider already waited for it, so this never waits in the app.
+  const m = d3 ? (design3Api() ?? use(loadDesign3())) : null;
   const ext = faceOf(card);
   if (ext) return ext({ card, className, numberLine, missing });
   const p = paletteFor(card.entity);
   const half = card.part === 1 || card.part === 2 || card.part === 3;
   // CARDS-DESIGN-3: with NET_CARDS_DESIGN3 on the face is the prototype's (card-design3.tsx); off, the markup below is the one of before the lot.
-  const face = d3
+  const face = m
     ? (
-      <Design3Face
+      <m.Design3Face
         rarity={card.rarity} art={artOf(card)} chip={<KindChip card={card} />} missing={missing === true}
-        name={card.name} group={groupLine(card)} num={numberLine ?? card.num} year={card.rarity === 'SR' ? eraYear({ photoYear: card.photoYear ?? null, debutYear: null }) : null}
+        name={card.name} group={groupLine(card, m.soloistLine)} num={numberLine ?? card.num} year={card.rarity === 'SR' ? eraYear({ photoYear: card.photoYear ?? null, debutYear: null }) : null}
       />
     )
     : (
@@ -205,8 +209,8 @@ export function CardFront({ card, className = '', numberLine, missing, live }: {
     );
   return (
     <div
-      className={`card kb-card${longClass(card.name)} r-${card.rarity} ed-${card.edition} k-${card.kind}${half ? ` h${card.part} half half-${card.part}${card.parts === 3 ? ' p3' : ''}` : ''}${missing ? ' kc-missing' : ''}${live ? ' kb-live kb-lit' : ''}${live && card.rarity === 'R' ? ' kb-blend' : ''}${d3 ? design3Class(card.rarity) : ''} ${className}`.trim()}
-      style={d3 ? { ...faceVars(p, card.fx, card.fy, card.name), ...design3Vars(card.rarity) } : faceVars(p, card.fx, card.fy, card.name)} data-fx={card.fx} data-fy={card.fy}
+      className={`card kb-card${longClass(card.name)} r-${card.rarity} ed-${card.edition} k-${card.kind}${half ? ` h${card.part} half half-${card.part}${card.parts === 3 ? ' p3' : ''}` : ''}${missing ? ' kc-missing' : ''}${live ? ' kb-live kb-lit' : ''}${live && card.rarity === 'R' ? ' kb-blend' : ''}${m ? m.design3Class(card.rarity) : ''} ${className}`.trim()}
+      style={m ? { ...faceVars(p, card.fx, card.fy, card.name), ...m.design3Vars(card.rarity) } : faceVars(p, card.fx, card.fy, card.name)} data-fx={card.fx} data-fy={card.fy}
     >
       {face}
       <i className="c-sheen" />
@@ -218,7 +222,8 @@ export function CardFront({ card, className = '', numberLine, missing, live }: {
 export function CardBack({ tell = null, live = false }: { tell?: Rarity | null; live?: boolean } = {}): React.ReactElement {
   // CARDS-V4: with NET_CARDS_DESIGN3 on the back is the smoothed back of the kit (cards/out/back.webp, the bunny emblem), one image; off, the markup below is the one of before.
   const d3 = useDesign3();
-  if (d3) return <Design3Back tell={tell} live={live} />;
+  const m = d3 ? (design3Api() ?? use(loadDesign3())) : null;
+  if (m) return <m.Design3Back tell={tell} live={live} />;
   const ring = 'Bunnyverse \u00B7 KpopCards \u00B7 Collector series 01 \u00B7 ';
   return (
     <div className={`cback kb-back${live ? ' kb-live' : ''}`} data-tell={tell && tell !== 'C' && tell !== 'U' ? tell : undefined}>
