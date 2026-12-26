@@ -62,6 +62,8 @@ export interface EngineOpts {
   onLeave: (then: Then) => void;
   /** A card of the summary was tapped (not in the demo). */
   onCard: (r: EngineRow) => void;
+  /** CARDS-V4: Open 5 is torn (its first pack, or every pack at once): the opening turns the room dark. */
+  onTear?: () => void;
   /** A set completed on this card: the panorama reveal runs over the opening, `done` resumes it. null: none. */
   pano?: (rowIndex: number, done: () => void) => boolean;
   /** Whether the next pack can be offered (stock left), for the leave handoff only. */
@@ -1372,6 +1374,7 @@ export class Engine {
     // the printed pack mounts a moment after the slot: a tear that comes first waits for it (nothing is lost)
     if (!h) { this.later(() => { if (!this.dead && !R.torn[k]) this.tearMini(k, dir); }, 60); return; }
     R.torn[k] = 1;
+    this.o.onTear?.();
     const tok = G.token;
     this.snd.rip(0.8 + k * 0.08); this.buzz(VIBE_V7.tearTick);
     // one slide tears the whole film (setTear 1), then the flap flies on the same handle as the pack alone
@@ -1399,6 +1402,7 @@ export class Engine {
     const tok = G.token;
     const red = this.rm;
     G.phase = 'mdeal';
+    this.o.onTear?.();
     this.setHint('');
     const npk = (R.mpks as HTMLElement[]).length;
     (R.mpks as HTMLElement[]).forEach((p, k) => { if (red) this.fade(p, 0, RM_FADE); else this.anim(p, [{ transform: p.style.transform, easing: EXPO_IN }, { transform: `${p.dataset.base} translate3d(0,${L.vh * 0.75}px,0) rotate(${(k - (npk - 1) / 2) * 8}deg)` }], { duration: 560, delay: k * 40, fill: 'forwards' }); });

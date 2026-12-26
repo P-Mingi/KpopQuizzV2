@@ -1,0 +1,12 @@
+/* KpopQuiz, CARDS-V4 (Mingi 2026-12-26): Open 5 as the single pack of the v4 opening, the cream room before the tear and the dark room from the tear to the
+   summary. Drawn by today's opening (v7-opening.tsx) as a <link precedence> only while both v4 flags are on and several packs open; never in the first load.
+   The veil is the cream page of the v4 opening (opening4.css .kco4-page); the opening fades it out in 200 ms at the tear (opacity only). Nothing animates here. */
+.kcu-v7 .v7-day-veil{position:absolute;inset:0;pointer-events:none;opacity:0;background:#ECE8E2}
+.kcu-v7.v7-day .v7-day-veil{opacity:1}
+/* while the room is cream, the words and the controls are dark, as on the v4 page before the rip */
+.kcu-v7.v7-day{--ink:#1A1714;--ink-2:#4A443E;--ink-3:#6B6560;--line:rgba(26,23,20,.14);--line-2:rgba(26,23,20,.24);color:var(--ink)}
+.kcu-v7.v7-day .v7-hint b{color:var(--ink)}
+.kcu-v7.v7-day .v7-pill,.kcu-v7.v7-day .v7-icon-btn,.kcu-v7.v7-day .v7-ff,.kcu-v7.v7-day .v7-ghost{background:rgba(255,255,255,.72)}
+.kcu-v7.v7-day .v7-chip-sound{background:rgba(255,255,255,.94)}
+.kcu-v7.v7-day .v7-chip-sound button{background:rgba(26,23,20,.06)}
+.kcu-v7.v7-day .v7-mpk-sh{background:radial-gradient(closest-side,rgba(70,20,80,.3),transparent)}

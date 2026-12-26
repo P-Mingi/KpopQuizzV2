@@ -60,6 +60,9 @@ export interface StageOpts {
   back: string;
   title: string;
   golden: boolean;
+  /** The colours of the site's pack (o4-opening.tsx packColors4): the kit's gradient in the pack's film, the words in its type. Null: the golden
+   *  pack, which is the kit's gold. */
+  colors?: { a: string; b: string; c: string; ink: string } | null;
   reduced: boolean;
   kfx: Parameters<typeof makeFx>[1];
   hooks: StageHooks;
@@ -146,6 +149,7 @@ export function createStage(o: StageOpts): Stage {
     const main = mk('n pack', `<span class="pk">${face}<span class="pk-crimp b"></span><span class="pk-body"><span class="pk-word">Kpop<b>Cards</b></span><span class="pk-title">${esc(o.title)}</span></span><span class="pk-count">${n} CARDS</span></span>`);
     main.classList.add('opk'); main.setAttribute('role', 'button'); main.tabIndex = 0; main.setAttribute('aria-label', 'Open the pack. Press Enter to rip it.');
     const top = mk('n pack', `<span class="pk">${face}<span class="pk-crimp t"></span></span>`); top.style.pointerEvents = 'none'; top.setAttribute('aria-hidden', 'true');
+    if (o.colors) for (const el of [main, top]) { el.style.setProperty('--pk-a', o.colors.a); el.style.setProperty('--pk-b', o.colors.b); el.style.setProperty('--pk-c', o.colors.c); el.style.setProperty('--pk-ink', o.colors.ink); }
     (top.firstChild as HTMLElement).style.clipPath = zig(14, 22, true); (main.firstChild as HTMLElement).style.clipPath = zig(14, 22, false);
     N.main = new ONode(main); N.mouth = new ONode(mk('n mouth', `<img alt="" src="${radial('rgba(255,255,255,1)', 'rgba(255,150,200,.62)')}">`)); N.top = new ONode(top);
     N.cut = new ONode(mk('n cut'));

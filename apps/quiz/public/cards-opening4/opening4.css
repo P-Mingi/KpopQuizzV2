@@ -35,9 +35,9 @@
 .kco4 button:focus-visible,.kco4 a:focus-visible{outline:3px solid #FF8DB8;outline-offset:3px}
 
 /* the pack, cut in two static halves */
-.kco4 .pack{z-index:2;pointer-events:auto;cursor:pointer;container-type:inline-size;border:0;padding:0;background:none;touch-action:none;color:#fff}
+.kco4 .pack{z-index:2;pointer-events:auto;cursor:pointer;container-type:inline-size;border:0;padding:0;background:none;touch-action:none;color:var(--pk-ink,#fff)}
 .kco4 .pk{position:absolute;inset:0}
-.kco4 .pk-face{position:absolute;inset:0;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.38),transparent 55%),radial-gradient(90% 50% at 50% 110%,rgba(30,0,70,.35),transparent 70%),linear-gradient(168deg,#FF3E86 0%,#C55BFF 46%,#4CC9FF 100%)}
+.kco4 .pk-face{position:absolute;inset:0;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.38),transparent 55%),radial-gradient(90% 50% at 50% 110%,rgba(30,0,70,.35),transparent 70%),linear-gradient(168deg,var(--pk-a,#FF3E86) 0%,var(--pk-b,#C55BFF) 46%,var(--pk-c,#4CC9FF) 100%)}
 .kco4 .pk-face.gold{background:radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.42),transparent 55%),radial-gradient(90% 50% at 50% 110%,rgba(90,50,0,.35),transparent 70%),linear-gradient(168deg,#FFF1B8 0%,#F2B53A 52%,#B77A0E 100%)}
 .kco4 .pk-face::before{content:"";position:absolute;inset:-20%;background:repeating-linear-gradient(118deg,rgba(255,255,255,0) 0 14px,rgba(255,255,255,.10) 14px 16px,rgba(255,255,255,0) 16px 30px)}
 .kco4 .pk-face::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.3) 50%,transparent 58%)}
@@ -88,7 +88,9 @@
 .kco4 .tot b{color:var(--txt1);font-weight:800}
 .kco4.dark .tot{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.16);color:rgba(255,255,255,.72)}.kco4.dark .tot b{color:#fff}
 .kco4 .ov-actions{position:absolute;left:12px;right:12px;bottom:calc(26px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:center}
-.kco4 .sum.on .ov-actions,.kco4 .sum.on .totals a{pointer-events:auto}
+.kco4 .ov-share{position:absolute;left:12px;right:12px;bottom:calc(90px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center}
+.kco4 .totals.lift{bottom:176px}
+.kco4 .sum.on .ov-actions,.kco4 .sum.on .ov-share,.kco4 .sum.on .totals a{pointer-events:auto}
 .kco4 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 
 @media (max-width:380px){.kco4 .btn-primary{padding:0 20px;font-size:16px}.kco4 .btn-outline{padding:0 16px;font-size:15px}}

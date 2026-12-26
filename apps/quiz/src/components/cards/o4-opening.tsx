@@ -15,7 +15,7 @@ import { kcPath } from '@/lib/cards/kc-paths';
 import { announce, firstLine, openingTitle, ownedBeforeByRarity, sortRows } from '@/lib/cards/opening-plan-d2';
 import { BONUS_OFFER, packHint, summaryText, VIBE_V7 } from '@/lib/cards/opening-plan-v7';
 import type { RowV7 } from '@/lib/cards/opening-plan-v7';
-import { cardTags4, copyCounts, fanTag, fuses, worthLine4 } from '@/lib/cards/opening4-plan';
+import { cardTags4, copyCounts, fanTag, fuses, shareOf, worthLine4 } from '@/lib/cards/opening4-plan';
 import { PACK_SIZE, RARITIES } from '@/lib/cards/rules';
 import { withBasePath } from '@/lib/site/base-path';
 
@@ -24,11 +24,14 @@ import { Design3Provider, useDesign3 } from './card-design3-ctx';
 import { design3Api, loadDesign3 } from './card-design3-slot';
 import { useCards } from './cards-provider';
 import { loadKfx } from './o4-fx';
+import { colorwayOf, groupInks, themeInks } from './pack-inks';
 import { PanoReveal, panoLine } from './pano-reveal';
 import { useUpgrade } from './use-upgrade';
 import { V7Sound } from './v7-sound';
 
 import type { OpeningPropsV7 } from './v7-opening';
+import type { PackInks } from './design2-contract';
+import type { PackLook } from '@/lib/cards/kc-themes';
 import type { Stage, StageCue, StageRow } from './o4-stage';
 import type { Rarity } from '@/lib/cards/types';
 import type { SlimCard, SlimPano } from '@/lib/cards/ui-types';
@@ -44,6 +47,17 @@ function cssReady(ms: number): Promise<boolean> {
   if (!l) return Promise.resolve(false);
   if (l.sheet) return Promise.resolve(true);
   return within(new Promise((ok, ko) => { l.addEventListener('load', ok, { once: true }); l.addEventListener('error', ko, { once: true }); }), ms);
+}
+
+/** Mingi 2026-12-26: the pack keeps the kit's shape and motion and takes the colours of the site's pack. The inks are chosen as today's opening
+ *  chooses them for Pack3D (v7-opening.tsx: the group's colours for the pack of the day, the theme's for a themed pack, the default pack without a
+ *  look), and the colourway is Pack3D's own (pack-inks.ts colorwayOf): its film body, mid and edge for the kit's gradient, its type for the words. */
+export function packInks4(look: PackLook | undefined): PackInks | null {
+  return look ? (look.path === 'daily' ? groupInks(look.title, look.c[0], look.c[2]) : themeInks(look.path)) : null;
+}
+export function packColors4(look: PackLook | undefined): { a: string; b: string; c: string; ink: string } {
+  const cw = colorwayOf(packInks4(look));
+  return { a: cw.body, b: cw.mid, c: cw.edge, ink: cw.type };
 }
 
 /** The real card as a static string, its photo loaded at once (the opening shows it within seconds); `photo: false` gives the drawn face. */
@@ -136,6 +150,15 @@ export function PackOpeningV4({ cards, source, look, golden: goldenProp, finishe
   const sumText = useMemo(() => summaryText(rows.map((x) => ({ ...x.v7, copy: x.count?.after ?? (x.v7.isNew ? 1 : 0) })), { multi: false, demo: !!demo }), [rows, demo]);
   const stockLeft = ctx.state?.stock ?? 0;
   const bonus0 = flags.rhythm && bonusLeft > 0 && !demo;
+  // Mingi 2026-12-26: today's Share button, its rule, words and behaviour (v7-opening.tsx onShare): the system share sheet where there is one, else the link.
+  const shared = useMemo(() => shareOf(rows.map((x) => ({ r: x.r, n: x.card.n })), { invites: flags.invites, demo: !!demo }), [rows, flags.invites, demo]);
+  const share = shared ? withBasePath(shared.path) : null;
+  const onShare = (e: React.MouseEvent<HTMLAnchorElement>): void => {
+    if (!share || typeof navigator === 'undefined' || !navigator.share) return;
+    e.preventDefault();
+    const url = new URL(share, window.location.origin).toString();
+    void navigator.share({ url }).catch(() => { window.location.assign(share); });
+  };
   const newPanos = useMemo(() => rows.flatMap((x) => (x.panorama ? [x.panorama] : [])).filter((p, k, a) => a.findIndex((y) => y.p === p.p) === k), [rows]);
   const live = useRef({ onClose, rows, demo });
   live.current = { onClose, rows, demo };
@@ -185,7 +208,7 @@ export function PackOpeningV4({ cards, source, look, golden: goldenProp, finishe
       st = mod.createStage({
         root: host,
         rows: r0.map((x, i) => ({ ...x, face: ok[i] ? faces[i]! : faceHTML(x.card, false) })),
-        back, title: look?.title ?? 'ALL IDOLS', golden, reduced: !!mq?.matches, kfx,
+        back, title: look?.title ?? 'ALL IDOLS', golden, colors: golden ? null : packColors4(look), reduced: !!mq?.matches, kfx,
         packHint: golden ? packHint(false, true) : '<b>Tap the pack</b> to open it',
         hooks: {
           cue,
@@ -254,7 +277,7 @@ export function PackOpeningV4({ cards, source, look, golden: goldenProp, finishe
         <p className="hint hint-next" />
         <div className="sum" inert>
           <h2>{sumText.title}</h2>
-          <div className="totals">
+          <div className={share ? 'totals lift' : 'totals'}>
             {sumText.totals.map((t) => <span key={t.kind} className="tot">{t.parts.map((p, k) => (p.b ? <b key={k}>{p.t}</b> : <span key={k}>{p.t}</span>))}</span>)}
             {newPanos.length && !demo ? <span className="tot"><b>{newPanos.length}</b>panorama{newPanos.length > 1 ? 's' : ''}</span> : null}
             {finished.map((s) => <span key={s.id} className="tot">You finished {s.name}. +{s.packs ?? 1} pack{(s.packs ?? 1) > 1 ? 's' : ''} in Missions</span>)}
@@ -275,6 +298,8 @@ export function PackOpeningV4({ cards, source, look, golden: goldenProp, finishe
               </>
             )}
           </div>
+          {/* after the actions: the summary's focus stays on its first action */}
+          {share ? <div className="ov-share"><a className="btn-outline" href={share} onClick={onShare}>{shared!.label}</a></div> : null}
         </div>
         <p className="sr live" aria-live="polite" />
       </section>

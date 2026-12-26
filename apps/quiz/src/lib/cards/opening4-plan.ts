@@ -3,7 +3,8 @@
 // from here, the tests read the same table: no second copy of a time anywhere. Pure, no DOM.
 import { RARITIES } from '@/lib/cards/rules';
 
-import { FULL_ART_GUARANTEED, LABEL, dupKept, dupShards } from './opening-plan-v7';
+import { FULL_ART_GUARANTEED, LABEL, bestIndex, dupKept, dupShards } from './opening-plan-v7';
+import { shareImagePath } from './rhythm-view';
 
 import type { Rarity } from '@/lib/cards/types';
 
@@ -116,6 +117,15 @@ export function cardTags4(x: O4Row, count: CopyCount | null, o: { demo?: boolean
 export function worthLine4(x: O4Row & { copy?: number }, o: { demo?: boolean } = {}): string {
   if (o.demo || x.isNew || x.converted) return '';
   return dupKept({ r: x.r, copy: typeof x.copy === 'number' && Number.isInteger(x.copy) ? x.copy : 0 });
+}
+/** Mingi 2026-12-26: the Share button of today's summary, put back in the v4 summary with today's rule and words (v7-opening.tsx): the best card of
+ *  the pack (bestIndex, the first card when all share one edition), shown from Gold up, with the invites on and never in a demo. Its story image
+ *  (shareImagePath, 'story') and the label "Share Gold" or "Share Full Art". The caller adds the base path. */
+export function shareOf(rows: readonly { r: Rarity; n: number }[], o: { invites: boolean; demo?: boolean }): { path: string; label: string } | null {
+  if (!o.invites || o.demo || !rows.length) return null;
+  const b = bestIndex(rows.map((x) => x.r));
+  const best = rows[b >= 0 ? b : 0]!;
+  return ri(best.r) >= 4 ? { path: shareImagePath(best.n, 'story'), label: `Share ${LABEL[best.r]}` } : null;
 }
 /** Whether a card plays the fusion of two copies: a duplicate kept in the binder (never one the server turned into shards, never in a demo). */
 export const fuses = (x: O4Row, o: { demo?: boolean } = {}): boolean => !o.demo && !x.isNew && !x.converted;
