@@ -5,7 +5,7 @@
 #   scratch, dev  = the Supabase branches o1-scratch and o1-dev (KPQ/secrets/<target>.env, written by the owner's
 #                   KPQ/fill-dev-env.sh); refused if the file names the production project or lacks its branch ref.
 #   offline       = an unreachable Supabase (127.0.0.1:9) for builds and tests that must not touch any database.
-# Production is never a target here: only scripts/o1/parity.sh reads it, with its own file.
+# Production is never a target here, and since 2026-12-26 parity.sh refuses it too (it reads o1-dev).
 set -uo pipefail
 PROD_REF="rdkgouofytwfdpbxbzio"
 KPQ="${O1_KPQ:-$HOME/kpq-o1}"

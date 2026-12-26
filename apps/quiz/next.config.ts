@@ -13,6 +13,7 @@ import { MFE_APPLICATIONS, cronPathsOf, cronProxyRewrites, deploymentHostNoindex
 import { buildUxStylesheet, uxStylesheetVersion } from './src/lib/ux-v1/a0/stylesheet';
 import { quizGoneRewrites, quizMergeRedirects } from './src/lib/seo/quiz-redirects';
 import { privateLaunchHeaders, privateLaunchRewrites, readPrivateLaunch } from './src/lib/private-launch/config';
+import { staticGenLoad } from './src/lib/site/static-gen-load';
 
 // V12 (NEXT_PUBLIC_UX_V12, default off, and only together with NEXT_PUBLIC_UX_V1: the
 // rule of lib/ux-v12.ts, inlined because this file is read before the app).
@@ -74,6 +75,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
   transpilePackages: ['@kpopquiz/shared'],
+  // Build load on the 1 GB database (owner yes 26/12): static generation capped at 4 pages at once, KPQ_STATIC_GEN=default rolls back.
+  experimental: { ...staticGenLoad(process.env.KPQ_STATIC_GEN) },
   // V12 (G1 request R7, issue C3-002): the blindtest tracking switch is always inlined, as ''
   // when it is unset, so the legacy blindtest pages drop the tracking import() at build
   // and load no tracking chunk while tracking is off.

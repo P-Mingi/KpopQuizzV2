@@ -1,3 +1,6 @@
+import { approved } from './headline';
+import { count, methodCount, pct, seconds } from './text';
+
 import type { PulsePayload } from './compute';
 
 // Workstream T0: distribute one monthly Pulse. Discord embed via the existing
@@ -23,6 +26,7 @@ export function pulseMonthUrl(month: string, utm = true): string {
  * only. Owner copies this and posts manually. No em dashes (house rule).
  */
 export function buildRedditDraft(payload: PulsePayload): { title: string; body: string } {
+  if (payload.version === 2) return redditDraftV2(payload);
   const { fandom, duel, community, mostPlayed, monthLabel, month } = payload;
   const url = pulseMonthUrl(month, false);
 
@@ -30,7 +34,7 @@ export function buildRedditDraft(payload: PulsePayload): { title: string; body: 
   lines.push(`Every month I pull the real numbers from kpopquiz.org (a free, fan-made K-pop quiz site) and share what fans actually played and voted on. Here is ${monthLabel}.`);
   if (fandom) {
     lines.push('');
-    lines.push(`**Fandom of the month:** ${fandom.name}, with ${fandom.plays.toLocaleString('en-US')} quiz plays.`);
+    lines.push(`**Most-played fandom:** ${fandom.name}, with ${fandom.plays.toLocaleString('en-US')} quiz plays.`);
   }
   if (mostPlayed.length > 0) {
     lines.push('');
@@ -54,6 +58,49 @@ export function buildRedditDraft(payload: PulsePayload): { title: string; body: 
   return { title, body: lines.join('\n') };
 }
 
+/** A song title never stretches the message past Discord's limit: a long one is cut at the last space before 40 characters, with no trailing marker (house copy rule). */
+const short = (t: string): string => {
+  if (t.length <= 40) return t;
+  const cut = t.slice(0, 40);
+  const space = cut.lastIndexOf(' ');
+  return (space > 0 ? cut.slice(0, space) : cut).replace(/[\s,.;:]+$/, '');
+};
+/** Catalog text goes into Discord and Reddit markdown: its markdown characters are escaped, so a title cannot open a spoiler or a masked link. */
+const md = (t: string): string => t.replace(/[\\*_~`|\[\]()<>#]/g, (c) => `\\${c}`);
+const cell = (t: string): string => md(short(t));
+const LISTED = 5;
+
+function rankingLines(payload: PulsePayload): string[] {
+  const lines: string[] = [];
+  const speed = (payload.speed ?? []).slice(0, LISTED);
+  const picks = (payload.picks ?? []).slice(0, LISTED);
+  if (speed.length > 0) {
+    lines.push('', '**Songs named fastest in our blind test:**');
+    speed.forEach((s, i) => lines.push(`${i + 1}. ${cell(s.title)}, ${cell(s.artist)}: ${seconds(s.ms)} s`));
+  }
+  if (picks.length > 0) {
+    lines.push('', '**Most picked in our duels, group by group:**');
+    picks.forEach((p) => lines.push(`${cell(p.group)}: ${cell(p.title)} (${pct(p.share)} of its duels)`));
+  }
+  return lines;
+}
+
+function redditDraftV2(payload: PulsePayload): { title: string; body: string } {
+  const { monthLabel, month } = payload;
+  const measured = payload.method ? methodCount(payload.method) : null;
+  const lines = [
+    `Every month I pull the numbers from kpopquiz.org (a free, fan-made K-pop quiz site). Here is ${monthLabel}.`,
+    ...rankingLines(payload),
+    '',
+    ...(measured ? [`${measured} Our players, not every K-pop fan.`, ''] : []),
+    `Full report, free to reuse with credit: ${pulseMonthUrl(month, false)}`,
+    '',
+    '(Mods, please remove if this is not allowed. Not trying to spam, just sharing fan data.)',
+  ];
+  const head = approved(payload.headline)?.text;
+  return { title: head ? md(head) : `K-pop Pulse, ${monthLabel}`, body: lines.join('\n') };
+}
+
 export interface PulseDiscordMessage { content: string; embeds: Array<Record<string, unknown>> }
 
 /** The full Discord message: a branded embed plus the spoilered Reddit draft. */
@@ -62,9 +109,8 @@ export function buildPulseDiscordMessage(payload: PulsePayload): PulseDiscordMes
   const url = pulseMonthUrl(month);
 
   const ogTitle = `K-pop Pulse ${monthLabel}`;
-  const ogSub = fandom
-    ? `${fandom.name} led the month with ${fandom.plays.toLocaleString('en-US')} plays`
-    : 'Monthly first-party K-pop fan data';
+  const ogSub = approved(payload.headline)?.text
+    ?? (fandom && payload.version !== 2 ? `${fandom.name}: most-played fandom, ${count(fandom.plays)} plays` : 'Monthly first-party K-pop fan data');
   const ogImage = `${origin()}/api/og/page?title=${encodeURIComponent(ogTitle)}&subtitle=${encodeURIComponent(ogSub)}&accent=%23e8457a`;
 
   const desc: string[] = [];
@@ -72,6 +118,8 @@ export function buildPulseDiscordMessage(payload: PulsePayload): PulseDiscordMes
   desc.push('');
   desc.push(`**${community.plays.toLocaleString('en-US')}** quiz plays  ·  **${community.quizzesCreated.toLocaleString('en-US')}** quizzes created  ·  **${community.newFans.toLocaleString('en-US')}** new fans`);
   if (duel) desc.push(`Duel verdict: **${duel.winner}** won "${duel.prompt}" with **${duel.votes.toLocaleString('en-US')}** votes`);
+  // Version 2: the two rankings, never the older fandom and duel lines (a held song must not slip back in).
+  if (payload.version === 2) desc.splice(0, desc.length, ...[md(approved(payload.headline)?.text ?? ''), ...rankingLines(payload)].filter((l, i) => i > 0 || l));
 
   const embed: Record<string, unknown> = {
     title: `K-pop Pulse: ${monthLabel}`,
@@ -98,7 +146,7 @@ export function buildPulseDiscordMessage(payload: PulsePayload): PulseDiscordMes
 
 export interface AnnounceResult {
   ok: boolean;
-  skipped?: 'webhook_unset' | 'preview' | 'content_too_long';
+  skipped?: 'webhook_unset' | 'preview' | 'content_too_long' | 'no_approved_headline';
   status?: number;
   /** Present in preview mode so the caller can inspect the exact message without sending. */
   message?: PulseDiscordMessage;

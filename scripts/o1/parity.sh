@@ -1,10 +1,10 @@
 #!/bin/bash
-# Run O1: the kpopquiz.org parity check (RUN-O1-PROMPT rule 5). The ONLY thing in the run that reads production.
+# Run O1: the kpopquiz.org parity check (RUN-O1-PROMPT rule 5). Since 2026-12-26 it never reads production (see ENVF).
 #   scripts/o1/parity.sh <base-ref> <head-ref> [--evidence <dir>] [--urls <file>] [--keep] [--recheck]
 #   scripts/o1/parity.sh --serve-kept <head-sha> <port> [--offline]      (gate-checks.sh: serve the kept head build)
 #   scripts/o1/parity.sh --check-kept <head-sha> [--offline] -- <cmd...> (gate-checks.sh: a check in the parity env)
 # Builds base and head back to back, each in a clean detached worktree (node_modules linked from O1), under the
-# build lock, with KPQ/secrets/kpop-parity.env (sourced, never printed) and the production flags; serves both with
+# build lock, with KPQ/secrets/dev.env, o1-dev (sourced, never printed) and the production flags; serves both with
 # `next start` at one path, the base and then the head, each recorded (D50, D52 below); compares the URL list with
 # apps/quiz/e2e/ux-v1/helpers/flag-off-diff.mjs (GET only), then judges its result with scripts/o1/parity/compare.mjs (the two G0 normalisations, the
 # two of CR-008 and N5 of CR-010, nothing else, then the stylesheet contents of CR-009); stops the servers. One run at a time, never between 00:00 and 01:00 UTC (cron window), cached per
@@ -79,7 +79,14 @@ HERE="$(cd "$(dirname "$0")" && pwd)"          # scripts/o1 of the harness check
 HARNESS="$(cd "$HERE/../.." && pwd)"
 KPQ="${O1_KPQ:-$HOME/kpq-o1}"
 G="$O1/scripts/o1/git.sh"
-ENVF="$KPQ/secrets/kpop-parity.env"
+# Owner 2026-12-26 (PROMPT-WORKER-26-12-J point 2): the parity check never reads production, not even at night. Parity builds
+# sent thousands of requests a minute to the 1 GB production database and froze it for real players. The env file is
+# o1-dev (KPQ/secrets/dev.env) when it exists, else kpop-parity.env (the offline stand-ins of gate.sh, merge-lane.sh and
+# the tests); either is refused if it names the production project, and so is a data source that does.
+PROD_REF="rdkgouofytwfdpbxbzio"
+if [ -f "$KPQ/secrets/dev.env" ]; then ENVF="$KPQ/secrets/dev.env"; else ENVF="$KPQ/secrets/kpop-parity.env"; fi
+prod_refused() { [ -f "$ENVF" ] && grep -q "$PROD_REF" "$ENVF" && { echo "parity: refused, $ENVF names the production project (owner 2026-12-26: never production)" >&2; exit 5; }; return 0; }
+prod_refused
 FOD="$HARNESS/apps/quiz/e2e/ux-v1/helpers/flag-off-diff.mjs"
 COMPARE="$HERE/parity/compare.mjs"
 HOOK="$HERE/parity/freeze-hook.mjs"
@@ -96,6 +103,7 @@ run_env() { # cmd... ; the parity environment with the frozen data source
     export O1_FREEZE_DIR="$FREEZE" O1_FREEZE_TARGET="${NEXT_PUBLIC_SUPABASE_URL:-}" O1_FREEZE_PHASE="${O1_FREEZE_PHASE:-run}"
     export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--import $HOOK"
     [ -n "$O1_FREEZE_TARGET" ] || { echo "parity: NEXT_PUBLIC_SUPABASE_URL missing in the env file" >&2; exit 4; }
+    case "$O1_FREEZE_TARGET" in *"$PROD_REF"*) echo "parity: refused, the data source is the production project (owner 2026-12-26)" >&2; exit 5 ;; esac
     "$@" )
 }
 # Internal entry: build-lock.sh runs `parity.sh --run-env-internal <cmd...>` so a build gets the same environment.

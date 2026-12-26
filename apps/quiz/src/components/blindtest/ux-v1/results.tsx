@@ -5,12 +5,13 @@ import { useEffect, useState } from 'react';
 import { DeezerAttribution } from '@/components/deezer-attribution';
 import { Mascot } from '@/components/ui/mascot';
 import { DailyQuizAlsoRow } from '@/components/quiz/ux-v1/daily-done';
-import { UxButton } from '@/components/ux-v1/button';
+import { UxButton, UxLink } from '@/components/ux-v1/button';
 import { CoverImg } from '@/components/ux-v1/cover-img';
 import { Icon } from '@/components/ux-v1/icon';
 import { SectionHeader } from '@/components/ux-v1/section-header';
 import { ShareSheet } from '@/components/ux-v1/share-sheet';
 import { BT_STRINGS_EN } from '@/lib/growth/bt-strings';
+import { SITE_ID } from '@/lib/site/registry';
 import { comma } from '@/lib/ux-v1/p6/points';
 
 import { BtChallengeLink, useBtChallengeLink } from './challenge-link';
@@ -130,6 +131,9 @@ export function BtResults({ run, board, onAgain, onBoard, kicker, slot, primary,
 
       {/* Audit 01 P1-5: the quiz of the day under the buttons, until it is played. */}
       <DailyQuizAlsoRow />
+
+      {/* PU-1: the monthly ranking, on kpopquiz.org's English pages only (/data/pulse is a kpop page, written in English). */}
+      {SITE_ID === 'kpop' && s.lang === 'en' ? <p className="p6-rankline"><UxLink href="/data/pulse">The songs players name fastest: the monthly K-pop Pulse</UxLink></p> : null}
 
       {challengeLink ? <BtChallengeLink run={run} link={link} strings={s} /> : null}
       {challenge}
