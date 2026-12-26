@@ -191,7 +191,7 @@ describe('the committed assets', () => {
       }
     }
   });
-  it('commits no photo of a person: only frames, maps, fonts, the stylesheet and the light engine', () => {
+  it('commits no photo of a person: only frames, backdrops, the two backs, fonts and the stylesheet', () => {
     const all = (d: string): string[] => fs.readdirSync(new URL(d, PUB), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? all(`${d}${e.name}/`) : [`${d}${e.name}`]));
     const files = all('');
     expect(files.filter((f) => f.startsWith('frames/')).every((f) => /^frames\/(C|U|R|SR|UR|L)-(360|170|95)\.webp$/.test(f))).toBe(true);
