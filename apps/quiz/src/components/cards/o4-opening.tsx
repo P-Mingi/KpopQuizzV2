@@ -17,6 +17,7 @@ import { BONUS_OFFER, packHint, summaryText, VIBE_V7 } from '@/lib/cards/opening
 import type { RowV7 } from '@/lib/cards/opening-plan-v7';
 import { cardTags4, copyCounts, fanTag, fuses } from '@/lib/cards/opening4-plan';
 import { PACK_SIZE, RARITIES } from '@/lib/cards/rules';
+import { withBasePath } from '@/lib/site/base-path';
 
 import { CardBack, CardFront } from './card-art';
 import { Design3Defs } from './card-design3';
@@ -27,8 +28,6 @@ import { PanoReveal, panoLine } from './pano-reveal';
 import { useUpgrade } from './use-upgrade';
 import { V7Sound } from './v7-sound';
 
-import '@/styles/cards/cards-opening4.css';
-
 import type { OpeningPropsV7 } from './v7-opening';
 import type { Stage, StageCue, StageRow } from './o4-stage';
 import type { Rarity } from '@/lib/cards/types';
@@ -36,6 +35,16 @@ import type { SlimCard, SlimPano } from '@/lib/cards/ui-types';
 
 /** Each picture of the opening is waited for this long at most before the stage starts without it. */
 export const IMAGE_WAIT_MS = 8000;
+/** The stylesheet of the opening (public/, like d3.css): drawn below as a <link precedence>, so no module of the Cards pages imports it and a page
+ *  with the flag off never asks for it. */
+export const OPENING4_CSS = '/cards-opening4/opening4.css';
+/** Resolves when the stylesheet of the opening is in the page (8 s at most): the stage measures nothing before it. */
+function cssReady(ms: number): Promise<boolean> {
+  const l = document.querySelector<HTMLLinkElement>(`link[rel="stylesheet"][href$="${OPENING4_CSS}"]`);
+  if (!l) return Promise.resolve(false);
+  if (l.sheet) return Promise.resolve(true);
+  return within(new Promise((ok, ko) => { l.addEventListener('load', ok, { once: true }); l.addEventListener('error', ko, { once: true }); }), ms);
+}
 
 /** The real card as a static string, its photo loaded at once (the opening shows it within seconds); `photo: false` gives the drawn face. */
 export function faceHTML(card: SlimCard, photo = true): string {
@@ -164,7 +173,7 @@ export function PackOpeningV4({ cards, source, look, golden: goldenProp, finishe
       }
     };
     void (async () => {
-      const [kfx, mod] = await Promise.all([loadKfx(IMAGE_WAIT_MS), import('./o4-stage')]);
+      const [kfx, mod] = await Promise.all([loadKfx(IMAGE_WAIT_MS), import('./o4-stage'), cssReady(IMAGE_WAIT_MS)]);
       if (gone) return;
       const r0 = live.current.rows;
       const faces = r0.map((x) => faceHTML(x.card));
@@ -225,6 +234,7 @@ export function PackOpeningV4({ cards, source, look, golden: goldenProp, finishe
 
   return (
     <div ref={page} className="kco4-page" data-testid="cards-opening-v4">
+      <link rel="stylesheet" href={withBasePath(OPENING4_CSS)} precedence="kpopcards-o4" />
       {design3 ? null : <Design3Defs />}
       <section ref={root} className="kco4" role="dialog" aria-modal="true" aria-label="Pack opening" onKeyDown={onKey}>
         <div className="room" aria-hidden="true" />

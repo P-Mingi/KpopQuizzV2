@@ -1,6 +1,7 @@
 // CARDS-V4 (lot V4-B): the v4 opening behind NET_CARDS_OPENING4. The flag (off by default, off keeps today's opening and never asks for the new code),
 // the engine (one clock: every timeline ends on time, its moments fire once, a tap jumps to the end pose and never loses the done, the loop stops at
-// rest), the stylesheet (nothing animates in CSS: the engine writes transform and opacity only), the light shipped byte for byte from the kit.
+// rest), the stylesheet (nothing animates in CSS: the engine writes transform and opacity only), the light shipped byte for byte from the kit under a two-line KpopQuiz header, the stylesheet drawn as a <link precedence> by the opening
+// itself and imported by no module, and a blocked flash that plays no white at all.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,19 +35,35 @@ describe('NET_CARDS_OPENING4', () => {
     expect(src).toMatch(/<Shown\n/);
     expect(src).toMatch(/dynamic\(\(\) => import\('\.\/o4-opening'\)/);
     expect(src).not.toMatch(/^import [^;]*o4-opening/m);
-    expect(src).not.toMatch(/o4-stage|o4-engine|cards-opening4\.css/);
+    expect(src).not.toMatch(/o4-stage|o4-engine|cards-opening4\.css|opening4\.css/);
   });
-  it('the light script is the kit\'s fx/kfx.js byte for byte, and only the opening screen asks for it', () => {
+  // kfx.js = a two-line header naming it KpopQuiz code (the KpopCards kit, no outside author), then the kit's fx/kfx.js byte for byte:
+  // c84e0d2b... is the whole served file, 13f8b403... the kit file under the header (the hash of the kit's own fx/kfx.js).
+  it('the light script is the kit\'s fx/kfx.js byte for byte under a KpopQuiz header, and only the opening screen asks for it', () => {
     const buf = fs.readFileSync(path.join(APP, 'public/cards-opening4/kfx.js'));
-    expect(crypto.createHash('sha256').update(buf).digest('hex')).toBe('13f8b4034d5e3397e6e178baa1f4f88376200045ee8b970c34de0761ad218c46');
+    expect(crypto.createHash('sha256').update(buf).digest('hex')).toBe('c84e0d2bc947772bafd9a9ef07fecd062d03d723c3a6fe5df787846675a9d9bb');
+    const lines = buf.toString('utf8').split('\n');
+    expect(lines[0]).toMatch(/^\/\* KpopQuiz code: .*No outside author\.$/);
+    expect(lines[1]).toMatch(/\*\/$/);
+    expect(crypto.createHash('sha256').update(lines.slice(2).join('\n')).digest('hex')).toBe('13f8b4034d5e3397e6e178baa1f4f88376200045ee8b970c34de0761ad218c46');
     const users = ['src/components/cards/o4-fx.ts', 'src/components/cards/o4-opening.tsx', 'src/components/cards/opening-mount.tsx', 'src/components/cards/v7-opening.tsx'].filter((f) => /cards-opening4\/kfx\.js|loadKfx\(/.test(read(f)));
     expect(users.sort()).toEqual(['src/components/cards/o4-fx.ts', 'src/components/cards/o4-opening.tsx']);
   });
 });
 
 describe('the stylesheet and the writes of the engine', () => {
+  it('the stylesheet is drawn by the opening as a <link precedence>, never imported: no module of src/ imports a stylesheet of the opening', () => {
+    const o = read('src/components/cards/o4-opening.tsx');
+    expect(o).toMatch(/<link rel="stylesheet" href=\{withBasePath\(OPENING4_CSS\)\} precedence="kpopcards-o4" \/>/);
+    expect(o).toMatch(/export const OPENING4_CSS = '\/cards-opening4\/opening4\.css';/);
+    expect(fs.existsSync(path.join(APP, 'src/styles/cards/cards-opening4.css'))).toBe(false);
+    const all = (d: string): string[] =>
+      fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? all(path.join(d, e.name)) : /\.(tsx?|css)$/.test(e.name) && !/\.test\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : []));
+    const importers = all(path.join(APP, 'src')).filter((f) => /(^|\n)\s*(import|@import)\b[^;\n]*opening4[^;\n]*\.css/.test(fs.readFileSync(f, 'utf8')));
+    expect(importers).toEqual([]);
+  });
   it('nothing animates in CSS: no keyframes, no transition, no animation', () => {
-    const css = read('src/styles/cards/cards-opening4.css');
+    const css = read('public/cards-opening4/opening4.css');
     expect(css).not.toMatch(/@keyframes|transition\s*:|animation\s*:/);
   });
   it('the engine writes only transform, opacity and visibility on the moving nodes', () => {
@@ -59,7 +76,7 @@ describe('the stylesheet and the writes of the engine', () => {
     expect(MAX_FLASHES).toBe(3);
   });
   it('no player word of the opening carries a dash, an ellipsis or an emoji', () => {
-    for (const f of ['src/components/cards/o4-opening.tsx', 'src/components/cards/o4-stage.ts', 'src/lib/cards/opening4-plan.ts', 'src/styles/cards/cards-opening4.css']) {
+    for (const f of ['src/components/cards/o4-opening.tsx', 'src/components/cards/o4-stage.ts', 'src/lib/cards/opening4-plan.ts', 'public/cards-opening4/opening4.css', 'public/cards-opening4/kfx.js']) {
       expect(read(f), f).not.toMatch(/[\u2013\u2014\u2026]|\p{Extended_Pictographic}/u);
     }
   });

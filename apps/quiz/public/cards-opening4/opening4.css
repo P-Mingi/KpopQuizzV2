@@ -1,5 +1,5 @@
 /* CARDS-V4 (lot V4-B): the v4 pack opening, the stylesheet of the approved prototype (docs/chantier/cards-v4, anim/opening.css) scoped to .kco4-page.
-   Loaded only by components/cards/o4-opening.tsx (NET_CARDS_OPENING4). The tokens are the site's (styles/cards/cards-tokens.css, which the prototype copied).
+   Drawn by components/cards/o4-opening.tsx as a <link precedence> (as d3.css is), never imported by a module: the Cards pages never carry it. Site tokens.
    Everything that moves is moved by o4-stage.ts: transform and opacity only, nothing here animates. */
 .kco4-page{--stagebg:#0D0717;position:fixed;inset:0;z-index:200;overflow:hidden;background:#ECE8E2;color:var(--txt1);font-family:var(--f-ui);-webkit-font-smoothing:antialiased;display:flex;align-items:center;justify-content:center;padding:16px}
 .kco4-page,.kco4-page *,.kco4-page *::before,.kco4-page *::after{box-sizing:border-box}

@@ -37,6 +37,15 @@ export const TONES: Readonly<Record<Rarity, string>> = { C: '#C9CEDB', U: '#4BE3
 export const TH: readonly (readonly [number, number])[] = [[-7, -8], [6, 7], [-5, -4], [8, 9], [-2, -6]];
 /** Never more than this many white flashes in any second (real time). */
 export const MAX_FLASHES = 3;
+/** The safety gate of the white flashes (real time): a flash may play when fewer than MAX_FLASHES played in the second before `now`. Returns the
+ *  answer and the times to keep. */
+export function flashGate(times: readonly number[], now: number): { ok: boolean; times: number[] } {
+  const kept = times.filter((x) => now - x < 1000);
+  if (kept.length >= MAX_FLASHES) return { ok: false, times: kept };
+  return { ok: true, times: [...kept, now] };
+}
+/** The white a flash plays: all of it when the gate let it through, none at all when the gate blocked it (never a dimmer flash). */
+export const flashWhite = (ok: boolean, full: number): number => (ok ? full : 0);
 
 /** The moments of one card, in ms from the start of its timeline: A the deck is in place, X the card leaves it, L it lands, D it is still. */
 export interface RevealPlan { A: number; X: number; L: number; D: number; total: number }

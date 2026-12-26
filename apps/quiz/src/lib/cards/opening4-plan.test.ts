@@ -1,9 +1,11 @@
 // CARDS-V4 (lot V4-B): the timing table of the v4 opening and its pure rules. The frozen times of the brief (tap to first card 1900 ms; Standard 700,
 // Stage 750, Holo 1000, Era 1300, Gold 1800, Full Art 2400; fusion 880; summary 900) are what the kit's verify.cjs measured on a 60 fps virtual clock:
 // here the same table, frame by frame. The real copy count of a duplicate (server count, else the wallet, the same card twice, unknown: no number).
+import fs from 'node:fs';
+
 import { describe, expect, it } from 'vitest';
 
-import { CUT, FAN, FUSE, HOLD, SUM, T, cardTags4, copyCounts, fanOrder, fanTag, firstStillMs, fuses, nextStillMs, revealPlan } from './opening4-plan';
+import { CUT, FAN, FUSE, HOLD, MAX_FLASHES, SUM, T, cardTags4, copyCounts, fanOrder, fanTag, firstStillMs, flashGate, flashWhite, fuses, nextStillMs, revealPlan } from './opening4-plan';
 
 import type { Rarity } from './types';
 
@@ -107,5 +109,42 @@ describe('the summary fan', () => {
   });
   it('a tie keeps the first of the best', () => {
     expect(fanOrder(['R', 'R', 'C', 'C', 'C']).best).toBe(0);
+  });
+});
+
+describe('the flash gate (never more than 3 white flashes in any second)', () => {
+  it('lets 3 flashes through in one second, blocks the 4th and the 5th with no white at all, then opens again', () => {
+    let times: number[] = [];
+    const whites: number[] = [];
+    for (const at of [0, 100, 200, 300, 900]) {
+      const g = flashGate(times, at);
+      times = g.times;
+      whites.push(flashWhite(g.ok, 1));
+    }
+    expect(MAX_FLASHES).toBe(3);
+    expect(whites).toEqual([1, 1, 1, 0, 0]);
+    const later = flashGate(times, 1001);
+    expect(later.ok).toBe(true);
+    expect(flashWhite(later.ok, 0.9)).toBe(0.9);
+  });
+  it('a burst of flashes at 60 fps for 2 seconds never plays more than 3 whites in any one second, and a blocked one plays none', () => {
+    let times: number[] = [];
+    const played: number[] = [];
+    for (let k = 0; k < 120; k++) {
+      const at = k * (1000 / 60);
+      const g = flashGate(times, at);
+      times = g.times;
+      const w = flashWhite(g.ok, 1);
+      expect(w === 0 || w === 1).toBe(true);
+      if (w > 0) played.push(at);
+    }
+    for (const t of played) expect(played.filter((x) => x >= t && x - t < 1000).length).toBeLessThanOrEqual(3);
+    expect(played.length).toBe(6);
+  });
+  it('the stage asks the gate for every flash and plays nothing when it is blocked (no dimmer white)', () => {
+    const src = fs.readFileSync(new URL('../../components/cards/o4-stage.ts', import.meta.url), 'utf8');
+    expect(src).not.toMatch(/flash\(\)\s*\?/);
+    expect(src.match(/flashWhite\(flash\(\), /g)?.length).toBe(4);
+    expect(src).toMatch(/function flash\(\): boolean \{ const g = flashGate\(flashes, performance\.now\(\)\);/);
   });
 });

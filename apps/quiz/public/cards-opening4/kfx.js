@@ -1,3 +1,5 @@
+/* KpopQuiz code: the light of the v4 pack opening, from the KpopCards kit made for KpopQuiz (docs/chantier/cards-v4, fx/kfx.js). No outside author.
+   Everything below these two lines is the kit file byte for byte (opening4.test.ts pins both hashes). */
 /* kfx.js: the light of the KpopCards opening. Plain script, no dependency, one canvas.
    window.KFX.create(canvas, opts) -> { resize, charge, impact, burst, fuse, sweepSprite, sweep, track, stop, step, busy, stats, ... }
    WebGL: every sprite sits in one 512 px atlas made once at start; at most 3 draw calls per frame:

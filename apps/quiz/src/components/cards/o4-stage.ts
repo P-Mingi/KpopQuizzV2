@@ -2,7 +2,7 @@
 // first, then shown; every pose is a pure function of time (o4-engine.ts) and every delay comes from lib/cards/opening4-plan.ts. React renders the shell
 // once (o4-opening.tsx: the room, the bar, the hints, the summary words); this module adds the pack, the deck, the five cards and their labels, and writes
 // only transform and opacity through the engine. Browser only. Built after the faces, the back and the light are decoded (see o4-opening.tsx).
-import { CUT, FAN, FLY, FUSE, HIT, HOLD, MAX_FLASHES, RM, SUM, T, TH, TONES, fanOrder, revealPlan } from '@/lib/cards/opening4-plan';
+import { CUT, FAN, FLY, FUSE, HIT, HOLD, RM, SUM, T, TH, TONES, fanOrder, flashGate, flashWhite, revealPlan } from '@/lib/cards/opening4-plan';
 import { RARITIES } from '@/lib/cards/rules';
 
 import { Ease as E, Engine, OCard, ONode, clamp, kf, spring } from './o4-engine';
@@ -227,7 +227,7 @@ export function createStage(o: StageOpts): Stage {
   function fanY(): number { return G.H * 0.45; }
 
   /* ---------- safety: never more than 3 white flashes in any second (real time) ---------- */
-  function flash(): boolean { const t = performance.now(); flashes = flashes.filter((x) => t - x < 1000); if (flashes.length >= MAX_FLASHES) return false; flashes.push(t); return true; }
+  function flash(): boolean { const g = flashGate(flashes, performance.now()); flashes = g.times; return g.ok; }
 
   /* ---------- 1. the rip and the fan ---------- */
   function cutTo(p: number): void { S.prog = p; const c = N.cut.s; c.o = p > 0 ? 1 : 0; c.sx = Math.max(0.001, p); c.x = G.cx + S.dir * (p - 1) * G.pw * 0.47; N.top.s.rz = S.dir * p * 1.4; N.top.s.y = G.py - p * 3; }
@@ -243,7 +243,7 @@ export function createStage(o: StageOpts): Stage {
     const d = S.dir, py = G.py, mouth = py - G.ph * 0.34, a = cards;
     a.forEach((c, i) => { c.s.ry = 180; c.s.o = 0; c.el.style.zIndex = String(10 + i); c.s.tg = 0; });
     N.top.el.style.zIndex = '18';
-    const pop = flash() ? 0.9 : 0.3;
+    const pop = flashWhite(flash(), 0.9);
     Eng.play({
       dur: FAN, live: [...a, N.top, N.main, N.mouth, N.cut, N.halo, N.shadow],
       fn: (t) => {
@@ -288,7 +288,7 @@ export function createStage(o: StageOpts): Stage {
     let at: Timeline['at'] = [[A, (f) => { if (!f && (rare || id !== 'C')) { cue('charge', id); if (id === 'UR' || id === 'L') lit(true); fx.charge(id, rect(G.cx, G.low, G.sS), t0.ch + (id === 'L' ? 120 : 60), id === 'L' ? { to: hero() } : undefined); } }],
       [X - 30, () => { c.el.style.zIndex = '15'; }],
       [X + t0.F * 0.3, () => { c.el.style.zIndex = '30'; }],
-      [L, (f) => { cue('land', id); if (!f) { white = flash() ? 1 : 0.25; if (white === 1) fx.impact(id, hero()); fx.burst(id, hero()); } else if (fx.busy || S.lit) fadeFx(90); }]];
+      [L, (f) => { cue('land', id); if (!f) { white = flashWhite(flash(), 1); if (white === 1) fx.impact(id, hero()); fx.burst(id, hero()); } else if (fx.busy || S.lit) fadeFx(90); }]];
     if (r.fuse) at = at.concat(fuseEvents(i, D + HOLD));
     const bl = r.fuse ? fusePose(i) : null;
     Eng.play({
@@ -350,7 +350,7 @@ export function createStage(o: StageOpts): Stage {
     let w = 1;
     S.fw = () => w;
     return [[f0 - 100, (f) => { if (!f && (fx.busy || S.lit)) fadeFx(100); }], [f0, () => { cue('fuse', r.r); twins[i]!.el.style.zIndex = '29'; }],
-      [f0 + 400, (f) => { if (f) return; w = flash() ? 1 : 0.25; if (w === 1) fx.fuse(rect(G.cx, G.cy, 0.5), 300, r.r, { to: hero(), follow: () => rect(c.s.x!, c.s.y!, c.s.s!) }); }],
+      [f0 + 400, (f) => { if (f) return; w = flashWhite(flash(), 1); if (w === 1) fx.fuse(rect(G.cx, G.cy, 0.5), 300, r.r, { to: hero(), follow: () => rect(c.s.x!, c.s.y!, c.s.s!) }); }],
       [f0 + 585, (f) => { if (!f && w === 1 && !fx.native) fx.burst('C', hero()); }],
       [f0 + 700, () => { if (l.cnt && r.count) l.cnt.textContent = `x${r.count.after}`; cue('count', r.r); }]];
   }
@@ -424,7 +424,7 @@ export function createStage(o: StageOpts): Stage {
     if (rm) { rmSummary(); return; }
     Eng.play({
       dur: SUM, live: [...a, N.sum],
-      at: [[hitAt, (qq) => { if (qq) return; white = all && ri(best) > 1 ? (flash() ? 0.9 : 0.2) : 0; fanPose(to, f.best); cue('best', best); if (all) fx.burst(best, rect(to.x!, to.y!, to.s!)); }]],
+      at: [[hitAt, (qq) => { if (qq) return; white = all && ri(best) > 1 ? flashWhite(flash(), 0.9) : 0; fanPose(to, f.best); cue('best', best); if (all) fx.burst(best, rect(to.x!, to.y!, to.s!)); }]],
       fn: (t) => {
         N.tray.s.o = tr * kf(t, 0, 1, 120, 0); N.hintN.s.o = hn * kf(t, 0, 1, 80, 0); N.deck.s.o = Math.min(N.deck.s.o!, kf(t, 0, 1, 120, 0)); if (!fx.native) N.tone.s.o = Math.min(N.tone.s.o!, kf(t, 0, 1, 120, 0));
         labs.forEach((x, i) => { x.s.o = l[i]! * kf(t, 0, 1, 70, 0); });
