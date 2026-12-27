@@ -23,7 +23,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Editorial Policy and Corrections',
-  description: `How ${siteAddress(SITE)} makes and moderates anime quizzes, where facts come from, how AI is used, and a dated log of corrections.`,
+  description: `How ${siteAddress(SITE)} makes and moderates anime quizzes, where facts come from, and a dated log of corrections.`,
   alternates: { canonical: '/editorial-policy' },
   openGraph: {
     title: 'Editorial Policy and Corrections | OtakuQuiz',
@@ -57,7 +57,7 @@ export default function EditorialPolicyPage(): React.ReactElement {
       <p className="mt-3">
         {`${siteAddress(SITE)} publishes anime quizzes written by the OtakuQuiz Team and by players, and a few pages written by the site itself. This page says `
           + 'who creates what, how quizzes are moderated, which sources our facts come from, '
-          + 'how we use AI, and how we correct mistakes. It is maintained by '}{FOUNDER.name}, the{' '}
+          + 'and how we correct mistakes. It is maintained by '}{FOUNDER.name}, the{' '}
         <Link href="/about" className={A}>founder</Link>.
       </p>
 
@@ -84,18 +84,12 @@ export default function EditorialPolicyPage(): React.ReactElement {
         need two sources that agree; when they do not, we write a less precise sentence that is true.
       </p>
 
-      <h2 className={H2}>How do we use AI?</h2>
-      <p>
-        AI tools can help draft articles and suggest quiz ideas. A person reviews and edits every draft before it is
-        published. AI never supplies our numbers: counts of quizzes, songs, plays and scores come from the site&apos;s
-        own records, rounded down so that a &quot;450+&quot; is always true.
-      </p>
-
       <h2 className={H2}>What do we never publish?</h2>
       <p>
         
         Nothing about the private lives of the people behind a series: no dating, health, family or rumors. No song lyrics.
-        No invented play counts, reviews or players.
+        No invented play counts, reviews or players. Counts of quizzes, songs, plays and scores come from the site&apos;s own
+        records, rounded down so that a &quot;450+&quot; is always true.
       </p>
 
       <h2 className={H2}>Which images do we use?</h2>

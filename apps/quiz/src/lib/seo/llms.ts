@@ -62,7 +62,7 @@ Our numbers, charts and reports are under ${DATA_LICENCE.name} (${DATA_LICENCE.u
 ## About
 - Network: ${HOST} is the sister site of ${NETWORK.name} (${NETWORK.url.replace(/^https?:\/\//, '')}), run by the same founder${hubGameOpen('kpopdle-idol') ? `. ${NETWORK.name} is home of [Kpopdle by ${NETWORK.name}](${NETWORK.url}${dleGame('kpopdle-idol').path}), the daily K-pop idol guessing game` : ''}
 - [About kpopquiz.org](${abs('/about')}): who runs the site and how quizzes are made
-- [Editorial policy](${abs('/editorial-policy')}): sources, moderation, AI use and the corrections log
+- [Editorial policy](${abs('/editorial-policy')}): sources, moderation and the corrections log
 - [Press kit](${abs('/press')}): live numbers, logos, licences, and the press contact ${PRESS_EMAIL}
 - Names: write the site "${HOST}" (also shown as KpopQuiz). It is a fan site, not affiliated with any artist, label or agency.
 `;

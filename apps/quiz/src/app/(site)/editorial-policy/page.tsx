@@ -15,7 +15,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Editorial Policy and Corrections',
-  description: 'How kpopquiz.org makes and moderates K-pop quizzes, where facts come from, how generations are labelled, how AI is used, and a dated log of corrections.',
+  description: 'How kpopquiz.org makes and moderates K-pop quizzes, where facts come from, how generations are labelled, and a dated log of corrections.',
   alternates: { canonical: '/editorial-policy' },
   openGraph: {
     title: 'Editorial Policy and Corrections | KpopQuiz',
@@ -49,7 +49,7 @@ export default function EditorialPolicyPage(): React.ReactElement {
       <p className="mt-3">
         kpopquiz.org publishes K-pop quizzes written by fans, and a few pages written by the site itself. This page says
         who creates what, how quizzes are moderated, which sources our facts come from, how we label K-pop generations,
-        how we use AI, and how we correct mistakes. It is maintained by {FOUNDER.name}, the{' '}
+        and how we correct mistakes. It is maintained by {FOUNDER.name}, the{' '}
         <Link href="/about" className={A}>founder</Link>.
       </p>
 
@@ -86,17 +86,11 @@ export default function EditorialPolicyPage(): React.ReactElement {
         page reads the same data, so the site does not contradict itself.
       </p>
 
-      <h2 className={H2}>How do we use AI?</h2>
-      <p>
-        AI tools can help draft articles and suggest quiz ideas. A person reviews and edits every draft before it is
-        published. AI never supplies our numbers: counts of quizzes, songs, plays and scores come from the site&apos;s
-        own records, rounded down so that a &quot;450+&quot; is always true.
-      </p>
-
       <h2 className={H2}>What do we never publish?</h2>
       <p>
         Nothing about the private lives of artists: no dating, health, family or rumors. For members who are minors, only
-        their stage name and role. No song lyrics. No invented play counts, reviews or players.
+        their stage name and role. No song lyrics. No invented play counts, reviews or players. Counts of quizzes, songs, plays and scores come from the site&apos;s own
+        records, rounded down so that a &quot;450+&quot; is always true.
       </p>
 
       <h2 className={H2}>Which images do we use?</h2>

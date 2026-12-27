@@ -76,13 +76,13 @@ export async function HubAbout(): Promise<React.ReactElement> {
       <h2 className={H2}>How is the content made?</h2>
       <ul className="list-disc pl-5 space-y-2 text-sm text-secondary leading-relaxed">
         <li><b>Daily game data.</b> The daily games read their facts from open sources ({HUB_ABOUT_SOURCES}, and the official sites of the artists) with our own data pipelines. We do not copy fan databases or lyrics.</li>
-        <li><b>Team content.</b> Content published by a Team account is labelled Team. AI may help to draft it.</li>
+        <li><b>Team content.</b> Content published by a Team account is labelled Team.</li>
         <li><b>Fan quizzes.</b> Fans and the Team write the quizzes, and each one shows its creator. Players can report a quiz, and the team reviews the reports.</li>
         <li><b>Pictures.</b> Idol photos are under a free licence, with their author and licence shown. Character pictures of anime belong to their rights holders. To have a picture removed, write to {HUB_EMAIL}.{credits ? <> The <Link href="/credits" className={A}>photo credits</Link> list the licensed photos.</> : null}</li>
         <li><b>Real data only.</b> Counts and scores shown on the sites come from recorded plays, never from estimates.</li>
       </ul>
       <p className={`${P} mt-3`}>
-        The rules for sources, AI help, images and corrections of KpopQuiz are written in <a href={`${KPOP_URL}/editorial-policy`} className={A}>kpopquiz.org&apos;s editorial policy</a>.
+        The rules for sources, images and corrections of KpopQuiz are written in <a href={`${KPOP_URL}/editorial-policy`} className={A}>kpopquiz.org&apos;s editorial policy</a>.
       </p>
 
       <h2 className={H2}>Who are the Team accounts?</h2>

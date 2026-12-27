@@ -27,7 +27,7 @@ describe('News', () => {
     const f = vi.fn(); vi.stubGlobal('fetch', f);
     const out = renderToStaticMarkup(h(NewsScreen, { spaceId: 2 }));
     expect(out).toContain("Show today&#x27;s news");
-    expect(out).toContain('AI-assisted</span>');
+    expect(out).not.toContain('AI-assisted'); // owner 27/12: player text never mentions AI
     expect(out).not.toContain('reviewed by the team'); expect(out).not.toContain('One post a day');
     expect(out).toContain('Official sources only, no rumours');
     expect(out).not.toContain('news-stories');

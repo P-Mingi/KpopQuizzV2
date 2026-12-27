@@ -152,8 +152,7 @@ async function AnimeAboutPage(): Promise<React.ReactElement> {
           <h2 className="mb-2 text-lg font-bold text-[var(--text-primary)]">How are the quizzes made?</h2>
           <p>
             The OtakuQuiz Team writes quizzes, and players can also create their own with an account. Each quiz shows who
-            wrote it. AI tools can help draft text and suggest quiz ideas. Play counts, scores and averages come from real
-            recorded plays, never from estimates and never from AI.
+            wrote it. Play counts, scores and averages come from real recorded plays, never from estimates.
           </p>
         </div>
         <div>
