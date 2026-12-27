@@ -1,7 +1,7 @@
 import { unstable_cache } from 'next/cache';
 
 import { createPublicReadClient } from '@/lib/supabase/server';
-import { CACHE_TTL, ownPageTags } from '@/lib/db/cache-policy';
+import { CACHE_TTL, groupQuizzesTag, ownPageTags } from '@/lib/db/cache-policy';
 import { forSite } from '@/lib/site/scope';
 import type { CacheScope } from '@/lib/db/cache-policy';
 
@@ -28,12 +28,15 @@ const sharedRelated = unstable_cache(
   { revalidate: CACHE_TTL.catalog, tags: ['quizzes'] },
 );
 
-/** The same rail for a group hub (CacheScope, lib/db/cache-policy.ts). */
-const hubRelated = unstable_cache(
+/**
+ * The same rail for a group hub (CacheScope, lib/db/cache-policy.ts), with the tag of each related group (groupQuizzesTag): a quiz of one of
+ * them published or removed expires this rail and the hub that shows it, and no other hub.
+ */
+const hubRelated = (groupSlugs: string[]): Promise<RelatedQuiz[]> => unstable_cache(
   fetchRelatedQuizzes,
-  ['db:related-quizzes:getRelatedQuizzes:hub:v1'],
-  { revalidate: CACHE_TTL.slow, tags: ownPageTags(['quizzes']) },
-);
+  ['db:related-quizzes:getRelatedQuizzes:hub:v2'],
+  { revalidate: CACHE_TTL.slow, tags: [...ownPageTags(['quizzes']), ...new Set(groupSlugs.map(groupQuizzesTag))] },
+)(groupSlugs);
 
 export function getRelatedQuizzes(groupSlugs: string[], scope: CacheScope = 'shared'): Promise<RelatedQuiz[]> {
   return (scope === 'hub' ? hubRelated : sharedRelated)(groupSlugs);

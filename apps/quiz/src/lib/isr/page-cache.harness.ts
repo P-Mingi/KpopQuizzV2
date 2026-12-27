@@ -66,6 +66,8 @@ const ROW: Record<string, unknown> = {
 /** Eight copies of one row, one when the query names a row (a slug, an id, a day, limit 1) or asks for an object, with their exact count. */
 export async function fakePostgrest(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const url = String(input instanceof Request ? input.url : input);
+  // The Kpopdle pool is one object (019-dle-core.sql), not rows: the hub card reads it and fails closed on any other answer.
+  if (url.includes('/rpc/dle_pool')) return new Response(JSON.stringify({ entities: [], attributes: [] }), { status: 200, headers: { 'content-type': 'application/json' } });
   const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
   const groups = { ...ROW };
   const row = { ...ROW, groups, quizzes: { ...ROW, groups }, profiles: { ...ROW } };

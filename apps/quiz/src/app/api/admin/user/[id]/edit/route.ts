@@ -81,7 +81,7 @@ export async function POST(
     return NextResponse.json({ error: 'Failed to update user' }, { status: 500 });
   }
 
-  // The static passport (1 h) shows the edit now, and the page of a former username stops being served.
+  // The static passport (3 h) shows the edit now, and the page of a former username stops being served.
   try {
     for (const name of new Set([before?.username, updates.username])) if (typeof name === 'string' && name) revalidatePath(`/u/${name}`);
   } catch { /* the edit is saved either way */ }

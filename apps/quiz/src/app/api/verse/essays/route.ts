@@ -74,8 +74,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     }
     if (c.status === 'featured' || c.status === 'submitted') return NextResponse.json({ error: 'locked_status' }, { status: 409 });
     const meta = await essayMeta(body, c.group_id, user.id, svc);
+    // A draft or a rejected essay is not on /community and stays off it: no refresh (COUTS-1, an edit loop must not remake the page).
     await svc.from('verse_essays').update({ title, content, status: 'draft', updated_at: new Date().toISOString(), ...meta }).eq('id', id);
-    refreshCommunityHome();
     return NextResponse.json({ ok: true, id });
   }
   // Create: writing needs membership (member+), not just a session; the nav
@@ -199,6 +199,7 @@ export async function PATCH(req: NextRequest): Promise<NextResponse> {
   if (action === 'unpublish') {
     if (essay.status !== 'featured') return NextResponse.json({ error: 'bad_state' }, { status: 409 });
     await svc.from('verse_essays').update({ status: 'draft', is_hero: false, review_note: body.note ? String(body.note).slice(0, 300) : 'Unpublished by a curator', reviewed_by: user.id, reviewed_at: now, updated_at: now }).eq('id', id);
+    refreshCommunityHome(); // it leaves /community now, not at the page's next revalidate
     return NextResponse.json({ ok: true, status: 'draft' });
   }
 

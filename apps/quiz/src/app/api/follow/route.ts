@@ -21,7 +21,10 @@ export const maxDuration = 30;
 // editorial (Team) account neither follows nor is followed (RUN-4). kpop keeps today's `follows` and its notification.
 const WORLD = SITE_ID !== 'kpop';
 
-/** The follower count is in the static HTML of /u/<username> (1 h): this one page is made again on its next visit. */
+/**
+ * The follower count is in the static HTML of /u/<username> (3 h): this one page is made again on its next visit. Only on a real change: a
+ * re-follow (23505) or an unfollow that deleted nothing leaves the page as it is.
+ */
 function refreshPassport(username: string): void {
   try { revalidatePath(`/u/${username}`); } catch { /* outside a request there is no page to refresh */ }
 }
@@ -99,11 +102,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ following: true });
   }
 
-  const { error } = await supabase.from('follows').delete().eq('follower_id', user.id).eq('followed_id', targetId);
+  const { error, count } = await supabase.from('follows').delete({ count: 'exact' }).eq('follower_id', user.id).eq('followed_id', targetId);
   if (error) {
     console.error('[api/follow] delete failed:', error.message);
     return NextResponse.json({ error: 'Could not unfollow' }, { status: 500 });
   }
-  refreshPassport(username);
+  if (count !== 0) refreshPassport(username); // an unknown count refreshes: a missed refresh is worse than one more
+
   return NextResponse.json({ following: false });
 }
