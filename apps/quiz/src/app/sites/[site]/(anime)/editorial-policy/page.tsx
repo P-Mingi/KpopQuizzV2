@@ -71,7 +71,7 @@ export default function EditorialPolicyPage(): React.ReactElement {
       <h2 className={H2}>How are quizzes moderated?</h2>
       <p>
         Any player can report a quiz. A quiz is hidden from the site when 5 different signed-in accounts have reported it,
-        and it stays hidden until it is reviewed. Pictures uploaded with a quiz are queued for a human review. We remove
+        and it stays hidden until it is reviewed.  We remove
         quizzes that break these rules; we do not rewrite a creator&apos;s questions.
       </p>
 
@@ -94,8 +94,8 @@ export default function EditorialPolicyPage(): React.ReactElement {
 
       <h2 className={H2}>Which images do we use?</h2>
       <p>
-        Official assets, images under a Creative Commons licence with the credit shown, and our own visuals. Images
-        uploaded by fans are reviewed. To ask for an image to be removed, write to{' '}
+        Official assets, images under a Creative Commons licence with the credit shown, and our own visuals. To report
+        an image or ask for it to be removed, write to{' '}
         <a href={`mailto:${CONTACT_EMAIL}`} className={A}>{CONTACT_EMAIL}</a>.
       </p>
 

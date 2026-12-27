@@ -45,7 +45,7 @@ export function buildLlmsTxt(stats: PublicStats | null, targets: readonly Target
 
 > kpopquiz.org is an independent fan site where K-pop fans play and write quizzes. It holds ${scale}${when}.
 
-Every count on the site comes from real recorded plays and published quizzes, never from estimates. Quizzes are written by fans, and their names are shown on them; facts on our own pages come from official sources, Wikidata, MusicBrainz and Wikipedia.
+Every count on the site comes from real recorded plays and published quizzes, never from estimates. Fans and the Team write the quizzes, and each one shows its author; facts on our own pages come from official sources, Wikidata, MusicBrainz and Wikipedia.
 
 ## Main pages
 ${live.map(targetLine).join('\n')}
@@ -57,7 +57,7 @@ ${live.map(targetLine).join('\n')}
 - [Site statistics](${abs('/stats')}): live counts, the most-played fandoms this week, the hardest and easiest quizzes
 
 ## Citing our data
-Our numbers, charts and reports are under ${DATA_LICENCE.name} (${DATA_LICENCE.url}): credit kpopquiz.org. ${LINK_NOTE} A ready credit line for the report: "${REPORT_CREDIT}". The quizzes are written by fans and are not under this licence.
+Our numbers, charts and reports are under ${DATA_LICENCE.name} (${DATA_LICENCE.url}): credit kpopquiz.org. ${LINK_NOTE} A ready credit line for the report: "${REPORT_CREDIT}". The quizzes are written by fans and the Team and are not under this licence.
 
 ## About
 - Network: ${HOST} is the sister site of ${NETWORK.name} (${NETWORK.url.replace(/^https?:\/\//, '')}), run by the same founder${hubGameOpen('kpopdle-idol') ? `. ${NETWORK.name} is home of [Kpopdle by ${NETWORK.name}](${NETWORK.url}${dleGame('kpopdle-idol').path}), the daily K-pop idol guessing game` : ''}

@@ -129,9 +129,9 @@ export default async function AboutPage(): Promise<React.ReactElement> {
         <div>
           <h2 className="mb-2 text-lg font-bold text-[var(--text-primary)]">How are the quizzes made?</h2>
           <p>
-            Fans write the quizzes. Anyone with an account can create one, and their name is shown on it. A few accounts
-            are labelled <b>Team</b>: they publish quizzes and articles for the site, through an editorial review. Play
-            counts, scores and averages come from real recorded plays, never from estimates.
+            Fans and the Team write the quizzes. Anyone with an account can create one, and their name is shown on it. A few
+            accounts are labelled <b>Team</b>: they publish quizzes and articles for the site. Play counts, scores and
+            averages come from real recorded plays, never from estimates.
           </p>
           <p className="mt-2">
             Players can report a quiz. A quiz is hidden from the site when 5 different signed-in accounts report it, until
