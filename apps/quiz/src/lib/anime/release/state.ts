@@ -58,6 +58,11 @@ export function releasedCount(p: Pending, groupId: number, published: number): n
   return Math.max(0, published - (p.perGroup.get(groupId) ?? 0));
 }
 
+/** A count of published quizzes of the whole site without the pending ones. */
+export function releasedTotal(p: Pending, published: number): number {
+  return Math.max(0, published - p.ids.size);
+}
+
 interface Answer<T> { data: T[] | null; error: any } // eslint-disable-line @typescript-eslint/no-explicit-any -- PostgREST error object
 interface Ranged { range(from: number, to: number): PromiseLike<{ data: unknown; error: any }> } // eslint-disable-line @typescript-eslint/no-explicit-any -- as above
 

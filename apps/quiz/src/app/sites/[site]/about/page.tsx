@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 
 import { HubAbout, hubAboutMetadata } from '@/components/hub/about/hub-about';
 
+import { getPendingQuizzes, releasedTotal } from '@/lib/anime/release/state';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo/og';
 import { FOUNDER } from '@/lib/seo/org';
 import { siteAddress } from '@/lib/site/brand';
@@ -16,7 +17,7 @@ import type { PublicStats } from '@/lib/stats/site-stats';
 import type { Metadata } from 'next';
 
 const animeMetadata: Metadata = {
-  title: 'About OtakuQuiz',
+  title: { absolute: 'About OtakuQuiz' },
   description:
     'Who runs OtakuQuiz, how its anime quizzes are written and sourced, what the Team accounts are, how mistakes get corrected and how to contact us.',
   alternates: {
@@ -102,7 +103,9 @@ function countSentence(s: PublicStats | null): string {
 }
 
 async function AnimeAboutPage(): Promise<React.ReactElement> {
-  const stats = await getPublicStatsOrNull();
+  // ADSENSE: a Team quiz still waiting for its release is in no list, so it is not counted here either.
+  const [read, pending] = await Promise.all([getPublicStatsOrNull(), getPendingQuizzes()]);
+  const stats = read && { ...read, quizzes: releasedTotal(pending, read.quizzes) };
   const STATS = statsOf(stats);
   return (
     <div className="py-8 max-w-2xl mx-auto">
@@ -116,7 +119,8 @@ async function AnimeAboutPage(): Promise<React.ReactElement> {
         </h1>
         <p className="mt-3 text-[15px] leading-relaxed text-[var(--text-secondary)]">
           {`OtakuQuiz is a free site for anime quizzes, run by ${FOUNDER.name}, its founder. The OtakuQuiz Team and players write the quizzes, `
-            + `each signed by its author. It is not affiliated with any studio or publisher.${countSentence(stats)}`}
+            + `each signed by its author. Where an answer has an explanation, its source is linked. `
+            + `It is not affiliated with any studio or publisher.${countSentence(stats)}`}
         </p>
       </div>
 

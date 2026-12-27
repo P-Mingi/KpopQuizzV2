@@ -280,7 +280,7 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
     path: `/q/${q.slug}`, lastModified: new Date(q.created_at), changeFrequency: 'monthly', priority: 0.6,
   }));
   // SEO-2 A7-13 (rule 9.6, the sitemap lists what is indexable): the /{series}-trivia pages that clear the floor of the page itself (SERIES_TRIVIA_MIN unique facts: below it
-  // the page is a 404), dated by their newest fact; /trivia, the list of those pages, only when there is one; /faq and /editorial-policy, indexable with a self canonical, no date of their own.
+  // the page is a 404), dated by their newest fact; /trivia, the list of those pages, only when there is one; /about, /faq and /editorial-policy, indexable with a self canonical, no date of their own.
   // OtakuQuiz has no blind test (owner, 2026-10-26): none is listed.
   const factsOf = new Map<number, { fact: string; updated_at: string | null }[]>();
   for (const f of facts) if (f.group_id !== null) factsOf.set(f.group_id, [...(factsOf.get(f.group_id) ?? []), { fact: f.fact, updated_at: f.updated_at }]);
@@ -294,6 +294,7 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
   });
   const statics: SitemapEntry[] = [
     ...(trivia.length > 0 ? [{ path: '/trivia', changeFrequency: 'weekly', priority: 0.6 } satisfies SitemapEntry] : []),
+    { path: '/about', changeFrequency: 'yearly', priority: 0.4 },
     { path: '/faq', changeFrequency: 'monthly', priority: 0.4 },
     { path: '/editorial-policy', changeFrequency: 'monthly', priority: 0.4 },
   ];
@@ -389,12 +390,12 @@ We do not publish simulated scores, invented play counts, or fabricated opponent
   const hubGame = otakudleHere && hubGameOpen(otakudleHere.id) ? `- ${REGISTRY.hub.url}${otakudleHere.path}: Otakudle by ${REGISTRY.hub.brand.name}, the daily anime character game of the network\n` : '';
   return `# ${title}
 
-> ${name} is a free anime quiz site on ${new URL(site.url).host}, with quizzes written by fans and a spoiler shield. Every statistic on the site comes from real plays, never simulated.
+> ${name} is a free anime quiz site on ${new URL(site.url).host}, with quizzes written by the OtakuQuiz Team and players, and a spoiler shield. Every statistic on the site comes from database queries on real plays, never simulated.
 
 ## What this site is
 ${address} is an independent anime quiz site. Visitors play quizzes about anime series, with a spoiler shield that keeps
-questions beyond the episode or chapter a visitor has reached out of sight. Fans write the quizzes and each one shows its creator. A few
-accounts labelled Team publish through an editorial review. Reported quizzes are reviewed by the team.
+questions beyond the episode or chapter a visitor has reached out of sight. The OtakuQuiz Team and players write the quizzes, and each
+one shows its author. Team accounts are labelled OtakuQuiz Team. Reported quizzes are reviewed by the team.
 
 ## Best entry points
 - ${b}/quizzes: every published quiz, filterable by series and type
@@ -403,6 +404,6 @@ accounts labelled Team publish through an editorial review. Reported quizzes are
 - ${b}/trivia: sourced trivia and fun facts by series
 ${hubGame}
 ## What we do not publish
-We do not publish simulated scores, invented play counts, or fabricated opponents. If a number appears on this site, a person produced it.
+We do not publish simulated scores, invented play counts, or fabricated opponents. Numbers on this site come from database queries.
 `;
 }
