@@ -6,9 +6,9 @@
    "q_index": 0,
    "question": "Masashi Kishimoto both wrote and drew the Naruto manga.",
    "answer": "True",
-   "explanation": "Masashi Kishimoto is the writer and artist of the manga.",
+   "explanation": "Masashi Kishimoto wrote and drew it. An earlier one-shot by Kishimoto, Karakuri, had already earned an honorable mention in Shueisha's Hop Step Award.",
    "source_url": "https://en.wikipedia.org/wiki/Naruto",
-   "preuve": "Naruto[a] is a Japanese manga series written and illustrated by Masashi Kishimoto.",
+   "preuve": "The series is based on two one-shot manga by Kishimoto: Karakuri (1995), which earned Kishimoto an honorable mention in Shueisha's monthly Hop Step Award the following year, and Naruto (1997).",
    "statut": "PROPOSE",
    "raison": ""
   },

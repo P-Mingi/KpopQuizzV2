@@ -6,7 +6,7 @@
    "q_index": 0,
    "question": "Which title is given to the knight Igris?",
    "answer": "Blood-Red Commander",
-   "explanation": "Igris is called the Blood-Red Commander and serves as a knight of high rank among the shadows.",
+   "explanation": "Igris is called the Blood-Red Commander. Grand Marshal is the position of a different shadow, Bellion.",
    "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
    "preuve": "Igris, the Blood-Red Commander, is a high-ranking knight with exceptional swordsmanship and loyalty, holding the position of marshal that rivals Beru but is overshadowed by Bellion.",
    "statut": "PROPOSE",
@@ -46,9 +46,9 @@
    "q_index": 4,
    "question": "Who is Sung Jin-woo's younger sister?",
    "answer": "Sung Jin-ah",
-   "explanation": "Jinah is a high school student and not a Hunter, which is part of why Jin-woo works so hard for his family.",
+   "explanation": "Jin-ah is a civilian, an ordinary high school student, which sets her apart from her brother. She is no Hunter.",
    "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
-   "preuve": "Sung Jinah (성진아; Seong Jina) is Jin-woo's younger sister.",
+   "preuve": "Unlike her brother, she is a civilian and normal student in high school.",
    "statut": "PROPOSE",
    "raison": ""
   },
@@ -66,7 +66,7 @@
    "q_index": 6,
    "question": "At the start of the story, which Hunter rank does Sung Jin-woo hold?",
    "answer": "E-Rank",
-   "explanation": "Jin-woo begins at E-Rank, the lowest level, before the System picks him as a Player.",
+   "explanation": "He is first known as the weakest E-Rank Hunter in South Korea.",
    "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
    "preuve": "Originally known as the weakest E-Rank South Korean Hunter, he gets the chance of a lifetime when he is selected as a Player by Mysterious System.",
    "statut": "PROPOSE",
@@ -90,6 +90,23 @@
    "today": "Which Hunter is Sung Jin-woo's younger sister?",
    "proposed": "Who is Sung Jin-woo's younger sister?",
    "why": "She is a civilian, not a Hunter."
+  },
+  {
+   "q_index": 0,
+   "field": "options",
+   "today": [
+    "Shadow Marshal",
+    "Iron Vanguard",
+    "Blood-Red Commander",
+    "Crimson Duke"
+   ],
+   "proposed": [
+    "Grand Marshal",
+    "Iron Vanguard",
+    "Blood-Red Commander",
+    "Crimson Duke"
+   ],
+   "why": "Shadow Marshal can be read as right (the page says Igris holds the position of marshal). Grand Marshal is Bellion's position, so it is clearly wrong."
   }
  ]
 }

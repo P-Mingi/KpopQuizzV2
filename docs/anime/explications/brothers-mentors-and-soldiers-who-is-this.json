@@ -16,9 +16,9 @@
    "q_index": 1,
    "question": "Which character is this? Clues: The younger brother of the Fullmetal Alchemist / Shares a surname with the lead alchemist / His name is written アルフォンス・エルリック in Japanese",
    "answer": "Alphonse Elric",
-   "explanation": "Alphonse is the younger brother. He travels with Edward in search of the Philosopher Stone so both can recover their bodies.",
+   "explanation": "Alphonse is the younger of the two. With Edward he scours the country for the Philosopher's Stone, hoping to get their bodies back.",
    "source_url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters",
-   "preuve": "Alphonse \"Al\" Elric (アルフォンス・エルリック, Arufonsu Erurikku) is Edward's younger brother.",
+   "preuve": "Alphonse \"Al\" Elric (アルフォンス・エルリック, Arufonsu Erurikku) is Edward's younger brother. Together, both of them scour the country in search of the Philosopher's Stone in the hopes of restoring their bodies.",
    "statut": "PROPOSE",
    "raison": ""
   },
@@ -56,7 +56,7 @@
    "q_index": 5,
    "question": "Which character is this? Clues: Goes by the Strong Arm Alchemist / Part of the military allies of the main cast / His name is written アレックス・ルイ・アームストロング in Japanese",
    "answer": "Alex Louis Armstrong",
-   "explanation": "Major Armstrong is the Strong Arm Alchemist, a huge man who can burst into tears at the slightest occasion.",
+   "explanation": "Major Armstrong is a tall and very muscular State Alchemist, comically emotional and proud to show off his strength.",
    "source_url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters",
    "preuve": "Major Alex Louis Armstrong (アレックス・ルイ・アームストロング, Arekkusu Rui Āmusutorongu), the \"Strong Arm Alchemist\" (豪腕の錬金術師, Gōwan no Renkinjutsushi), is a tall, large and comically emotional State Alchemist who will burst into tears or joyous praise, given the right situation, and embraces others in an effort to console them.",
    "statut": "PROPOSE",
@@ -96,9 +96,9 @@
    "q_index": 9,
    "question": "Which character is this? Clues: A survivor of the Ishbalan people / Depicted as a warrior priest / His name is written 傷の男（スカー） in Japanese",
    "answer": "Scar",
-   "explanation": "Scar is a survivor of the Ishbalan Extermination Campaign, named for the scar across his face.",
+   "explanation": "Scar lived through the Ishbalan Extermination Campaign and at first hunted State Alchemists for their part in the slaughter of his people.",
    "source_url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters",
-   "preuve": "Scar (傷の男（スカー）, Sukā; literally \"the scarred man\") is one of the survivors of the Ishbalan Extermination Campaign,[ch. 6] and named for the scar across his face.",
+   "preuve": "Scar's brother, who had been researching Amestrian alchemy and Xingese alkahestry (considered heresy by Ishbalans) in an attempt to gain power against the State, gives Scar his right arm in order to save his life.[ch. 61] Scar initially targeted State Alchemists for their role in his people's slaughter, even becoming an enemy of the Elrics after he killed Nina Tucker as an act of mercy after she w",
    "statut": "PROPOSE",
    "raison": ""
   }

@@ -6,9 +6,9 @@
    "q_index": 0,
    "question": "Kohei Horikoshi wrote and drew every chapter of the My Hero Academia manga himself.",
    "answer": "True",
-   "explanation": "Kohei Horikoshi is credited as writer and artist of the whole serial.",
+   "explanation": "Horikoshi wrote and drew it after an earlier series of his own, Barrage, was canceled when it had only reached two volumes.",
    "source_url": "https://en.wikipedia.org/wiki/My_Hero_Academia",
-   "preuve": "Written and illustrated by Kōhei Horikoshi, My Hero Academia began its serialization in Shueisha's shōnen manga magazine Weekly Shōnen Jump on July 7, 2014.",
+   "preuve": "Writer Kōhei Horikoshi stated that after his previous series Barrage was canceled after just two volumes, he was depressed and out of ideas.",
    "statut": "PROPOSE",
    "raison": ""
   },
@@ -46,9 +46,9 @@
    "q_index": 4,
    "question": "Dish performed the opening No.1 in season 5.",
    "answer": "True",
-   "explanation": "No.1 by Dish opened the first 13 episodes of the fifth season.",
+   "explanation": "From episode 14 of season 5, Merry-Go-Round by Man with a Mission took over the opening that No.1 by Dish had held.",
    "source_url": "https://en.wikipedia.org/wiki/My_Hero_Academia_(TV_series)",
-   "preuve": "For the first 13 episodes of the fifth season, the opening theme is \"No.1\" by Dish, while the ending theme is \"Ashiato\" (足跡; lit. 'Footprints') by the Peggies.",
+   "preuve": "From episode 14 onwards, the opening theme is \"Merry-Go-Round\" by Man with a Mission, while the ending theme is \"Uso ja Nai\" (嘘じゃない; lit. 'Not a Lie') by Soshi Sakiyama.",
    "statut": "PROPOSE",
    "raison": ""
   },

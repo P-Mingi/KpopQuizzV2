@@ -6,9 +6,9 @@
    "q_index": 0,
    "question": "Gege Akutami is the sole creator of the Jujutsu Kaisen manga, handling both the writing and the drawing.",
    "answer": "True",
-   "explanation": "Gege Akutami is credited with both the story and the art.",
+   "explanation": "Both jobs are Akutami's on the main manga. The spin-off Jujutsu Kaisen Modulo split them: Akutami wrote it and Yuji Iwasaki drew it.",
    "source_url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen",
-   "preuve": "'Sorcery Battle'[a]) is a Japanese manga series written and illustrated by Gege Akutami.",
+   "preuve": "A short-term spin-off sequel manga series written by Akutami and illustrated by manga artist Yūji Iwasaki [ja], titled Jujutsu Kaisen Modulo, ran in Weekly Shōnen Jump from September 2025 to March 2026.",
    "statut": "PROPOSE",
    "raison": ""
   },
@@ -46,9 +46,9 @@
    "q_index": 4,
    "question": "The Japanese title 呪術廻戦 can be read roughly as Sorcery Battle.",
    "answer": "True",
-   "explanation": "Jujutsu Kaisen is usually left in Japanese in English. Its characters can be rendered roughly as Sorcery Battle.",
+   "explanation": "Sorcery Battle is only a rough gloss of 呪術廻戦, but it is the one given beside the Japanese title.",
    "source_url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen",
-   "preuve": "Jujutsu Kaisen (呪術廻戦; rgh. 'Sorcery Battle'[a]) is a Japanese manga series written and illustrated by Gege Akutami.",
+   "preuve": "'Sorcery Battle'[a]) is a Japanese manga series written and illustrated by Gege Akutami.",
    "statut": "PROPOSE",
    "raison": ""
   },
