@@ -1,6 +1,6 @@
 'use client';
 
-// CM-7: News (prototype scrNews). The page renders the frame only: head, "Official sources only, no rumours". The stories are fetched
+// CM-7: News (prototype scrNews). The page renders the frame only: head, the "AI-assisted" chip, "Official sources only, no rumours". The stories are fetched
 // when the fan taps "Show today's news" and not before (nothing is read on page load). After the tap: the stories of the day, each with its source link and "Wrong information?",
 // the real hearts and comments of the post. No post yet, or a failed read, says so; no story is ever made up. `initial` lets a test or a capture start from a loaded answer.
 
@@ -49,6 +49,7 @@ export function NewsScreen({ spaceId, initial }: { spaceId: number; initial?: Ne
       <div className="stamp">{day ? <><b>{day}</b><span className="dot" /></> : null}Today in K-pop</div>
       <h1 className="cm7-t">Today in K-pop</h1>
       <div className="cm7-chips">
+        <span className="cm7-aib"><Ic name="sparkle" size="xs" />AI-assisted</span>
         <span className="cm7-lock">Official sources only, no rumours</span>
       </div>
 

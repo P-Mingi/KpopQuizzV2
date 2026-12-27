@@ -13,6 +13,7 @@
 .cm7-t { font-size: 28px; line-height: 1.15; letter-spacing: -.025em; margin: 6px 0 4px; font-weight: 800; color: var(--cms-ink); }
 .cm7-sub { color: var(--cms-mut); font-size: 15px; margin: 0; }
 .cm7-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 4px; }
+.cm7-aib { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--cms-surf); color: var(--cms-ink2); border: 1px solid var(--cms-line2); }
 .cm7-lock { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--cms-mut); }
 .cm7-ask { padding: 16px; margin-top: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .cm7-ask b { font-size: 15px; } .cm7-ask p { margin: 0 0 6px; font-size: 14px; color: var(--cms-mut); line-height: 1.5; }
