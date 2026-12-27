@@ -6,9 +6,9 @@
    "q_index": 0,
    "question": "Hyūganatsu is the author of the story, and Touko Shino draws the illustrations of the published light novels.",
    "answer": "True",
-   "explanation": "Hyuganatsu writes the series and Touko Shino draws the published light novels. The story began online before any illustrator was attached.",
+   "explanation": "Yes. Shino's art for the light novels was also gathered in an artbook, which Shufunotomo released on January 31, 2024.",
    "source_url": "https://en.wikipedia.org/wiki/The_Apothecary_Diaries",
-   "preuve": "The Apothecary Diaries (Japanese: 薬屋のひとりごと, Hepburn: Kusuriya no Hitorigoto; lit. 'Apothecary's Soliloquy') is a Japanese light novel series written by Hyūganatsu and illustrated by Touko Shino.",
+   "preuve": "On January 31, 2024, Shufunotomo released an artbook for the series, which included all the illustrations featured in the light novel up to that point as well as new art by Touko Shino.",
    "statut": "PROPOSE",
    "raison": ""
   },
@@ -26,9 +26,9 @@
    "q_index": 2,
    "question": "The tale began as a web novel on Shōsetsuka ni Narō in 2011, then Shufunotomo issued a single book in 2012 and a Hero Bunko light novel line from August 29, 2014.",
    "answer": "True",
-   "explanation": "The order is web first, print later. Shufunotomo released one book in 2012 with other illustrations, then restarted as a Hero Bunko light novel with Touko Shino.",
+   "explanation": "True. J-Novel Club later picked up the light novels for English readers, announcing the license in November 2020.",
    "source_url": "https://en.wikipedia.org/wiki/The_Apothecary_Diaries",
-   "preuve": "In 2014, Shufunotomo began to publish the series again, illustrated by Touko Shino.",
+   "preuve": "J-Novel Club announced in November 2020 that it had licensed the light novel series.",
    "statut": "PROPOSE",
    "raison": ""
   },
@@ -66,9 +66,9 @@
    "q_index": 6,
    "question": "A second manga take, drawn by Minoji Kurata for Shogakukan's Monthly Sunday Gene-X, launched on August 19, 2017.",
    "answer": "True",
-   "explanation": "Readers can follow two manga at once. Minoji Kurata draws the Shogakukan one, subtitled around Maomao notes on the inner palace, from August 2017.",
+   "explanation": "Yes. This second version is subtitled Maomao's Notes on the Inner Palace, and it had 23 volumes as of December 9, 2026.",
    "source_url": "https://en.wikipedia.org/wiki/The_Apothecary_Diaries",
-   "preuve": "An alternative manga adaptation, titled The Apothecary Diaries: Maomao's Notes on the Inner Palace (薬屋のひとりごと～猫猫の後宮謎解き手帳～, Kusuriya no Hitorigoto: Maomao no Kōkyū Nazotoki Techō), illustrated by Minoji Kurata, began in Shogakukan's Monthly Sunday Gene-X on August 19, 2017.",
+   "preuve": "As of December 9, 2026, 23 volumes have been published.",
    "statut": "PROPOSE",
    "raison": ""
   },
@@ -96,9 +96,9 @@
    "q_index": 9,
    "question": "Counting the light novels and both manga series, the franchise had more than 17 million copies in circulation by August 2026.",
    "answer": "False",
-   "explanation": "False by a wide margin: the franchise passed 57 million copies by August 2026. It already stood above 27 million in November 2023.",
+   "explanation": "False: 17 million is much too low. The franchise had already passed 31 million copies by January 2024.",
    "source_url": "https://en.wikipedia.org/wiki/The_Apothecary_Diaries",
-   "preuve": "By August 2026, the franchise had over 57 million copies in circulation.",
+   "preuve": "By January 2024, the franchise had over 31 million copies in circulation.",
    "statut": "PROPOSE",
    "raison": ""
   }

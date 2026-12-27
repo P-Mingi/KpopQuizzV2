@@ -1,0 +1,107 @@
+{
+ "slug": "solo-leveling-in-three-clues-works-seasons-songs-and-places",
+ "intro": "Ten rounds of three growing clues each, to name a Solo Leveling novel, comic, season, song, film, dungeon, guild or army. Light spoilers up to Season 2.",
+ "items": [
+  {
+   "q_index": 0,
+   "question": "Which version of Solo Leveling do these clues describe? Clues: It is the oldest form of the story. / Chugong wrote it, and KakaoPage first carried it in July 2016. / It was later printed by the Papyrus label of D&C Media.",
+   "answer": "The web novel",
+   "explanation": "The novel found a large audience on its home platform: it has drawn 2.4 million readers on KakaoPage since 2016.",
+   "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+   "preuve": "Since 2016, the novel has garnered 2.4 million readers in KakaoPage.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 1,
+   "question": "Which version of Solo Leveling do these clues describe? Clues: It is a comic that adapts the original text. / KakaoPage began serializing it in March 2018. / It finished in December 2021.",
+   "answer": "The webtoon",
+   "explanation": "D&C Media has also gathered the chapters in book form, reaching 15 volumes as of October 2025.",
+   "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+   "preuve": "Its individual chapters have been collected and published in 15 volumes by D&C Media, as of October 2025.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 2,
+   "question": "Which part of the anime do these clues describe? Clues: A-1 Pictures animated it. / A compilation film retelling it reached Japanese cinemas in late 2024. / A recap special covered its first seven episodes.",
+   "answer": "Season 1 of the anime",
+   "explanation": "Its first run filled the winter of 2024, early January to the end of March, on Tokyo MX, with Crunchyroll holding it outside Asia.",
+   "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling_season_1",
+   "preuve": "It is produced by A-1 Pictures and directed by Shunsuke Nakashige, with Noboru Kimura [ja] writing the scripts, Tomoko Sudo designing the characters, and Hiroyuki Sawano composing the music.[1] The first season was originally scheduled for 2023,[1] but was delayed and later aired from January 7 to March 31, 2024, on Tokyo MX and other networks.[2][a]",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 3,
+   "question": "Which part of the anime do these clues describe? Clues: It was made by the same studio as the first season. / It starts directly where the first season left off. / Its first two episodes were shown in Japanese cinemas together with a compilation film of the first season.",
+   "answer": "Season 2 of the anime",
+   "explanation": "Its subtitle is Arise from the Shadow, and it was made public once the finale of the first one had been broadcast.",
+   "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling_season_2",
+   "preuve": "After the broadcast of the first season finale, a second season, titled Solo Leveling: Arise from the Shadow, was announced.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 4,
+   "question": "Which theme song do these clues describe? Clues: It is a theme tune of the first season of the anime. / It plays at the start of the episodes, not at the end. / A K-pop group, Tomorrow X Together, joins the SawanoHiroyuki[nZk] project on it.",
+   "answer": "Level",
+   "explanation": "The next season changed its opening to Reawaker, by LiSA featuring Felix of Stray Kids, so Level stays with the first one.",
+   "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling_season_2",
+   "preuve": "The opening theme song is \"Reawaker\" performed by LiSA (feat.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 5,
+   "question": "Which title do these clues describe? Clues: It is a feature-length production, not a TV series. / It was announced as a sequel to the anime. / The anime's official site shows it as being in production.",
+   "answer": "Solo Leveling: Beyond the System",
+   "explanation": "Crunchyroll revealed it at Anime Expo 2026, and the co-producers include Netmarble, D&C Media and Kakao Piccoma.",
+   "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+   "preuve": "A sequel anime film titled Solo Leveling: Beyond the System was announced during Crunchyroll's panel at Anime Expo 2026.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 6,
+   "question": "Which adaptation do these clues describe? Clues: Its characters are played by real actors rather than drawn. / Netflix is behind it. / It was announced in July 2025.",
+   "answer": "The Netflix live-action series",
+   "explanation": "Byeon Woo-seok was announced as Sung Jin-woo, with Han So-hee as Cha Hae-in.",
+   "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+   "preuve": "In July 2025, Netflix announced a live-action television series based on the manhwa with Byeon Woo-seok starring as Sung Jin-woo, and Han So-hee as Cha Hae-in.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 7,
+   "question": "Which place in the story do these clues describe? Clues: A hunter party goes in and almost nobody comes back. / It is a rare dungeon of overwhelming strength, and it changes Jin-woo's life. / Lee Joo-hee and Song Chi-yul both made it out alive.",
+   "answer": "The double dungeon",
+   "explanation": "Song Chi-yul, named in the last clue, is a C-Rank Hunter who teaches kumdo. Six people in all survived the incident.",
+   "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+   "preuve": "He is one of Jin-woo's old friends, having known him since he was an E-Rank Hunter, and one of the six survivors of the double dungeon incident.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 8,
+   "question": "Which guild do these clues describe? Clues: It is a hunter guild led by an S-Rank Hunter. / Its master specialises in transformation magic. / That master was the first S-Rank to spot that Jin-woo can grow.",
+   "answer": "The White Tiger Guild",
+   "explanation": "Its Guild Master is Baek Yoon-ho, and Ahn Sangmin, a manager at the guild, tries to recruit Jin-woo.",
+   "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+   "preuve": "He is the Guild Master of the White Tiger Guild.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 9,
+   "question": "Which force do these clues describe? Clues: Its members are not living humans. / Unlike the summons of other Hunters, they can grow and even talk. / They were raised from death by the power of a monarch.",
+   "answer": "The Shadow Army",
+   "explanation": "These soldiers come in grades, and speech is not for all of them: only those of commander or general grade can talk.",
+   "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+   "preuve": "Only soldiers of commander/general grade can speak.",
+   "statut": "PROPOSE",
+   "raison": ""
+  }
+ ],
+ "quiz_fixes": []
+}

@@ -14,7 +14,7 @@
   },
   {
    "q_index": 1,
-   "question": "Who is this boy? Clues: Gon's best friend / His eldest brother is Illumi Zoldyck / His name is written キルア=ゾルディック in Japanese",
+   "question": "Who is this boy? Clues: Becomes a close friend of Gon / His eldest brother is Illumi Zoldyck / His name is written キルア=ゾルディック in Japanese",
    "answer": "Killua Zoldyck",
    "explanation": "Killua was trained as an assassin from birth in the famous Zoldyck family, and he meets Gon during the Hunter Exam.",
    "source_url": "https://en.wikipedia.org/wiki/List_of_Hunter_%C3%97_Hunter_characters",
@@ -74,11 +74,11 @@
   },
   {
    "q_index": 7,
-   "question": "Who is this head of a family? Clues: Killua's father / Head of a family of assassins / His name is written シルバ=ゾルディック in Japanese",
+   "question": "Who is this man? Clues: Killua's father / A silent, pensive figure / His name is written シルバ=ゾルディック in Japanese",
    "answer": "Silva Zoldyck",
-   "explanation": "Silva is a quiet, thoughtful man who sees the journey of Killua with Gon as a step in preparing him to lead the family.",
+   "explanation": "Silva lets Killua leave with Gon to look for Gon's father, seeing it as a step in training the family's future head assassin.",
    "source_url": "https://en.wikipedia.org/wiki/List_of_Hunter_%C3%97_Hunter_characters",
-   "preuve": "Silva Zoldyck (シルバ=ゾルディック, Shiruba Zorudikku) is Killua's father.",
+   "preuve": "He allows Killua to go along with Gon on their journey to find his father, but only because he sees it as a crucial step in his development as the head assassin of the Zoldyck Family.[ch. 42] During the auction in Yorknew City, Silva and Zeno are both hired by the Ten Dons to assassinate the Phantom Troupe, but withdraw from the job when their clients are killed due to a job taken by Illumi, Maha,",
    "statut": "PROPOSE",
    "raison": ""
   }
@@ -90,6 +90,27 @@
    "today": "Closes the first half of the cast list",
    "proposed": "His name is written シルバ=ゾルディック in Japanese",
    "why": "The clue described the layout of a cast list, not the character."
+  },
+  {
+   "q_index": 1,
+   "field": "clues[0]",
+   "today": "Gon's best friend",
+   "proposed": "Becomes a close friend of Gon",
+   "why": "The page says Gon becomes close friends with Killua, Kurapika and Leorio; it does not rank Killua as best friend."
+  },
+  {
+   "q_index": 7,
+   "field": "question",
+   "today": "Who is this head of a family?",
+   "proposed": "Who is this man?",
+   "why": "The page does not call Silva the head of the family."
+  },
+  {
+   "q_index": 7,
+   "field": "clues[1]",
+   "today": "Head of a family of assassins",
+   "proposed": "A silent, pensive figure",
+   "why": "The page does not call Silva the head of a family; it describes him with these words."
   }
  ]
 }

@@ -1,14 +1,14 @@
 {
  "slug": "the-old-hero-party-and-after-who-is-this",
- "intro": "Eight mages, warriors and priests of Frieren, from the old Hero Party to the companions who travel with the elf afterwards. Three clues each, for viewers of the early arcs.",
+ "intro": "Eight characters of Frieren: the old Hero Party, the companions who travel with the elf afterwards and one demon. Three clues each, for viewers of the early arcs.",
  "items": [
   {
    "q_index": 0,
    "question": "Who is this mage? Clues: An elven mage / More than a thousand years old / Her name is written フリーレン in Japanese",
    "answer": "Frieren",
-   "explanation": "Frieren is an elf from the old Hero Party who is more than a thousand years old, so decades feel short to her.",
+   "explanation": "It was the mage Flamme who rescued Frieren from demons more than a thousand years back, and that left a lifelong resolve to eradicate them.",
    "source_url": "https://en.wikipedia.org/wiki/List_of_Frieren_characters",
-   "preuve": "An elven mage over a thousand years old, Frieren is a former member of the Hero Party that defeated the Demon King.",
+   "preuve": "Over a millennium ago, the mage Flamme saved her from demons, instilling in Frieren a lifelong dedication to eradicating them.",
    "statut": "PROPOSE",
    "raison": ""
   },
@@ -16,9 +16,9 @@
    "q_index": 1,
    "question": "Who is this apprentice? Clues: The elf's apprentice / Raised by the priest Heiter / Her name is written フェルン in Japanese",
    "answer": "Fern",
-   "explanation": "Fern is a war orphan whom Heiter took in. She trained hard so that she could stand on her own.",
+   "explanation": "Fern met Frieren at nine, during a visit the elf paid to Heiter, and asked to be taught magic to become a full-fledged mage.",
    "source_url": "https://en.wikipedia.org/wiki/List_of_Frieren_characters",
-   "preuve": "She is a war orphan from a southern country who lost her parents and was about to commit suicide by jumping off a ravine when Heiter rescued her.",
+   "preuve": "She later met Frieren, who visited Heiter when she was nine years old, and requested that Frieren teach her magic so she could become a full-fledged mage.",
    "statut": "PROPOSE",
    "raison": ""
   },
@@ -26,9 +26,9 @@
    "q_index": 2,
    "question": "Who is this warrior? Clues: A young warrior / Recommended to the elf by a dwarf warrior / His name is written シュタルク in Japanese",
    "answer": "Stark",
-   "explanation": "Stark was raised by Eisen and takes the front line, a job that two mages are poorly placed to do.",
+   "explanation": "Timid by nature, Stark is nonetheless a strong and capable fighter who stays loyal to the companions on the road.",
    "source_url": "https://en.wikipedia.org/wiki/List_of_Frieren_characters",
-   "preuve": "A young warrior who Eisen raised, who serves as a replacement for him on Frieren's adventure.",
+   "preuve": "Despite his timid nature, Stark is a strong and capable warrior and loyal to his companions.",
    "statut": "PROPOSE",
    "raison": ""
   },
@@ -76,9 +76,9 @@
    "q_index": 7,
    "question": "Which demon is this? Clues: A demon sealed away long ago / Invented the spell Zoltraak / His name is written クヴァール in Japanese",
    "answer": "Qual",
-   "explanation": "Qual created Zoltraak. Human researchers studied the spell while he was sealed, and it became a standard attack for mages.",
+   "explanation": "Several decades after the sealing, Frieren breaks it open and, helped by Fern, destroys Qual.",
    "source_url": "https://en.wikipedia.org/wiki/List_of_Frieren_characters",
-   "preuve": "Qual is the creator of \"Zoltraak\", a powerful offensive magic which becomes the mages' standard attack spell after human researchers studied and deciphered it while he was sealed.",
+   "preuve": "Several decades later, Frieren unseals and destroys him with Fern's assistance.",
    "statut": "PROPOSE",
    "raison": ""
   }
