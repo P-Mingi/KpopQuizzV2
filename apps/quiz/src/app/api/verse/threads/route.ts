@@ -5,6 +5,7 @@ import { createServerClient, createServiceRoleClient } from '@/lib/supabase/serv
 import { communityGroupExists, ownPhotoPath, wantsCommunity } from '@/lib/ux-v1/p8/community-write';
 import { checkText, fileFlag, underRateCap, isTrusted, isBlockedInSpace } from '@/lib/verse/moderation';
 import { slugify } from '@/lib/verse/slug';
+import { refreshCommunityHome } from '@/lib/ux-v1/p8/refresh';
 
 import type { NextRequest } from 'next/server';
 
@@ -69,5 +70,6 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   if (hit?.action === 'flag') {
     await fileFlag({ target_type: 'comment', target_id: (c as { id: number }).id, group_id: groupId, reporter: null, reason: `Auto-flag: term "${hit.term}"` });
   }
+  refreshCommunityHome();
   return NextResponse.json({ ok: true, id: threadId, slug });
 }

@@ -42,4 +42,11 @@ describe('GET /auth/callback by build', () => {
     expect(seen.exchange).toBe(1);
     expect(res.headers.get('location')).toBe('https://kpopquiz.org/login');
   });
+
+  it('kpop: a sign-in Auth refuses because the account is banned lands on /banned, not on /login', async () => {
+    const { GET } = await routeOn('kpop');
+    const res = await GET(new NextRequest('https://kpopquiz.org/auth/callback?error=access_denied&error_code=user_banned'));
+    expect(res.headers.get('location')).toBe('https://kpopquiz.org/banned');
+    expect(seen.exchange).toBe(0);
+  });
 });

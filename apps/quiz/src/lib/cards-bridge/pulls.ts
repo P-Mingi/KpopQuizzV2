@@ -61,7 +61,7 @@ async function readPulls(): Promise<Pull[]> {
   return visiblePulls(data, team);
 }
 
-const cachedPulls = unstable_cache(readPulls, ['cards-bridge:pulls:v1'], { revalidate: 60, tags: ['community'] });
+const cachedPulls = unstable_cache(readPulls, ['cards-bridge:pulls:v1'], { revalidate: 600, tags: ['community'] });
 
 /** The panel of the community rail, or null: switch off, too few pulls, any failure. */
 export async function loadCardsPulls(now: number = Date.now()): Promise<React.ReactElement | null> {

@@ -8,6 +8,7 @@ import { useAnnounce, useUxToast } from '@/components/ux-v1/toast';
 import { takePendingAction } from '@/lib/ux-v1/a0/pending-action';
 import { percents, plural } from '@/lib/ux-v1/p8/format';
 
+import { useCommunityLive } from './live';
 import { useP8Viewer, useRequireAuth } from './viewer';
 
 import type { TodayDebate } from '@/lib/ux-v1/p8/types';
@@ -38,7 +39,10 @@ export function useDebateVote(debate: TodayDebate): {
   const toast = useUxToast();
   const announce = useAnnounce();
   const [known, setSide] = useState<Side | null>(null);
-  const [votes, setVotes] = useState<[number, number]>(debate.votes);
+  const [voted, setVotes] = useState<[number, number] | null>(null);
+  // The answer to this fan's vote, else the split of now, else the one of the page.
+  const live = useCommunityLive()?.debate;
+  const votes: [number, number] = voted ?? (live && live.date === debate.date ? live.votes : debate.votes);
   const [busy, setBusy] = useState(false);
   const lsKey = `kq_debate_${debate.date}`;
   // The legacy island's lock (kq_debate_<date>), read as an external store: null on the

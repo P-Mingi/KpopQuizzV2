@@ -34,6 +34,7 @@ import { playRowFormats } from '@/lib/groups/play-formats';
 import { groupCardsDoor } from '@/lib/groups/play-formats-server';
 import { loadAlbumBlock } from '@/lib/affiliate/album-loader';
 import { loadKpopdleGroup } from '@/lib/passerelles/group-line';
+import { getPulseGroupLink } from '@/lib/pulse/group-link';
 import { joinSiteUrl } from '@/lib/site/base-path';
 import { RELATED_GROUPS } from '@/lib/related-groups';
 import { buildAnswerChunks, buildAnswerFirst, sourcedDebutYear } from '@/lib/seo/answer-first';
@@ -50,7 +51,9 @@ import { getWmaGroupSlugs } from '@/lib/personality/data';
 import { whichMemberPath } from '@/lib/personality/view';
 import { generationShort, groupGeneration } from '@/lib/generations/generations';
 import { groupPhotoUrl } from '@/lib/ux-v1/a0/group-photos';
+import { typeArt } from '@/lib/ux-v1/a0/home-art';
 import { QUIZ_TYPE_ICON } from '@/lib/ux-v1/a0/icons';
+import { IS_KPOP } from '@/lib/site/genre';
 import { getGroupCommentsWithTeam, getGroupsIndex, getHubQuizzes, getPlayableSongs } from '@/lib/ux-v1/p3/data';
 import { getHubGrowth } from '@/lib/ux-v1/p3/growth-data';
 import { mergeHubFaqs } from '@/lib/ux-v1/p3/faq';
@@ -131,9 +134,9 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   // revalidate (never a 500, never cached for an hour as the truth).
   const r = {
     // Today's reads (same functions, same args): they feed the locked SEO parts.
-    initialQuizzes: () => read(getQuizzesByGroup(g.id, 'popular', 0, 10), '[group-hub v11] getQuizzesByGroup'),
-    newestQuizzes: () => read(getQuizzesByGroup(g.id, 'newest', 0, 5), '[group-hub v11] getNewestByGroup'),
-    relatedQuizzes: () => read(getRelatedQuizzes(relatedSlugs), '[group-hub v11] getRelatedQuizzes'),
+    initialQuizzes: () => read(getQuizzesByGroup(g.id, 'popular', 0, 10, 'hub'), '[group-hub v11] getQuizzesByGroup'),
+    newestQuizzes: () => read(getQuizzesByGroup(g.id, 'newest', 0, 5, 'hub'), '[group-hub v11] getNewestByGroup'),
+    relatedQuizzes: () => read(getRelatedQuizzes(relatedSlugs, 'hub'), '[group-hub v11] getRelatedQuizzes'),
     triviaAvailable: () => read(slots ? Promise.resolve(slots.triviaAvailable) : hasTriviaPage(g.id, g.slug), '[group-hub v11] hasTriviaPage'),
     nameAllGame: () => read(slots ? Promise.resolve(null) : getGroupNameAllGame(g.id, g.slug), '[group-hub v11] getGroupNameAllGame'),
     blindtest: () => read(slots ? Promise.resolve({ qualifies: false, songs: 0 }) : getGroupBlindtestInfo(g.id), '[group-hub v11] getGroupBlindtestInfo'),
@@ -141,10 +144,10 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
     fanKnowledge: () => read(getGroupFanKnowledge(g.id, g.slug), '[group-hub v11] getGroupFanKnowledge'),
     comeback: () => read(slots ? Promise.resolve(null) : getGroupActiveComeback(g.id), '[group-hub v11] getGroupActiveComeback'),
     mvPulse: () => read(slots ? Promise.resolve(null) : getGroupMvPulse(g.id), '[group-hub v11] getGroupMvPulse'),
-    contentDate: () => read(getGroupContentDate(g.id), '[group-hub v11] getGroupContentDate'),
+    contentDate: () => read(getGroupContentDate(g.id, 'hub'), '[group-hub v11] getGroupContentDate'),
     // v11 reads (lib/ux-v1/p3/data.ts).
-    quizzes: () => read(getHubQuizzes(g.id), '[group-hub v11] getHubQuizzes'),
-    index: () => read(slots ? Promise.resolve([]) : getGroupsIndex(), '[group-hub v11] getGroupsIndex'),
+    quizzes: () => read(getHubQuizzes(g.id, 'hub'), '[group-hub v11] getHubQuizzes'),
+    index: () => read(slots ? Promise.resolve([]) : getGroupsIndex('hub'), '[group-hub v11] getGroupsIndex'),
     playable: () => read(slots ? Promise.resolve({} as Record<string, number>) : getPlayableSongs(), '[group-hub v11] getPlayableSongs'),
     comments: () => read(getGroupCommentsWithTeam(g.id), '[group-hub v11] getGroupComments'),
     // SEO-2B, A4-04 (check S2B-G6): the SEVENTEEN opening ends on its A4 draft's "Find out which SEVENTEEN member you are" when that page is
@@ -191,6 +194,8 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const cardsCard = promos ? await promos.cards : null;
   // ADS-READY-1 part C (NET_AFFILIATE, off, and an empty data file): the "Get the album" block, under the quiz list. Null while off: the tree below is today's.
   const albumBlock = slots || category ? null : await loadAlbumBlock(g.slug);
+  // PU-1: kpopquiz.org only, and only when the latest monthly Pulse has this group. Null = the tree below is today's.
+  const pulseLink = slots || category ? null : await getPulseGroupLink(g.slug, g.name);
   // The full published list (read fail-closed): its length is the real count.
   const published = quizzes.length;
   // SEO phase 1 (PR 15): the category hub links its 10 theme pages, each with its count of listed quizzes.
@@ -227,7 +232,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
       // SEO-2 R1-G3 (rule 4.2): the default intro of a hub with no curated one counts the published list too (gc), like the lead and the FAQ; only a failed read keeps the counter.
       : g.seo_intro || hubIntro?.text || generateDefaultIntro(got.quizzes === READ_FAILED ? g : gc);
   // The sources of the opening sentence, linked right after it (rulebook 3.8); none for a curated or default intro.
-  const introSources = hubIntro && intro === hubIntro.text ? hubIntro.sources : [];
+  const introSources = slots ? slots.introSources ?? [] : hubIntro && intro === hubIntro.text ? hubIntro.sources : [];
   // SEO-2B, A4-04 (check S2B-G6): a page the opening names (SEVENTEEN's Which member page) is linked on its words; the text stays the same.
   const introLink = hubIntro && intro === hubIntro.text ? hubIntro.link ?? null : null;
   const introNode = introLink && intro.includes(introLink.anchor)
@@ -264,6 +269,8 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   const faqChunks = chunks.map((c) => (c.question === genQuestion && genRec?.label ? { ...c, a: <GenerationAnswer name={g.name} label={genRec.label} /> } : c));
   const faqItems = mergeHubFaqs(groupFaqs.length >= 2 ? groupFaqs : [], faqChunks);
   const updated = formatContentMonth(contentDate);
+  // A page with its own dated text (slots.published) gives that day, the one it shows; every other hub the day of its newest quiz.
+  const modified = slots?.published ?? contentDate?.slice(0, 10);
   // Articles are a kpop feature: a site that passes slots has none (the links are kpop articles).
   const articles = slots ? [] : getGroupArticleLinks(g.slug);
 
@@ -326,7 +333,9 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
 
   const aboutLinks = Boolean(triviaAvailable || verseLink || hasQuizzes);
   const hasMembers = Boolean(nameAllGame && nameAllGame.members.length > 0);
-  const hasAbout = Boolean(answerLead || hasMembers || updated || aboutLinks);
+  // One date per page: a hub that shows the day of its own text prints no "Updated" month beside it.
+  const showUpdated = !slots?.published;
+  const hasAbout = Boolean(answerLead || hasMembers || (showUpdated && updated) || aboutLinks);
   const art = slots?.heroArt ?? null;
   // Only a given grouping becomes a prop: without it the client island receives (and the RSC payload carries) today's props.
   const groupingProp = slots?.grouping ? { grouping: slots.grouping } : {};
@@ -382,9 +391,11 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
 
   // The two blocks of the main column of the lower band. They are built here, unchanged, so that a site's own block
   // (slots.main) can come first without a slot that is undefined on the kpop page (the tree keeps today's two children).
+  // A site that passes slots can be left with links alone here: no heading over them.
+  const aboutHead = !slots || Boolean(answerLead || hasMembers);
   const aboutSection = hasAbout ? (
-    <section aria-labelledby="p3-about-h">
-      <h2 id="p3-about-h" className="ux-h2">About {g.name}</h2>
+    <section {...(aboutHead ? { 'aria-labelledby': 'p3-about-h' } : {})}>
+      {aboutHead ? <h2 id="p3-about-h" className="ux-h2">About {g.name}</h2> : null}
       {answerLead && events.length > 0 ? (
         <div className="p3-prose">
           <p>{answerLead}</p>
@@ -405,14 +416,19 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
       {nameAllGame && nameAllGame.members.length > 0 ? (
         <MemberTiles label={`${g.name} members`} groupName={g.name} tiles={nameAllGame.members} />
       ) : null}
-      {updated && contentDate ? (
+      {showUpdated && updated && contentDate ? (
         <p className="p3-updated">Updated <time dateTime={contentDate.slice(0, 10)}>{updated}</time></p>
       ) : null}
       {aboutLinks ? (
         <div className="p3-links">
           {triviaAvailable ? <UxLink href={`/${g.slug}-trivia`}><Icon name="book" />Learn before you play: {g.name} trivia</UxLink> : null}
           {verseLink ? <UxLink href={`/verse/${g.slug}`}><Icon name="globe" />Explore the {g.fandom_name} space on Verse</UxLink> : null}
-          {hasQuizzes ? <UxLink href={`/create?group=${g.slug}`}><Icon name="plus" />Make your own {g.name} quiz</UxLink> : null}
+          {pulseLink ? (
+            <>
+              {hasQuizzes ? <UxLink href={`/create?group=${g.slug}`}><Icon name="plus" />Make your own {g.name} quiz</UxLink> : null}
+              <UxLink href={pulseLink.href}><Icon name="music" />{pulseLink.label}</UxLink>
+            </>
+          ) : hasQuizzes ? <UxLink href={`/create?group=${g.slug}`}><Icon name="plus" />Make your own {g.name} quiz</UxLink> : null}
         </div>
       ) : null}
     </section>
@@ -503,7 +519,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
           )}
           {playRow ? <>{lead}{playRow}</> : lead}
           <div className="p3-actions" id="ghub-play">
-            {isEmptyGroup ? (
+            {slots?.actions ? slots.actions : isEmptyGroup ? (
               <>
                 <UxButton href={`/create?group=${g.slug}`} size="lg" icon="plus">Make the first quiz</UxButton>
                 <HubNotifyLoader groupId={g.id} groupName={g.name} />
@@ -644,7 +660,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
                       key={q.id}
                       href={`/q/${q.slug}`}
                       prefetch={false}
-                      lead={<span className="p3-rowico is-type"><Icon name={QUIZ_TYPE_ICON[q.quiz_type] ?? 't-classic'} /></span>}
+                      lead={<span className={`p3-rowico is-type${IS_KPOP ? ' ux-typeart' : ''}`} style={IS_KPOP ? { backgroundImage: `url(${typeArt(q.quiz_type)})` } : undefined}><Icon name={QUIZ_TYPE_ICON[q.quiz_type] ?? 't-classic'} /></span>}
                       title={cardAnchorOf(q)}
                       end={(
                         <time dateTime={q.created_at.slice(0, 10)}>
@@ -690,6 +706,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
                         <UxRow
                           key={f.person.username}
                           href={`/u/${f.person.username}`}
+                          prefetch={false}
                           lead={<UxAvatar name={f.person.displayName ?? f.person.username} src={f.person.avatarUrl} bg={f.person.avatarBg} fg={f.person.avatarText} size={40} />}
                           title={<PersonName name={f.person.displayName ?? f.person.username} accent={f.person.nameAccent} font={f.person.nameFont} bias={f.person.bias} />}
                           sub={`Lv ${lv} · ${getTitleForLevel(lv).en}`}
@@ -735,7 +752,8 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
         // file holds, written by a script and never typed). The category hub and the series hubs of OtakuQuiz name no group.
         '@id': `${origin}/${g.slug}-quiz#page`,
         isPartOf: { '@id': `${origin.replace(/\/+$/, '')}/#website` },
-        ...(contentDate ? { dateModified: contentDate.slice(0, 10) } : {}),
+        ...(slots?.published ? { datePublished: slots.published } : {}),
+        ...(modified ? { dateModified: modified } : {}),
         ...(category || slots ? {} : (() => { const about = musicGroupEntity(g.slug, g.name); return about ? { about } : {}; })()),
         mainEntity: {
           '@type': 'ItemList',

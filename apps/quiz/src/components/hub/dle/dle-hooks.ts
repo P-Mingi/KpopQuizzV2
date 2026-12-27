@@ -30,7 +30,13 @@ export function deviceStore(): KeyStore {
 export function useDleClient(): DleClient {
   return useMemo(() => {
     const rpc: DleRpc = (fn, args) => createBrowserClient().rpc(fn, args) as unknown as ReturnType<DleRpc>;
-    return dleClient(rpc, deviceStore());
+    // A session that cannot be read (its refresh failed) is unknown, not signed out.
+    const signedIn = async (): Promise<boolean> => {
+      const { data, error } = await createBrowserClient().auth.getSession();
+      if (error) throw error;
+      return data.session !== null;
+    };
+    return dleClient(rpc, deviceStore(), signedIn);
   }, []);
 }
 

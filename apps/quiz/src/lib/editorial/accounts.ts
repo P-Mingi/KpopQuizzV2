@@ -1,5 +1,6 @@
 import { unstable_cache } from 'next/cache';
 
+import { CACHE_TTL } from '@/lib/db/cache-policy';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 import { isMissingTable } from '@/lib/ux-v1/p8/features';
 import { isUxV12 } from '@/lib/ux-v12';
@@ -27,16 +28,25 @@ async function readAccounts(): Promise<EditorialAccount[]> {
   return (data ?? []) as EditorialAccount[];
 }
 
-const cachedAccounts = unstable_cache(readAccounts, ['v12:editorial:accounts:v1'], { revalidate: 300, tags: ['editorial'] });
+// Two entries for one small read. The pages read the first: nearly every ISR page asks who is in the team, and a page takes the shortest
+// revalidate of the caches it reads, so 5 minutes here made every hub, quiz page and passport regenerate every 5 minutes instead of
+// every hour (COUTS-1). The write gates (isEditorialUser) read the second, so a new Team account is refused as a fan within 5 minutes.
+// Never call isEditorialUser from a page: isTeamQuizCreator and getTeamIds are the page reads.
+const cachedAccounts = unstable_cache(readAccounts, ['v12:editorial:accounts:v1'], { revalidate: CACHE_TTL.catalog, tags: ['editorial'] });
+const cachedAccountsForGates = unstable_cache(readAccounts, ['v12:editorial:accounts:gates:v1'], { revalidate: 300, tags: ['editorial'] });
 
 /** Every editorial account row (active or retired). [] when the flag is off, the
  *  table does not exist yet or the read failed. */
 export async function getEditorialAccounts(): Promise<EditorialAccount[]> {
+  return accountsOf(cachedAccounts);
+}
+
+async function accountsOf(source: () => Promise<EditorialAccount[]>): Promise<EditorialAccount[]> {
   if (!isUxV12()) return [];
   try {
     // SEO-2 T-11: a cache layer that answers null, undefined or an error value (a timeout, a cold entry) is "nobody", never a non-array:
     // getTeamMap, getTeamIds and teamUsernames iterate this result, and a spread or for-of of a non-array is the 500 "(intermediate value) is not iterable".
-    const rows: unknown = await cachedAccounts();
+    const rows: unknown = await source();
     return Array.isArray(rows) ? rows : [];
   } catch (err) {
     console.error('[editorial] accounts read failed:', err instanceof Error ? err.message : err);
@@ -57,17 +67,17 @@ export async function getTeamIds(): Promise<Set<string>> {
   return new Set((await getTeamMap()).keys());
 }
 
-/** True for an active editorial account. They never act as fans: the P8 write
+/** True for an active editorial account (the write gates; a page asks isTeamQuizCreator). They never act as fans: the P8 write
  *  routes (like, reply, vote, challenge, fan debate) refuse them. */
 export async function isEditorialUser(userId: string | null | undefined): Promise<boolean> {
   if (!userId) return false;
-  return (await getTeamMap()).has(userId);
+  return (await accountsOf(cachedAccountsForGates)).some((a) => a.active && a.user_id === userId);
 }
 
 /** True when an active editorial (Team) account made the quiz: the one rule of the quiz pages of every site. A failed read means "not a Team quiz". */
 export async function isTeamQuizCreator(creatorId: string | null | undefined): Promise<boolean> {
   try {
-    return await isEditorialUser(creatorId ?? null);
+    return creatorId ? (await getTeamMap()).has(creatorId) : false;
   } catch {
     return false;
   }

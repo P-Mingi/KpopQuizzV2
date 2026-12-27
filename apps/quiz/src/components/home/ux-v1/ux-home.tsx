@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { IntentLink } from '@/components/ux-v1/intent-link';
 
 import { ActivityTicker } from '@/components/home/activity-ticker';
 import { Icon } from '@/components/ux-v1/icon';
@@ -84,7 +84,7 @@ export async function UxHome({ head, afterHeader, afterTrending, foot }: {
   // The generations hub link of the kpop foot (SEO Mission 2, part C), built once so the answer block can sit right before it.
   const generationsNote = (
     <p className="p1-note p1-gen">
-      <Link className="ux-lnk" href={GENERATIONS_HUB_PATH}>Explore K-pop generations<Icon name={IS_KPOP ? 'right' : 'arrow'} size="sm" /></Link>{IS_KPOP ? null : ' Which era each group belongs to, with sources.'}
+      <IntentLink className="ux-lnk" href={GENERATIONS_HUB_PATH}>Explore K-pop generations<Icon name={IS_KPOP ? 'right' : 'arrow'} size="sm" /></IntentLink>{IS_KPOP ? null : ' Which era each group belongs to, with sources.'}
     </p>
   );
 
@@ -136,7 +136,7 @@ export async function UxHome({ head, afterHeader, afterTrending, foot }: {
           {IS_KPOP ? (
             <div className="kqh-th">
               <h2 id="p1-trend-h"><Icon name="flame" className="ux-si" />Trending this week</h2>
-              <Link className="kqh-tall" href="/quizzes/popular-this-week">See all</Link>
+              <IntentLink className="kqh-tall" href="/quizzes/popular-this-week">See all</IntentLink>
             </div>
           ) : <SectionHeader id="p1-trend-h" icon="flame" title="Trending this week" action={{ href: '/quizzes/popular-this-week', label: 'See all' }} />}
           {/* Six cards as the live home (four in view at 1440 as the prototype, the
@@ -161,7 +161,7 @@ export async function UxHome({ head, afterHeader, afterTrending, foot }: {
             <section className="ux-sec ux-sec-lg p1-trend-sec kqh-trend kqh-best" aria-labelledby="p1-best-h">
               <div className="kqh-th">
                 <h2 id="p1-best-h"><Icon name="trophy" className="ux-si" />All time best</h2>
-                <Link className="kqh-tall" href="/most-liked">Most liked</Link>
+                <IntentLink className="kqh-tall" href="/most-liked">Most liked</IntentLink>
               </div>
               <div className="p1-trend">
                 <UxQuizGrid>

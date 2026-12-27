@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { IntentLink } from '@/components/ux-v1/intent-link';
 
 import { NetEditorialLink } from '@/components/network/net-editorial-link';
 import { UxPage } from '@/components/ux-v1/page';
@@ -104,7 +104,7 @@ export function KpopGamesPage({ data }: { data: KpopGamesData }): React.ReactEle
   return (
     <UxPage width="wide" className="kg-page">
       <nav className="ux-crumb kg-crumb" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
+        <IntentLink href="/">Home</IntentLink>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{GAMES_H1}</span>
       </nav>
@@ -128,7 +128,7 @@ export function KpopGamesPage({ data }: { data: KpopGamesData }): React.ReactEle
             <tbody>
               {games.map((g) => (
                 <tr key={g.id}>
-                  <th scope="row"><Link href={g.href}>{g.name}</Link></th>
+                  <th scope="row"><IntentLink href={g.href}>{g.name}</IntentLink></th>
                   <td>{g.what}</td>
                   <td>{g.duration}</td>
                   <td>{g.players}</td>
@@ -146,7 +146,7 @@ export function KpopGamesPage({ data }: { data: KpopGamesData }): React.ReactEle
           <p>{g.answer}</p>
           {g.links.length > 0 ? (
             <ul className={playable(g.href) ? 'kg-links' : 'kg-links is-groups'}>
-              {g.links.map((l) => <li key={l.href}><Link href={l.href}>{l.label}</Link></li>)}
+              {g.links.map((l) => <li key={l.href}><IntentLink href={l.href}>{l.label}</IntentLink></li>)}
             </ul>
           ) : null}
         </section>
@@ -170,7 +170,7 @@ export function KpopGamesPage({ data }: { data: KpopGamesData }): React.ReactEle
         {friends.items.map((it) => (
           <div key={it.title} className="kg-item">
             <h3>{it.title}</h3>
-            <p>{it.body}{it.link ? <> <Link href={it.link.href}>{it.link.label}</Link></> : null}</p>
+            <p>{it.body}{it.link ? <> <IntentLink href={it.link.href}>{it.link.label}</IntentLink></> : null}</p>
           </div>
         ))}
       </section>
@@ -182,12 +182,12 @@ export function KpopGamesPage({ data }: { data: KpopGamesData }): React.ReactEle
           <ul className="kg-grid">
             {grid.map((g) => (
               <li key={g.slug}>
-                <Link href={g.href}>{g.name} games</Link>
+                <IntentLink href={g.href}>{g.name} games</IntentLink>
                 <span>{g.games.join(' · ')}</span>
               </li>
             ))}
           </ul>
-          <p><Link href="/groups">All K-pop groups A to Z</Link></p>
+          <p><IntentLink href="/groups">All K-pop groups A to Z</IntentLink></p>
         </section>
       ) : null}
 
@@ -208,7 +208,7 @@ export function KpopGamesPage({ data }: { data: KpopGamesData }): React.ReactEle
               <tbody>
                 {hardest.rows.map((r) => (
                   <tr key={r.id}>
-                    <th scope="row"><Link href={r.href}>{r.name}</Link></th>
+                    <th scope="row"><IntentLink href={r.href}>{r.name}</IntentLink></th>
                     <td>{r.pct}% of {r.measure}</td>
                     <td>{r.basedOn}</td>
                     <td>{r.since ?? 'Not recorded'}</td>

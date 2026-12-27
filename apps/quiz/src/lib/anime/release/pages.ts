@@ -8,8 +8,12 @@ export const KEPT_SERIES: readonly string[] = [
   'one-piece', 'solo-leveling', 'spy-x-family', 'tokyo-revengers',
 ];
 
-/** The series with a written guide (lot C): none yet. A hub joins the index with 3 released quizzes and its guide. */
-export const GUIDE_SERIES: readonly string[] = [];
+/** The series with a written guide (lib/anime/guides). A hub joins the index with 3 released quizzes and its guide. */
+export const GUIDE_SERIES: readonly string[] = [
+  'apothecary-diaries', 'attack-on-titan', 'bleach', 'blue-lock', 'chainsaw-man', 'death-note', 'demon-slayer', 'dragon-ball',
+  'frieren', 'fullmetal-alchemist', 'haikyu', 'hunter-x-hunter', 'jojo', 'jujutsu-kaisen', 'my-hero-academia', 'naruto',
+  'one-piece', 'solo-leveling', 'spy-x-family', 'tokyo-revengers',
+];
 
 /** Released quizzes a series needs, with its guide, to join the kept ones. */
 export const GUIDE_MIN_RELEASED = 3;

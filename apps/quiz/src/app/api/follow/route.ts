@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 
 import { createServerClient } from '@/lib/supabase/server';
@@ -19,6 +20,14 @@ export const maxDuration = 30;
 // Run O1 (lot b, P1; apis.md section 6): on a world site the follow graph is `world_follows` of that site, and an
 // editorial (Team) account neither follows nor is followed (RUN-4). kpop keeps today's `follows` and its notification.
 const WORLD = SITE_ID !== 'kpop';
+
+/**
+ * The follower count is in the static HTML of /u/<username> (3 h): this one page is made again on its next visit. Only on a real change: a
+ * re-follow (23505) or an unfollow that deleted nothing leaves the page as it is.
+ */
+function refreshPassport(username: string): void {
+  try { revalidatePath(`/u/${username}`); } catch { /* outside a request there is no page to refresh */ }
+}
 
 async function resolveTarget(supabase: Awaited<ReturnType<typeof createServerClient>>, username: string): Promise<string | null> {
   const { data } = await supabase.from('profiles').select('id').eq('username', username).maybeSingle();
@@ -86,16 +95,19 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     // Notify only on a genuinely new follow (a 23505 re-follow is a no-op), so a
     // refollow does not spam. One lookup + one insert on this low-frequency path.
     if (!error) {
+      refreshPassport(username);
       const { data: me } = await supabase.from('profiles').select('username').eq('id', user.id).maybeSingle();
       if (me?.username) await notifyNewFollower({ followedId: targetId, followerId: user.id, followerUsername: me.username as string });
     }
     return NextResponse.json({ following: true });
   }
 
-  const { error } = await supabase.from('follows').delete().eq('follower_id', user.id).eq('followed_id', targetId);
+  const { error, count } = await supabase.from('follows').delete({ count: 'exact' }).eq('follower_id', user.id).eq('followed_id', targetId);
   if (error) {
     console.error('[api/follow] delete failed:', error.message);
     return NextResponse.json({ error: 'Could not unfollow' }, { status: 500 });
   }
+  if (count !== 0) refreshPassport(username); // an unknown count refreshes: a missed refresh is worse than one more
+
   return NextResponse.json({ following: false });
 }

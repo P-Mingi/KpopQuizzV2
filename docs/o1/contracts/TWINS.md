@@ -62,7 +62,7 @@ Anime blocks, allowed only on the rows that list them: **A1** series header fact
 with a verified record; **A2** arcs (story map, quizzes grouped by arc); **A3** characters list (monogram and
 role-shape tiles, never an image; oshi star; counts shown from 30); **A4** openings and endings table (crossover credit
 slot, blind test link at 15 or more playable previews); **A5** spoiler protection (progress setting, "Safe for you" and
-"Covers {arc}" labels, interstitial, spoiler-tagged questions absent from HTML and JSON-LD, spoiler tag and source per
+"Covers {arc}" labels, spoiler note, spoiler-tagged questions never visible without a click (in the HTML only inside closed blocks) and absent from JSON-LD, spoiler tag and source per
 question in create, thread spoiler flair); **A6** fan-made notice in the footer; **A7** typographic title card SVG where
 kpop shows a group logo or photo; **A8** Surprise me on the home (owner, 2026-10-29 and 2026-10-30): under the hero buttons,
 the hub's component (`components/hub/home/home-surprise.tsx`) with the anime-h2 class prefix, drawing from the published,
@@ -221,6 +221,9 @@ and security, your data) with Leave a world and Delete my passport (S6 steps).
 | 82 | /<ADMIN_PATH>/setup | `app/sites/[site]/(hub)/door-panel/setup/page.tsx` | `app/(site)/admin/k7q2m/setup/page.tsx` | (none) | components/admin/mfa/mfa-page.tsx | C | H1 | shared | AD-1: the setup page under the secret address, open only while ADMIN_MFA_ENROL_OPEN=1. |
 | 83 | guard layout of the hub admin tree | `app/sites/[site]/(hub)/door-panel/layout.tsx` | (none) | (none) | nothing visible: an admin guard that renders its children, or a 404 | none | H1 | none | AD-1: technical, like row 45: the door then requireAdmin('mfa') answer 404 before any admin page runs. |
 | 84 | /<ADMIN_PATH>/systeme | `app/sites/[site]/(hub)/door-panel/systeme/page.tsx` | `app/(site)/admin/page.tsx` | (none) | components/admin/panel/panel-shell.tsx | C | H1 | local | AD-7 bis: the Discord rooms, their switch and the test button, behind the secret door. |
+| 85 | /<ADMIN_PATH>/traiter | `app/sites/[site]/(hub)/door-panel/traiter/page.tsx` | `app/(site)/admin/page.tsx` | (none) | components/admin/panel/panel-shell.tsx | C | H1 | local | AD-2: the single queue (keep, remove, undo), behind the secret door. |
+| 86 | /<ADMIN_PATH>/statistiques | `app/sites/[site]/(hub)/door-panel/statistiques/page.tsx` | `app/(site)/admin/page.tsx` | (none) | components/admin/panel/panel-shell.tsx | C | H1 | local | AD-3: the figures per game, 7 and 28 days, CSV, behind the secret door. |
+| 87 | /<ADMIN_PATH>/joueurs | `app/sites/[site]/(hub)/door-panel/joueurs/page.tsx` | `app/(site)/admin/page.tsx` | (none) | components/admin/panel/panel-shell.tsx | C | H1 | local | AD-4: search, player page, suspension and export, behind the secret door. |
 
 ## 5. kpopquiz.org deltas (flagged, not twins)
 

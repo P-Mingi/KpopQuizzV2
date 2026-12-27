@@ -1,7 +1,7 @@
 import { unstable_cache } from 'next/cache';
 
 import { createServiceRoleClient, createPublicReadClient } from '@/lib/supabase/server';
-import { CACHE_TTL, quizTag } from '@/lib/db/cache-policy';
+import { CACHE_TTL, quizTag, ownPageTags } from '@/lib/db/cache-policy';
 import { avgScorePct } from '@/lib/quiz/scoring';
 import { SITE } from '@/lib/site/registry';
 import { forSite } from '@/lib/site/scope';
@@ -10,6 +10,7 @@ import { listed, quizPage } from '@/lib/anime/release/state';
 
 import type { QuizCardData, QuizWithGroup } from '@/lib/db/types';
 import type { SiteId } from '@/lib/site/types';
+import type { CacheScope } from '@/lib/db/cache-policy';
 
 // M1.14: first_question is a JSON projection of the first question's PROMPT
 // text (questions->0->>question) for the desktop hover preview. Same query, no
@@ -382,11 +383,22 @@ export async function getMostLikedQuizzes(offset: number, limit: number): Promis
 // FREE-VIABILITY: the per-group quiz lists (group hub popular+newest strips, quiz
 // page "more quizzes"). Cookie-free public read; cached at the stats TTL (1h) so a
 // newly published quiz still appears within the hour, keyed by (groupId,tab,page).
-export const getQuizzesByGroup = unstable_cache(
+const sharedByGroup = unstable_cache(
   fetchQuizzesByGroup,
   ['db:quizzes:getQuizzesByGroup:v1'],
   { revalidate: CACHE_TTL.stats, tags: ['quizzes'] },
 );
+
+/** The same lists for the group's own hub (CacheScope, lib/db/cache-policy.ts). */
+const hubByGroup = unstable_cache(
+  fetchQuizzesByGroup,
+  ['db:quizzes:getQuizzesByGroup:hub:v1'],
+  { revalidate: CACHE_TTL.slow, tags: ownPageTags(['quizzes']) },
+);
+
+export function getQuizzesByGroup(groupId: number, tab: 'popular' | 'newest' | 'most_liked' | 'hardest', offset: number, limit: number, scope: CacheScope = 'shared'): Promise<QuizCardData[]> {
+  return (scope === 'hub' ? hubByGroup : sharedByGroup)(groupId, tab, offset, limit);
+}
 
 async function fetchQuizzesByGroup(
   groupId: number,

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { clearMe, useMe } from '@/lib/auth/use-me';
+import { clearMe, hasAuthCookie, useMe } from '@/lib/auth/use-me';
 
 import { useIsClient } from './use-is-client';
 
@@ -22,6 +22,12 @@ let inflight: Promise<MeResponse> | null = null;
  */
 export function refreshUxMe(): void {
   clearMe();
+  // No session cookie: the answer is always "signed out", so no call (the rule of loadMe in lib/auth/use-me.ts). COUTS-1.
+  if (!inflight && !hasAuthCookie()) {
+    latest = { profile: null };
+    window.dispatchEvent(new Event(EVT));
+    return;
+  }
   if (!inflight) {
     inflight = fetch(`${BASE_PATH}/api/auth/me`, { credentials: 'include' })
       .then((r) => (r.ok ? (r.json() as Promise<MeResponse>) : { profile: null }))

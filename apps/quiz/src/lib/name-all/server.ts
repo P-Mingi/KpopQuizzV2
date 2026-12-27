@@ -11,7 +11,7 @@
 
 import { unstable_cache } from 'next/cache';
 
-import { CACHE_TTL } from '@/lib/db/cache-policy';
+import { CACHE_TTL, GROUP_FACTS_TAG } from '@/lib/db/cache-policy';
 import { forSite } from '@/lib/site/scope';
 import { createPublicReadClient, createServiceRoleClient } from '@/lib/supabase/server';
 
@@ -73,7 +73,7 @@ async function readSet(slug: string): Promise<NameAllSet | null> {
   };
 }
 
-const cachedSet = unstable_cache(readSet, ['db:name-all:set:v2'], { revalidate: CACHE_TTL.catalog, tags: ['groups'] });
+const cachedSet = unstable_cache(readSet, ['db:name-all:set:v2'], { revalidate: CACHE_TTL.catalog, tags: [GROUP_FACTS_TAG] });
 
 /**
  * The group and its playable roster, or null when the group has no Name them all
@@ -107,16 +107,33 @@ function service(): SupabaseClient | null {
   try { return createServiceRoleClient(); } catch { return null; }
 }
 
+/** The aggregate, null while the function does not exist (SQL not applied). Any other failure THROWS, so it is not kept as "no stats". */
 async function readStats(groupId: number): Promise<unknown> {
   const db = service();
   if (!db) return null;
-  try {
-    const { data, error } = await db.rpc('name_all_round_stats', { p_group_id: groupId });
-    return error ? null : data;
-  } catch { return null; }
+  const { data, error } = await db.rpc('name_all_round_stats', { p_group_id: groupId });
+  if (!error) return data;
+  if (error.code === 'PGRST202' || error.code === '42883') return null;
+  throw new Error(`name-all stats ${groupId}: ${error.message}`);
 }
 
-const cachedStats = unstable_cache(readStats, ['db:name-all:stats:v1'], { revalidate: CACHE_TTL.stats, tags: ['name-all'] });
+/** The newest row of the group's rounds ("" when there is none): the aggregate only changes with it (rows are inserted, never edited). */
+async function readLastRow(groupId: number): Promise<string> {
+  const db = service();
+  if (!db) return '';
+  const { data, error } = await db.from('name_all_member_results').select('id').eq('group_id', groupId).order('id', { ascending: false }).limit(1);
+  if (error) throw new Error(`name-all last row ${groupId}: ${error.message}`);
+  const id = ((data ?? []) as Array<{ id: number | string }>)[0]?.id;
+  return id === undefined ? '' : String(id);
+}
+
+const cachedLastRow = unstable_cache(readLastRow, ['db:name-all:last-row:v1'], { revalidate: CACHE_TTL.slow, tags: ['name-all'] });
+
+// COUTS-1: every CACHE_TTL.slow, one small read per group says whether a round was finished since; the aggregate (about 100 ms) runs only then.
+async function cachedStats(groupId: number): Promise<unknown> {
+  const last = await cachedLastRow(groupId);
+  return unstable_cache(() => readStats(groupId), ['db:name-all:stats:v2', String(groupId), last], { revalidate: 7 * 86_400, tags: ['name-all'] })();
+}
 
 /** The published aggregates of a group, or null (SQL not applied, too few rounds, an error). */
 export async function getNameAllStats(set: NameAllSet): Promise<NameAllStats | null> {

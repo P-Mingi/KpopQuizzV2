@@ -1,0 +1,71 @@
+{
+  "slug": "tokyo-revengers",
+  "title": "Keeping the Tokyo Revengers timelines and seasons straight",
+  "description": "Takemichi's time leaps, the anime seasons and the manga, plus our two quizzes with clear warnings about which one spoils everything.",
+  "sections": [
+    {
+      "heading": "What the story is",
+      "paragraphs": [
+        {
+          "text": "Tokyo Revengers is a manga by Ken Wakui that mixes delinquent gangs with time travel. Takemichi Hanagaki is a 26-year-old part-timer whose life has gone nowhere. News reaches him that something terrible has happened to Hinata Tachibana, a former girlfriend, in connection with the Tokyo Manji Gang.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tokyo_Revengers"
+          ]
+        },
+        {
+          "text": "The next day someone pushes him off a train platform. Instead of being hit, he finds himself twelve years in the past, back in middle school and still dating Hinata. He decides to do everything he can to change what is coming.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tokyo_Revengers"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Where to start",
+      "paragraphs": [
+        {
+          "text": "The anime comes from Liden Films. The first season aired from April to September 2021. The second, covering the Christmas Showdown arc, ran from January to April 2023, and the third, on the Tenjiku arc, had 13 episodes, shown in late 2023. Season four started in October 2026.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tokyo_Revengers"
+          ]
+        },
+        {
+          "text": "Watch in that order, because each arc depends on the last. Live-action films were released in Japan in 2021 and 2023 if you want another version later.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tokyo_Revengers"
+          ]
+        },
+        {
+          "text": "The manga is complete. It ran in Kodansha's Weekly Shonen Magazine from March 2017 to November 2022, in 31 volumes, and Kodansha USA released it digitally in English. Seven Seas Entertainment began a print omnibus edition in 2022. The series won the Kodansha Manga Award in the shonen category in 2020.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tokyo_Revengers"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "What our quizzes ask",
+      "paragraphs": [
+        {
+          "text": "Tokyo Revengers Delinquents in Three Clues: Who Is This? names ten characters, with clues that go from vague to obvious. It is for viewers who have reached the Tenjiku arc, and the last few questions carry light spoilers up to that point. The easier rounds make a good check that you can still tell the captains and vice-captains apart.",
+          "sources": []
+        },
+        {
+          "text": "Tokyo Revengers Hard Quiz: Bonten, Bloody Halloween and the Final Rewrite is a different beast. It goes through the secrets behind the gang wars and the way the story finishes, including events only the manga has shown. It spoils the whole plot. Do not open it until you have read the final volume, even if the anime is up to date.",
+          "sources": []
+        }
+      ]
+    }
+  ],
+  "quizzes": [
+    {
+      "url": "/anime/q/tokyo-revengers-delinquents-in-three-clues-who-is-this",
+      "title": "Tokyo Revengers Delinquents in Three Clues: Who Is This?"
+    },
+    {
+      "url": "/anime/q/bonten-bloody-halloween-and-the-final-rewrite-tokyo-revengers-hard-quiz",
+      "title": "Tokyo Revengers Hard Quiz: Bonten, Bloody Halloween and the Final Rewrite"
+    }
+  ],
+  "word_count": 335
+}

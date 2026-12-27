@@ -5,6 +5,7 @@ import { fetchAllRows } from '@/lib/db/fetch-all';
 import { CARD_VARIANTS } from '@/lib/kpopcards/upgrade-contract';
 import { createServiceRoleClient } from '@/lib/supabase/server';
 
+import { CATALOG_COLUMNS, ENTITY_COLUMNS, PHOTO_COLUMNS, withColumns } from './columns';
 import { computeOdds } from './rules';
 import { upgradeFlags } from './upgrade-flags';
 
@@ -313,20 +314,14 @@ export async function loadCatalog(now: number = Date.now()): Promise<CatalogPayl
 async function readCatalog(now: number, typesOn: boolean, day: string, key: string): Promise<CatalogPayload> {
   const db = createServiceRoleClient();
   const [cards, allEntities, photos, retiredRows] = await Promise.all([
-    fetchAllRows<CardRow>(() =>
-      // '*': part and small_2x exist only once file 102 is applied; before it every card reads as a whole card.
-      db.from('cards_catalog').select('*').eq('in_packs', true).order('card_no', { ascending: true })),
-    fetchAllRows<EntityRow>(() =>
-      // '*': end_year exists only once file 102 is applied. CARDS-C1a: the inactive rows come in the same read (no extra request): the active ones are
-      // the subjects, the inactive GROUPS only name their idols (groupLineRows).
-      db.from('cards_entities').select('*').order('id', { ascending: true })),
-    fetchAllRows<PhotoRow>(() =>
-      // '*': parts, file_parts and file_pano exist only once file 118 is applied (a missing column reads as a pair, no panorama file).
-      db.from('cards_photos')
-        .select('*')
-        .in('status', ['auto', 'approved']).order('id', { ascending: true })),
+    // The named columns (lib/cards/columns.ts), and '*' on a database without file 102, 116, 118 or 141: before 102 every card reads as a whole card.
+    withColumns(CATALOG_COLUMNS, (cols) => fetchAllRows<CardRow>(() => db.from('cards_catalog').select(cols).eq('in_packs', true).order('card_no', { ascending: true }))),
+    // CARDS-C1a: the inactive rows come in the same read (no extra request): the active ones are the subjects, the inactive GROUPS only name their idols (groupLineRows).
+    withColumns(ENTITY_COLUMNS, (cols) => fetchAllRows<EntityRow>(() => db.from('cards_entities').select(cols).order('id', { ascending: true }))),
+    // A database without file 118 reads as pairs, with no panorama file.
+    withColumns(PHOTO_COLUMNS, (cols) => fetchAllRows<PhotoRow>(() => db.from('cards_photos').select(cols).in('status', ['auto', 'approved']).order('id', { ascending: true }))),
     // The cards out of packs (owner decision 2026-11-18): a player who owns one keeps it in the binder. A failed read lists none: the catalog stays whole.
-    fetchAllRows<CardRow>(() => db.from('cards_catalog').select('*').eq('in_packs', false).order('card_no', { ascending: true })).catch((): CardRow[] => []),
+    withColumns(CATALOG_COLUMNS, (cols) => fetchAllRows<CardRow>(() => db.from('cards_catalog').select(cols).eq('in_packs', false).order('card_no', { ascending: true }))).catch((): CardRow[] => []),
   ]);
   const entities = allEntities.filter((e) => e.active !== false); // active is NOT NULL DEFAULT TRUE (001): a row without the field is an active one
   const inactiveGroups = allEntities.filter((e) => e.active === false && e.kind === 'group');

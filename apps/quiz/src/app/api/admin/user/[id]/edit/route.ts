@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 
 import { journaled } from '@/lib/admin/journal';
@@ -69,6 +70,7 @@ export async function POST(
   }
 
   updates.updated_at = new Date().toISOString();
+  const { data: before } = await adminDb.from('profiles').select('username').eq('id', id).maybeSingle();
 
   const { error } = await adminDb
     .from('profiles')
@@ -78,6 +80,11 @@ export async function POST(
   if (error) {
     return NextResponse.json({ error: 'Failed to update user' }, { status: 500 });
   }
+
+  // The static passport (3 h) shows the edit now, and the page of a former username stops being served.
+  try {
+    for (const name of new Set([before?.username, updates.username])) if (typeof name === 'string' && name) revalidatePath(`/u/${name}`);
+  } catch { /* the edit is saved either way */ }
 
   return journaled(NextResponse.json({ success: true }), gate.user.id, { action: 'user.edit', type: 'user', id });
 }

@@ -1,0 +1,72 @@
+{
+  "slug": "death-note",
+  "title": "Inside Death Note's battle of wits",
+  "description": "How Death Note sets up its duel, where to watch or read it, and what our basics and odd-one-out quizzes ask, with no ending revealed.",
+  "sections": [
+    {
+      "heading": "What the story is",
+      "paragraphs": [
+        {
+          "text": "Death Note is a suspense story written by Tsugumi Ohba and drawn by Takeshi Obata. Light Yagami, a brilliant but disillusioned high school student in Tokyo, picks up a black notebook. If someone writes a person's name in it, while knowing their face, that person dies.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Death_Note"
+          ]
+        },
+        {
+          "text": "The notebook belonged to Ryuk, a shinigami, or death god. Light decides to use it on criminals, and the public begins to call the unknown killer Kira. A mysterious detective known only as L is asked to find him. Most of the tension comes from two clever people trying to read each other.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Death_Note"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Where to start",
+      "paragraphs": [
+        {
+          "text": "You can take this one as a short binge or a short read. The anime was made by Madhouse and directed by Tetsuro Araki. It runs for 37 episodes, first broadcast on Nippon Television from October 2006 to June 2007.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Death_Note_(2006_TV_series)"
+          ]
+        },
+        {
+          "text": "The manga appeared in Shueisha's Weekly Shonen Jump from December 2003 to May 2006 and fills 12 volumes, with an English edition from Viz Media. The anime team adjusted the order of some events and added flashbacks, so fans who know one version may still find the other worth a look.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Death_Note",
+            "https://en.wikipedia.org/wiki/Death_Note_(2006_TV_series)"
+          ]
+        },
+        {
+          "text": "Live-action films, a television drama and an American film from Netflix also exist. They retell or extend the idea in their own way, so it makes sense to meet the manga or the anime first. A light novel by Nisio Isin is one more side road for later.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Death_Note"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "What our quizzes ask",
+      "paragraphs": [
+        {
+          "text": "The Notebook Hits the Ground: Death Note Basics is the easy one. It asks about the artist and the publisher, the number of episodes and chapters, sales, a couple of small habits of Ryuk and L, and the American film. It touches only the opening premise, so a few episodes are plenty.",
+          "sources": []
+        },
+        {
+          "text": "Which One Is Not a Shinigami? Death Note Odd One Out shows four names per round and asks which one does not belong. It ranges over death gods, investigators, a company board, an orphanage and names that exist only in a film or a novel. It reveals who held the notebook deep into the story, although the ending stays out. Keep it until you have finished.",
+          "sources": []
+        }
+      ]
+    }
+  ],
+  "quizzes": [
+    {
+      "url": "/anime/q/the-notebook-hits-the-ground-death-note-basics",
+      "title": "The Notebook Hits the Ground: Death Note Basics"
+    },
+    {
+      "url": "/anime/q/which-one-is-not-a-shinigami-death-note-odd-one-out",
+      "title": "Which One Is Not a Shinigami? Death Note Odd One Out"
+    }
+  ],
+  "word_count": 356
+}

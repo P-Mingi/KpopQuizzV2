@@ -1,0 +1,71 @@
+{
+  "slug": "solo-leveling",
+  "title": "Solo Leveling's three formats, sorted for beginners",
+  "description": "Novel, webtoon or anime? A plain look at Solo Leveling's premise and formats, and what our two quizzes ask before you play.",
+  "sections": [
+    {
+      "heading": "What the story is",
+      "paragraphs": [
+        {
+          "text": "Solo Leveling is a South Korean fantasy story by Chugong, also known as Only I Level Up. In its world, hunters with supernatural abilities fight deadly monsters to keep people safe. Sung Jin-woo is an E-rank hunter with a reputation for being very weak.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Solo_Leveling"
+          ]
+        },
+        {
+          "text": "After barely surviving a rare double dungeon, he is chosen by a mysterious program called the System. It makes him its only player and lets him level up, something no other hunter can do, because their abilities are fixed once they awaken.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Solo_Leveling"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Where to start",
+      "paragraphs": [
+        {
+          "text": "You can meet this story in three forms. The anime by A-1 Pictures aired its first season from January to March 2024 and a second, Arise from the Shadow, from January to March 2025. A sequel film, Beyond the System, has been announced.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Solo_Leveling"
+          ]
+        },
+        {
+          "text": "The webtoon, drawn by Jang Sung-rak, ran on KakaoPage in two seasons between March 2018 and December 2021, and Yen Press publishes it in English. It is a good pick if you would rather read and want the whole main story.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Solo_Leveling"
+          ]
+        },
+        {
+          "text": "The original web novel started on KakaoPage in July 2016 and was later printed by D&C Media. Yen Press also has an English edition. A spin-off webtoon, Solo Leveling: Ragnarok, appeared in July 2024. Save it for the end, since it follows on from the main story.",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Solo_Leveling"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "What our quizzes ask",
+      "paragraphs": [
+        {
+          "text": "First Gate: Solo Leveling for Newcomers asks about the author, the platforms, the webtoon, the Korean title, the anime studio, the episode count and an award. The only story points are Jin-woo and the System, so you can play it after a single episode.",
+          "sources": []
+        },
+        {
+          "text": "Gate Check: True or False is a round of statements on the web novel, its print editions, the two webtoon seasons and the anime's staff, music and length. It goes no further than the opening premise. Dates matter here: many statements turn on a month or a year, so read them slowly. Both quizzes are safe to play before you catch up.",
+          "sources": []
+        }
+      ]
+    }
+  ],
+  "quizzes": [
+    {
+      "url": "/anime/q/first-gate-solo-leveling-for-newcomers",
+      "title": "First Gate: Solo Leveling for Newcomers"
+    },
+    {
+      "url": "/anime/q/gate-check-solo-leveling-true-or-false",
+      "title": "Gate Check: True or False"
+    }
+  ],
+  "word_count": 323
+}

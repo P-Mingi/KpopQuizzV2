@@ -1,11 +1,9 @@
 'use client';
 
-import Link from 'next/link';
-import { CmLink } from '@/components/community/cm/doc-link';
-
 import { discordInviteWithUtm } from '@kpopquiz/shared/social-links';
 import { UxBrand } from '@/components/ux-v1/brand';
 import { Icon } from '@/components/ux-v1/icon';
+import { IntentLink } from '@/components/ux-v1/intent-link';
 import { NetFooterLine } from '@/components/network/net-footer-line';
 import { SITE, SITE_ID, flagOn } from '@/lib/site/registry';
 import { isKnownRouteFor } from '@/lib/site/routing';
@@ -105,9 +103,11 @@ const TOP_GROUPS: { name: string; slug: string }[] = [
 
 // The two lines that carry the brand. Each is ONE string (one text node in the served HTML, as the literal it
 // replaces on kpop): the registry brand name on anime and hub, today's lines on kpop.
+// ADSENSE-2: on the anime site the quizzes come from the OtakuQuiz Team and from players (/about), so no line says they are all made by fans.
+const ANIME = SITE.id === 'anime';
 const TAGLINE = KPOP
   ? 'Free K-pop quizzes and blind tests, made by fans for fans.'
-  : `Free ${F.blindTest ? 'quizzes and blind tests' : 'quizzes'}, made by fans for fans.`;
+  : ANIME ? 'Free quizzes written by the OtakuQuiz Team. Players can create their own.' : `Free ${F.blindTest ? 'quizzes and blind tests' : 'quizzes'}, made by fans for fans.`;
 const COPYRIGHT_TAIL = KPOP ? ' KpopQuiz. Group photos belong to their owners.' : ` ${SITE.brand.name}.`;
 
 /** Site footer of the v11 shell. `showFandoms` = the Verse is public
@@ -120,14 +120,14 @@ export function UxFooter({ showFandoms, year }: { showFandoms: boolean; year: nu
           <div className="ux-fbrand">
             <UxBrand />
             <p>{TAGLINE}</p>
-            <p>Made by fans <Icon name="heart" label="with love" /></p>
+            {ANIME ? <p>Each quiz shows who wrote it.</p> : <p>Made by fans <Icon name="heart" label="with love" /></p>}
           </div>
           {columns(showFandoms).map((c) => (
             <div key={c.title} className="ux-fcol">
               <p className="ux-fcol-h">{c.title}</p>
               {c.links.map((l) => l.external
                 ? <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>
-                : <CmLink key={l.label} href={l.href}>{l.label}</CmLink>)}
+                : <IntentLink key={l.label} href={l.href}>{l.label}</IntentLink>)}
               {/* CR-021: drawn by the browser only, when the site has an image that needs a credit (nothing on the server). */}
               {c.title === 'Support' ? <UxCreditsLink /> : null}
             </div>
@@ -136,8 +136,8 @@ export function UxFooter({ showFandoms, year }: { showFandoms: boolean; year: nu
         {KPOP ? (
           <div className="ux-ftop">
             <b>Top groups</b>
-            {TOP_GROUPS.map((g) => <Link key={g.slug} href={`/${g.slug}-quiz`}>{g.name}</Link>)}
-            <Link href="/groups">All groups</Link>
+            {TOP_GROUPS.map((g) => <IntentLink key={g.slug} href={`/${g.slug}-quiz`}>{g.name}</IntentLink>)}
+            <IntentLink href="/groups">All groups</IntentLink>
           </div>
         ) : null}
         {NET_FOOTER ? <NetFooterLine /> : null}

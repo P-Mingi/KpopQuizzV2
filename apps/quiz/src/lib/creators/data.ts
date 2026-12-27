@@ -3,59 +3,26 @@
 //
 // The counts are computed here from the real `plays` rows with the rules of
 // ./board.ts (unique player per quiz per day, own plays out, published quizzes
-// only). `plays` is read in full pages (PostgREST caps a select at 1000 rows):
-// one pass feeds both boards. Only the aggregate is cached (a few hundred
-// creators), never the rows. A failed read THROWS inside the cache, so a blip is
-// never stored; the page shows "could not load" instead of an empty board.
+// only). COUTS-1: a day that is over is counted once and kept (./ledger.ts); each
+// hour only the plays of the day in progress are read. Only counts are cached, never
+// the rows. A failed read THROWS, so a blip is never stored: the board of one of the
+// last hours is served, else the page shows "could not load", never an empty board.
 
-import { unstable_cache } from 'next/cache';
-
-import { CACHE_TTL } from '@/lib/db/cache-policy';
 import { fetchAllRows } from '@/lib/db/fetch-all';
+import { keptFrom, peekKept } from '@/lib/db/kept';
 import { getTeamIds } from '@/lib/editorial/accounts';
 import { createPublicReadClient } from '@/lib/supabase/server';
 import { avatarOf, quizzesLabel, realFandomName } from '@/lib/ux-v1/p9/format';
 
-import { RISING_CARDS, countPlays, monthStart, quizCounts, rankCreators, risingByFandom } from './board';
+import { RISING_CARDS, monthStart, quizCounts, rankCreators, risingByFandom } from './board';
+import { countDays, readPeriods } from './ledger';
 import { forSite } from '@/lib/site/scope';
 
 import type { AvatarView } from '@/lib/ux-v1/p9/format';
-import type { PlayRow, QuizRow, Ranked } from './board';
+import type { QuizRow, Ranked } from './board';
 
 /** Rows shown on each board (podium 3 + rows), like the v11 leaderboard boards. */
 export const CREATORS_ROWS = 10;
-const PAGE = 1000;
-const PARALLEL = 6;
-
-/** Every play, oldest first, read in parallel pages over a stable order. */
-async function readAllPlays(): Promise<PlayRow[]> {
-  const db = createPublicReadClient();
-  const head = await db.from('plays').select('id', { count: 'exact', head: true });
-  if (head.error || head.count === null) throw new Error(`creators plays count: ${head.error?.message ?? 'no count'}`);
-  // One page more than the count needs: plays written while we read are not lost.
-  const pages = Math.floor(head.count / PAGE) + 1;
-  const out: PlayRow[] = [];
-  for (let from = 0; from < pages; from += PARALLEL) {
-    const batch = await Promise.all(
-      Array.from({ length: Math.min(PARALLEL, pages - from) }, (_, i) => {
-        const start = (from + i) * PAGE;
-        return db
-          .from('plays')
-          .select('id, quiz_id, player_id, anon_id, created_at')
-          .order('created_at', { ascending: true })
-          .order('id', { ascending: true })
-          .range(start, start + PAGE - 1);
-      }),
-    );
-    for (const res of batch) {
-      if (res.error) throw new Error(`creators plays: ${res.error.message}`);
-      out.push(...((res.data ?? []) as PlayRow[]));
-    }
-  }
-  // A row can shift between two pages while plays are being written: count it once.
-  const seen = new Set<string>();
-  return out.filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)));
-}
 
 interface Aggregate {
   since: string;
@@ -66,21 +33,22 @@ interface Aggregate {
   rising: Array<{ groupId: number; creatorId: string; plays: number; title: string; slug: string }>;
 }
 
-async function readAggregate(teamKey: string): Promise<Aggregate> {
+async function readAggregate(teamKey: string, now: Date): Promise<Aggregate> {
   const db = createPublicReadClient();
-  const [quizRows, banned, plays] = await Promise.all([
+  const [quizRows, banned] = await Promise.all([
     fetchAllRows<QuizRow>(() => forSite(db.from('quizzes').select('id, creator_id, group_id, title, slug, created_at')).eq('status', 'published').order('id', { ascending: true })),
     fetchAllRows<{ id: string }>(() => db.from('profiles').select('id').not('banned_at', 'is', null).order('id', { ascending: true })),
-    readAllPlays(),
   ]);
   if (quizRows.length === 0) throw new Error('creators: empty quizzes read');
   const quizzes = new Map(quizRows.map((q) => [q.id, q]));
   const team = new Set(teamKey.split(',').filter(Boolean));
   const excluded = new Set<string>([...team, ...banned.map((b) => b.id)]);
-  const since = monthStart(new Date());
+  const since = monthStart(now);
   // Editorial accounts are left out as creators AND as players (V12 F5b).
-  const all = countPlays(plays, quizzes, excluded, undefined, team);
-  const month = countPlays(plays, quizzes, excluded, since, team);
+  const periods = await readPeriods(quizzes, teamKey, now.getTime());
+  const firstDay = since.slice(0, 10);
+  const all = countDays(periods.map((p) => p.period), quizzes, excluded);
+  const month = countDays(periods.filter((p) => p.day !== null && p.day >= firstDay).map((p) => p.period), quizzes, excluded);
   const counts = quizCounts(quizRows);
   return {
     since,
@@ -96,18 +64,36 @@ async function readAggregate(teamKey: string): Promise<Aggregate> {
   };
 }
 
-// The month changes on the 1st: the key carries the month so the first render of
-// a new month never serves last month's board for the TTL.
-const cachedAggregate = unstable_cache(
-  (teamKey: string, _month: string) => readAggregate(teamKey),
-  // v2 (F5b): plays BY editorial accounts no longer count.
-  ['v12:g8:creators-aggregate:v2'],
-  { revalidate: CACHE_TTL.stats, tags: ['creators'] },
-);
+// One aggregate per UTC hour (the hour is in the key, so the first render of a new month never serves last month's board). When the
+// database does not answer, the aggregate of one of the last hours of the same month is served.
+const HOUR_MS = 3_600_000;
+const FALLBACK_HOURS = 6;
+const KEEP = { revalidate: 86_400, tags: ['creators'] };
+const aggregateKey = (teamKey: string, hourMs: number): string[] => ['creators:aggregate:v3', teamKey, new Date(hourMs).toISOString()];
+
+async function loadAggregate(teamKey: string, now: Date): Promise<Aggregate> {
+  const hourMs = Math.floor(now.getTime() / HOUR_MS) * HOUR_MS;
+  try {
+    return await keptFrom(aggregateKey(teamKey, hourMs), () => readAggregate(teamKey, now), KEEP);
+  } catch (err) {
+    console.error('[creators] aggregate not read:', (err as Error)?.message ?? err);
+    for (let h = 1; h <= FALLBACK_HOURS; h += 1) {
+      const older = await peekKept<Aggregate>(aggregateKey(teamKey, hourMs - h * HOUR_MS), KEEP);
+      if (older && older.since === monthStart(now)) return older;
+    }
+    throw err;
+  }
+}
+
+// Renders and calls of the same instance that arrive together share one read.
+let inFlight: { key: string; promise: Promise<Aggregate> } | null = null;
 
 async function getAggregate(): Promise<Aggregate> {
-  const team = [...(await getTeamIds())].sort().join(',');
-  return cachedAggregate(team, monthStart(new Date()).slice(0, 7));
+  const teamKey = [...(await getTeamIds())].sort().join(',');
+  if (inFlight?.key === teamKey) return inFlight.promise;
+  const promise = loadAggregate(teamKey, new Date()).finally(() => { if (inFlight?.promise === promise) inFlight = null; });
+  inFlight = { key: teamKey, promise };
+  return promise;
 }
 
 export interface CreatorCard {

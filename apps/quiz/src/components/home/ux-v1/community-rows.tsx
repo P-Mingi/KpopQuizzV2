@@ -1,13 +1,13 @@
 import { Fragment } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import { IntentLink } from '@/components/ux-v1/intent-link';
 
 import { discordInviteWithUtm } from '@kpopquiz/shared/social-links';
 
-import { Icon } from '@/components/ux-v1/icon';
 import { UxRow } from '@/components/ux-v1/panel';
 import { TeamTag } from '@/components/ux-v1/team';
 import { IS_KPOP } from '@/lib/site/genre';
+import { homeArt } from '@/lib/ux-v1/a0/home-art';
 
 import type { CommunityRow, HomeVerse } from '@/lib/ux-v1/p1/home-data';
 
@@ -26,7 +26,10 @@ export function CommunityRows({ rows, verse = null, kpopList = false }: { rows: 
             <UxRow
               key={`${r.kind}-${r.href}`}
               href={r.href}
-              lead={(
+              lead={r.kind === 'debate' ? (
+                // eslint-disable-next-line @next/next/no-img-element -- our own SVG
+                <img src={homeArt('debate')} alt="" aria-hidden="true" width={56} height={56} loading="lazy" className="kqh-art-ic" />
+              ) : (
                 <span className={`ux-gav p1-cav${r.avatar.photo ? '' : ' is-ini'}`} aria-hidden="true">
                   {r.avatar.photo ? <Image src={r.avatar.photo} alt="" fill sizes="44px" className="p1-img" /> : r.avatar.initials}
                 </span>
@@ -37,7 +40,9 @@ export function CommunityRows({ rows, verse = null, kpopList = false }: { rows: 
             />
           ))}
           <a className="ux-row" href={discordInviteWithUtm('home-strip')} target="_blank" rel="noopener noreferrer">
-            <span className="kqh-disc" aria-hidden="true"><Icon name="users" /></span>
+            {/* Two people, our drawing: never Discord's own logo. */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- our own SVG */}
+            <img src={homeArt('community')} alt="" aria-hidden="true" width={56} height={56} loading="lazy" className="kqh-art-ic" />
             <span className="ux-row-grow"><span className="ux-rt">Kpop Quiz on Discord</span><span className="ux-rs">Today&apos;s quiz is in the Discord too</span></span>
             <span className="ux-row-end kqh-ext" aria-hidden="true">{'\u2197'}</span>
           </a>
@@ -66,11 +71,11 @@ export function CommunityRows({ rows, verse = null, kpopList = false }: { rows: 
           <span className="p1-vs">Each fandom&apos;s home: members, discography, timeline and community, built on open data and run by fans.</span>{' '}
           {verse.spaces.map((s) => (
             <Fragment key={s.slug}>
-              <Link href={`/verse/${s.slug}`} className="ux-lnk" aria-label={`${s.label}, the ${s.name} space`}>{s.label}</Link>
+              <IntentLink href={`/verse/${s.slug}`} className="ux-lnk" aria-label={`${s.label}, the ${s.name} space`}>{s.label}</IntentLink>
               <i aria-hidden="true">·</i>
             </Fragment>
           ))}
-          <Link href="/verse" className="ux-lnk">Explore Verse</Link>
+          <IntentLink href="/verse" className="ux-lnk">Explore Verse</IntentLink>
         </p>
       ) : null}
       {/* The live home's two Discord links (the community strip and the daily

@@ -1,0 +1,89 @@
+{
+  "bank_id": "e49a8c75-55c9-42cf-a5a9-9d1580e1ca4b",
+  "scheduled_date": "2027-01-07",
+  "title": "Writer and Artist: Who Made Which Story?",
+  "intro": "Eight series, each told by a writer and an illustrator, or by a creator group. Each explanation adds a publication, adaptation or reception detail from the series' Wikipedia page, with no plot spoilers.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Which manga was written by Kaiu Shirai and illustrated by Posuka Demizu?",
+      "answer": "The Promised Neverland",
+      "explanation": "The Promised Neverland won the 63rd Shogakukan Manga Award, shōnen category, in 2018. CloverWorks then adapted it for Fuji TV's Noitamina block, starting in January 2019.",
+      "source_url": "https://en.wikipedia.org/wiki/The_Promised_Neverland",
+      "preuve": "In 2018, the manga won the 63rd Shogakukan Manga Award in the shōnen category. [...] adapted into an anime television series produced by CloverWorks and broadcast on Fuji TV's Noitamina programming block. The first season ran for 12 episodes from January to March 2019.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1380160574."
+    },
+    {
+      "q_index": 1,
+      "question": "Which light novel series was written by Isuna Hasekura and illustrated by Jū Ayakura?",
+      "answer": "Spice and Wolf",
+      "explanation": "Spice and Wolf follows Kraft Lawrence, a traveling merchant. Mainichi Shimbun called it a unique fantasy because its plot turns on economics and trade, not swords and magic.",
+      "source_url": "https://en.wikipedia.org/wiki/Spice_and_Wolf",
+      "preuve": "Kraft Lawrence, a 25-year-old traveling merchant who peddles various goods from town to town [...] The series was described as a \"unique fantasy\" by Mainichi Shimbun due to the plot focusing on economics and trade rather than typical fantasy staples such as swords and magic.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1380971460."
+    },
+    {
+      "q_index": 2,
+      "question": "Which light novel series did Kōshi Tachibana write, with Tsunako as the illustrator?",
+      "answer": "Date A Live",
+      "explanation": "Date A Live reached TV in 2013 through AIC Plus+, and later seasons came from Production IMS, J.C.Staff and Geek Toys.",
+      "source_url": "https://en.wikipedia.org/wiki/Date_A_Live",
+      "preuve": "An anime television series adaptation produced by AIC Plus+ aired between April and June 2013. A second season by Production IMS [...] A third season by J.C.Staff [...] A fourth season by Geek Toys aired from April to June 2022.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1382208461."
+    },
+    {
+      "q_index": 3,
+      "question": "Which light novel series has Nisio Isin as its author and Vofan as its illustrator?",
+      "answer": "Monogatari",
+      "explanation": "Monogatari means story, and every arc's title ends in the suffix -monogatari. Kodansha has published 31 volumes under its Kodansha Box imprint since November 2006.",
+      "source_url": "https://en.wikipedia.org/wiki/Monogatari_(series)",
+      "preuve": "Since November 2006, Kodansha published 31 volumes in the series under its Kodansha Box imprint. All of the series' story arcs share the common title suffix -monogatari. [...] Monogatari, \"Story\"",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384460348."
+    },
+    {
+      "q_index": 4,
+      "question": "Who illustrates the Re:Zero light novels written by Tappei Nagatsuki?",
+      "answer": "Shinichirou Otsuka",
+      "explanation": "Shinichirou Otsuka draws the light novel art. White Fox's anime began in April 2016 with an hour-long first episode, and a fourth season aired in 2026.",
+      "source_url": "https://en.wikipedia.org/wiki/Re:Zero",
+      "preuve": "An anime television series adaptation produced by White Fox aired from April to September 2016, starting with an hour-long first episode. [...] A fourth season aired from April to September 2026.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1383900035."
+    },
+    {
+      "q_index": 5,
+      "question": "Which manga was created by the group Clamp?",
+      "answer": "Cardcaptor Sakura",
+      "explanation": "Cardcaptor Sakura became a 70-episode Madhouse anime, shown on the satellite channel NHK BS2 between April 1998 and March 2000. Nelvana brought it to North America under the title Cardcaptors.",
+      "source_url": "https://en.wikipedia.org/wiki/Cardcaptor_Sakura",
+      "preuve": "The manga was adapted into a 70-episode anime television series by Madhouse that aired on Japan's satellite television channel NHK BS2 from April 1998 to March 2000. [...] Nelvana licensed the TV series and first film for North America under the English title Cardcaptors",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384648739."
+    },
+    {
+      "q_index": 6,
+      "question": "Which manga was written by Riichiro Inagaki and illustrated by Yusuke Murata?",
+      "answer": "Eyeshield 21",
+      "explanation": "Eyeshield 21 ran in Weekly Shōnen Jump between July 2002 and June 2009, and its 333 chapters fill 37 volumes.",
+      "source_url": "https://en.wikipedia.org/wiki/Eyeshield_21",
+      "preuve": "The manga was originally serialized in Shueisha's shōnen manga magazine Weekly Shōnen Jump from July 2002 to June 2009. The series consists of 333 chapters collected in 37 tankōbon volumes.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1353437784."
+    },
+    {
+      "q_index": 7,
+      "question": "Which light novel series did Kugane Maruyama write, with So-bin as the illustrator?",
+      "answer": "Overlord",
+      "explanation": "Madhouse turned the novels into four anime seasons of thirteen episodes each, the first of them airing from July to September 2015.",
+      "source_url": "https://en.wikipedia.org/wiki/Overlord_(novel_series)",
+      "preuve": "The light novels have been adapted into an anime television series produced by Madhouse, consisting of four seasons with thirteen episodes each, with the first season airing from July to September 2015.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1382190939."
+    }
+  ],
+  "quiz_fixes": []
+}

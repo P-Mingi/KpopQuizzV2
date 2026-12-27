@@ -2,7 +2,7 @@ import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 
 import { createPublicReadClient } from '@/lib/supabase/server';
-import { CACHE_TTL } from '@/lib/db/cache-policy';
+import { CACHE_TTL, ownPageTags } from '@/lib/db/cache-policy';
 import { forSite } from '@/lib/site/scope';
 
 import { categorizeFact } from './categorize';
@@ -12,6 +12,7 @@ import { applyOverrides } from './overrides';
 
 import type { TriviaFact } from './types';
 import type { Question } from '@/lib/db/types';
+import type { CacheScope } from '@/lib/db/cache-policy';
 
 /** Dedupe trivia facts by their canonical key, keeping the first occurrence. */
 function dedupeFacts(facts: TriviaFact[]): TriviaFact[] {
@@ -74,9 +75,7 @@ export function buildOverriddenFacts(
  *   FREE-VIABILITY: this read runs on every group hub (hasTriviaPage) and every /q
  *   page (dyk facts), so it fed the /rest/v1/quizzes count; now it hits DB per TTL.
  */
-export const getOverriddenFacts = cache(
-  unstable_cache(
-    async (groupId: number, groupSlug: string): Promise<TriviaFact[]> => {
+async function readOverriddenFacts(groupId: number, groupSlug: string): Promise<TriviaFact[]> {
       // Public trivia source - cookie-free so /trivia + /[group]-trivia stay ISR-cacheable.
       const supabase = createPublicReadClient();
 
@@ -100,7 +99,11 @@ export const getOverriddenFacts = cache(
       if (!quizzes) return [];
 
       return buildOverriddenFacts(groupSlug, quizzes as FactSourceQuiz[]);
-    },
+}
+
+const sharedFacts = cache(
+  unstable_cache(
+    readOverriddenFacts,
     // v2 (2026-10-13): the fact quality filter changed the result for the same
     // input, so a fresh key keeps a deploy from serving the pre-filter cache.
     // v3 (O1 P1-3): a fresh key drops any [] cached from a failed read under v2.
@@ -108,3 +111,13 @@ export const getOverriddenFacts = cache(
     { revalidate: CACHE_TTL.catalog, tags: ['quizzes'] },
   ),
 );
+
+/**
+ * The same facts for the pages that only decide whether to link the trivia page (hasTriviaPage: hub, quiz page, personality): its own entry, that a
+ * quiz of another group does not expire (CacheScope, lib/db/cache-policy.ts). The trivia page itself keeps the read above.
+ */
+const hubFacts = cache(unstable_cache(readOverriddenFacts, ['trivia:getOverriddenFacts:hub:v1'], { revalidate: CACHE_TTL.catalog, tags: ownPageTags(['quizzes']) }));
+
+export function getOverriddenFacts(groupId: number, groupSlug: string, scope: CacheScope = 'shared'): Promise<TriviaFact[]> {
+  return (scope === 'hub' ? hubFacts : sharedFacts)(groupId, groupSlug);
+}

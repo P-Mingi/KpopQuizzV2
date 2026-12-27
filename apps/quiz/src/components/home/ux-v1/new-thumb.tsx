@@ -19,12 +19,13 @@ export interface ThumbCandidate { src: string; position: string }
  * photo; never a group logo, SEO-2 P1-G1), and with no candidate left the icon alone remains. The
  * picture is a fixed 56 x 56 image (1x and 2x candidates), lazy (audit 02 P2-2): the New quizzes list is
  * below the first screen, and the icon under the picture keeps the tile from ever showing blank.
+ * HOME-ICONS (kpopquiz.org): `art`, the drawing of the quiz type, is the ground of the tile and takes the place of the icon.
  */
-export function NewThumb({ candidates, icon }: { candidates: ThumbCandidate[]; icon: UxIconName }): React.ReactElement {
+export function NewThumb({ candidates, icon, art }: { candidates: ThumbCandidate[]; icon: UxIconName; art?: string | undefined }): React.ReactElement {
   const [index, setIndex] = useState(0);
   const pick = candidates[index];
   return (
-    <span className={`ux-thumb p1-glyph p1-nthumb${pick ? ' p1-thumb' : ' is-glyph'}`} aria-hidden="true" data-thumb={pick ? 'picture' : 'icon'}>
+    <span className={`ux-thumb p1-glyph p1-nthumb${pick ? ' p1-thumb' : ' is-glyph'}${art ? ' ux-typeart' : ''}`} style={art ? { backgroundImage: `url(${art})` } : undefined} aria-hidden="true" data-thumb={pick ? 'picture' : 'icon'}>
       <Icon name={icon} />
       {pick ? (
         <Image

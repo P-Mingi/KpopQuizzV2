@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 
 import { createServerClient, createServiceRoleClient } from '@/lib/supabase/server';
@@ -272,6 +273,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   // SEO: the new quiz is on /new, its hub and the sitemap now, and IndexNow hears
   // of it once the response is sent (lib/seo/quiz-freshness.ts). Never blocks.
   onQuizChanged('published', quiz.slug, [groupSlug]);
+  // The creator's passport lists it now too: /u/<username> is static for an hour. A failure never touches the publish.
+  try {
+    const { data: creator } = await admin.from('profiles').select('username').eq('id', user.id).maybeSingle();
+    const name = (creator as { username?: string | null } | null)?.username;
+    if (name) revalidatePath(`/u/${name}`);
+  } catch (err) {
+    console.error('[quiz/create] passport refresh failed:', err instanceof Error ? err.message : err);
+  }
 
   // M1.11 - fan out a followed_new_quiz notification to the creator's followers.
   // Flag-gated here (the env kill-switch lives in TS); the actual fan-out is one

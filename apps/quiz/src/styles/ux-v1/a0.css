@@ -409,6 +409,12 @@ button.ux-chip[aria-pressed="true"] { background: var(--ux-ink); color: var(--ux
 .ux-qcov-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; transition: transform .5s var(--ux-ease); }
 .ux-qcard:hover .ux-qcov-img { transform: scale(1.035); }
 .ux-qcov-fb { position: absolute; inset: 0; display: grid; place-items: center; background: var(--ux-surface); }
+/* HOME-ICONS: the drawing of the quiz type fills a cover with no photo; the group name stays in the markup, the eyebrow below shows it. */
+html.ux-v1 .ux-qcov-fb .ux-fbn:has(> .ux-art) { position: absolute; inset: 0; display: block; max-width: none; padding: 0; font-size: 0; }
+.ux-art { position: absolute; inset: 0; display: block; background: center / cover no-repeat; }
+/* The same on a small type tile (New quizzes, related quizzes of a group): the icon stays in the markup, a picture still covers both. */
+html.ux-v1 .ux-typeart { background-size: cover; }
+html.ux-v1 .ux-typeart > .ux-ico { opacity: 0; }
 .ux-qcard.is-preview { cursor: default; }
 .ux-qcard.is-preview:hover { border-color: var(--ux-line); transform: none; box-shadow: none; }
 .ux-qcard.is-preview:hover .ux-qcov-img { transform: none; }

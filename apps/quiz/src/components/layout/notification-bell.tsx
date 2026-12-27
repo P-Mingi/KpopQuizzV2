@@ -28,7 +28,8 @@ export function NotificationBell(): React.ReactElement | null {
     const onVisible = (): void => { if (document.visibilityState === 'visible') void refetchUnread(); };
     window.addEventListener('focus', onVisible);
     document.addEventListener('visibilitychange', onVisible);
-    const t = window.setInterval(() => { void refetchUnread(); }, POLL_MS);
+    // A hidden tab does not poll: coming back to it reads the count at once (onVisible).
+    const t = window.setInterval(onVisible, POLL_MS);
     return () => {
       window.removeEventListener('focus', onVisible);
       document.removeEventListener('visibilitychange', onVisible);

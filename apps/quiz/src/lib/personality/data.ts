@@ -13,7 +13,7 @@
 
 import { unstable_cache } from 'next/cache';
 
-import { CACHE_TTL } from '@/lib/db/cache-policy';
+import { CACHE_TTL, GROUP_FACTS_TAG } from '@/lib/db/cache-policy';
 import { SITE_ID } from '@/lib/site/registry';
 import { forSite } from '@/lib/site/scope';
 import { createPublicReadClient } from '@/lib/supabase/server';
@@ -91,7 +91,7 @@ const readGroupProfiles = unstable_cache(async (slug: string): Promise<{ group: 
     .eq('group_id', group.id).eq('active', true).order('ord').limit(100);
   if (p.error) throw new Error(p.error.message);
   return { group, profiles: parseProfiles(p.data) };
-}, ['v12:g5:group-profiles:v1'], { revalidate: CACHE_TTL.catalog, tags: ['personality', 'groups'] });
+}, ['v12:g5:group-profiles:v1'], { revalidate: CACHE_TTL.catalog, tags: ['personality', GROUP_FACTS_TAG] });
 
 const readSlugs = unstable_cache(async (): Promise<string[]> => {
   const db = createPublicReadClient();
@@ -112,7 +112,7 @@ const readSlugs = unstable_cache(async (): Promise<string[]> => {
   // The kpop build keeps its floor of two; a series needs the six profiles its page opens at (O5).
   const floor = SITE_ID === 'kpop' ? MIN_PROFILES : SERIES_MIN_PROFILES;
   return [...slugs.entries()].filter(([, n]) => n >= floor).map(([s]) => s).sort();
-}, ['v12:g5:slugs:v1'], { revalidate: CACHE_TTL.catalog, tags: ['personality', 'groups'] });
+}, ['v12:g5:slugs:v1'], { revalidate: CACHE_TTL.catalog, tags: ['personality', GROUP_FACTS_TAG] });
 
 // The counts with the moment they were read: a page prints the number with its date
 // (SEO Mission 2, part D: "Most common result" with n and date).
@@ -121,14 +121,14 @@ const readCounts = unstable_cache(async (groupId: number): Promise<DatedCounts> 
   const { data, error } = await db.rpc('get_personality_counts', { p_group_id: groupId, p_since: null });
   if (error) throw new Error(error.message);
   return { counts: parseCounts(data), asOf: new Date().toISOString() };
-}, ['v12:g5:counts:v2'], { revalidate: CACHE_TTL.stats, tags: ['personality'] });
+}, ['v12:g5:counts:v2'], { revalidate: CACHE_TTL.slow, tags: ['personality'] });
 
 const readBridgeGroups = unstable_cache(async (): Promise<PersonalityGroup[]> => {
   const db = createPublicReadClient();
   const { data, error } = await forSite(db.from('groups').select('id, slug, name, fandom_name')).in('slug', BRIDGE_SLUGS);
   if (error) throw new Error(error.message);
   return ((data ?? []) as unknown[]).map(toGroup).filter((g): g is PersonalityGroup => g !== null);
-}, ['v12:g5:bridge-groups:v1'], { revalidate: CACHE_TTL.catalog, tags: ['groups'] });
+}, ['v12:g5:bridge-groups:v1'], { revalidate: CACHE_TTL.catalog, tags: [GROUP_FACTS_TAG] });
 
 // Anime build (lane PERS): the questions are the series' own (the band of its group, see series.ts), the profiles carry their text.
 const readSeriesData = unstable_cache(async (slug: string): Promise<{ group: PersonalityGroup; questions: AxisQuestion[]; profiles: SeriesProfile[] } | null> => {
@@ -147,7 +147,7 @@ const readSeriesData = unstable_cache(async (slug: string): Promise<{ group: Per
   if (p.error) throw new Error(p.error.message);
   if (q.error) throw new Error(q.error.message);
   return { group, questions: parseQuestions(q.data), profiles: parseSeriesProfiles(p.data) };
-}, ['o1:pers:series:v1'], { revalidate: CACHE_TTL.catalog, tags: ['personality', 'groups'] });
+}, ['o1:pers:series:v1'], { revalidate: CACHE_TTL.catalog, tags: ['personality', GROUP_FACTS_TAG] });
 
 /** Everything a Which character are you page needs, or null (unknown series, fewer than six profiles, no eight questions, read failed). */
 export async function getSeriesWmaData(slug: string): Promise<SeriesWmaData | null> {

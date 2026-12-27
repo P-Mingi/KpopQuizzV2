@@ -158,7 +158,9 @@ const isAdminRule = (x: { source: string }): boolean => ADMIN_RULES.some((r) => 
 describe('next.config.ts', () => {
   it('kpop: today\'s object, untouched (no basePath, no asset prefix, no microfrontends keys, the same rewrites)', async () => {
     const c = await loadConfig('kpop', { fandomVerse: true, indexing: '1' });
-    expect(Object.keys(c).sort()).toEqual(['compress', 'env', 'headers', 'images', 'poweredByHeader', 'reactStrictMode', 'redirects', 'rewrites', 'transpilePackages']);
+    expect(Object.keys(c).sort()).toEqual(['compress', 'env', 'experimental', 'headers', 'images', 'poweredByHeader', 'reactStrictMode', 'redirects', 'rewrites', 'transpilePackages']);
+    // Owner yes 26/12 (PROMPT-WORKER-26-12-J point 3): the only new key is the static generation cap, and it holds nothing else.
+    expect(c.experimental).toEqual({ cpus: 2, staticGenerationMaxConcurrency: 2 });
     expect(c.transpilePackages).toEqual(['@kpopquiz/shared']);
     const r = (await c.rewrites!()) as Rewrites;
     expect(r.beforeFiles.every((x) => x.basePath === undefined)).toBe(true);
@@ -357,7 +359,7 @@ describe('the cron paths of vercel.json', () => {
     it('kpop: never reads vercel.json, so its config loads without it, unchanged', async () => {
       cwdWith(null);
       const c = await loadConfig('kpop', { fandomVerse: true });
-      expect(Object.keys(c).sort()).toEqual(['compress', 'env', 'headers', 'images', 'poweredByHeader', 'reactStrictMode', 'redirects', 'rewrites', 'transpilePackages']);
+      expect(Object.keys(c).sort()).toEqual(['compress', 'env', 'experimental', 'headers', 'images', 'poweredByHeader', 'reactStrictMode', 'redirects', 'rewrites', 'transpilePackages']);
       const r = (await c.rewrites!()) as Rewrites;
       expect(r.beforeFiles.some((x) => x.basePath === false)).toBe(false);
     });

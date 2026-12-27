@@ -9,7 +9,7 @@
 
 import { unstable_cache } from 'next/cache';
 
-import { CACHE_TTL } from '@/lib/db/cache-policy';
+import { CACHE_TTL, ownPageTags } from '@/lib/db/cache-policy';
 import { pgList } from '@/lib/db/queries/profiles';
 import { getTeamIds } from '@/lib/editorial/accounts';
 import { getFansPicked } from '@/lib/duel/server';
@@ -20,6 +20,7 @@ import { isNameAllGroup } from '@/lib/name-all/spellings';
 import { getMemberCounts, getWmaGroupSlugs } from '@/lib/personality/data';
 import { whichPath } from '@/lib/personality/series';
 import { MIN_RESULTS_FOR_SHARES } from '@/lib/personality/view';
+import { playsPerQuiz } from '@/lib/plays/window-counts';
 import { createPublicReadClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { isMissingTable } from '@/lib/ux-v1/p8/features';
 
@@ -40,22 +41,23 @@ async function soft<T>(run: () => Promise<T>, fallback: T, what: string): Promis
   }
 }
 
-/** Plays of the group's published quizzes in the last NUDGE_DAYS days (head count). */
-const readRecentPlays = unstable_cache(
-  async (groupId: number): Promise<number> => {
-    const since = new Date(Date.now() - NUDGE_DAYS * 86_400_000).toISOString();
-    const { count, error } = await createPublicReadClient()
-      .from('plays')
-      .select('id, quizzes!inner(group_id, status)', { count: 'exact', head: true })
-      .eq('quizzes.group_id', groupId)
-      .eq('quizzes.status', 'published')
-      .gt('created_at', since);
-    if (error || count === null) throw new Error(`recent plays: ${error?.message ?? 'no count'}`);
-    return count;
+/** The ids of the group's published quizzes (a thin hub has a handful). */
+const readPublishedIds = unstable_cache(
+  async (groupId: number): Promise<string[]> => {
+    const { data, error } = await createPublicReadClient().from('quizzes').select('id').eq('group_id', groupId).eq('status', 'published').limit(1000);
+    if (error) throw new Error(`published quizzes: ${error.message}`);
+    return ((data ?? []) as Array<{ id: string }>).map((r) => r.id);
   },
-  ['v12:g8:hub-recent-plays:v1'],
-  { revalidate: CACHE_TTL.stats, tags: ['quizzes'] },
+  ['v12:g8:hub-published-ids:v1'],
+  { revalidate: CACHE_TTL.slow, tags: ownPageTags(['quizzes']) },
 );
+
+/** Plays of the group's published quizzes in the last NUDGE_DAYS days. COUTS-1: from the count shared by every page
+ *  (lib/plays/window-counts.ts) instead of one exact count per hub over plays joined to quizzes. */
+async function readRecentPlays(groupId: number): Promise<number> {
+  const [ids, plays] = await Promise.all([readPublishedIds(groupId), playsPerQuiz(NUDGE_DAYS)]);
+  return ids.reduce((sum, id) => sum + (plays.get(id) ?? 0), 0);
+}
 
 /** Finished real runs of the group blindtest (G1's bt_runs), or null while the
  *  table does not exist (SQL pending) or the server has no service key. */
@@ -75,7 +77,7 @@ const readBtPlays = unstable_cache(
     return count ?? null;
   },
   ['v12:g8:hub-bt-plays:v1'],
-  { revalidate: CACHE_TTL.stats, tags: ['bt-runs'] },
+  { revalidate: CACHE_TTL.slow, tags: ['bt-runs'] },
 );
 
 export interface FirstCreator {
@@ -107,7 +109,7 @@ async function readFirst(groupId: number, notIds: readonly string[] | null): Pro
 const readFirstCreator = unstable_cache(
   async (groupId: number) => readFirst(groupId, null),
   ['v12:g8:hub-first-creator:v1'],
-  { revalidate: CACHE_TTL.catalog, tags: ['quizzes'] },
+  { revalidate: CACHE_TTL.catalog, tags: ownPageTags(['quizzes']) },
 );
 
 /** V12 F5b: the first creator who is not an editorial account (the next one when the
@@ -115,7 +117,7 @@ const readFirstCreator = unstable_cache(
 const readFirstCreatorNotTeam = unstable_cache(
   async (groupId: number, teamIds: string[]) => readFirst(groupId, teamIds),
   ['v12:f5:hub-first-creator-not-team:v1'],
-  { revalidate: CACHE_TTL.catalog, tags: ['quizzes'] },
+  { revalidate: CACHE_TTL.catalog, tags: ownPageTags(['quizzes']) },
 );
 
 export interface HubGrowthData {

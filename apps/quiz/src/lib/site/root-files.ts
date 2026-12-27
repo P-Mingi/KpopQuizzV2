@@ -16,6 +16,8 @@ import { belowQuizFloor, floorQuestionCount, QUIZ_MIN_QUESTIONS } from '@/lib/se
 import { CUT_SERIES_HUBS, keptHub, keptTrivia } from '@/lib/anime/release/pages';
 import { getPendingQuizzes, releasedOnly } from '@/lib/anime/release/state';
 import { loadSeriesDirectory } from '@/lib/anime/directory';
+import { guideFor } from '@/lib/anime/guides';
+import { GUIDES_PUBLISHED_DATE } from '@/lib/anime/guides/published';
 import { SERIES_TRIVIA_MIN, uniqueFacts } from '@/lib/anime/series-model';
 import { whichCharacterPath } from '@/lib/personality/series';
 import { listSeriesSets } from '@/lib/personality/sets';
@@ -264,7 +266,10 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
   const hubs = series
     .filter((row) => (CUT_SERIES_HUBS && pending.ids.size > 0 ? keptHub(row.group.slug, row.quizzes) : row.published >= site.seo.minPublishedForIndexableHub))
     .map((row): SitemapEntry => {
-      const at = newestOf.get(row.group.id);
+      // Lot C: a hub with a written guide also changed the day its guide went live.
+      const guided = guideFor(row.group.slug) ? GUIDES_PUBLISHED_DATE : undefined;
+      const at = [newestOf.get(row.group.id), guided ? new Date(`${guided}T00:00:00Z`) : undefined]
+        .reduce<Date | undefined>((a, b) => (b && (!a || b > a) ? b : a), undefined);
       return { path: `/${row.group.slug}-quiz`, ...(at ? { lastModified: at } : {}), changeFrequency: 'weekly', priority: 0.8 };
     });
   const characterQuizzes = sets.map((slug): SitemapEntry => ({ path: whichCharacterPath(slug), changeFrequency: 'monthly', priority: 0.6 }));

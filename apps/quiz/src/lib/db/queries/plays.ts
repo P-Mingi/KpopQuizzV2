@@ -3,6 +3,10 @@ import { MIN_SECONDS_PER_QUESTION } from '@/lib/quiz/play-guard';
 
 import { createServerClient, createPublicReadClient } from '@/lib/supabase/server';
 import { CACHE_TTL } from '@/lib/db/cache-policy';
+import { fetchAllRows } from '@/lib/db/fetch-all';
+import { kept } from '@/lib/db/kept';
+import { SITE_ID } from '@/lib/site/registry';
+import { forSite } from '@/lib/site/scope';
 
 import type { RecordPlayResult } from '@/lib/db/types';
 
@@ -71,16 +75,35 @@ export interface QuizExtraStats {
   totalPlaysWithScore: number; // plays rows for this quiz (source of truth)
 }
 
-// FREE-VIABILITY: 4 plays reads (3 of them head-count) behind the /q stats block -
-// a big slice of the /rest/v1/plays 9,442 HEAD counts in the baseline. Cookie-free
-// public read; cached at the stats TTL (1h). The live post-play widgets reconcile
-// client-side on mount, so a baked count up to an hour stale is the intended
-// behaviour, not a regression.
-export const getQuizExtraStats = unstable_cache(
+// 4 plays reads (3 of them exact counts) behind the /q stats block. Cookie-free public read. They were made again for each quiz
+// each hour, played or not (about 13,000 times a day).
+//
+// COUTS-1: they are made again when the quiz was PLAYED. quizzes.total_completions and total_score_sum change with every plays
+// row (record_play in the same transaction, the triggers of migration 150 on delete and update), so they say whether the
+// stats can have changed. One hourly read lists them for every published quiz; the stats are kept under these two values. The figures
+// still come from the plays table alone, and are at most an hour old, as before.
+const readPlayMarks = unstable_cache(
+  async (): Promise<Record<string, string>> => {
+    const rows = await fetchAllRows<{ id: string; total_completions: number | null; total_score_sum: number | null }>(() =>
+      forSite(createPublicReadClient().from('quizzes').select('id, total_completions, total_score_sum')).eq('status', 'published').order('id', { ascending: true }));
+    return Object.fromEntries(rows.map((r) => [r.id, `${r.total_completions ?? 0}:${r.total_score_sum ?? 0}`]));
+  },
+  ['db:plays:marks:v1', SITE_ID],
+  { revalidate: CACHE_TTL.stats, tags: ['plays'] },
+);
+
+/** The hourly entry, for a quiz the list does not have (not published, or published since) and when the list cannot be read. */
+const hourlyExtraStats = unstable_cache(
   fetchQuizExtraStats,
   ['db:plays:getQuizExtraStats:v2'],
   { revalidate: CACHE_TTL.stats, tags: ['plays'] },
 );
+
+export async function getQuizExtraStats(quizId: string, totalQuestions: number): Promise<QuizExtraStats> {
+  const mark = await readPlayMarks().then((m) => m[quizId], () => undefined);
+  if (mark === undefined) return hourlyExtraStats(quizId, totalQuestions);
+  return kept(['db:plays:getQuizExtraStats:v3', quizId, String(totalQuestions), mark], () => fetchQuizExtraStats(quizId, totalQuestions), { revalidate: 7 * 86_400, tags: ['plays'] });
+}
 
 async function fetchQuizExtraStats(
   quizId: string,
