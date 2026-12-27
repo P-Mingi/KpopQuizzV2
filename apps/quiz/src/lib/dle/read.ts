@@ -112,6 +112,23 @@ export async function getDlePool(game: DleGameId, opts?: { readonly strict?: boo
   }
 }
 
+/**
+ * COUTS-1: the pool for a card on a page that lives hours (the Kpopdle card of a group hub). Null only when the game says it is off (a state); any other
+ * failure is thrown, during the build too, so the caller serves the page without the card and fails closed (lib/ux-v1/p3/reads.ts failClosed) instead
+ * of keeping a page without it for hours.
+ */
+export async function readDlePoolForCard(game: DleGameId): Promise<DlePool | null> {
+  let pool: DlePool | null;
+  try {
+    pool = await poolCached(game);
+  } catch (err) {
+    if (isDleOff(err)) return null;
+    throw err instanceof Error ? err : new Error(String(err));
+  }
+  if (!pool) throw new Error('dle_pool: unreadable answer');
+  return pool;
+}
+
 // ---- the images of the pages (site_assets) ------------------------------------------------------------------------------------------
 
 /** One image of a slot: its files by size and its focal point. No credit: it is never printed on a page or in a game (CR-021), /credits lists it. */

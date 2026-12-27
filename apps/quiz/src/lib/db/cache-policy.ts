@@ -70,6 +70,16 @@ export function ownPageTags(siteWide: readonly string[]): string[] {
  * so that the tag stays far under Next's limit of 256 characters. Two very long slugs may then share a tag: the price is one
  * extra re-read, never a wrong page (the cache KEY holds the whole slug).
  */
+/**
+ * COUTS-1: the cache tag of the published quizzes of ONE group, by slug. The "Fans also play" rail of a kpop hub (getRelatedQuizzes, scope
+ * 'hub') shows the top quiz of each related group and carries this tag for each of them; onQuizChanged expires it for the quiz's group when a
+ * quiz appears or goes. Without it that rail, tagged 'own-page' only, kept a removed quiz for up to CACHE_TTL.slow: the page tag alone
+ * (carryTags of the quiz tags) would have re-rendered the hub from the same cached rail.
+ */
+export function groupQuizzesTag(groupSlug: string): string {
+  return `group-quizzes:${quizTag(groupSlug).slice('quiz:'.length)}`;
+}
+
 export function quizTag(slug: string): string {
   let safe: string;
   try {

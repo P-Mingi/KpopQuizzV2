@@ -137,7 +137,7 @@ describe('admin: remove a quiz', () => {
 
   it('the lists, the counts, the quiz page, its hub, /new, the home and the sitemap are refreshed, and IndexNow hears of it', async () => {
     await removeQuiz(post('/api/admin/quiz/a/remove'), ctx('a'));
-    expect(state.tags).toEqual(['quizzes', 'quiz:quiz-a', 'groups']);
+    expect(state.tags).toEqual(['quizzes', 'quiz:quiz-a', 'groups', 'group-quizzes:bts']);
     expect(state.paths).toEqual(['/q/quiz-a', '/bts-quiz', '/new', '/', '/sitemap.xml']);
     expect(state.pinged).toEqual([]);
     await state.after[0]!();
@@ -183,7 +183,7 @@ describe('admin: restore a quiz', () => {
     expect(await res.json()).toEqual({ success: true });
     expect(statusOf('a')).toBe('published');
     expect(statusOf('b')).toBe('removed');
-    expect(state.tags).toEqual(['quizzes', 'quiz:quiz-a', 'groups']);
+    expect(state.tags).toEqual(['quizzes', 'quiz:quiz-a', 'groups', 'group-quizzes:bts']);
     expect(state.paths).toEqual(['/q/quiz-a', '/bts-quiz', '/new', '/', '/sitemap.xml']);
   });
 
@@ -243,7 +243,7 @@ describe('admin: ban an account', () => {
     state.quizzes = [quiz('a', 'published', 'fan-1'), quiz('d', 'published', 'fan-2')];
     await banUser(post('/api/admin/user/fan-1/ban'), ctx('fan-1'));
     expect(statusOf('a')).toBe('removed');
-    expect(state.tags).toEqual(['quizzes', 'quiz:quiz-a', 'groups']);
+    expect(state.tags).toEqual(['quizzes', 'quiz:quiz-a', 'groups', 'group-quizzes:bts']);
     expect(state.paths).toEqual(['/q/quiz-a', '/bts-quiz', '/new', '/', '/sitemap.xml']);
   });
 

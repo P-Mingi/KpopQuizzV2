@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react';
 import { useUxMe } from '@/components/ux-v1/use-ux-me';
 
 /**
- * COUTS-1: /u/<username> is an ISR page (1 hour). When its owner opens it and it shows less XP than they have now, the page
+ * COUTS-1: /u/<username> is an ISR page (3 hours). When its owner opens it and it shows less XP than they have now, the page
  * is made again and read again, so a player always sees their own passport up to date, and everyone after them does too. Renders nothing,
  * asks once per visit, and does nothing for a visitor.
  */

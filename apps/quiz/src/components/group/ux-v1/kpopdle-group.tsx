@@ -6,10 +6,11 @@ import { unstable_cache } from 'next/cache';
 import { UxButton } from '@/components/ux-v1/button';
 import { parentName } from '@/components/hub/dle/dle-avatar';
 import { CACHE_TTL } from '@/lib/db/cache-policy';
-import { getDlePool } from '@/lib/dle/read';
+import { readDlePoolForCard } from '@/lib/dle/read';
 import { dleGame } from '@/lib/dle/games';
 import { editorialHref } from '@/lib/network/links';
 import { hubGameOpen } from '@/lib/passerelles/open';
+import { failClosed } from '@/lib/ux-v1/p3/reads';
 
 import type { DlePool } from '@/lib/dle/types';
 
@@ -55,17 +56,28 @@ export function KpopdleGroupCard({ name, line }: { name: string; line: string })
   );
 }
 
-/** The count of one group, in its own entry: the pool is cached for the game (5 minutes), and that time became the hub's (COUTS-1). An unread pool throws: never cached. */
+/** Thrown when the game says it is off: no card, and nothing to retry sooner. */
+const KPOPDLE_OFF = 'kpopdle: off';
+
+/**
+ * The count of one group, in its own entry: the pool is cached for the game (5 minutes), and that time became the hub's (COUTS-1). A game that is off
+ * and a pool that cannot be read both throw: never cached.
+ */
 const cachedGroupCount = unstable_cache(async (name: string): Promise<number> => {
-  const pool = await getDlePool(GAME);
-  if (!pool) throw new Error('kpopdle pool not read');
+  const pool = await readDlePoolForCard(GAME);
+  if (!pool) throw new Error(KPOPDLE_OFF);
   return kpopdleGroupCount(pool, name);
 }, ['passerelles:kpopdle-group-count:v1'], { revalidate: CACHE_TTL.slow, tags: ['dle'] });
 
-/** The card for one group, or null (SEO-2 T-01: it is a promo, marked data-nosnippet). A failed pool read answers null inside getDlePool; any other error goes to the loader. */
+/** The card for one group, or null (SEO-2 T-01: it is a promo, marked data-nosnippet). A game that is off answers null; a failed pool read answers null and fails closed. */
 // SEO-2 T-02: `roster` may still be on its way (the hub reads its member count at the same time as the pool): it is awaited after the pool read, only for the line.
 export async function kpopdleGroup(name: string, roster: number | null | PromiseLike<number | null>): Promise<React.ReactElement | null> {
   if (!hubGameOpen(GAME)) return null;
-  const n = await cachedGroupCount(name).catch(() => 0);
+  // COUTS-1 (F3 of the 2026-12-27 SEO review): a pool that cannot be read hides the card for this render only. The page is served with the
+  // short revalidate of failClosed, never 3 h without the block.
+  const n = await cachedGroupCount(name).catch(async (err: unknown) => {
+    if ((err as Error | null)?.message !== KPOPDLE_OFF) await failClosed('kpopdle group card', ['kpopdle:pool']).catch(() => undefined);
+    return 0;
+  });
   return n >= 1 ? <KpopdleGroupCard name={name} line={kpopdleGroupLine(name, n, await roster)} /> : null;
 }
