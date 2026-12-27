@@ -74,7 +74,7 @@ const FEATURES = [
   },
   {
     title: 'Made by fans',
-    desc: 'Every quiz is created by the community. Make your own in a couple of minutes.',
+    desc: 'Fans and the KpopQuiz Team write the quizzes. Make your own in a couple of minutes.',
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
@@ -97,8 +97,8 @@ export default async function AboutPage(): Promise<React.ReactElement> {
           About <span className="text-[var(--accent)]">KpopQuiz</span>
         </h1>
         <p className="mt-3 text-[15px] leading-relaxed text-[var(--text-secondary)]">
-          KpopQuiz is a free community platform where K-pop fans play and create quizzes about
-          their favorite groups, settle debates with mini-games, and compete on the leaderboards.
+          {`KpopQuiz is a free fan site for K-pop quizzes, run by ${FOUNDER.name}, its founder. Fans and the KpopQuiz Team write the quizzes. `
+            + 'Fans settle debates with mini-games and compete on the leaderboards. It is not affiliated with any artist, label or agency.'}
         </p>
       </div>
 
