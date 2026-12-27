@@ -19,6 +19,9 @@ export const metadata: Metadata = {
   openGraph: { title: 'Community | OtakuQuiz', description: `The top players, a live feed of what fans are playing, and the top creators on ${siteAddress(SITE)}.`, url: '/leaderboard', images: [DEFAULT_OG_IMAGE] },
   twitter: { card: 'summary_large_image' },
   alternates: { canonical: '/leaderboard' },
+  // ADSENSE (2026-12-27): a ranking of player names with no text of its own, so noindex on OtakuQuiz (links followed, links to it
+  // stay, not in the sitemap). kpopquiz.org keeps its /leaderboard indexed.
+  robots: { index: false, follow: true },
 };
 
 // V-UPGRADE-1 Phase B: the Play-world Community route. Content lives in the
