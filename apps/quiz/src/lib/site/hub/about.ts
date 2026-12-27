@@ -17,6 +17,6 @@ export const HUB_ABOUT_SOURCES = 'Wikidata, MusicBrainz and Wikipedia';
 
 /**
  * The self-contained answer block (rule 3.1, 40 to 60 words), the first paragraph under the H1. It says only what is true in the code: the daily game data comes from open sources through our own
- * data pipelines; Team content goes through editorial review; fan quizzes are written by fans and can be reported (a person reviews a report). Owner rule 0: no blanket claim of a review of everything.
+ * data pipelines; quizzes are written by fans and by accounts labelled Team, and can be reported. Owner rule 0: no claim of a review (pending Mingi).
  */
-export const HUB_ABOUT_ANSWER = `Bunnyverse is a free, fan-made home for daily games and quizzes about K-pop and anime, run by ${FOUNDER.name}, ${FOUNDER.role.charAt(0).toLowerCase()}${FOUNDER.role.slice(1)}. Daily game data is read from open sources, ${HUB_ABOUT_SOURCES}, by our own data pipelines. Team content goes through editorial review, and fan quizzes are written by fans and can be reported.`;
+export const HUB_ABOUT_ANSWER = `Bunnyverse is a free, fan-made home for daily games and quizzes about K-pop and anime, run by ${FOUNDER.name}, ${FOUNDER.role.charAt(0).toLowerCase()}${FOUNDER.role.slice(1)}. Daily game data is read from open sources, ${HUB_ABOUT_SOURCES}, by our own data pipelines. Fans and accounts labelled Team write the quizzes, and every quiz can be reported.`;

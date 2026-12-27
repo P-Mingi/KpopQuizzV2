@@ -76,8 +76,8 @@ export async function HubAbout(): Promise<React.ReactElement> {
       <h2 className={H2}>How is the content made?</h2>
       <ul className="list-disc pl-5 space-y-2 text-sm text-secondary leading-relaxed">
         <li><b>Daily game data.</b> The daily games read their facts from open sources ({HUB_ABOUT_SOURCES}, and the official sites of the artists) with our own data pipelines. We do not copy fan databases or lyrics.</li>
-        <li><b>Team content.</b> Content published by a Team account goes through editorial review. AI may help to draft it, and a person reviews it before it is published.</li>
-        <li><b>Fan quizzes.</b> Fans write the quizzes and each one shows its creator. Players can report a quiz, and the team reviews the reports.</li>
+        <li><b>Team content.</b> Content published by a Team account is labelled Team. AI may help to draft it.</li>
+        <li><b>Fan quizzes.</b> Fans and the Team write the quizzes, and each one shows its creator. Players can report a quiz, and the team reviews the reports.</li>
         <li><b>Pictures.</b> Idol photos are under a free licence, with their author and licence shown. Character pictures of anime belong to their rights holders. To have a picture removed, write to {HUB_EMAIL}.{credits ? <> The <Link href="/credits" className={A}>photo credits</Link> list the licensed photos.</> : null}</li>
         <li><b>Real data only.</b> Counts and scores shown on the sites come from recorded plays, never from estimates.</li>
       </ul>
@@ -87,7 +87,7 @@ export async function HubAbout(): Promise<React.ReactElement> {
 
       <h2 className={H2}>Who are the Team accounts?</h2>
       <p className={P}>
-        A few accounts are labelled <b>Team</b>. They publish quizzes and posts for the sites through an editorial review, and only that way. They never post
+        A few accounts are labelled <b>Team</b>. They publish quizzes and posts for the sites. They never post
         in the community as if they were fans. You can meet the community on{' '}
         <a href={SOCIAL_LINKS.discord.invite} rel="noopener nofollow" className={A}>Discord</a> and on{' '}
         <a href={SOCIAL_LINKS.reddit.url} rel="noopener nofollow" className={A}>{SOCIAL_LINKS.reddit.label}</a>.
