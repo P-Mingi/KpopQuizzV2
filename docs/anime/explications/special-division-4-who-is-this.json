@@ -1,0 +1,102 @@
+{
+ "slug": "special-division-4-who-is-this",
+ "intro": "Eight characters from the first part of Chainsaw Man, each to name from three clues. It covers the Devil Hunters and devils around Public Safety Division 4, without telling how their stories turn out.",
+ "items": [
+  {
+   "q_index": 0,
+   "question": "Who is this hero? Clues: The hero of the story / A young man weighed down by a debt his father left behind / Takes devil-hunting jobs to get by",
+   "answer": "Denji",
+   "explanation": "Denji inherits what his father owed the yakuza, and hunting devils is how he tries to live with that debt.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+   "preuve": "A blond, sharp-toothed student at Fourth East High School, Denji inherited his father's debt to the yakuza.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 1,
+   "question": "Who is this companion? Clues: A small companion devil / Known as the Chainsaw Devil / Shares a close bond with Denji",
+   "answer": "Pochita",
+   "explanation": "Pochita is the Chainsaw Devil in a small dog-like form, with a chainsaw poking out of the face.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+   "preuve": "He first appears in his dog form, sporting an orange hue and large eyes, with a chainsaw-like appendage protruding from his face, which is actually his weakened state following a fight with unknown opponents.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 2,
+   "question": "Who is this fiend? Clues: A Blood Fiend / A Devil Hunter in the squad of her division head / Teams up with Denji in Special Division 4",
+   "answer": "Power",
+   "explanation": "Power is a Blood Fiend who works for Public Safety as a Devil Hunter under Makima.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+   "preuve": "A Blood Fiend serving as a Public Safety Devil Hunter under Makima.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 3,
+   "question": "Who is this Devil Hunter? Clues: A Devil Hunter of Special Division 4 / Driven by a wish for revenge on the Gun Devil / Himeno was his first partner",
+   "answer": "Aki Hayakawa",
+   "explanation": "Aki hunts devils in Special Division 4 because the Gun Devil killed his family. Fox and Curse are among the devils he holds contracts with.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+   "preuve": "A Tokyo Special Division 4 Devil Hunter driven by vengeance against the Gun Devil for killing his family.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 4,
+   "question": "Who leads the division? Clues: Head of Special Division 4 / Calm in every situation / Recruits Denji",
+   "answer": "Makima",
+   "explanation": "Makima heads Public Safety Division 4. She comes across as kind, and she is the one who brings Denji in.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+   "preuve": "The enigmatic head of Public Safety Division 4, Makima initially appears compassionate but manipulates Denji through affection to ensure his loyalty, threatening to treat him as a Devil if he disobeys.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 5,
+   "question": "Who is this Devil Hunter? Clues: Aki's first partner / A member of Special Division 4 / Contracted to the Ghost Devil",
+   "answer": "Himeno",
+   "explanation": "Himeno was paired with Aki before anyone else. Her contract with the Ghost Devil lets her use an invisible right hand.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+   "preuve": "Aki's first partner, who had a crush on him, and a late member of Special Division 4 contracted to the Ghost Devil, allowing her to use its invisible right hand from anywhere.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 6,
+   "question": "Who is this veteran? Clues: Cynical and experienced / A veteran Devil Hunter / Used to belong to the first of Tokyo's Special Divisions",
+   "answer": "Kishibe",
+   "explanation": "Kishibe is described as the most experienced hunter of the organisation. He came from Special Division 1 and later trains Denji and Power.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+   "preuve": "The organization's most experienced devil hunter, Kishibe is a cynical veteran formerly of Tokyo Special Division 1.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 7,
+   "question": "Which devil is this? Clues: A youthful-looking devil / Can drain a person's lifespan by touch / Keeps away from people to protect them",
+   "answer": "Angel Devil",
+   "explanation": "The Angel Devil can drain lifespan with a touch. That is why he stays apart from people, although he wishes them no harm.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+   "preuve": "A humanoid embodiment of angelic fear, appears as an androgynous youth capable of draining lifespans through touch.",
+   "statut": "PROPOSE",
+   "raison": ""
+  }
+ ],
+ "quiz_fixes": [
+  {
+   "q_index": 5,
+   "field": "clues[2]",
+   "today": "Listed among the people around Denji in the first half of the cast",
+   "proposed": "Contracted to the Ghost Devil",
+   "why": "The clue described the layout of a Wikipedia cast list, not the character."
+  },
+  {
+   "q_index": 7,
+   "field": "clues[2]",
+   "today": "Listed with the devils of the first half of the cast",
+   "proposed": "Keeps away from people to protect them",
+   "why": "The clue described the layout of a Wikipedia cast list, not the character."
+  }
+ ]
+}

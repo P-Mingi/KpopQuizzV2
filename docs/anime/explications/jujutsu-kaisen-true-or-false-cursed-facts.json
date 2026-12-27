@@ -1,0 +1,107 @@
+{
+ "slug": "jujutsu-kaisen-true-or-false-cursed-facts",
+ "intro": "Ten true or false statements on Jujutsu Kaisen: its author, its studio, directors, release dates and awards. It asks for no knowledge of the fights beyond the first premise.",
+ "items": [
+  {
+   "q_index": 0,
+   "question": "Gege Akutami is the sole creator of the Jujutsu Kaisen manga, handling both the writing and the drawing.",
+   "answer": "True",
+   "explanation": "Gege Akutami is credited with both the story and the art.",
+   "source_url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen",
+   "preuve": "'Sorcery Battle'[a]) is a Japanese manga series written and illustrated by Gege Akutami.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 1,
+   "question": "The manga's worldwide circulation, digital editions included, has stayed below 100 million copies.",
+   "answer": "False",
+   "explanation": "The opposite is true: by December 2025 more than 150 million copies were in circulation, counting digital versions.",
+   "source_url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen",
+   "preuve": "By December 2025, the Jujutsu Kaisen manga had over 150 million copies in circulation, including related novels, digital versions, and Jujutsu Kaisen 0, making it one of the best-selling manga series of all time.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 2,
+   "question": "MAPPA is the animation studio behind all three TV seasons of Jujutsu Kaisen.",
+   "answer": "True",
+   "explanation": "MAPPA produced the adaptation across its three seasons.",
+   "source_url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen_(TV_series)",
+   "preuve": "'Sorcery Battle'[b]) is a Japanese anime television series produced by MAPPA, based on the manga series Jujutsu Kaisen by Gege Akutami.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 3,
+   "question": "Season 1 of the Jujutsu Kaisen anime was directed by Shota Goshozono.",
+   "answer": "False",
+   "explanation": "Season 1 was directed by Sunghoo Park. Shota Goshozono replaced him as series director from season 2.",
+   "source_url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen_(TV_series)",
+   "preuve": "Shōta Goshozono [ja] replaced Sunghoo Park as series director, with Sayaka Koiso and Hiramatsu designing the characters.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 4,
+   "question": "The Japanese title 呪術廻戦 can be read roughly as Sorcery Battle.",
+   "answer": "True",
+   "explanation": "Jujutsu Kaisen is usually left in Japanese in English. Its characters can be rendered roughly as Sorcery Battle.",
+   "source_url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen",
+   "preuve": "Jujutsu Kaisen (呪術廻戦; rgh. 'Sorcery Battle'[a]) is a Japanese manga series written and illustrated by Gege Akutami.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 5,
+   "question": "The film Jujutsu Kaisen 0 was the top earner at the Japanese box office in 2021.",
+   "answer": "True",
+   "explanation": "The film opened on December 24, 2021 and still led the Japanese box office for that year.",
+   "source_url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen_0_(film)",
+   "preuve": "It was the highest-grossing film at the Japanese box office in 2021.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 6,
+   "question": "The Jujutsu Kaisen TV anime had its broadcast premiere in October 2018.",
+   "answer": "False",
+   "explanation": "The year is off by two: after an early streaming debut, the broadcast began in October 2020.",
+   "source_url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen_season_1",
+   "preuve": "While the anime had an advanced streaming debut on September 19th, 2020, it officially aired on MBS and TBS's Super Animeism programming block from October 3rd, 2020, to March 27nd, 2021.[a] The season ran for 24 episodes.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 7,
+   "question": "Short clips called Juju Sanpo play after the credits from episode 3 of season 1.",
+   "answer": "True",
+   "explanation": "Juju Sanpo are short post-credits pieces about the daily lives of the main characters.",
+   "source_url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen_season_1",
+   "preuve": "From episode 3 onwards the season includes post-credits anime shorts titled \"Juju Sanpo\" (呪術さんぽ; lit.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 8,
+   "question": "Yuji must swallow only five of Ryomen Sukuna's fingers to postpone his execution.",
+   "answer": "False",
+   "explanation": "The number of fingers is twenty, not five. Yuji has to take in all of them before his execution goes ahead.",
+   "source_url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen",
+   "preuve": "Gojo has Yuji's execution postponed until he consumes all twenty of Sukuna's fingers, thereby enabling Sukuna's complete destruction through his death.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 9,
+   "question": "The Jujutsu Kaisen series took the Anime of the Year prize at the fifth Crunchyroll Anime Awards.",
+   "answer": "True",
+   "explanation": "The series won Anime of the Year at the 5th Crunchyroll Anime Awards.",
+   "source_url": "https://en.wikipedia.org/wiki/Jujutsu_Kaisen_(TV_series)",
+   "preuve": "The Jujutsu Kaisen anime was awarded \"Anime of the Year\" at the 5th Crunchyroll Anime Awards, while Ryomen Sukuna won the \"Best Antagonist\" category and \"Lost in Paradise feat.",
+   "statut": "PROPOSE",
+   "raison": ""
+  }
+ ],
+ "quiz_fixes": []
+}

@@ -1,0 +1,107 @@
+{
+ "slug": "attack-on-titan-true-or-false-wall-edition",
+ "intro": "Ten statements about Attack on Titan as a manga and an anime, from its magazine to the people who shaped it. It suits viewers of the first season as much as long-time readers, with no story ending revealed.",
+ "items": [
+  {
+   "q_index": 0,
+   "question": "Hajime Isayama wrote and drew the whole Attack on Titan manga himself.",
+   "answer": "True",
+   "explanation": "Hajime Isayama is credited for both the story and the art of the manga, which started in 2009.",
+   "source_url": "https://en.wikipedia.org/wiki/Attack_on_Titan",
+   "preuve": "Attack on Titan (Japanese: 進撃の巨人, Hepburn: Shingeki no Kyojin; lit. 'The Advancing Giant') is a Japanese manga series written and illustrated by Hajime Isayama.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 1,
+   "question": "The Attack on Titan manga ran in Kodansha's monthly Bessatsu Shonen Magazine.",
+   "answer": "True",
+   "explanation": "Bessatsu Shonen Magazine is a monthly from Kodansha. Attack on Titan appeared in its very first issue in September 2009.",
+   "source_url": "https://en.wikipedia.org/wiki/Attack_on_Titan",
+   "preuve": "The series began in the first-ever issue of Kodansha's monthly shōnen manga magazine Bessatsu Shōnen Magazine, released on September 9, 2009.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 2,
+   "question": "The Attack on Titan finale was chapter number 150.",
+   "answer": "False",
+   "explanation": "The manga closed with chapter 139, released in April 2021, so 150 overshoots it by eleven.",
+   "source_url": "https://en.wikipedia.org/wiki/Attack_on_Titan",
+   "preuve": "The manga was finished after an eleven-year publication run with the release of its 139th chapter on April 9, 2021.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 3,
+   "question": "The Attack on Titan anime opened on 7 April 2013 with a 25-episode first season.",
+   "answer": "True",
+   "explanation": "The first season of 25 episodes was made by Wit Studio and began broadcasting on April 7, 2013.",
+   "source_url": "https://en.wikipedia.org/wiki/Attack_on_Titan_(TV_series)",
+   "preuve": "Produced by IG Port's Wit Studio and directed by Tetsurō Araki, Attack on Titan was broadcast on MBS from April 7 to September 29, 2013, and was rebroadcast on Tokyo MX, FBS, TOS, HTB, TV Aichi, BS11, and other JNN stations nationwide.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 4,
+   "question": "Tetsuro Araki directed the first three seasons of Attack on Titan, and Yuichiro Hayashi directed the fourth.",
+   "answer": "True",
+   "explanation": "Tetsuro Araki led the early years, with Masashi Koizuka directing from season 2 under him. Yuichiro Hayashi took charge for the final season.",
+   "source_url": "https://en.wikipedia.org/wiki/Attack_on_Titan_(TV_series)",
+   "preuve": "Masashi Koizuka directed the second season, with Araki acting as chief director.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 5,
+   "question": "Eren's Titan form was drawn after a real middleweight boxer, Yushin Okami.",
+   "answer": "False",
+   "explanation": "Isayama based the body on Yushin Okami, but Okami is a mixed martial artist rather than a boxer. The author said he borrowed only the shape of the body.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Attack_on_Titan_characters",
+   "preuve": "Author Hajime Isayama stated that Eren's Titan form's physique was modeled after middleweight mixed martial artist Yushin Okami.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 6,
+   "question": "The Japanese title 進撃の巨人 translates roughly as The Advancing Giant.",
+   "answer": "True",
+   "explanation": "The romanised title is Shingeki no Kyojin, literally The Advancing Giant. The English title Attack on Titan is not a word for word translation.",
+   "source_url": "https://en.wikipedia.org/wiki/Attack_on_Titan",
+   "preuve": "Attack on Titan (Japanese: 進撃の巨人, Hepburn: Shingeki no Kyojin; lit. 'The Advancing Giant') is a Japanese manga series written and illustrated by Hajime Isayama.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 7,
+   "question": "Levi's look and manner were modeled on Batman from the comics.",
+   "answer": "False",
+   "explanation": "Levi was modeled on Rorschach from the comic Watchmen, not on Batman.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Attack_on_Titan_characters",
+   "preuve": "Levi was modeled after the Watchmen character Rorschach and is named after a child Isayama noticed in the documentary Jesus Camp.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 8,
+   "question": "The Attack on Titan manga won the Kodansha Manga Award for best shojo title in 2011.",
+   "answer": "False",
+   "explanation": "The award is real but the category is wrong: the manga won the Kodansha Manga Award as a shonen title in 2011.",
+   "source_url": "https://ja.wikipedia.org/wiki/%E9%80%B2%E6%92%83%E3%81%AE%E5%B7%A8%E4%BA%BA",
+   "preuve": "2011年 第35回講談社漫画賞少年部門受賞",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 9,
+   "question": "When asked to name his favourite character, the author picked Jean.",
+   "answer": "True",
+   "explanation": "Isayama answered that Jean is his favourite because Jean says what he thinks, even things most people would keep to themselves.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Attack_on_Titan_characters",
+   "preuve": "\"Q: Who is your favourite character in Attack on Titan? ISA: That would be Jean.",
+   "statut": "PROPOSE",
+   "raison": ""
+  }
+ ],
+ "quiz_fixes": []
+}

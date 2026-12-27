@@ -1,0 +1,107 @@
+{
+ "slug": "task-force-roll-call-death-note-who-is-who",
+ "intro": "Ten roles from Death Note to match with a name: the student, the detective, two Shinigami and the police and FBI people around them. It stays with the set-up of the story and keeps its twists out.",
+ "items": [
+  {
+   "q_index": 0,
+   "question": "Which character is the brilliant, bored high school student who finds a notebook that kills anyone whose name is written in it?",
+   "answer": "Light Yagami",
+   "explanation": "Light Yagami is a gifted and bored student. After picking up the notebook he acts under the alias Kira.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Death_Note_characters",
+   "preuve": "Light Yagami (夜神 月, Yagami Raito) is the protagonist of Death Note, a brilliant yet bored genius who adopts the alias \"Kira\" to cleanse the world of criminals.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 1,
+   "question": "Which character is the world-famous detective who takes on the hunt for the killer known as Kira?",
+   "answer": "L",
+   "explanation": "L is known only by a single letter and is described as arguably the greatest detective in the world.",
+   "source_url": "https://en.wikipedia.org/wiki/L_(Death_Note)",
+   "preuve": "Though his past is shrouded in mystery, he has gained a reputation as arguably the world's greatest detective.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 2,
+   "question": "Which character is the bored Shinigami who drops his Death Note into the human world?",
+   "answer": "Ryuk",
+   "explanation": "Ryuk lets the notebook fall into the human world for his own amusement. He is also famous for loving apples.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Death_Note_characters",
+   "preuve": "Ryuk (リューク, Ryūku) is a bored Shinigami that drops a Death Note, the notebook that allows the one in its possession to kill anyone simply by knowing their name and face, into the human world in order to have fun.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 3,
+   "question": "Which character is the popular idol with a gothic style and a deep devotion to Light?",
+   "answer": "Misa Amane",
+   "explanation": "Misa Amane, nicknamed Misa-Misa, is a popular idol who dresses in a Gothic style and is devoted to Light.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Death_Note_characters",
+   "preuve": "Misa Amane (弥 海砂, Amane Misa), also known as \"Misa-Misa\", is a popular Japanese idol, who is known for her Gothic-style of dress, hyperactive personality and devotion to Light, falling in love with him after he kills Misa's parents' murderer.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 4,
+   "question": "Which character is Light's father, a detective superintendent who leads the investigation team?",
+   "answer": "Soichiro Yagami",
+   "explanation": "Soichiro Yagami is a detective superintendent of the National Police Agency and also the father of Light.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Death_Note_characters",
+   "preuve": "Soichiro Yagami (夜神 総一郎, Yagami Sōichirō) is Light's father and detective superintendent of Japan's National Police Agency.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 5,
+   "question": "Which investigator is the most junior member of the team hunting Kira?",
+   "answer": "Touta Matsuda",
+   "explanation": "Matsuda is the youngest of the investigators. His drive is strong, though his lack of experience sometimes gets in the way.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Death_Note_characters",
+   "preuve": "Touta Matsuda (松田 桃太, Matsuda Tōta; romanized as Tota Matsuda in Japanese media) is the youngest member of the Kira investigation team.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 6,
+   "question": "Which character is L's assistant, the only one able to contact L directly?",
+   "answer": "Watari",
+   "explanation": "Watari handles logistics for the team and signs messages with an Old English W, much as L does with an L.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Death_Note_characters",
+   "preuve": "Before the team is formed, he is the only person who has seen L, and the only one capable of contacting L directly.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 7,
+   "question": "Which character is the Shinigami who delivers a Death Note to Misa Amane?",
+   "answer": "Rem",
+   "explanation": "Rem is the Shinigami behind Misa notebook. Unlike Ryuk, Rem looks down on most humans.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Death_Note_characters",
+   "preuve": "Rem (レム, Remu) is the Shinigami who gives Misa her Death Note.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 8,
+   "question": "Which character is the American FBI investigator sent to Japan with eleven other agents?",
+   "answer": "Raye Penber",
+   "explanation": "Raye Penber came from the FBI with eleven other agents to help track Kira, and was given the Yagami family to watch.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Death_Note_characters",
+   "preuve": "Raye Penber (レイ・ペンバー, Rei Penbā) is an American investigator from the FBI, sent to Japan with eleven other agents to aid in tracking down Kira early in the story.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 9,
+   "question": "Which member of the Kira investigation team is a brave chronic smoker?",
+   "answer": "Hirokazu Ukita",
+   "explanation": "Hirokazu Ukita works on the team led by L and is described as a brave young man who smokes a lot.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Death_Note_characters",
+   "preuve": "He is characterized as a brave young man who is also a chronic smoker.",
+   "statut": "PROPOSE",
+   "raison": ""
+  }
+ ],
+ "quiz_fixes": []
+}

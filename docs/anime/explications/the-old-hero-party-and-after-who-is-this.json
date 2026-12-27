@@ -1,0 +1,87 @@
+{
+ "slug": "the-old-hero-party-and-after-who-is-this",
+ "intro": "Eight mages, warriors and priests of Frieren, from the old Hero Party to the companions who travel with the elf afterwards. Three clues each, for viewers of the early arcs.",
+ "items": [
+  {
+   "q_index": 0,
+   "question": "Who is this mage? Clues: An elven mage / More than a thousand years old / Her name is written フリーレン in Japanese",
+   "answer": "Frieren",
+   "explanation": "Frieren is an elf from the old Hero Party who is more than a thousand years old, so decades feel short to her.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Frieren_characters",
+   "preuve": "An elven mage over a thousand years old, Frieren is a former member of the Hero Party that defeated the Demon King.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 1,
+   "question": "Who is this apprentice? Clues: The elf's apprentice / Raised by the priest Heiter / Her name is written フェルン in Japanese",
+   "answer": "Fern",
+   "explanation": "Fern is a war orphan whom Heiter took in. She trained hard so that she could stand on her own.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Frieren_characters",
+   "preuve": "She is a war orphan from a southern country who lost her parents and was about to commit suicide by jumping off a ravine when Heiter rescued her.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 2,
+   "question": "Who is this warrior? Clues: A young warrior / Recommended to the elf by a dwarf warrior / His name is written シュタルク in Japanese",
+   "answer": "Stark",
+   "explanation": "Stark was raised by Eisen and takes the front line, a job that two mages are poorly placed to do.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Frieren_characters",
+   "preuve": "A young warrior who Eisen raised, who serves as a replacement for him on Frieren's adventure.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 3,
+   "question": "Who is this priest? Clues: A priest / Travels with the party for a time / His name is written ザイン in Japanese",
+   "answer": "Sein",
+   "explanation": "Sein is a village priest with real talent and a list of vices that includes drinking and gambling.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Frieren_characters",
+   "preuve": "A village priest who joins Frieren's party on her journey after they meet.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 4,
+   "question": "Who is this hero? Clues: The hero of the old party / Fought alongside the party that defeated the Demon King / His name is written ヒンメル in Japanese",
+   "answer": "Himmel",
+   "explanation": "Himmel was the hero of the party that defeated the Demon King. He liked to remind people how handsome he was.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Frieren_characters",
+   "preuve": "He was the hero of the group and a self-proclaimed handsome man.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 5,
+   "question": "Who is this priest of the old party? Clues: A priest of the old Hero Party / Took Fern in once the group disbanded / His name is written ハイター in Japanese",
+   "answer": "Heiter",
+   "explanation": "Heiter was the party priest with a weakness for alcohol. He adopted Fern once the party had broken up.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Frieren_characters",
+   "preuve": "He found, adopted, and raised Fern after the party dissolved, entrusting her to Frieren before his death.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 6,
+   "question": "Who is this dwarf? Clues: A dwarf warrior / A member of the old Hero Party / His name is written アイゼン in Japanese",
+   "answer": "Eisen",
+   "explanation": "Eisen is a dwarf who lives longer than a human, yet age has caught up with him, so Stark goes on the new journey in his place.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Frieren_characters",
+   "preuve": "He is a dwarf who, although not as long-lived as elves, has a significantly longer lifespan than humans.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 7,
+   "question": "Which demon is this? Clues: A demon sealed away long ago / Invented the spell Zoltraak / His name is written クヴァール in Japanese",
+   "answer": "Qual",
+   "explanation": "Qual created Zoltraak. Human researchers studied the spell while he was sealed, and it became a standard attack for mages.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Frieren_characters",
+   "preuve": "Qual is the creator of \"Zoltraak\", a powerful offensive magic which becomes the mages' standard attack spell after human researchers studied and deciphered it while he was sealed.",
+   "statut": "PROPOSE",
+   "raison": ""
+  }
+ ],
+ "quiz_fixes": []
+}

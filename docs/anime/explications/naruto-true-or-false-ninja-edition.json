@@ -1,0 +1,107 @@
+{
+ "slug": "naruto-true-or-false-ninja-edition",
+ "intro": "Ten statements on Naruto and Naruto Shippuden: the creator, the studio, the episode counts and the theme songs. For fans who remember the openings as well as the fights.",
+ "items": [
+  {
+   "q_index": 0,
+   "question": "Masashi Kishimoto both wrote and drew the Naruto manga.",
+   "answer": "True",
+   "explanation": "Masashi Kishimoto is the writer and artist of the manga.",
+   "source_url": "https://en.wikipedia.org/wiki/Naruto",
+   "preuve": "Naruto[a] is a Japanese manga series written and illustrated by Masashi Kishimoto.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 1,
+   "question": "The manga is written NARUTO -ナルト- in Japanese.",
+   "answer": "True",
+   "explanation": "The original title mixes Latin capitals with the katakana of the same name between two dashes.",
+   "source_url": "https://ja.wikipedia.org/wiki/NARUTO_-%E3%83%8A%E3%83%AB%E3%83%88-_(%E3%82%A2%E3%83%8B%E3%83%A1)",
+   "preuve": "『NARUTO -ナルト-』（ナルト）は、岸本斉史による同名の漫画を原作とした、ぴえろ→studioぴえろ制作による日",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 2,
+   "question": "Diver, an opening of Naruto: Shippuden, was performed by Joe Inoue.",
+   "answer": "False",
+   "explanation": "Diver is by NICO Touches the Walls. Joe Inoue is the singer of Closer, an earlier opening of the same series.",
+   "source_url": "https://ja.wikipedia.org/wiki/NARUTO_-%E3%83%8A%E3%83%AB%E3%83%88-_%E7%96%BE%E9%A2%A8%E4%BC%9D",
+   "preuve": "180-205 | Diver | NICO Touches the Walls (opening 8 table row); 78-102 | CLOSER | 井上ジョー",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 3,
+   "question": "Naruto: Shippuden has 220 episodes.",
+   "answer": "False",
+   "explanation": "Shippuden is far longer, with 500 episodes. The figure 220 belongs to the first series.",
+   "source_url": "https://en.wikipedia.org/wiki/Naruto_(TV_series)",
+   "preuve": "The first anime series aired on TV Tokyo and ran for 220 episodes from October 2002 to February 2007.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 4,
+   "question": "The second opening of Naruto was Haruka Kanata by Asian Kung-Fu Generation.",
+   "answer": "True",
+   "explanation": "Haruka Kanata replaced the first opening, by Hound Dog, from episode 26.",
+   "source_url": "https://ja.wikipedia.org/wiki/NARUTO_-%E3%83%8A%E3%83%AB%E3%83%88-_(%E3%82%A2%E3%83%8B%E3%83%A1)",
+   "preuve": "2 | 26(2003年4月2日) - 53(10月8日) | 遥か彼方 | ASIAN KUNG-FU GENERATION (opening table row)",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 5,
+   "question": "Madhouse is the studio that made the Naruto anime.",
+   "answer": "False",
+   "explanation": "The studio is Pierrot, which made both the first series and Shippuden.",
+   "source_url": "https://en.wikipedia.org/wiki/Naruto",
+   "preuve": "The first Naruto anime television series, directed by Hayato Date and produced by Pierrot and Aniplex, premiered on TV Tokyo in Japan on October 3, 2002, and concluded on February 8, 2007, after 220 episodes.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 6,
+   "question": "Tetsuya Nishio designed the characters for the Naruto anime.",
+   "answer": "True",
+   "explanation": "Nishio drew the anime designs, and the Japanese account says this followed the wishes of the manga author.",
+   "source_url": "https://ja.wikipedia.org/wiki/NARUTO_-%E3%83%8A%E3%83%AB%E3%83%88-_(%E3%82%A2%E3%83%8B%E3%83%A1)",
+   "preuve": "作者の意向でキャラクターデザインに西尾鉄也が起用されたこともあり、作画や全体の雰囲気が『NINKU -忍空-』と共通している。",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 7,
+   "question": "Naruto: Shippuden opened with Hero's Come Back!! by nobodyknows+.",
+   "answer": "True",
+   "explanation": "Hero's Come Back!! covered the first thirty episodes of Shippuden.",
+   "source_url": "https://ja.wikipedia.org/wiki/NARUTO_-%E3%83%8A%E3%83%AB%E3%83%88-_%E7%96%BE%E9%A2%A8%E4%BC%9D",
+   "preuve": "1 | 1-30 | Hero's Come Back!! | nobodyknows+ (opening table row)",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 8,
+   "question": "Singer Akeboshi performed two openings of the first series.",
+   "answer": "False",
+   "explanation": "Akeboshi is heard over endings, not openings: Wind at the start of the series and Yellow moon much later.",
+   "source_url": "https://ja.wikipedia.org/wiki/NARUTO_-%E3%83%8A%E3%83%AB%E3%83%88-_(%E3%82%A2%E3%83%8B%E3%83%A1)",
+   "preuve": "Ending table rows: 1 | 1-25 | Wind | Akeboshi; 13 | 179-191 | Yellow moon | Akeboshi",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 9,
+   "question": "Naruto: Shippuden began airing in 2002.",
+   "answer": "False",
+   "explanation": "Shippuden started in February 2007, right after the first series ended. 2002 is the year the original anime began.",
+   "source_url": "https://en.wikipedia.org/wiki/Naruto_(TV_series)",
+   "preuve": "It aired on TV Tokyo from February 15, 2007, to March 23, 2017.",
+   "statut": "PROPOSE",
+   "raison": ""
+  }
+ ],
+ "quiz_fixes": []
+}

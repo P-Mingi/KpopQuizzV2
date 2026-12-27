@@ -1,0 +1,95 @@
+{
+ "slug": "hunters-and-knights-who-is-who",
+ "intro": "Eight questions on ranks, titles, weapons and family ties in the first two seasons of Solo Leveling. A short check for anyone who has just started the series.",
+ "items": [
+  {
+   "q_index": 0,
+   "question": "Which title is given to the knight Igris?",
+   "answer": "Blood-Red Commander",
+   "explanation": "Igris is called the Blood-Red Commander and serves as a knight of high rank among the shadows.",
+   "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+   "preuve": "Igris, the Blood-Red Commander, is a high-ranking knight with exceptional swordsmanship and loyalty, holding the position of marshal that rivals Beru but is overshadowed by Bellion.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 1,
+   "question": "Igris is best known for which skill?",
+   "answer": "Outstanding sword skill",
+   "explanation": "His fighting is that of a swordsman, matched with strong loyalty to his master.",
+   "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+   "preuve": "Igris, the Blood-Red Commander, is a high-ranking knight with exceptional swordsmanship and loyalty, holding the position of marshal that rivals Beru but is overshadowed by Bellion.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 2,
+   "question": "Which rank does the Hunter Cha Hae-in hold?",
+   "answer": "S-Rank",
+   "explanation": "Cha Hae-in is an S-Rank Hunter, and the only woman in South Korea at that level.",
+   "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+   "preuve": "Cha Hae-in (차해인; Cha Haein) is a Korean S-Rank Hunter who specializes in swordsmanship. She is the only female S-Rank in the country.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 3,
+   "question": "Cha Hae-in has her strength in fighting with what?",
+   "answer": "A sword",
+   "explanation": "She specialises in swordsmanship, so a blade is her weapon rather than a bow or a staff.",
+   "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+   "preuve": "Cha Hae-in (차해인; Cha Haein) is a Korean S-Rank Hunter who specializes in swordsmanship.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 4,
+   "question": "Who is Sung Jin-woo's younger sister?",
+   "answer": "Sung Jin-ah",
+   "explanation": "Jinah is a high school student and not a Hunter, which is part of why Jin-woo works so hard for his family.",
+   "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+   "preuve": "Sung Jinah (성진아; Seong Jina) is Jin-woo's younger sister.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 5,
+   "question": "Which of these Hunters works as an inspector for the Hunters Association?",
+   "answer": "Kang Tae-shik",
+   "explanation": "Kang Tae-shik is a B-Rank Hunter attached to the surveillance team of the Korean Hunters Association.",
+   "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+   "preuve": "Kang Tae-shik (강태식; Gang Taesik) is a B-Rank Hunter who works as an inspector for the Korean Hunters Association's Surveillance Team.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 6,
+   "question": "At the start of the story, which Hunter rank does Sung Jin-woo hold?",
+   "answer": "E-Rank",
+   "explanation": "Jin-woo begins at E-Rank, the lowest level, before the System picks him as a Player.",
+   "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+   "preuve": "Originally known as the weakest E-Rank South Korean Hunter, he gets the chance of a lifetime when he is selected as a Player by Mysterious System.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 7,
+   "question": "How is Sung Jin-woo described when the story opens?",
+   "answer": "Notoriously weak",
+   "explanation": "He is known as the weakest of the E-Rank Hunters, which makes his later growth stand out.",
+   "source_url": "https://en.wikipedia.org/wiki/Solo_Leveling",
+   "preuve": "Originally known as the weakest E-Rank South Korean Hunter, he gets the chance of a lifetime when he is selected as a Player by Mysterious System.",
+   "statut": "PROPOSE",
+   "raison": ""
+  }
+ ],
+ "quiz_fixes": [
+  {
+   "q_index": 4,
+   "field": "question",
+   "today": "Which Hunter is Sung Jin-woo's younger sister?",
+   "proposed": "Who is Sung Jin-woo's younger sister?",
+   "why": "She is a civilian, not a Hunter."
+  }
+ ]
+}
