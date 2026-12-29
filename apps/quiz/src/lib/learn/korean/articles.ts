@@ -417,7 +417,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
     lead: 'The seven bottom sounds.',
     tag: 'Read',
     practise: { part: 'letters', lesson: 14 },
-    description: 'Korean final consonants, or batchim: the seven sounds at the bottom of a block and why Jungkook ends with a hard stop.',
+    description: 'Korean final consonants, or batchim: the seven sounds you hear at the bottom of a Hangul block, and why Jungkook ends with a hard stop.',
     answer: 'A consonant at the bottom of a Hangul block is called 받침, batchim. Many letters can sit there, but only seven sounds come out. A final k, t or p is not released, so the word seems to stop. That is what you hear at the end of 국 in Jungkook.',
     updated: '2026-12-29',
     body: [
