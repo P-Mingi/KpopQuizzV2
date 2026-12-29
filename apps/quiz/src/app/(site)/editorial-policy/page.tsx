@@ -57,7 +57,7 @@ export default function EditorialPolicyPage(): React.ReactElement {
       <p>
         Fans and the Team write the quizzes. Anyone with an account can create one, and the creator&apos;s name is shown on
         it. A few accounts are labelled <b>Team</b>: they publish quizzes and articles for the site, and they never post
-        in community spaces as if they were fans. Articles and data pages carry the name of their author.
+        in community spaces as if they were ordinary players. Articles and data pages carry the name of their author.
       </p>
 
       <h2 className={H2}>How are quizzes moderated?</h2>

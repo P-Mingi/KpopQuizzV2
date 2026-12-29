@@ -88,7 +88,7 @@ export async function HubAbout(): Promise<React.ReactElement> {
       <h2 className={H2}>Who are the Team accounts?</h2>
       <p className={P}>
         A few accounts are labelled <b>Team</b>. They publish quizzes and posts for the sites. They never post
-        in the community as if they were fans. You can meet the community on{' '}
+        in the community as if they were ordinary players. You can meet the community on{' '}
         <a href={SOCIAL_LINKS.discord.invite} rel="noopener nofollow" className={A}>Discord</a> and on{' '}
         <a href={SOCIAL_LINKS.reddit.url} rel="noopener nofollow" className={A}>{SOCIAL_LINKS.reddit.label}</a>.
       </p>
