@@ -124,6 +124,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
           'Are you a man? Use hyung for an older man and noona for an older woman.',
           'Not close yet? Among adults of similar standing, the full name with ssi is acceptable.',
         ],
+        cite: [3],
       },
     ],
     sources: [
@@ -187,7 +188,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
       { p: 'Korean names are written in Hangul. When people write them in our letters, there is more than one way to do it. Writing Korean in the Latin alphabet is called romanization.' },
       { h2: 'The official way' },
       { p: 'South Korea has a standard system, the Revised Romanization of Korean. It was released in July 2000. Apply its letter table to 지수 and you get "Jisu"; apply it to 정국 and you get "Jeongguk".', cite: [1, 2, 3] },
-      { p: 'The system is used for place names, personal names and business names. It only uses the 26 letters of the basic Latin alphabet, so anyone can type it. Road signs and station maps in South Korea were changed to follow it.', cite: [1] },
+      { p: 'The system is used for place names, personal names and business names. It only uses the 26 letters of the basic Latin alphabet. Road signs and station maps in South Korea were changed to follow it.', cite: [1] },
       { h2: 'The other system' },
       { p: 'George McCune and Edwin Reischauer published the McCune-Reischauer system in 1939. A variant of it is official in North Korea, North American library catalogues use another variant (ALA-LC), and South Korea used another variant from 1984 to 2000. It adds marks to some letters, such as ŏ and ŭ, and apostrophes to others. When people typed without the marks, different sounds looked the same.', cite: [4, 1] },
       { h2: 'The stage name' },
@@ -205,7 +206,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
       },
       { h2: 'What to do with two spellings' },
       { p: 'If you search for an artist, use the spelling they use themselves. If you want to know how to say a name, go back to the Hangul. In the official system, "eo" and "eu" each stand for one Korean vowel.', cite: [1] },
-      { p: 'That is the best reason to learn Hangul: the block 수 is always the same, whether someone writes it "su" or "soo". Once you can read it, you no longer need to guess from the English letters.' },
+      { p: 'That is one good reason to learn Hangul: the block 수 is always the same, whether someone writes it "su" or "soo". Once you can read it, you no longer need to guess from the English letters.' },
       { h2: 'A small test' },
       { p: 'Look at <b>지수</b> and say it aloud before reading any romanization. Then compare what you said with "Jisu" and "Jisoo". Both try to write the same two sounds. Do the same with <b>정국</b>: the first block ends in ㅇ, the second ends in ㄱ, and the two spellings above are two attempts at the same pair of blocks.' },
     ],
@@ -223,10 +224,10 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
     tag: 'Culture',
     practise: { part: 'letters', lesson: 7 },
     description: 'How Korean names work: the family name comes first, most given names have two syllables, and Kim, Lee and Park are very common.',
-    answer: 'A Korean name usually has a family name first and a given name second, with no middle name. In 김영수, a name made up as an example, 김 (Kim) is the family name and 영수 (Youngsoo) is the given name. Most family names are one syllable, and most given names are two.',
+    answer: 'A Korean name usually has a family name first and a given name second, with no middle name. In 김영수, a name made up as an example, 김 (Kim) is the family name and 영수 (Yeongsu) is the given name. Most family names are one syllable, and most given names are two.',
     updated: '2026-12-29',
     body: [
-      { p: 'In Korean, the family name comes first. Take 김영수, a name made up as an example: <b>김</b> (Kim) is the family name and <b>영수</b> (Youngsoo) is the given name. There is no middle name.', cite: [1] },
+      { p: 'In Korean, the family name comes first. Take 김영수, a name made up as an example: <b>김</b> (Kim) is the family name and <b>영수</b> (Yeongsu) is the given name. There is no middle name.', cite: [1] },
       { h2: 'How many syllables?' },
       { p: 'Most family names have one syllable, although a few have two, such as Namgung and Hwangbo. Given names usually have two syllables, but you will also meet names with one, three or more. So a typical full name has three blocks in Hangul: one for the family and two for the person.', cite: [1] },
       { h2: 'The most common family names' },
@@ -241,7 +242,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
       { h2: 'And stage names?' },
       { p: 'Some artists go by one name. Jisoo of BLACKPINK is one of them. When you read a list of idol names, do not expect every one to show a family name, and do not assume that the first word is the given name.', cite: [2] },
       { h2: 'Reading a full name' },
-      { p: 'Take the three blocks one at a time. The family name comes first, then the two blocks of the given name. In <b>김영수</b> that gives Kim, then Youngsoo.' },
+      { p: 'Take the three blocks one at a time. The family name comes first, then the two blocks of the given name. In <b>김영수</b> that gives Kim, then Yeongsu.' },
     ],
     sources: [
       { label: 'Korean name (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Korean_name' },
@@ -259,7 +260,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
     answer: 'Many K-pop group names in Hangul copy the sound of the international name, so you can read them aloud and recognise them. 아이브 is IVE and 에스파 is aespa. BTS is different: its Korean name, 방탄소년단, is a full Korean phrase with its own meaning.',
     updated: '2026-12-29',
     body: [
-      { p: 'Many group names in Hangul copy the sound, not the English spelling. Say them out loud and you will hear it. This makes group names a good first reading exercise: you already know the answer, so you can check yourself.' },
+      { p: 'Many group names in Hangul copy the sound, not the English spelling. Say them out loud and you will hear it. This makes group names a good first reading exercise: you already know the answer, so you can check yourself.', cite: [12] },
       {
         table: [
           ['Hangul', 'Sounds like', 'Group'],
@@ -274,7 +275,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
           ['방탄소년단', 'bang-tan-so-nyeon-dan', 'BTS'],
           ['베이비몬스터', 'be-i-bi-mon-seu-teo', 'BABYMONSTER'],
         ],
-        cite: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        cite: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12],
       },
       { h2: 'Look for the "eu"' },
       { p: 'A Korean syllable starts with at most one consonant, which may be followed only by a glide such as y or w. In 블랙핑크, the first block is b, then the vowel ㅡ, then l at the bottom.', cite: [11] },
@@ -308,6 +309,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
       { label: 'BTS (Wikipedia)', url: 'https://en.wikipedia.org/wiki/BTS' },
       { label: 'BABYMONSTER (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Babymonster' },
       { label: 'Korean phonology (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Korean_phonology' },
+      { label: 'Revised Romanization of Korean (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Revised_Romanization_of_Korean' },
     ],
   },
   {
