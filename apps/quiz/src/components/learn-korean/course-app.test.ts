@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { COURSE_ANSWER, COURSE_DESCRIPTION } from '@/lib/learn/korean/course-text';
 import { LESSONS } from '@/lib/learn/korean/lessons';
 import { NUMBER_LESSONS, nat, sino } from '@/lib/learn/korean/numbers';
+import { knownDone } from '@/lib/learn/korean/part-steps';
 import { WORD_LESSONS } from '@/lib/learn/korean/words';
 
 import { CourseApp } from './course-app';
@@ -31,8 +32,18 @@ describe('the course page, as the server renders it', () => {
     }
   });
 
+  it('draws no empty Korean label', () => {
+    expect(html).not.toContain('<b lang="ko"></b>');
+  });
+
+  it('counts only the lessons that exist', () => {
+    expect(knownDone(['l0', 'l0', 'l99', 'w0', 'w10', 'n12', 'n13', 'l01'])).toEqual(['l0', 'w0', 'n12']);
+    expect(read('./course-app.tsx')).toContain('{finished.length}/{LESSON_TOTAL}');
+  });
+
   it('takes its counts from the data', () => {
-    expect(COURSE_ANSWER).toContain(`in ${LESSONS.length} short lessons`);
+    expect(COURSE_ANSWER).toContain(`has ${LESSONS.length + WORD_LESSONS.length + NUMBER_LESSONS.length} short lessons`);
+    expect(COURSE_ANSWER).toContain(`The first ${LESSONS.length} teach you`);
     expect(COURSE_DESCRIPTION).toContain('numbers from 0 to 100');
     expect(COURSE_DESCRIPTION.length).toBeLessThanOrEqual(160);
   });

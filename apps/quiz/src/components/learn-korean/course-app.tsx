@@ -7,7 +7,7 @@ import { IntentLink } from '@/components/ux-v1/intent-link';
 import { UxPage } from '@/components/ux-v1/page';
 import { COURSE_ANSWER, COURSE_H1, COURSE_NAME } from '@/lib/learn/korean/course-text';
 import { ALBUMS, LESSONS } from '@/lib/learn/korean/lessons';
-import { LESSON_TOTAL, type LessonId } from '@/lib/learn/korean/part-steps';
+import { LESSON_TOTAL, knownDone, type LessonId } from '@/lib/learn/korean/part-steps';
 import { loadDone, saveDone } from '@/lib/learn/korean/progress';
 import { WORD_LESSONS } from '@/lib/learn/korean/words';
 
@@ -42,6 +42,7 @@ export function CourseApp(): React.ReactElement {
     );
   }
 
+  const finished = knownDone(done);
   const next = LESSONS.findIndex((_, i) => !done.includes(`l${i}`));
   const read = done.filter((d) => d.startsWith('l')).length;
   const words = WORD_LESSONS.reduce((n, w, i) => (done.includes(`w${i}`) ? n + w.words.length : n), 0);
@@ -62,13 +63,13 @@ export function CourseApp(): React.ReactElement {
         </UxButton>
       </div>
 
-      {done.length ? (
+      {finished.length ? (
         <section className="ux-sec" aria-labelledby="kc-progress">
           <h2 id="kc-progress" className="ux-h2">Your progress</h2>
           <ul className={css.stats}>
             <li><b>{names.length}</b> names you can read</li>
             <li><b>{words}</b> words you know</li>
-            <li><b>{done.length}/{LESSON_TOTAL}</b> lessons done</li>
+            <li><b>{finished.length}/{LESSON_TOTAL}</b> lessons done</li>
           </ul>
           <ul className={css.chips}>{names.slice(-6).map(chip)}</ul>
           {names.length > 6 ? (

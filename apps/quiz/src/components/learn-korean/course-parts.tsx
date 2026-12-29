@@ -22,7 +22,7 @@ export function Track({ title, detail, korean, done, upNext, onPlay }: { title: 
             {done ? <> · <Icon name="check" size="sm" /> Done</> : upNext ? ' · Up next' : ''}
           </small>
         </span>
-        <b lang="ko">{korean}</b>
+        {korean ? <b lang="ko">{korean}</b> : null}
       </button>
     </li>
   );

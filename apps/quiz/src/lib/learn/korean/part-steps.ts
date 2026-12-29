@@ -15,6 +15,10 @@ export const partOf = (id: LessonId): Part => PARTS[id[0] as 'l'].part;
 export const indexOf = (id: LessonId): number => Number(id.slice(1));
 export const LESSON_TOTAL = LESSONS.length + WORD_LESSONS.length + NUMBER_LESSONS.length;
 
+/** The finished lessons that still exist, once each: what a browser kept may name a lesson that is not there. */
+export const knownDone = (done: readonly string[]): LessonId[] =>
+  (['l', 'w', 'n'] as const).flatMap((p) => Array.from({ length: PARTS[p].count }, (_, i): LessonId => `${p}${i}`)).filter((id) => done.includes(id));
+
 /** The next lesson of the same part, or null after its last one. */
 export function nextId(id: LessonId): LessonId | null {
   const i = indexOf(id) + 1;
