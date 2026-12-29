@@ -43,11 +43,13 @@ describe('the bar for an article page', () => {
   it('links quizzes of groups that have a page, and writes the BTS member as Wikipedia and the BTS hub do', () => {
     for (const a of COURSE_ARTICLES) for (const g of a.groupQuizzes ?? []) expect(NAME_ALL_GROUPS as readonly string[]).toContain(g);
     expect(JSON.stringify(COURSE_ARTICLES)).not.toMatch(/Jungkook/);
+    // Owner, 29/12: stage names only, never the birth name of a real idol; the example of a full name is made up.
+    expect(JSON.stringify(COURSE_ARTICLES)).not.toMatch(/김지수|김제니|전정국|Jeon Je|Gim Jisu|Kim Ji-?soo/);
   });
 
   // The Korean of the articles is the reread one: a new word goes to docs/chantier/hangul/CORENNE-A-RELIRE.md first.
   it('holds no Korean the owner has not read', () => {
-    const reread = 'ㄱ ㄲ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅆ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅓ ㅔ ㅜ ㅡ ㅣ 가세요 감사합니다 고마워 구 국 김 김지수 꽃 꿈 나 내일 너 네 넷 노래 누나 눈 뉴진스 니 다섯 다시 대상 동생 둘 떼창 르세라핌 마음 미안해 바람 박 받침 밤 방탄소년단 베이비몬스터 별 보고 블랙핑크 비 빛 사 사랑 사랑해 살 삼 세븐틴 세상 셋 손 수 슬 시간 십 싶었어 아니 아니요 아이브 아홉 안녕 안녕하세요 안녕히 앙코르 언니 에스파 엔하이픈 여덟 여섯 연습생 열 오 오늘 오빠 요 우리 육 응 응원봉 이 이름 이십삼 일 일곱 있 있지 정 정국 제 제니 죄송합니다 지 지금 지수 직캠 진 최고 최애 춤 칠 컴백 파이팅 팔 팬미팅 포토카드 하나 하늘 함께 형 홉'.split(' ');
+    const reread = 'ㄱ ㄲ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅆ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅓ ㅔ ㅜ ㅡ ㅣ 가세요 감사합니다 고마워 구 국 김 김영수 영수 꽃 꿈 나 내일 너 네 넷 노래 누나 눈 뉴진스 니 다섯 다시 대상 동생 둘 떼창 르세라핌 마음 미안해 바람 박 받침 밤 방탄소년단 베이비몬스터 별 보고 블랙핑크 비 빛 사 사랑 사랑해 살 삼 세븐틴 세상 셋 손 수 슬 시간 십 싶었어 아니 아니요 아이브 아홉 안녕 안녕하세요 안녕히 앙코르 언니 에스파 엔하이픈 여덟 여섯 연습생 열 오 오늘 오빠 요 우리 육 응 응원봉 이 이름 이십삼 일 일곱 있 있지 정 정국 제 제니 죄송합니다 지 지금 지수 직캠 진 최고 최애 춤 칠 컴백 파이팅 팔 팬미팅 포토카드 하나 하늘 함께 형 홉'.split(' ');
     for (const word of JSON.stringify(COURSE_ARTICLES).match(/[\u3131-\u318e\uac00-\ud7a3]+/g)!) expect(reread).toContain(word);
   });
 });
