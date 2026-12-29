@@ -26,3 +26,5 @@
 .card ul { margin: 14px 0 0; padding: 0; list-style: none; }
 .card li b { margin-right: 8px; font-size: 20px; }
 .card .lessons { margin-top: 10px; }
+.card .label { margin-top: 14px; }
+.card .label + ul { margin-top: 6px; }

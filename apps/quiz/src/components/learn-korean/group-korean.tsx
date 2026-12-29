@@ -15,9 +15,13 @@ export function GroupKoreanBlock({ slug }: { slug: string }): React.ReactElement
         <b className={css.big} lang="ko">{g.ko}</b>
         {g.roman ? <p>{g.roman}</p> : null}
         {g.members.length ? (
-          <ul>{g.members.map((m) => <li key={m.ko}><b lang="ko">{m.ko}</b> {m.name}</li>)}</ul>
+          // Not a roster: only the members whose name a lesson teaches, and the label says so.
+          <>
+            <p className={css.label}>Names you can read in the lessons:</p>
+            <ul>{g.members.map((m) => <li key={m.ko}><b lang="ko">{m.ko}</b> {m.name}</li>)}</ul>
+          </>
         ) : null}
-        <a className={css.button} href={g.href}>Learn to read it</a>
+        <a className={css.button} href={g.href}>Learn to read {g.name} in Hangul</a>
         <p className={css.lessons}>{g.lessons.length > 1 ? 'Lessons' : 'Lesson'} {list(g.lessons)}.</p>
       </div>
     </section>

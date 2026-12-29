@@ -35,6 +35,14 @@ describe('the closed list of groups', () => {
     expect(groupInKorean('illit')).toEqual({ name: 'ILLIT', ko: '아일릿', roman: 'a-il-lit', members: [{ ko: '원희', name: 'Wonhee' }], lessons: [16, 19], href: '/learn-hangul#lesson-l15' });
     expect(html(h(GroupKoreanBlock, { slug: 'illit' }))).toContain('>ILLIT in Korean</h2>');
     expect(html(h(GroupKoreanBlock, { slug: 'illit' }))).toContain('Lessons 16 and 19.');
+    // Not a roster: the partial list is labelled, and a group with no taught member has neither list nor label.
+    for (const slug of COURSE_GROUP_SLUGS) {
+      const block = html(h(GroupKoreanBlock, { slug }));
+      const listed = groupInKorean(slug)!.members.length > 0;
+      expect(block.includes('Names you can read in the lessons:</p><ul'), slug).toBe(listed);
+      expect(block.includes('<ul'), slug).toBe(listed);
+      expect(block).toContain(`>Learn to read ${groupInKorean(slug)!.name} in Hangul</a>`);
+    }
     expect(html(h(GroupKoreanBlock, { slug: 'bts' }))).toContain('Jung Kook');
     expect(html(h(GroupKoreanBlock, { slug: 'shinee' }))).toContain('Lesson 6.');
     expect(html(h(GroupKoreanBlock, { slug: 'newjeans' }))).toBe('');
