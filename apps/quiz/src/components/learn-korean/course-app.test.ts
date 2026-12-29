@@ -135,6 +135,6 @@ describe('the switch', () => {
   it('off: the page calls notFound, the sitemap and the footer are gated by the same switch', () => {
     expect(read('../../app/(site)/learn-hangul/page.tsx')).toContain('if (!isKoreanCourseOn()) notFound();');
     expect(read('../../app/sitemap.ts')).toContain('...(isKoreanCourseOn() ? [{ url: `${SITE_URL}/learn-hangul`');
-    expect(read('../layout/ux-v1/ux-footer.tsx')).toContain("...(COURSE ? [{ label: 'Learn Hangul', href: '/learn-hangul' }] : [])");
+    expect(read('../layout/ux-v1/ux-footer.tsx')).toContain("{ title: 'Learn', links: COURSE ? [");
   });
 });

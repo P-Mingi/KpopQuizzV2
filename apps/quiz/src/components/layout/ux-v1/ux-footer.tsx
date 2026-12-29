@@ -59,6 +59,13 @@ function columns(showFandoms: boolean): FooterCol[] {
       ...link('Popular quizzes', '/quizzes/popular-this-week', F.quizzes),
       ...link('Trivia', '/trivia', F.trivia),
     ] },
+    // The Korean course, only with its switch on (kpopquiz.org only); one address, its parts are anchors of the page.
+    { title: 'Learn', links: COURSE ? [
+      { label: 'Hangul', href: '/learn-hangul' },
+      { label: 'First words', href: '/learn-hangul#lesson-w0' },
+      { label: 'Numbers', href: '/learn-hangul#lesson-n0' },
+      { label: 'Articles', href: '/learn-hangul#kc-read' },
+    ] : [] },
     { title: 'Explore', links: [
       ...link(capitalize(SITE.vocabulary.topicPlural), KPOP ? '/groups' : '/series', F.topicHubs),
       ...link('Trending', '/trending', F.quizzes),
@@ -67,8 +74,6 @@ function columns(showFandoms: boolean): FooterCol[] {
       ...link('Pulse', '/data/pulse', F.mvPulse),
       ...link('Stats', '/stats', F.dataPages),
       ...link('Articles', '/articles', F.articles),
-      // The Korean course, only with its switch on (kpopquiz.org only): the full 'Learn' placement comes with the other ones.
-      ...(COURSE ? [{ label: 'Learn Hangul', href: '/learn-hangul' }] : []),
       ...link('News', '/news', F.news),
     ] },
     { title: 'Community', links: [
@@ -120,7 +125,7 @@ export function UxFooter({ showFandoms, year }: { showFandoms: boolean; year: nu
   return (
     <footer className="ux-foot ux-chrome">
       <div className="ux-wrap">
-        <div className="ux-fgrid">
+        <div className={COURSE ? 'ux-fgrid ux-fgrid-learn' : 'ux-fgrid'}>
           <div className="ux-fbrand">
             <UxBrand />
             <p>{TAGLINE}</p>
@@ -131,7 +136,10 @@ export function UxFooter({ showFandoms, year }: { showFandoms: boolean; year: nu
               <p className="ux-fcol-h">{c.title}</p>
               {c.links.map((l) => l.external
                 ? <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>
-                : <IntentLink key={l.label} href={l.href}>{l.label}</IntentLink>)}
+                : l.href.includes('#')
+                  // A plain link: on the page it points to, the browser's hashchange opens the lesson.
+                  ? <a key={l.label} href={l.href}>{l.label}</a>
+                  : <IntentLink key={l.label} href={l.href}>{l.label}</IntentLink>)}
               {/* CR-021: drawn by the browser only, when the site has an image that needs a credit (nothing on the server). */}
               {c.title === 'Support' ? <UxCreditsLink /> : null}
             </div>

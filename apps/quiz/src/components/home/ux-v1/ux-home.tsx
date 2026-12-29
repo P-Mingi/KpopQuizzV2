@@ -1,6 +1,7 @@
 import { IntentLink } from '@/components/ux-v1/intent-link';
 
 import { ActivityTicker } from '@/components/home/activity-ticker';
+import { CourseContinueSlot, CourseHomeRow } from '@/components/learn-korean/home-rows';
 import { Icon } from '@/components/ux-v1/icon';
 import { UxPage } from '@/components/ux-v1/page';
 import { UxQuizCard, UxQuizGrid } from '@/components/ux-v1/quiz-card';
@@ -12,6 +13,7 @@ import { IS_KPOP, titleCase } from '@/lib/site/genre';
 import { SITE } from '@/lib/site/registry';
 import { loadAnimeDailyHome } from '@/lib/ux-v1/p1/anime-daily-home';
 import { loadCardsHome } from '@/lib/cards-bridge/home';
+import { isKoreanCourseOn } from '@/lib/learn/korean/flag';
 import { loadKpopdleHome, loadKpopdleToday } from '@/lib/ux-v1/p1/kpopdle-home';
 import { RenderHealth, settleRender } from '@/lib/ux-v1/p1/render-health';
 
@@ -77,8 +79,11 @@ export async function UxHome({ head, afterHeader, afterTrending, foot }: {
   const qotdOnly = qotd ? <QotdRow qotd={qotd} /> : null;
   const today = qotdOnly && kpopdle ? <div className="p1-today">{qotdOnly}{kpopdle}</div> : (qotdOnly ?? kpopdle);
   // UX-2 B: on kpopquiz.org Today is the new block and the KpopCards banner moves down to the foot of the page (a row of its own).
+  // The Korean course (kpopquiz.org only, its switch on): one line under Today, one under Continue playing. Off: the tree as it was.
+  const course = isKoreanCourseOn();
+  const corner = IS_KPOP ? <div className="kqh-c-slot"><GroupCorner /></div> : null;
   const qotdRow = IS_KPOP
-    ? <TodayBlock qotd={qotd} song={SITE.features.dailyBlindTest} kpopdle={idol} games={games} />
+    ? <TodayBlock qotd={qotd} song={SITE.features.dailyBlindTest} kpopdle={idol} games={games} {...(course ? { below: <CourseHomeRow /> } : {})} />
     : cardsHome ? <>{today}<div className="p1-cards">{cardsHome}</div></> : today;
 
   // The generations hub link of the kpop foot (SEO Mission 2, part C), built once so the answer block can sit right before it.
@@ -117,7 +122,8 @@ export async function UxHome({ head, afterHeader, afterTrending, foot }: {
 
       {/* UX-2 D (kpopquiz.org): "Your {Group} corner", only for a fan who remembered a group on this device. The slot is empty on the server (state 1: Googlebot sees no corner);
           html[data-kq-group], set by the head script before the first paint, reserves its height so nothing moves when it fills in. */}
-      {IS_KPOP ? <div className="kqh-c-slot"><GroupCorner /></div> : null}
+      {/* The course line of Continue playing shares this place of the tree: off, no child is added. */}
+      {course ? <><CourseContinueSlot />{corner}</> : corner}
 
       {IS_KPOP ? <HomeGroups groups={groups.groups} visibleGroups={groups.visibleGroups} /> : groups.groups.length > 0 ? (
         <section className="ux-sec ux-sec-lg" aria-labelledby="p1-groups-h">

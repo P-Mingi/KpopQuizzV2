@@ -11,6 +11,7 @@ import { LevelUpOverlay } from '@/components/quiz/level-up-overlay';
 import { SlowDownLine } from '@/components/quiz/slow-down-line';
 import { StreakBackup } from '@/components/quiz/streak-backup';
 import { ThisOrThatBonus } from '@/components/this-or-that/bonus';
+import { QuizEndQuestion } from '@/components/learn-korean/islands';
 import { UxButton } from '@/components/ux-v1/button';
 import { Icon } from '@/components/ux-v1/icon';
 import { UxStatsRow } from '@/components/ux-v1/panel';
@@ -21,6 +22,7 @@ import { SIDE_AD_BUILT } from '@/lib/ads/quiz-side-ad-hook';
 import { haptic } from '@/lib/haptics';
 import { decideResultDebate, peekResultDebate, readShownThisVisit, readVotedOnDevice } from '@/lib/result-debate/decide';
 import { getResultLabel } from '@/lib/korean-moments';
+import { isKoreanCourseOn } from '@/lib/learn/korean/flag';
 import { getTitleForLevel } from '@/lib/level-titles';
 import { levelFor, percentileShown } from '@/lib/quiz/result-levels';
 import { playPerfect } from '@/lib/sounds';
@@ -84,6 +86,8 @@ function useCountUp(to: number, ms: number): number {
   }, [to, ms]);
   return v;
 }
+
+const COURSE = isKoreanCourseOn();
 
 /**
  * Quiz results (DESIGN-SPEC 16.7 "Results (600)", 17.4, prototype #end): photocard
@@ -213,6 +217,7 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
   // ghost buttons. Without a next quiz the old rule stands: on a daily run the daily ending carries the primary share and
   // Play again is a ghost button (audit 01 P1-5); otherwise the primary button goes by score.
   const nextFirst = Boolean(first);
+  const debateBlock = debate ? <ResultDebate debate={debate} guest={slotGuest} /> : null;
   const shareBtn = <UxButton key="share" variant={nextFirst || isDailyRun ? 'ghost' : good ? 'primary' : 'ghost'} size="lg" icon="share" onClick={onShare}>Share</UxButton>;
   const againBtn = <UxButton key="again" variant={nextFirst || isDailyRun || good ? 'ghost' : 'primary'} size="lg" icon="redo" onClick={onPlayAgain}>Play again</UxButton>;
   const nextLabel = other ? (isCategoryGroup(other.groupSlug) ? 'Next quiz' : `Next ${other.groupName} quiz`) : isCategoryGroup(quiz.groupSlug) ? 'Next quiz' : `Next ${quiz.groupName} quiz`;
@@ -374,7 +379,8 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
 
       {/* KQ-FIX-1 P5: the debate, the Discord line and This or that move to the bottom, under Keep playing. */}
       {/* O1: the daily debate, one result in three, once per visit, only if not yet voted (lib/result-debate). */}
-      {debate ? <ResultDebate debate={debate} guest={slotGuest} /> : null}
+      {/* The Korean course (its switch on): one question a day, before the debate. Off: no child added, so the page and its generated ids are as before. */}
+      {COURSE ? <><QuizEndQuestion groupSlug={quiz.groupSlug} quizId={quiz.id} />{debateBlock}</> : debateBlock}
       {/* EXISTS (quiz-player.tsx K2 + K7, WIRING-MAP R117): the Discord line, and Brag on a good
           result (70% and up); BragButton hides itself while the flex webhook is unset. */}
       {/* Run C1: the Discord server of that line is the K-pop one, so only kpop shows it. */}

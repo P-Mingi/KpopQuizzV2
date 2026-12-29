@@ -189,19 +189,23 @@ function IdolGame({ idol }: { idol: KpopdleToday }): React.ReactElement {
  * tablet) or as one of three cards (desktop), so nothing moves when the page hydrates. Each game has ONE link (a stretched anchor), so the page keeps the
  * links it had. Fail-soft: no quiz of the day, the song test takes the hero; no Kpopdle, the idol game and its count disappear.
  */
-export function TodayBlock({ qotd, song, kpopdle, games }: { qotd: HomeQotd | null; song: boolean; kpopdle: KpopdleToday | null; games: TodayGame[] }): React.ReactElement | null {
+export function TodayBlock({ qotd, song, kpopdle, games, below }: { qotd: HomeQotd | null; song: boolean; kpopdle: KpopdleToday | null; games: TodayGame[]; below?: React.ReactNode }): React.ReactElement | null {
   if (games.length === 0) return null;
+  const grid = (
+    <div className="kqh-t-grid">
+      {qotd ? <QuizGame qotd={qotd} /> : null}
+      {song ? <SongGame /> : null}
+      {kpopdle ? <IdolGame idol={kpopdle} /> : null}
+    </div>
+  );
   return (
     <section className="kqh-today" aria-labelledby="kqh-today-h" data-games={games.join(' ')}>
       <div className="kqh-t-head">
         <h2 id="kqh-today-h">Today</h2>
         <TodayCount total={games.length} games={games} />
       </div>
-      <div className="kqh-t-grid">
-        {qotd ? <QuizGame qotd={qotd} /> : null}
-        {song ? <SongGame /> : null}
-        {kpopdle ? <IdolGame idol={kpopdle} /> : null}
-      </div>
+      {/* `below`: a line right under today's games. Absent: the tree as it was. */}
+      {below ? <>{grid}{below}</> : grid}
       <div className="kqh-t-foot">
         <GuestLine />
         <p className="kqh-t-links">

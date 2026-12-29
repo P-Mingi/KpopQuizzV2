@@ -21,17 +21,31 @@ const namesOf = (done: readonly string[]): { k: string; name: string }[] =>
 
 const chip = (x: { k: string; name: string }): React.ReactElement => <li key={x.k} className="ux-chip"><b lang="ko">{x.k}</b> {x.name}</li>;
 
+type HashWindow = Pick<Window, 'location' | 'history' | 'addEventListener' | 'removeEventListener'>;
+
+/**
+ * Opens the lesson the address names ("Practise it now" of an article, a footer link), now and on every later fragment
+ * change of the same page, then drops the fragment so a reload shows the course. Returns the way to stop listening.
+ */
+export function listenLessonHash(win: HashWindow, open: (id: LessonId) => void): () => void {
+  const read = (): void => {
+    const id = lessonFromHash(win.location.hash);
+    if (!id) return;
+    open(id);
+    win.history.replaceState(win.history.state, '', win.location.pathname);
+  };
+  read();
+  win.addEventListener('hashchange', read);
+  return () => win.removeEventListener('hashchange', read);
+}
+
 /** The course page and its lessons. Rendered by the server without progress; the browser adds it after. */
 export function CourseApp({ readList }: { readList?: React.ReactNode }): React.ReactElement {
   const [done, setDone] = useState<string[]>([]);
   const [playing, setPlaying] = useState<{ id: LessonId; n: number } | null>(null);
   useEffect(() => {
     setDone(loadDone());
-    // "Practise it now" of an article: open the lesson, then drop the fragment so a reload shows the course.
-    const id = lessonFromHash(window.location.hash);
-    if (!id) return;
-    setPlaying({ id, n: 1 });
-    window.history.replaceState(window.history.state, '', window.location.pathname);
+    return listenLessonHash(window, (id) => setPlaying((p) => ({ id, n: (p?.n ?? 0) + 1 })));
   }, []);
 
   const play = (id: LessonId): void => setPlaying((p) => ({ id, n: (p?.n ?? 0) + 1 }));

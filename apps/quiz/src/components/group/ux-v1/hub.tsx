@@ -1,6 +1,9 @@
 import Image from 'next/image';
 import { hubTopSlug } from '@/lib/quiz/mini-quiz';
 import Link from 'next/link';
+import { GroupKoreanBlock } from '@/components/learn-korean/group-korean';
+import { isKoreanCourseOn } from '@/lib/learn/korean/flag';
+import { COURSE_GROUP_SLUGS } from '@/lib/learn/korean/placements';
 
 import { UxAvatar } from '@/components/ux-v1/avatar';
 import { UxButton, UxLink } from '@/components/ux-v1/button';
@@ -381,7 +384,11 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
     </HubGrowth>
   ) : hasQuizzes ? <HubQuizzesLoader groupName={g.name} groupSlug={g.slug} fandomName={g.fandom_name ?? undefined} quizzes={quizzes} {...groupingProp} /> : null;
   // ADS-READY-1 part C: the album block joins the quizzes list only when it exists, so the tree without it gains no empty slot (o1-kpop-tree.test.ts).
-  const quizzesAndAlbum = albumBlock ? <>{quizzesBlock}{albumBlock}</> : quizzesBlock;
+  const quizzesWithAlbum = albumBlock ? <>{quizzesBlock}{albumBlock}</> : quizzesBlock;
+  // The Korean course (kpopquiz.org, its switch on): "{Group} in Korean" under the quizzes, for the groups it teaches. Else the tree as it was.
+  const quizzesAndAlbum = !slots && !category && isKoreanCourseOn() && COURSE_GROUP_SLUGS.includes(g.slug)
+    ? <>{quizzesWithAlbum}<GroupKoreanBlock slug={g.slug} /></>
+    : quizzesWithAlbum;
   const hasFk = showMastered || showAccuracy || showFans;
   // "From the community" is a group-with-quizzes block (the prototype's empty hub
   // hides the lower band; what stays there on an empty hub is today's SEO text and
