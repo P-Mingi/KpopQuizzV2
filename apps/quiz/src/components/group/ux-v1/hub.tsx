@@ -374,21 +374,21 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
     </section>
   ) : null;
   // The quizzes list with, above it, whatever the slots put there. Built here and mounted at the same place as before.
-  const quizzesBlock = isUxV12() ? (
+  const quizzesList = isUxV12() ? (
     // V12 (G8): the additions take the slot of the quizzes list, which passes
     // through untouched; the v11-only branch below is the tree as it was.
     <HubGrowth group={g} published={published} songs={songs} {...growthWordsProp} {...gamesLeadProp} {...(growth ? { data: growth } : {})}>
       {hasQuizzes ? <HubQuizzesLoader groupName={g.name} groupSlug={g.slug} fandomName={g.fandom_name ?? undefined} quizzes={quizzes} {...groupingProp} /> : null}
     </HubGrowth>
   ) : hasQuizzes ? <HubQuizzesLoader groupName={g.name} groupSlug={g.slug} fandomName={g.fandom_name ?? undefined} quizzes={quizzes} {...groupingProp} /> : null;
-  // ADS-READY-1 part C: the album block joins the quizzes list only when it exists, so the tree without it gains no empty slot (o1-kpop-tree.test.ts).
-  const quizzesWithAlbum = albumBlock ? <>{quizzesBlock}{albumBlock}</> : quizzesBlock;
   // The Korean course (kpopquiz.org, its switch on): "{Group} in Korean" under the quizzes, for the groups it teaches. Else the tree as it was.
   // The env is read as a literal so that, with the switch off, the build takes neither the block nor its CSS.
   const course = (process.env.NEXT_PUBLIC_KOREAN_COURSE === '1' || process.env.NEXT_PUBLIC_KOREAN_COURSE === 'true') && !slots && !category && isKoreanCourseOn()
     ? await import('@/components/learn-korean/group-korean')
     : null;
-  const quizzesAndAlbum = course ? <>{quizzesWithAlbum}<course.GroupKoreanBlock slug={g.slug} /></> : quizzesWithAlbum;
+  const quizzesBlock = course ? <>{quizzesList}<course.GroupKoreanBlock slug={g.slug} /></> : quizzesList;
+  // ADS-READY-1 part C: the album block joins the quizzes list only when it exists, so the tree without it gains no empty slot (o1-kpop-tree.test.ts).
+  const quizzesAndAlbum = albumBlock ? <>{quizzesBlock}{albumBlock}</> : quizzesBlock;
   const hasFk = showMastered || showAccuracy || showFans;
   // "From the community" is a group-with-quizzes block (the prototype's empty hub
   // hides the lower band; what stays there on an empty hub is today's SEO text and
