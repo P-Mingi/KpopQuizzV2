@@ -1,10 +1,11 @@
 // PU-1: what happens between a computation (or an approval) and the public pages.
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 
 import { pingIndexNow } from '@/lib/indexnow';
 import { defer } from '@/lib/passport/api-util';
 
+import { PULSE_LATEST_TAG } from './group-link';
 import { carryApproval } from './headline';
 
 import type { PulsePayload } from './compute';
@@ -34,11 +35,12 @@ export function overPrevious(previous: PulsePayload | null, computed: PulsePaylo
   return { payload, changed };
 }
 
-/** Refreshes the two Pulse pages and tells the search engines. Never fails the write. */
+/** Refreshes the two Pulse pages and the hub link to the latest report, and tells the search engines. Never fails the write. */
 export function announceChange(month: string): void {
   const paths = [`/data/pulse/${month}`, '/data/pulse'];
   try {
     for (const p of paths) revalidatePath(p);
+    revalidateTag(PULSE_LATEST_TAG, { expire: 0 });
   } catch {
     // Outside a request (tests, scripts): the hourly ISR still refreshes the pages.
   }

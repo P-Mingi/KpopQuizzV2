@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { IntentLink } from '@/components/ux-v1/intent-link';
 
 import { quizzesLabel } from '@/lib/ux-v1/p3/model';
 
@@ -25,13 +25,13 @@ export function AzBlocks({ blocks }: { blocks: LetterBlock<IndexGroup>[] }): Rea
           <ul>
             {b.groups.map((g) => (
               <li key={g.slug}>
-                <Link href={`/${g.slug}-quiz`} className={g.quizzes > 0 ? 'p3-azr' : 'p3-azr is-zero'}>
+                <IntentLink href={`/${g.slug}-quiz`} className={g.quizzes > 0 ? 'p3-azr' : 'p3-azr is-zero'}>
                   <GroupAvatar name={g.name} photo={g.photo} size={44} />
                   <span className="kpop-az-text">
                     <span className="p3-azr-n">{g.name}</span>
                     <small className="ux-num">{g.quizzes > 0 ? quizzesLabel(g.quizzes) : 'No quiz yet'}</small>
                   </span>
-                </Link>
+                </IntentLink>
               </li>
             ))}
           </ul>

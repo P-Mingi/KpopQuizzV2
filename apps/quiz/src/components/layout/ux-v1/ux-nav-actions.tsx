@@ -5,6 +5,7 @@ import Link from 'next/link';
 
 import { Icon } from '@/components/ux-v1/icon';
 import { UxAvatar } from '@/components/ux-v1/avatar';
+import { IntentLink } from '@/components/ux-v1/intent-link';
 import { UxPopover } from '@/components/ux-v1/popover';
 import { useSignIn } from '@/components/ux-v1/sign-in-sheet';
 import { useUxToast } from '@/components/ux-v1/toast';
@@ -54,7 +55,7 @@ export function StreakBody({ v, close }: { v: StreakView; close: () => void }): 
         ))}
       </ol>
       {risk
-        ? <Link href="/daily/play?from=nav" className="ux-btn ux-btn-primary ux-btn-block" onClick={close}>Play today&apos;s quiz</Link>
+        ? <IntentLink href="/daily/play?from=nav" className="ux-btn ux-btn-primary ux-btn-block" onClick={close}>Play today&apos;s quiz</IntentLink>
         : <Link {...passportDoorProps()} className="ux-btn ux-btn-ghost ux-btn-block" onClick={close}>See your passport</Link>}
     </>
   );
@@ -67,9 +68,9 @@ function GuestStreakPill(): React.ReactElement | null {
   const g = guestLiveStreak();
   if (g.count < 2) return null;
   return (
-    <Link href="/daily/play?from=nav" className="ux-streak" aria-label={`${g.count} day streak in this browser${g.playedToday ? ', today is played' : ''}`}>
+    <IntentLink href="/daily/play?from=nav" className="ux-streak" aria-label={`${g.count} day streak in this browser${g.playedToday ? ', today is played' : ''}`}>
       <Icon name="flame" />{g.count}
-    </Link>
+    </IntentLink>
   );
 }
 
@@ -105,7 +106,8 @@ function Bell(): React.ReactElement {
     const onVisible = (): void => { if (document.visibilityState === 'visible') void refetchUnread(); };
     window.addEventListener('focus', onVisible);
     document.addEventListener('visibilitychange', onVisible);
-    const t = window.setInterval(() => { void refetchUnread(); }, POLL_MS);
+    // A hidden tab does not poll: coming back to it reads the count at once (onVisible).
+    const t = window.setInterval(onVisible, POLL_MS);
     return () => {
       window.removeEventListener('focus', onVisible);
       document.removeEventListener('visibilitychange', onVisible);
@@ -132,7 +134,7 @@ function Bell(): React.ReactElement {
           </div>
           <BellPanel unread={unread} onClose={close} />
           <div className="ux-msep" />
-          <Link className="ux-mi" href="/notifications" onClick={close}>See all notifications<Icon name="right" size="sm" style={{ marginLeft: 'auto' }} /></Link>
+          <IntentLink className="ux-mi" href="/notifications" onClick={close}>See all notifications<Icon name="right" size="sm" style={{ marginLeft: 'auto' }} /></IntentLink>
         </>
       )}
     </UxPopover>
@@ -179,7 +181,7 @@ export function AccountBody({ profile, close, onSignOut, accountExtra }: { profi
           <Icon name="layers" />My quizzes{drafts > 0 ? <small>{drafts} {drafts === 1 ? 'draft' : 'drafts'}</small> : null}
         </Link>
       ) : null}
-      <Link className="ux-mi" href="/settings" onClick={close}><Icon name="gear" />Settings</Link>
+      <IntentLink className="ux-mi" href="/settings" onClick={close}><Icon name="gear" />Settings</IntentLink>
       {accountExtra ? accountExtra(close) : null}
       <button type="button" className="ux-mi" onClick={() => applyTheme(dark ? 'light' : 'dark')}>
         <Icon name={dark ? 'sun' : 'moon'} />{dark ? 'Light mode' : 'Dark mode'}
@@ -249,7 +251,7 @@ export function UxNavActions({ accountExtra }: { accountExtra?: AccountExtra } =
       </Link>
       )}
       {/* the label is its own span so a0.css can show Create as its round icon, name kept, where a streak pill needs the room (901 to 959px) */}
-      {SHOWS_CREATE && <Link href="/create" className="ux-btn ux-btn-ghost ux-nav-create"><Icon name="plus" /><span className="ux-nav-create-t">Create</span></Link>}
+      {SHOWS_CREATE && <IntentLink href="/create" className="ux-btn ux-btn-ghost ux-nav-create"><Icon name="plus" /><span className="ux-nav-create-t">Create</span></IntentLink>}
       {profile ? (
         <>
           <StreakPill profile={profile} />

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { EditorProvider } from '@/components/community/ux-v1/editor';
 import { Composer, CommunityFeed } from '@/components/community/ux-v1/feed';
 import { DebatePanel } from '@/components/community/ux-v1/debate-panel';
+import { CommunityLiveProvider } from '@/components/community/ux-v1/live';
 import { BadgePanel, HappeningPanel, MobileRail } from '@/components/community/ux-v1/rail';
 import { P8ViewerProvider } from '@/components/community/ux-v1/viewer';
 import { WarStrip } from '@/components/community/ux-v1/war-strip';
@@ -10,6 +11,7 @@ import { UxPage } from '@/components/ux-v1/page';
 import { loadCardsPulls } from '@/lib/cards-bridge/pulls';
 import { getEditorialLive } from '@/lib/editorial/live';
 import { safeFetch } from '@/lib/error-handling';
+import { endAtUtcMidnight } from '@/lib/isr/page-revalidate';
 import { UX_V1 } from '@/lib/ux-v1';
 import { getP8Features, NO_FEATURES } from '@/lib/ux-v1/p8/features';
 import { feedSources, getP8Groups, mergeFeed } from '@/lib/ux-v1/p8/feed';
@@ -30,6 +32,10 @@ import type { Metadata } from 'next';
 // blogs only from live spaces and only while the Verse is public; the Blogs tab and the
 // Thread / Blog editor modes follow; Verse-world badges hide while the Verse is hidden.
 
+// COUTS-1: 10 minutes, and never past 00:00 UTC (the daily debate). It had no revalidate of its own and took the shortest one underneath, 60 s:
+// one page written every minute. A new post refreshes it at once (lib/ux-v1/p8/refresh.ts), the browser reads what is live (CommunityLiveProvider).
+export const revalidate = 600;
+
 export async function generateMetadata(): Promise<Metadata> {
   if (!UX_V1) return {};
   return {
@@ -43,6 +49,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Every read of the page (server time taken here, once per request). */
 async function loadCommunity() {
   const now = Date.now();
+  await endAtUtcMidnight(revalidate, now);
   const [features, groups] = await Promise.all([
     safeFetch(getP8Features(), NO_FEATURES, '[p8] features'),
     safeFetch(getP8Groups(), [], '[p8] groups'),
@@ -89,6 +96,7 @@ export default async function CommunityPage(): Promise<React.ReactElement> {
 
   return (
     <UxPage width="wide" className="p8-page">
+      <CommunityLiveProvider>
       <P8ViewerProvider>
         <EditorProvider groups={editorGroups} features={features} verse={verse} community={communityPostsOn()}>
           <div className="p8-cgrid">
@@ -109,6 +117,7 @@ export default async function CommunityPage(): Promise<React.ReactElement> {
           </div>
         </EditorProvider>
       </P8ViewerProvider>
+      </CommunityLiveProvider>
     </UxPage>
   );
 }

@@ -8,7 +8,7 @@
 import { unstable_cache } from 'next/cache';
 
 import { createPublicReadClient } from '@/lib/supabase/server';
-import { CACHE_TTL } from '@/lib/db/cache-policy';
+import { CACHE_TTL, ownPageTags } from '@/lib/db/cache-policy';
 import { teamCacheKey, teamUsernames } from '@/lib/editorial/surfaces/team';
 import { fetchAllRows } from '@/lib/db/fetch-all';
 import { getAdvertisablePlaylists } from '@/lib/blind-test-playlists';
@@ -19,6 +19,7 @@ import { forSite } from '@/lib/site/scope';
 import { getPendingQuizzes, listed, releasedCount } from '@/lib/anime/release/state';
 
 import type { GroupsIndex, HubQuiz, IndexGroup } from './model';
+import type { CacheScope } from '@/lib/db/cache-policy';
 
 /**
  * Every visible group (90 of the 91 rows) with its real published-quiz count and
@@ -74,24 +75,34 @@ async function fetchGroupsIndex(): Promise<GroupsIndex> {
 export const getGroupsDirectoryIndex = unstable_cache(
   fetchGroupsIndex,
   ['db:ux-v1:p3:groups-directory-index:v2'],
-  { revalidate: CACHE_TTL.stats, tags: ['groups', 'quizzes'] },
+  { revalidate: CACHE_TTL.slow, tags: ['groups', 'quizzes'] },
 );
 
 /** Every visible group with its real counts (the hub's Fans also play; P11's
  *  search reads it too). Same read, its own cache entry (unstable_cache entries
  *  cannot nest). */
-export const getGroupsIndex = unstable_cache(
+const sharedIndex = unstable_cache(
   async (): Promise<IndexGroup[]> => (await fetchGroupsIndex()).groups,
   ['db:ux-v1:p3:groups-index:v2'],
-  { revalidate: CACHE_TTL.stats, tags: ['groups', 'quizzes'] },
+  { revalidate: CACHE_TTL.slow, tags: ['groups', 'quizzes'] },
 );
+
+/** The same list for a group hub, which shows only its related groups' counts (CacheScope, lib/db/cache-policy.ts). */
+const hubIndex = unstable_cache(
+  async (): Promise<IndexGroup[]> => (await fetchGroupsIndex()).groups,
+  ['db:ux-v1:p3:groups-index:hub:v1'],
+  { revalidate: CACHE_TTL.slow, tags: ownPageTags(['groups', 'quizzes']) },
+);
+
+export function getGroupsIndex(scope: CacheScope = 'shared'): Promise<IndexGroup[]> {
+  return (scope === 'hub' ? hubIndex : sharedIndex)();
+}
 
 const HUB_QUIZ_COLS = 'slug, title, quiz_type, difficulty, play_count, like_count, total_score_sum, total_completions, question_count, created_at';
 
 /** Every published quiz of one group (the hub's sort + filters run on this list;
  *  its length is the group's real quiz count). Most played first. */
-export const getHubQuizzes = unstable_cache(
-  async (groupId: number): Promise<HubQuiz[]> => {
+async function readHubQuizzes(groupId: number): Promise<HubQuiz[]> {
     const db = createPublicReadClient();
     const rows = await fetchAllRows<HubQuiz>(
       () => forSite(db
@@ -114,10 +125,24 @@ export const getHubQuizzes = unstable_cache(
       question_count: r.question_count ?? 0,
       created_at: r.created_at,
     }));
-  },
+}
+
+const sharedQuizzes = unstable_cache(
+  readHubQuizzes,
   ['db:ux-v1:p3:hub-quizzes:v1'],
-  { revalidate: CACHE_TTL.stats, tags: ['quizzes'] },
+  { revalidate: CACHE_TTL.slow, tags: ['quizzes'] },
 );
+
+/** The same list for the group's own hub, its head and its body (CacheScope, lib/db/cache-policy.ts). */
+const hubQuizzes = unstable_cache(
+  readHubQuizzes,
+  ['db:ux-v1:p3:hub-quizzes:hub:v1'],
+  { revalidate: CACHE_TTL.slow, tags: ownPageTags(['quizzes']) },
+);
+
+export function getHubQuizzes(groupId: number, scope: CacheScope = 'shared'): Promise<HubQuiz[]> {
+  return (scope === 'hub' ? hubQuizzes : sharedQuizzes)(groupId);
+}
 
 /**
  * Playable blindtest songs per group: the ONE playlist rule of the site
@@ -134,7 +159,7 @@ export const getPlayableSongs = unstable_cache(
     return Object.fromEntries(groups.map((g) => [g.slug, g.songs]));
   },
   ['db:ux-v1:p3:playable-songs:v1'],
-  { revalidate: CACHE_TTL.stats, tags: ['songs'] },
+  { revalidate: CACHE_TTL.slow, tags: ['songs'] },
 );
 
 export interface HubComment {
@@ -195,7 +220,7 @@ export const getGroupComments = unstable_cache(
     });
   },
   ['db:ux-v1:p3:group-comments:v1'],
-  { revalidate: CACHE_TTL.stats, tags: ['community'] },
+  { revalidate: CACHE_TTL.slow, tags: ['community'] },
 );
 
 // The team's usernames, cached like the comments they mark (owner, 2026-10-25: every hub
@@ -204,7 +229,7 @@ export const getGroupComments = unstable_cache(
 const getTeamUsernameList = unstable_cache(
   async (): Promise<string[]> => [...((await teamUsernames()) ?? [])],
   teamCacheKey(['db:ux-v1:p3:team-usernames:v1']),
-  { revalidate: CACHE_TTL.stats, tags: ['community'] },
+  { revalidate: CACHE_TTL.slow, tags: ['community'] },
 );
 
 /** The hub's "From the community" rows with an editorial author marked (author.team:

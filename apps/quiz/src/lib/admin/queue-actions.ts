@@ -2,6 +2,10 @@
 // Each change returns a typed step; an undo replays only a list this server signed (undo-token.ts), and only rows still in the state the
 // action left, marked with its own time where the table has one. One journal line per item. Writes with the service key: the caller has passed requireAdmin.
 import { logAdminAction, type TargetType } from '@/lib/admin/journal';
+import { changedQuizOf } from '@/lib/seo/changed-quiz';
+import { onQuizzesChanged } from '@/lib/seo/quiz-freshness';
+import { SITE_ID } from '@/lib/site/registry';
+import { refreshCommunityHome } from '@/lib/ux-v1/p8/refresh';
 
 import { openUndo } from './undo-token';
 
@@ -76,6 +80,20 @@ const rowsOf = (res: { data: unknown; error: unknown }): Record<string, unknown>
   return (res.data ?? []) as Record<string, unknown>[];
 };
 
+/**
+ * COUTS-1: a quiz this queue removed or put back expires like every other status change (lib/seo/quiz-freshness.ts): its page, its hub,
+ * /new, / and the sitemap, and IndexNow for a quiz of this build's site only (announce). The queue runs in the hub build: these calls
+ * reach the hub project's cache, not the kpop project's. Until a signed cross-project purge exists (a separate lot), a kpop quiz removed
+ * here stays on its kpop hub up to CACHE_TTL.slow (3 h) and its page answers up to its revalidate (1 h); IndexNow is not told on kpop.
+ */
+const QUIZ_EXPIRY = 'id, slug, site_id, groups(slug)';
+function expireQuizzes(change: 'removed' | 'published', rows: readonly Record<string, unknown>[]): void {
+  onQuizzesChanged(change, rows.flatMap((row) => {
+    const quiz = changedQuizOf(row);
+    return quiz ? [{ ...quiz, announce: row['site_id'] === SITE_ID }] : [];
+  }));
+}
+
 async function fileReports(db: SupabaseClient, column: 'id' | 'quiz_id', value: string, status: 'reviewed' | 'resolved'): Promise<string[]> {
   return rowsOf(await db.from('reports').update({ status }).eq(column, value).eq('status', 'pending').select('id')).map((r) => String(r['id']));
 }
@@ -97,8 +115,9 @@ async function actReport(db: SupabaseClient, id: string, op: Op, now: string): P
   const { data: quiz } = await db.from('quizzes').select('status').eq('id', r.quiz_id).maybeSingle();
   const prev = (quiz as { status?: string } | null)?.status;
   if (prev !== 'published' && prev !== 'flagged') return null;
-  const removed = rowsOf(await db.from('quizzes').update({ status: 'removed', updated_at: now }).eq('id', r.quiz_id).eq('status', prev).select('id'));
+  const removed = rowsOf(await db.from('quizzes').update({ status: 'removed', updated_at: now }).eq('id', r.quiz_id).eq('status', prev).select(QUIZ_EXPIRY));
   if (removed.length === 0) return null;
+  expireQuizzes('removed', removed);
   const ids = await fileReports(db, 'quiz_id', r.quiz_id, 'resolved');
   return [{ k: 'quiz', id: r.quiz_id, prev }, ...(ids.length > 0 ? [{ k: 'report', ids } as const] : [])];
 }
@@ -117,6 +136,8 @@ async function restoreHidden(db: SupabaseClient, id: number, adminId: string, no
     rowsOf(await db.from(table).update({ status: row.prev_status, ...(HAS_UPDATED_AT.has(row.target_type) ? { updated_at: now } : {}) })
       .eq('id', row.target_id).eq('status', 'hidden').select('id'));
   }
+  // COUTS-1: /community lists it again (this build's cache only, see expireQuizzes).
+  refreshCommunityHome();
   const flags = db.from('verse_flags').update({ status: 'dismissed', resolved_by: adminId, resolved_at: now }).eq('target_type', row.target_type).eq('status', 'open');
   const dismissed = rowsOf(await (vote ? flags.eq('target_ref', row.target_ref) : flags.eq('target_id', row.target_id)).select('id')).map((f) => Number(f['id']));
   rowsOf(await db.from('community_autohidden').update({ restored_at: now, restored_by: adminId }).eq('id', id).select('id'));
@@ -168,9 +189,12 @@ async function undoOne(db: SupabaseClient, s: UndoStep, at: string, now: string)
   switch (s.k) {
     case 'report':
       return rowsOf(await db.from('reports').update({ status: 'pending' }).in('id', [...s.ids]).in('status', ['reviewed', 'resolved']).select('id')).length > 0;
-    case 'quiz':
+    case 'quiz': {
       // Only the removal of that action: a quiz changed since (deleted by its creator, edited, removed again) keeps what it has.
-      return rowsOf(await db.from('quizzes').update({ status: s.prev, updated_at: now }).eq('id', s.id).eq('status', 'removed').eq('updated_at', at).select('id')).length > 0;
+      const back = rowsOf(await db.from('quizzes').update({ status: s.prev, updated_at: now }).eq('id', s.id).eq('status', 'removed').eq('updated_at', at).select(QUIZ_EXPIRY));
+      if (back.length > 0) expireQuizzes('published', back);
+      return back.length > 0;
+    }
     case 'debate':
       return rowsOf(await db.from('debate_votes').update({ comment_hidden_at: null }).eq('id', s.id).eq('comment_hidden_at', at).select('id')).length > 0;
     case 'group':
@@ -185,6 +209,7 @@ async function undoOne(db: SupabaseClient, s: UndoStep, at: string, now: string)
       else rowsOf(await db.from(HIDDEN_TABLE[row.target_type]!).update({ status: 'hidden' }).eq('id', row.target_id).eq('status', row.prev_status).select('id'));
       if (s.flags.length > 0) rowsOf(await db.from('verse_flags').update({ status: 'open', resolved_by: null, resolved_at: null }).in('id', [...s.flags]).select('id'));
       rowsOf(await db.from('community_autohidden').update({ restored_at: null, restored_by: null }).eq('id', s.id).select('id'));
+      refreshCommunityHome(); // hidden again: /community drops it (this build's cache only)
       return true;
     }
     case 'kept_hidden':

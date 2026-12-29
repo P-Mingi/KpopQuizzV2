@@ -2,6 +2,7 @@
 // lib/photos/public-read.ts. Fail closed: until 019 and 020 are applied, while a game is off, or with no Supabase settings at build time, a read answers null and the page keeps its fallback. The target
 // of the day is never read here: dle_day gives it only inside a finished play, and these calls have no token.
 import { unstable_cache } from 'next/cache';
+import { cache } from 'react';
 
 import { ROUND_SIZE } from '@/lib/blind-test-playlists';
 import { fetchAllRows } from '@/lib/db/fetch-all';
@@ -55,6 +56,9 @@ export async function readDay(db: Db, game: string): Promise<DleDay | null> {
   return parseDay(await rpcOrThrow(db, 'dle_day', { p_game: game }));
 }
 
+/** readDay for a module of a page that must not be kept (a game that went off hides its module at once): one call per render, whatever the number of modules that ask. */
+export const readDayOnce = cache((game: string): Promise<DleDay | null> => readDay(createPublicReadClient(), game));
+
 export async function readPool(db: Db, game: string): Promise<DlePool | null> {
   return parsePool(await rpcOrThrow(db, 'dle_pool', { p_game: game }));
 }
@@ -106,6 +110,23 @@ export async function getDlePool(game: DleGameId, opts?: { readonly strict?: boo
     console.error('[dle] dle_pool read failed:', (err as Error)?.message ?? err);
     return opts?.strict && dbConfigured() ? settleDleRead(err) : null;
   }
+}
+
+/**
+ * COUTS-1: the pool for a card on a page that lives hours (the Kpopdle card of a group hub). Null only when the game says it is off (a state); any other
+ * failure is thrown, during the build too, so the caller serves the page without the card and fails closed (lib/ux-v1/p3/reads.ts failClosed) instead
+ * of keeping a page without it for hours.
+ */
+export async function readDlePoolForCard(game: DleGameId): Promise<DlePool | null> {
+  let pool: DlePool | null;
+  try {
+    pool = await poolCached(game);
+  } catch (err) {
+    if (isDleOff(err)) return null;
+    throw err instanceof Error ? err : new Error(String(err));
+  }
+  if (!pool) throw new Error('dle_pool: unreadable answer');
+  return pool;
 }
 
 // ---- the images of the pages (site_assets) ------------------------------------------------------------------------------------------

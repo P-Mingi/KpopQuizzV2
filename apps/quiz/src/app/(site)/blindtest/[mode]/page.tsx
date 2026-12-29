@@ -29,7 +29,8 @@ interface ModePageProps {
 // flips the route from Dynamic to Static/ISR. The static (theme/era/difficulty)
 // modes are a known finite DB-free list, so they prerender; group modes
 // (group-<slug>) fall to on-demand ISR via the default dynamicParams.
-export const revalidate = 3600;
+// COUTS-1: 3 hours, the playlists change when songs are added.
+export const revalidate = 10800;
 
 // V12 (flag only): STATIC_MODES then also holds the themed modes, and a themed mode
 // under 10 playable songs is hidden (G2's rule, lib/blind-test-playlists.ts): no

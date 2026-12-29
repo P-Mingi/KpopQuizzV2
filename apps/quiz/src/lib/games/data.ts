@@ -33,6 +33,8 @@ import { unstable_cache } from 'next/cache';
 
 import { getAdvertisablePlaylists } from '@/lib/blind-test-playlists';
 import { fetchAllRows } from '@/lib/db/fetch-all';
+import { kept } from '@/lib/db/kept';
+import { fetchRowsByTime } from '@/lib/db/keyset';
 import { getAllGroups } from '@/lib/db/queries/groups';
 import { isLiveOpen } from '@/lib/live/server';
 import { nameAllPageSlugs } from '@/lib/name-all/server';
@@ -162,20 +164,48 @@ async function pageAll<T>(make: () => { range: (a: number, b: number) => Promise
   return out;
 }
 
-const readDifficulty = unstable_cache(async (): Promise<DifficultyFacts> => {
+// COUTS-1: the finished blind tests. Every run ever played was read again at each refresh; the runs before this week do not change any more (a
+// run is closed within the day), so their sums are kept under the week and only the runs since are read, from the last row on (no OFFSET).
+const WEEK_MS = 7 * 86_400_000;
+/** 1970-01-05 was a Monday. */
+const MONDAY_MS = 4 * 86_400_000;
+
+/** 00:00 UTC of the Monday the settled runs stop at: this week's, from Tuesday on (a run started late on Sunday ends on Monday). */
+export function settledUntil(nowMs: number): number {
+  return Math.floor((nowMs - 86_400_000 - MONDAY_MS) / WEEK_MS) * WEEK_MS + MONDAY_MS;
+}
+
+async function readBlindRuns(bounds: { from?: string; before?: string }): Promise<ScoreSample | null> {
+  return serviceSample(async (db) => {
+    const rows = await fetchRowsByTime<{ id: string; correct: number | null; rounds: number | null; created_at: string }>(() => db.from('bt_runs')
+      .select('id, correct, rounds, created_at')
+      .eq('is_test', false).eq('completed', true).not('finished_at', 'is', null)
+      .not('playlist', 'like', 'daily%').not('playlist', 'like', 'live%'), bounds);
+    let right = 0;
+    let asked = 0;
+    for (const r of rows) { right += r.correct ?? 0; asked += r.rounds ?? 0; }
+    return { right, asked, attempts: rows.length, since: rows[0]?.created_at ?? null };
+  });
+}
+
+/** The two parts of a sample as one; null when either is unknown. */
+export function addSamples(a: ScoreSample | null, b: ScoreSample | null): ScoreSample | null {
+  if (!a || !b) return null;
+  return { right: a.right + b.right, asked: a.asked + b.asked, attempts: a.attempts + b.attempts, since: a.since ?? b.since };
+}
+
+export async function blindSample(nowMs: number = Date.now()): Promise<ScoreSample | null> {
+  const monday = new Date(settledUntil(nowMs)).toISOString();
+  const [settled, since] = await Promise.all([
+    kept(['games:blind-runs:settled:v1', monday], () => readBlindRuns({ before: monday }), { revalidate: 30 * 86_400, tags: ['stats'] }),
+    kept(['games:blind-runs:since:v1', monday], () => readBlindRuns({ from: monday }), { revalidate: STATS_REVALIDATE, tags: ['stats'] }),
+  ]);
+  return addSamples(settled, since);
+}
+
+const readOtherDifficulty = unstable_cache(async (): Promise<DifficultyFacts> => {
   const anon = createPublicReadClient();
-  const [blind, daily, nameAll, ranked, live] = await Promise.all([
-    serviceSample(async (db) => {
-      const rows = await pageAll<{ correct: number | null; rounds: number | null; created_at: string }>(() => db.from('bt_runs')
-        .select('correct, rounds, created_at')
-        .eq('is_test', false).eq('completed', true).not('finished_at', 'is', null)
-        .not('playlist', 'like', 'daily%').not('playlist', 'like', 'live%')
-        .order('created_at', { ascending: true }).order('id', { ascending: true }));
-      let right = 0;
-      let asked = 0;
-      for (const r of rows) { right += r.correct ?? 0; asked += r.rounds ?? 0; }
-      return { right, asked, attempts: rows.length, since: rows[0]?.created_at ?? null };
-    }),
+  const [daily, nameAll, ranked, live] = await Promise.all([
     (async (): Promise<ScoreSample> => {
       const rows = await pageAll<{ score: number; created_at: string }>(() => anon.from('daily_blindtest_scores')
         .select('score, created_at').order('created_at', { ascending: true }).order('id', { ascending: true }));
@@ -214,8 +244,13 @@ const readDifficulty = unstable_cache(async (): Promise<DifficultyFacts> => {
       return { right, asked, attempts: rows.length, since: rows[0]?.joined_at ?? null };
     }),
   ]);
-  return { 'blind-test': blind, 'daily-blind-test': daily, 'name-them-all': nameAll, 'ranked-blind-test': ranked, 'live-blind-test': live };
-}, ['games:difficulty:v1'], { revalidate: STATS_REVALIDATE, tags: ['stats'] });
+  return { 'daily-blind-test': daily, 'name-them-all': nameAll, 'ranked-blind-test': ranked, 'live-blind-test': live };
+}, ['games:difficulty:v2'], { revalidate: STATS_REVALIDATE, tags: ['stats'] });
+
+async function readDifficulty(): Promise<DifficultyFacts> {
+  const [blind, others] = await Promise.all([blindSample(), readOtherDifficulty()]);
+  return { 'blind-test': blind, ...others };
+}
 
 // ---- the page's data ----------------------------------------------------------------------
 

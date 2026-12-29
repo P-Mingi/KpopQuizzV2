@@ -22,7 +22,7 @@ export async function hasTriviaPage(groupId: number, groupSlug: string): Promise
   // SEO Mission 2, part E: a group with a sourced fact file has its page whatever the fan facts say.
   if (sourcedTriviaCount(groupSlug) > 0) return true;
   // A failed read (getOverriddenFacts throws, P1-3) hides the link for this render; the hub does not fail with it.
-  const facts = await getOverriddenFacts(groupId, groupSlug).catch((err: unknown) => {
+  const facts = await getOverriddenFacts(groupId, groupSlug, 'hub').catch((err: unknown) => {
     console.error('[hasTriviaPage] facts read failed:', err instanceof Error ? err.message : err);
     return [];
   });

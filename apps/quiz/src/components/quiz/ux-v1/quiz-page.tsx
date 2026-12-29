@@ -195,7 +195,7 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
               ? <span>by {desk}</span>
               : team
               ? <span>by <PersonName name={q.creatorUsername} className="p4-handle" href={`/u/${q.creatorUsername}`} isTeam /></span>
-              : <span>by <Link className="p4-handle" href={`/u/${q.creatorUsername}`}>{q.creatorUsername}</Link> · Lv {lv.level} {lv.name}</span>}
+              : <span>by <Link className="p4-handle" href={`/u/${q.creatorUsername}`} prefetch={false}>{q.creatorUsername}</Link> · Lv {lv.level} {lv.name}</span>}
             {desk ? null : <P4Follow username={q.creatorUsername} />}
           </div>
 
@@ -323,7 +323,7 @@ export function P4QuizPage(p: P4QuizPageProps): React.ReactElement {
                 </div>
               ) : (
               <div>
-                <Link className="p4-handle" href={`/u/${q.creatorUsername}`}>{q.creatorUsername}</Link>
+                <Link className="p4-handle" href={`/u/${q.creatorUsername}`} prefetch={false}>{q.creatorUsername}</Link>
                 <div>
                   Lv {lv.level} {lv.name}
                   {p.creator && showPlays(p.creator.playsReceived) ? ` · ${p.creator.quizzes.toLocaleString('en-US')} ${p.creator.quizzes === 1 ? 'quiz' : 'quizzes'} · ${formatCount(p.creator.playsReceived)} plays` : ''}

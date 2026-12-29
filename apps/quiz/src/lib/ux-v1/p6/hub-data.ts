@@ -11,7 +11,7 @@
 import { unstable_cache } from 'next/cache';
 
 import { getAdvertisablePlaylists } from '@/lib/blind-test-playlists';
-import { CACHE_TTL } from '@/lib/db/cache-policy';
+import { CACHE_TTL, GROUP_FACTS_TAG } from '@/lib/db/cache-policy';
 import { isNextInternalError } from '@/lib/error-handling';
 import { fetchAllRows } from '@/lib/db/fetch-all';
 import { createPublicReadClient } from '@/lib/supabase/server';
@@ -105,7 +105,7 @@ export async function readPlayableGroups(): Promise<BtGroup[]> {
 
 export const getPlayableGroups = unstable_cache(readPlayableGroups, ['ux11:p6:playable-groups:v1'], {
   revalidate: CACHE_TTL.catalog,
-  tags: ['songs', 'groups'],
+  tags: ['songs', GROUP_FACTS_TAG],
 });
 
 /**

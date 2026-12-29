@@ -4,7 +4,8 @@
 //
 // 1. The cached lists expire now: the 'quizzes' data (/new, the group hub, related
 //    quizzes, the home rails) and, when a quiz appears or goes, 'groups' (the hub's
-//    published count). They used to wait up to 6 hours (CACHE_TTL.catalog). The quiz's
+//    published count, and the "Fans also play" rail of the kpop hubs that list its group,
+//    groupQuizzesTag). They used to wait up to 6 hours (CACHE_TTL.catalog). The quiz's
 //    own row and explanations expire with its own tag (quizTag): the rows of the other
 //    quizzes stay cached.
 // 2. The pages that list it re-render on their next request: the quiz page itself,
@@ -24,12 +25,14 @@
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { after } from 'next/server';
 
-import { quizTag } from '@/lib/db/cache-policy';
+import { groupQuizzesTag, quizTag } from '@/lib/db/cache-policy';
 import { pingIndexNow } from '@/lib/indexnow';
 
 import type { ChangedQuiz } from './changed-quiz';
 
 export type QuizChange = 'published' | 'edited' | 'removed';
+
+const groupsOf = (slugs: ReadonlyArray<string | null | undefined>): string[] => [...new Set(slugs.filter((g): g is string => !!g))];
 
 /** The pages that show this quiz: its own page, its group hubs, /new. */
 export function quizChangePaths(slug: string, groupSlugs: ReadonlyArray<string | null | undefined>): string[] {
@@ -51,7 +54,10 @@ export function onQuizzesChanged(change: QuizChange, quizzes: ReadonlyArray<Chan
   try {
     revalidateTag('quizzes', { expire: 0 });
     for (const slug of new Set(quizzes.map((q) => q.slug))) revalidateTag(quizTag(slug), { expire: 0 });
-    if (change !== 'edited') revalidateTag('groups', { expire: 0 });
+    if (change !== 'edited') {
+      revalidateTag('groups', { expire: 0 });
+      for (const g of groupsOf(quizzes.map((q) => q.groupSlug))) revalidateTag(groupQuizzesTag(g), { expire: 0 });
+    }
     for (const p of new Set([...paths, '/', '/sitemap.xml'])) revalidatePath(p);
   } catch (err) {
     console.error('[quiz-freshness] revalidate failed:', err);
@@ -71,7 +77,10 @@ export function onQuizChanged(change: QuizChange, slug: string, groupSlugs: Read
   try {
     revalidateTag('quizzes', { expire: 0 });
     revalidateTag(quizTag(slug), { expire: 0 });
-    if (change !== 'edited') revalidateTag('groups', { expire: 0 });
+    if (change !== 'edited') {
+      revalidateTag('groups', { expire: 0 });
+      for (const g of groupsOf(groupSlugs)) revalidateTag(groupQuizzesTag(g), { expire: 0 });
+    }
     for (const p of [...paths, '/', '/sitemap.xml']) revalidatePath(p);
   } catch (err) {
     console.error('[quiz-freshness] revalidate failed:', err);

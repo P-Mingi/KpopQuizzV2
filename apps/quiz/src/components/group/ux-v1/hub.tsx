@@ -132,9 +132,9 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
   // revalidate (never a 500, never cached for an hour as the truth).
   const r = {
     // Today's reads (same functions, same args): they feed the locked SEO parts.
-    initialQuizzes: () => read(getQuizzesByGroup(g.id, 'popular', 0, 10), '[group-hub v11] getQuizzesByGroup'),
-    newestQuizzes: () => read(getQuizzesByGroup(g.id, 'newest', 0, 5), '[group-hub v11] getNewestByGroup'),
-    relatedQuizzes: () => read(getRelatedQuizzes(relatedSlugs), '[group-hub v11] getRelatedQuizzes'),
+    initialQuizzes: () => read(getQuizzesByGroup(g.id, 'popular', 0, 10, 'hub'), '[group-hub v11] getQuizzesByGroup'),
+    newestQuizzes: () => read(getQuizzesByGroup(g.id, 'newest', 0, 5, 'hub'), '[group-hub v11] getNewestByGroup'),
+    relatedQuizzes: () => read(getRelatedQuizzes(relatedSlugs, 'hub'), '[group-hub v11] getRelatedQuizzes'),
     triviaAvailable: () => read(slots ? Promise.resolve(slots.triviaAvailable) : hasTriviaPage(g.id, g.slug), '[group-hub v11] hasTriviaPage'),
     nameAllGame: () => read(slots ? Promise.resolve(null) : getGroupNameAllGame(g.id, g.slug), '[group-hub v11] getGroupNameAllGame'),
     blindtest: () => read(slots ? Promise.resolve({ qualifies: false, songs: 0 }) : getGroupBlindtestInfo(g.id), '[group-hub v11] getGroupBlindtestInfo'),
@@ -142,10 +142,10 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
     fanKnowledge: () => read(getGroupFanKnowledge(g.id, g.slug), '[group-hub v11] getGroupFanKnowledge'),
     comeback: () => read(slots ? Promise.resolve(null) : getGroupActiveComeback(g.id), '[group-hub v11] getGroupActiveComeback'),
     mvPulse: () => read(slots ? Promise.resolve(null) : getGroupMvPulse(g.id), '[group-hub v11] getGroupMvPulse'),
-    contentDate: () => read(getGroupContentDate(g.id), '[group-hub v11] getGroupContentDate'),
+    contentDate: () => read(getGroupContentDate(g.id, 'hub'), '[group-hub v11] getGroupContentDate'),
     // v11 reads (lib/ux-v1/p3/data.ts).
-    quizzes: () => read(getHubQuizzes(g.id), '[group-hub v11] getHubQuizzes'),
-    index: () => read(slots ? Promise.resolve([]) : getGroupsIndex(), '[group-hub v11] getGroupsIndex'),
+    quizzes: () => read(getHubQuizzes(g.id, 'hub'), '[group-hub v11] getHubQuizzes'),
+    index: () => read(slots ? Promise.resolve([]) : getGroupsIndex('hub'), '[group-hub v11] getGroupsIndex'),
     playable: () => read(slots ? Promise.resolve({} as Record<string, number>) : getPlayableSongs(), '[group-hub v11] getPlayableSongs'),
     comments: () => read(getGroupCommentsWithTeam(g.id), '[group-hub v11] getGroupComments'),
     // SEO-2B, A4-04 (check S2B-G6): the SEVENTEEN opening ends on its A4 draft's "Find out which SEVENTEEN member you are" when that page is
@@ -698,6 +698,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
                         <UxRow
                           key={f.person.username}
                           href={`/u/${f.person.username}`}
+                          prefetch={false}
                           lead={<UxAvatar name={f.person.displayName ?? f.person.username} src={f.person.avatarUrl} bg={f.person.avatarBg} fg={f.person.avatarText} size={40} />}
                           title={<PersonName name={f.person.displayName ?? f.person.username} accent={f.person.nameAccent} font={f.person.nameFont} bias={f.person.bias} />}
                           sub={`Lv ${lv} · ${getTitleForLevel(lv).en}`}

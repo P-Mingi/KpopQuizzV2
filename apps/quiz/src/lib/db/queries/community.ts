@@ -39,7 +39,8 @@ function toPerson(p: ProfileRow): PersonCardData {
 export async function getRisingCreators(limit = 8): Promise<Array<{ person: PersonCardData; newFollowers: number }>> {
   const db = createPublicReadClient();
   const team = await teamIdsToExclude();
-  const { data: agg } = await db.rpc('get_rising_creators', { p_days: 7, p_limit: team ? limit + team.length : limit });
+  const { data: agg, error } = await db.rpc('get_rising_creators', { p_days: 7, p_limit: team ? limit + team.length : limit });
+  if (error) throw new Error(`rising creators: ${error.message}`);
   let rows = (agg ?? []) as Array<{ followed_id: string; new_followers: number }>;
   if (team) rows = rows.filter((r) => !team.includes(r.followed_id)).slice(0, limit);
   if (rows.length === 0) return [];
@@ -60,12 +61,14 @@ export async function getRisingCreators(limit = 8): Promise<Array<{ person: Pers
 export const getActiveFansByGroup = unstable_cache(
   fetchActiveFansByGroup,
   ['db:community:getActiveFansByGroup:v1'],
-  { revalidate: CACHE_TTL.stats, tags: ['community'] },
+  { revalidate: CACHE_TTL.slow, tags: ['community'] },
 );
 
 async function fetchActiveFansByGroup(groupSlug: string, limit = 8): Promise<Array<{ person: PersonCardData; accuracy: number }>> {
   const db = createPublicReadClient();
-  const { data: g } = await forSite(db.from('groups').select('id')).eq('slug', groupSlug).maybeSingle();
+  const { data: g, error: gErr } = await forSite(db.from('groups').select('id')).eq('slug', groupSlug).maybeSingle();
+  // A failed read throws: an empty list is never cached for hours as "no fans".
+  if (gErr) throw new Error(`active fans ${groupSlug}: ${gErr.message}`);
   if (!g) return [];
 
   const team = await teamIdsToExclude();
@@ -77,7 +80,8 @@ async function fetchActiveFansByGroup(groupSlug: string, limit = 8): Promise<Arr
     .order('songs_played', { ascending: false })
     .limit(limit);
   if (team) mq = mq.not('player_id', 'in', pgList(team));
-  const { data: mastery } = await mq;
+  const { data: mastery, error: mErr } = await mq;
+  if (mErr) throw new Error(`active fans ${groupSlug}: ${mErr.message}`);
   const rows = (mastery ?? []) as Array<{ player_id: string; songs_played: number; songs_correct: number }>;
   if (rows.length === 0) return [];
 
@@ -174,10 +178,15 @@ export interface TodayStats {
 // FREE-VIABILITY: the community "today" counters (the get_today_stats RPC reads
 // plays). It rendered per community-page request; cached at the stats TTL (1h) so
 // the counters come from the data cache, not a per-render plays aggregate.
-export const getTodayStats = unstable_cache(
-  async (): Promise<TodayStats> => {
+// Keyed by the UTC day (COUTS-1): the entry of 23:30 is not "today" at 00:05. A failed read throws, so zeros are never cached for an hour.
+export const getTodayStats = (): Promise<TodayStats> => cachedTodayStats(new Date().toISOString().slice(0, 10));
+
+const cachedTodayStats = unstable_cache(
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the day is the cache key; the function reads the database's current day
+  async (_day: string): Promise<TodayStats> => {
     const db = createPublicReadClient();
-    const { data } = await db.rpc('get_today_stats');
+    const { data, error } = await db.rpc('get_today_stats');
+    if (error) throw new Error(`today stats: ${error.message}`);
     const row = ((data ?? []) as Array<{
       plays_today: number; quizzes_today: number; masters_today: number;
       hot_group_slug: string | null; hot_group_name: string | null; hot_group_logo: string | null;
@@ -228,7 +237,7 @@ export const getFandomWarMap = unstable_cache(
   fetchFandomWarMap,
   // V12 F5b: flag off, the same key; flag on, its own entry (editorial plays left out).
   warCacheKey(['db:community:getFandomWarMap:v1']),
-  { revalidate: CACHE_TTL.stats, tags: ['community'] },
+  { revalidate: CACHE_TTL.slow, tags: ['community'] },
 );
 
 async function fetchFandomWarMap(limit = 30): Promise<WarMapEntry[]> {
@@ -236,7 +245,9 @@ async function fetchFandomWarMap(limit = 30): Promise<WarMapEntry[]> {
   // Over-fetch so excluding the general bucket still leaves a full board of real
   // groups rather than 29.
   // V12 F5b: with the flag off this is today's get_fandom_war_map call, exactly.
-  const { data } = await rpcFandomWar(db, limit + NON_FANDOM_SLUGS.size);
+  const { data, error } = await rpcFandomWar(db, limit + NON_FANDOM_SLUGS.size);
+  // A failed read throws, so an empty board is never cached for hours (every caller has its fallback).
+  if (error) throw new Error(`fandom war map: ${error.message}`);
   const rows = ((data ?? []) as Array<{
     name: string; slug: string; logo_url: string | null; display_color: string;
     plays_week: number; fans_week: number; plays_prev: number;
@@ -307,9 +318,15 @@ interface FeedRow {
   group_slug: string | null; payload: Record<string, unknown>; created_at: string;
 }
 
+/** The gate of the pages (MIN_LIVE of happening-now.tsx and lib/ux-v1/p9/data.ts). */
+const RECENT_ENOUGH = 4;
+
 /**
  * The Happening now feed: the full version of the one-line home ticker, same
  * activity_events table, zero new writes.
+ *
+ * recentCount stops at RECENT_ENOUGH (COUTS-1): the gate only asks "4 or more?", and the
+ * exact count of 48 hours of events read thousands of rows for it.
  *
  * Returns { events, recentCount } so the page can apply the liveness gate
  * without a second query: below 4 events in 48h the section renders its quiet
@@ -319,11 +336,11 @@ export async function getHappeningNow(limit = 12): Promise<{ events: FeedEvent[]
   const db = createPublicReadClient();
   const since = new Date(Date.now() - 48 * 3600_000).toISOString();
   const team = await teamIdsToExclude();
-  let recentQ = forSite(db.from('activity_events').select('id', { count: 'exact', head: true })).gte('created_at', since);
+  let recentQ = forSite(db.from('activity_events').select('id')).gte('created_at', since);
   // v12: an editorial account's events are not fan activity (anonymous rows stay).
   if (team) recentQ = recentQ.or(`user_id.is.null,user_id.not.in.${pgList(team)}`);
 
-  const [{ data: rows }, { data: groups }, { count }] = await Promise.all([
+  const [{ data: rows }, { data: groups }, { data: recent }] = await Promise.all([
     forSite(db.from('activity_events')
       .select('id, event_type, user_id, display_name, group_slug, payload, created_at'))
       .order('created_at', { ascending: false })
@@ -332,7 +349,7 @@ export async function getHappeningNow(limit = 12): Promise<{ events: FeedEvent[]
       // feed with more than two faces in it.
       .limit(400),
     forSite(db.from('groups').select('slug, name')),
-    recentQ,
+    recentQ.order('created_at', { ascending: false }).limit(RECENT_ENOUGH),
   ]);
 
   // activity_events.user_id references auth.users, NOT profiles, so PostgREST
@@ -455,7 +472,7 @@ export async function getHappeningNow(limit = 12): Promise<{ events: FeedEvent[]
     for (const e of events) e.cheerCount = byEvent.get(e.id) ?? 0;
   }
 
-  return { events, recentCount: count ?? 0 };
+  return { events, recentCount: recent?.length ?? 0 };
 }
 
 export interface BadgeEarn {

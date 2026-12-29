@@ -1,25 +1,16 @@
-import { unstable_cache } from 'next/cache';
-
-import { createPublicReadClient } from '@/lib/supabase/server';
-import { CACHE_TTL } from '@/lib/db/cache-policy';
+import { playsPerQuiz } from '@/lib/plays/window-counts';
 import { getBrowseQuizzes, getQuizCardsByIds } from './quizzes';
 
 import type { QuizCardData } from '@/lib/db/types';
+import type { WindowDays } from '@/lib/plays/window-counts';
 
 // S2 steal #3: the most-played quizzes in a rolling window, from REAL plays,
-// honesty-gated. No per-quiz windowed RPC exists, so we aggregate the window's
-// plays in JS (paginated, since PostgREST caps a select at 1000 rows) using the
-// plays_created_idx (created_at) index. Cheap at current volume and it only runs
-// on ISR revalidation; at ~10x daily plays this should become a GROUP BY RPC or
-// materialized view. Anon-readable (RLS), so it stays ISR-cacheable.
+// honesty-gated. No per-quiz windowed RPC exists, so the plays are counted in JS
+// (lib/plays/window-counts.ts). Anon-readable (RLS), so it stays ISR-cacheable.
 
 export type PopularWindow = 'today' | 'week' | 'month';
 
-const WINDOW_MS: Record<PopularWindow, number> = {
-  today: 24 * 60 * 60 * 1000,
-  week: 7 * 24 * 60 * 60 * 1000,
-  month: 30 * 24 * 60 * 60 * 1000,
-};
+const WINDOW_DAYS: Record<PopularWindow, WindowDays> = { today: 1, week: 7, month: 30 };
 const MIN_PLAYS = 3;           // window plays a quiz needs to qualify
 const PARTIAL_MIN_QUIZZES = 3; // >= this many qualifiers -> honest smaller list
 const FULL_MIN_QUIZZES = 6;    // >= this many -> the full window list
@@ -40,43 +31,16 @@ export interface PopularResult {
   qualifyingCount: number; // published quizzes with >= MIN_PLAYS this window
 }
 
-/** Paginate the window's plays and count by quiz. Returns rows scanned.
- *  FREE-VIABILITY: this is the single heaviest plays read in the app (it scans
- *  EVERY play row in the window, 1000 at a time), and it ran per render of
- *  /trending, /new and /most-liked - a /rest/v1/plays 503 magnet under nano load.
- *  It is cached below (keyed by the hour-quantized sinceIso) so the whole scan is
- *  one DB pass per hour per window instead of one per render. unstable_cache
- *  serializes the return, so the Map is returned as entries and rebuilt. */
-async function aggregateWindowRaw(sinceIso: string): Promise<{ counts: Array<[string, number]>; scanned: number }> {
-  const db = createPublicReadClient();
-  const counts = new Map<string, number>();
-  let from = 0;
-  let scanned = 0;
-  for (;;) {
-    const { data } = await db
-      .from('plays')
-      .select('quiz_id')
-      .gte('created_at', sinceIso)
-      .order('id')
-      .range(from, from + 999);
-    const rows = (data ?? []) as Array<{ quiz_id: string }>;
-    for (const r of rows) counts.set(r.quiz_id, (counts.get(r.quiz_id) ?? 0) + 1);
-    scanned += rows.length;
-    if (rows.length < 1000) break;
-    from += 1000;
+/** Plays per quiz over the window. COUTS-1: one shared count for every window and page, a closed day read once (lib/plays/window-counts.ts).
+ *  A failed read used to pass for "no play" and was KEPT for the hour; now nothing is kept and this render alone shows the all-time list. */
+async function aggregateWindow(window: PopularWindow, nowMs: number): Promise<{ counts: Map<string, number>; scanned: number }> {
+  let counts: Map<string, number>;
+  try {
+    counts = await playsPerQuiz(WINDOW_DAYS[window], nowMs);
+  } catch {
+    counts = new Map();
   }
-  return { counts: [...counts.entries()], scanned };
-}
-
-const aggregateWindowCached = unstable_cache(
-  aggregateWindowRaw,
-  ['db:popular:aggregateWindow:v1'],
-  { revalidate: CACHE_TTL.stats, tags: ['plays'] },
-);
-
-async function aggregateWindow(sinceIso: string): Promise<{ counts: Map<string, number>; scanned: number }> {
-  const { counts, scanned } = await aggregateWindowCached(sinceIso);
-  return { counts: new Map(counts), scanned };
+  return { counts, scanned: [...counts.values()].reduce((a, n) => a + n, 0) };
 }
 
 /**
@@ -86,16 +50,10 @@ async function aggregateWindow(sinceIso: string): Promise<{ counts: Map<string, 
  *  - fallback: < 3 cleared -> labeled all-time favorites (window claim dropped).
  */
 export async function getPopularQuizzes(window: PopularWindow, nowMs: number): Promise<PopularResult> {
-  // FREE-VIABILITY: quantize the window START to the hour so the cached aggregate
-  // key is stable under the crawl wave (a raw per-ms nowMs would make every call a
-  // unique key = never a cache hit). A rolling 1/7/30-day window does not care
-  // about sub-hour precision on its lower bound. generatedAt stays real-time (it is
-  // just a display stamp).
-  const hourMs = Math.floor(nowMs / 3_600_000) * 3_600_000;
-  const sinceIso = new Date(hourMs - WINDOW_MS[window]).toISOString();
+  // The window starts on the hour (playsPerQuiz); generatedAt is only a display stamp.
   const generatedAt = new Date(nowMs).toISOString();
 
-  const { counts, scanned } = await aggregateWindow(sinceIso);
+  const { counts, scanned } = await aggregateWindow(window, nowMs);
   const candidates = [...counts.entries()]
     .filter(([, n]) => n >= MIN_PLAYS)
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); // deterministic ties

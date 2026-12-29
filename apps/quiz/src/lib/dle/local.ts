@@ -48,6 +48,11 @@ export function newToken(random: (bytes: Uint8Array) => Uint8Array = (b) => glob
 
 const TOKEN_SHAPE = /^[A-Za-z0-9_-]{16,64}$/;
 
+/** True when this browser already has a token, so when a play of its own can exist. A device that never guessed has none. */
+export function hasToken(store: KeyStore): boolean {
+  try { return TOKEN_SHAPE.test(store.getItem(K_TOKEN) ?? ''); } catch { return false; }
+}
+
 export function getToken(store: KeyStore): string {
   let t: string | null = null;
   try { t = store.getItem(K_TOKEN); } catch { t = null; }

@@ -6,7 +6,7 @@ import { fetchAllRows } from '@/lib/db/fetch-all';
 import { createPublicReadClient } from '@/lib/supabase/server';
 
 import { dayAgo, timeAgo } from './format';
-import { getP8Groups, readDailyDebates } from './feed';
+import { COMMUNITY_TTL, getP8Groups, readDailyDebates } from './feed';
 import { readPeople } from './people';
 import { badgeShown, communityPostsOn } from './verse-gate';
 import { forSite } from '@/lib/site/scope';
@@ -34,9 +34,9 @@ async function readTodayDebate(today: string): Promise<TodayDebate | null> {
   return { date: d.date, question: d.question, sides: [d.sideA, d.sideB], votes: [d.votesA, d.votesB] };
 }
 
-/** Today's debate (UTC day, the DB's current_date), cached 2 min; the island refreshes
- *  the split after a vote from the vote response. */
-export const getTodayDebate = unstable_cache(readTodayDebate, ['ux-v1:p8:today-debate:v1'], { revalidate: 120, tags: ['community'] });
+/** Today's debate (UTC day, the DB's current_date), cached like the page; the island takes the split of now from /api/ux-v1/p8/live
+ *  and, after a vote, from the vote response. */
+export const getTodayDebate = unstable_cache(readTodayDebate, ['ux-v1:p8:today-debate:v1'], { revalidate: COMMUNITY_TTL, tags: ['community'] });
 
 /* ---------------------------------------------------------- happening now --- */
 
@@ -131,12 +131,19 @@ async function readHappening(limit: number): Promise<{ rows: Omit<HappeningRow, 
   return { rows, at: picked.map((r) => r.created_at) };
 }
 
-const cachedHappening = unstable_cache(readHappening, ['ux-v1:p8:happening:v1'], { revalidate: 60, tags: ['community'] });
+const cachedHappening = unstable_cache(readHappening, ['ux-v1:p8:happening:v1'], { revalidate: COMMUNITY_TTL, tags: ['community'] });
 
 /** Happening now: the latest real activity (5 rows), with server-time ages. */
 export async function getHappening(limit = 5, now: number = Date.now()): Promise<HappeningRow[]> {
   const { rows, at } = await cachedHappening(limit);
   return rows.map((r, i) => ({ ...r, ago: timeAgo(at[i], now) }));
+}
+
+/** What moves on /community between two renders of the page: the latest activity and the split of today's debate. Read now: the answer is kept
+ *  one minute by the CDN (GET /api/ux-v1/p8/live), never by the page. */
+export async function readCommunityLive(now: number = Date.now()): Promise<{ happening: HappeningRow[]; debate: { date: string; votes: [number, number] } | null }> {
+  const [h, d] = await Promise.all([readHappening(5), readTodayDebate(new Date(now).toISOString().slice(0, 10))]);
+  return { happening: h.rows.map((r, i) => ({ ...r, ago: timeAgo(h.at[i], now) })), debate: d ? { date: d.date, votes: d.votes } : null };
 }
 
 /* ------------------------------------------------------------------ pulse --- */
@@ -168,7 +175,7 @@ async function readPulse(today: string, f: P8Features, verseGroupIds: number[]):
 }
 
 /** The pulse line: posts, votes today, new quizzes this week (all real counts). */
-export const getPulse = unstable_cache(readPulse, ['ux-v1:p8:pulse:v3'], { revalidate: 300, tags: ['community'] });
+export const getPulse = unstable_cache(readPulse, ['ux-v1:p8:pulse:v3'], { revalidate: COMMUNITY_TTL, tags: ['community'] });
 
 /* ------------------------------------------------------------ badge watch --- */
 
@@ -209,7 +216,7 @@ async function readBadgeWatch(limit: number, today: string, verseOpen: boolean):
 }
 
 /** Badge watch: the latest 3 badges earned this week, with how many fans earned each. */
-export const getBadgeWatch = unstable_cache(readBadgeWatch, ['ux-v1:p8:badges:v3'], { revalidate: 300, tags: ['community'] });
+export const getBadgeWatch = unstable_cache(readBadgeWatch, ['ux-v1:p8:badges:v3'], { revalidate: COMMUNITY_TTL, tags: ['community'] });
 
 /* ------------------------------------------------------------- fandom war --- */
 

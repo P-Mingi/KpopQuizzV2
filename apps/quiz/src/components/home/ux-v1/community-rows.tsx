@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import { IntentLink } from '@/components/ux-v1/intent-link';
 
 import { discordInviteWithUtm } from '@kpopquiz/shared/social-links';
 
@@ -66,11 +66,11 @@ export function CommunityRows({ rows, verse = null, kpopList = false }: { rows: 
           <span className="p1-vs">Each fandom&apos;s home: members, discography, timeline and community, built on open data and run by fans.</span>{' '}
           {verse.spaces.map((s) => (
             <Fragment key={s.slug}>
-              <Link href={`/verse/${s.slug}`} className="ux-lnk" aria-label={`${s.label}, the ${s.name} space`}>{s.label}</Link>
+              <IntentLink href={`/verse/${s.slug}`} className="ux-lnk" aria-label={`${s.label}, the ${s.name} space`}>{s.label}</IntentLink>
               <i aria-hidden="true">·</i>
             </Fragment>
           ))}
-          <Link href="/verse" className="ux-lnk">Explore Verse</Link>
+          <IntentLink href="/verse" className="ux-lnk">Explore Verse</IntentLink>
         </p>
       ) : null}
       {/* The live home's two Discord links (the community strip and the daily

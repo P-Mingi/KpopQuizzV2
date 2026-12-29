@@ -9,7 +9,7 @@ import { Icon } from '@/components/ux-v1/icon';
 import { UxButton } from '@/components/ux-v1/button';
 import { formatCount } from '@/lib/dle/copy';
 import { DAILY_PATH, dleGame } from '@/lib/dle/games';
-import { readDay } from '@/lib/dle/read';
+import { readDayOnce } from '@/lib/dle/read';
 import { editorialHref } from '@/lib/network/links';
 import { GAME_ICON_BOX_STYLE, loadGameIcons } from '@/lib/photos/game-icons';
 import { getLiveIcons } from '@/lib/photos/icons-read';
@@ -17,7 +17,6 @@ import { HOME_TODAY_ICON } from '@/lib/photos/slots';
 import { dailyGuessOn } from '@/lib/site/hub/daily-guess';
 import { REGISTRY } from '@/lib/site/registry';
 import { isKnownRouteFor } from '@/lib/site/routing';
-import { createPublicReadClient } from '@/lib/supabase/server';
 
 import type { DleDay } from '@/lib/dle/types';
 import type { GameIcon } from '@/lib/photos/game-icons';
@@ -144,7 +143,7 @@ export function KpopdleHomeCard({ view, icon, mark }: { view: KpopdleHomeView; i
 /** The module for this render, or null. A failed read throws to the loader. */
 export async function kpopdleHome(): Promise<React.ReactElement | null> {
   if (!kpopdleHomeOpen()) return null;
-  const view = kpopdleHomeView(await readDay(createPublicReadClient(), GAME));
+  const view = kpopdleHomeView(await readDayOnce(GAME));
   if (!view) return null;
   const [icons, mark] = await Promise.all([loadGameIcons(), savedMark()]);
   return <KpopdleHomeCard view={view} icon={icons[GAME]} mark={mark} />;
@@ -165,7 +164,7 @@ export interface KpopdleToday { gameNo: number; playHref: string; dailyHref: str
 
 export async function kpopdleToday(): Promise<KpopdleToday | null> {
   if (!kpopdleHomeOpen()) return null;
-  const view = kpopdleHomeView(await readDay(createPublicReadClient(), GAME));
+  const view = kpopdleHomeView(await readDayOnce(GAME));
   if (!view) return null;
   return { gameNo: view.gameNo, playHref: editorialHref('hub', dleGame(GAME).path), dailyHref: editorialHref('hub', DAILY_PATH), clues: KPOPDLE_CLUES };
 }

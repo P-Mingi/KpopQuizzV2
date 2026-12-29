@@ -8,6 +8,7 @@
 
 import { unstable_cache } from 'next/cache';
 
+import { CACHE_TTL } from '@/lib/db/cache-policy';
 import { getAllGroups } from '@/lib/db/queries/groups';
 import { isNextInternalError } from '@/lib/error-handling';
 import { generationShort, groupGeneration } from '@/lib/generations/generations';
@@ -60,7 +61,7 @@ export const getGroupAliases = unstable_cache(
     return out;
   },
   ['db:search:group-aliases:v1'],
-  { revalidate: 600, tags: ['groups', 'group-aliases'] },
+  { revalidate: CACHE_TTL.slow, tags: ['groups', 'group-aliases'] },
 );
 
 async function soft<T>(run: () => Promise<T>, fallback: T, label: string): Promise<T> {

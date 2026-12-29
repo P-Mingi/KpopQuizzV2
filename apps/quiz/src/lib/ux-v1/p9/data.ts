@@ -35,8 +35,8 @@ import type { TodayStats, WarMapEntry } from '@/lib/db/queries/community';
 import type { QuizType } from '@/lib/db/types';
 import type { AvatarView } from './format';
 
-/** The live page's data TTL (community-content.tsx: unstable_cache revalidate 300). */
-const TTL = 300;
+/** COUTS-1: 15 minutes, the revalidate of /leaderboard (it was 5). */
+const TTL = 900;
 /** The war map read size (getGroupWarRank's too): the pinned fandom row and the page read the same cache entry. */
 export const WAR_READ = 90;
 

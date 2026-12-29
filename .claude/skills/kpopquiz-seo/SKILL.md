@@ -87,6 +87,9 @@ AI engines lift self-contained chunks. Every indexable page:
    copy, metadata, FAQ, JSON-LD, llms.txt, press text or pitches.
 2. A number is identical in the title, meta, body, FAQ and JSON-LD of a page, and across pages
    on the same day. Rounding only through the shared helper (for example "450+").
+   Exception (ORCH, 2026-12-27, COUTS-1): a public counter can lag up to 3 hours from one page to
+   another; within one page a figure is always the same; no dated figure (guides, Pulse reports,
+   articles) is concerned.
 3. Percentages and averages show the denominator and window ("54% over 3,410 attempts since May
    2026"). Floors: 100 results for distributions, 200 attempts for percentiles, 50 attempts to
    rank a quiz by difficulty. Below the floor, show "Not enough data yet".

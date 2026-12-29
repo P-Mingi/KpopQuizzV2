@@ -31,7 +31,8 @@ const RESERVED_SLUGS = [
   ...THEME_SLUGS,
 ];
 
-// ISR: revalidate the cached HTML hourly (SEO Fix 1).
+// ISR: every 3 hours (COUTS-1; it was one hour, 5 minutes in fact because of a cache underneath). A quiz published, edited or removed
+// refreshes its own hub at once (lib/seo/quiz-freshness.ts); the play counts, comments and ranks follow the time.
 //
 // FREE-VIABILITY: the child pages' reads are now cookie-free (getGroupBySlug and
 // the group-hub queries moved to createPublicReadClient + unstable_cache), and the
@@ -49,7 +50,7 @@ const RESERVED_SLUGS = [
 // and under the nano's crawl-load timeouts getGroupBySlug (a hard throw, unlike the
 // fail-soft group-hub reads) killed the export. On-demand rendering keeps the build
 // DB-independent AND avoids baking a 404 for a real group that timed out at build.
-export const revalidate = 3600;
+export const revalidate = 10800;
 
 export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
   return [];
@@ -62,19 +63,24 @@ function parseSlug(slug: string): { type: 'quiz' | 'trivia'; groupSlug: string }
   return null;
 }
 
+/** The hub reads the entry its own address refreshes (CacheScope, lib/db/cache-policy.ts); the trivia page, no quiz change names it, keeps the shared one. */
+function groupOf(p: { type: 'quiz' | 'trivia'; groupSlug: string }): ReturnType<typeof getGroupBySlug> {
+  return getGroupBySlug(p.groupSlug, p.type === 'quiz' ? 'hub' : 'shared');
+}
+
 export async function generateMetadata({ params }: SlugPageProps): Promise<Metadata> {
   const { slug } = await params;
   const parsed = parseSlug(slug);
   if (!parsed) return {};
 
-  const group = await getGroupBySlug(parsed.groupSlug);
+  const group = await groupOf(parsed);
   if (!group) return {};
 
   if (parsed.type === 'quiz') {
     // Audit 04 P1-1: "Easy to Hard" only when the group has two levels or more. The same cached read the page makes (getQuizzesByGroup popular, 10).
     // SEO-2 R1-G3: the count of the head is the one the v11 body prints, the published list of the hub (one shared helper, the same cached read).
     const [popular, published] = await Promise.all([
-      safeFetch(getQuizzesByGroup(group.id, 'popular', 0, 10), [], '[group-quiz] metadata levels'),
+      safeFetch(getQuizzesByGroup(group.id, 'popular', 0, 10, 'hub'), [], '[group-quiz] metadata levels'),
       UX_V1 ? hubPublishedCount(group.id) : Promise.resolve(undefined),
     ]);
     return generateGroupQuizMetadata(group, new Set(popular.map((q) => q.difficulty)).size, published);
@@ -101,7 +107,7 @@ export default async function SlugPage({ params }: SlugPageProps): Promise<React
   const parsed = parseSlug(slug);
   if (!parsed) notFound();
 
-  const group = await getGroupBySlug(parsed.groupSlug);
+  const group = await groupOf(parsed);
   if (!group) notFound();
 
   // UX v11 (NEXT_PUBLIC_UX_V1, default off): the v11 hub, same metadata, H1, intro,

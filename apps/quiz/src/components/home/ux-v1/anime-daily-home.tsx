@@ -8,12 +8,11 @@ import { SectionHeader } from '@/components/ux-v1/section-header';
 import { UxButton } from '@/components/ux-v1/button';
 import { formatCount, gameCopy } from '@/lib/dle/copy';
 import { dleGame } from '@/lib/dle/games';
-import { readDay } from '@/lib/dle/read';
+import { readDayOnce } from '@/lib/dle/read';
 import { editorialHref } from '@/lib/network/links';
 import { hubGameOpen } from '@/lib/passerelles/open';
 import { GAME_ICON_BOX_STYLE, loadGameIcons } from '@/lib/photos/game-icons';
 import { getLiveIcons } from '@/lib/photos/icons-read';
-import { createPublicReadClient } from '@/lib/supabase/server';
 
 import type { DleGameId } from '@/lib/dle/games';
 import type { DleDay } from '@/lib/dle/types';
@@ -118,8 +117,7 @@ export function AnimeDailyModule({ views, icons, marks }: { views: readonly Anim
 export async function animeDailyHome(): Promise<React.ReactElement | null> {
   const open = ANIME_DAILY_GAMES.filter((id) => hubGameOpen(id));
   if (open.length === 0) return null;
-  const db = createPublicReadClient();
-  const settled = await Promise.allSettled(open.map(async (id) => animeDailyView(id, await readDay(db, id))));
+  const settled = await Promise.allSettled(open.map(async (id) => animeDailyView(id, await readDayOnce(id))));
   const views: AnimeDailyCardView[] = [];
   for (const r of settled) {
     if (r.status === 'fulfilled' && r.value) views.push(r.value);
