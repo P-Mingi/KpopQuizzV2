@@ -116,7 +116,8 @@ describe('articles after the SEO review', () => {
 
   it('holds back every article with no checked source, the concert and fan words ones first', () => {
     for (const slug of ['korean-for-kpop-concerts', 'fan-words-in-korean']) expect(isPublishable(by(slug)), slug).toBe(false);
-    for (const slug of ['how-korean-names-work', 'korean-final-consonants']) expect(isPublishable(by(slug)), slug).toBe(true);
+    // Sourced, and still held back: under the word bar (article-view.test.ts).
+    for (const slug of ['how-korean-names-work', 'korean-final-consonants']) expect(isPublishable(by(slug)), slug).toBe(false);
     for (const a of COURSE_ARTICLES) for (const s of a.sources ?? []) expect(s.url, a.slug).toMatch(/^https:\/\/en\.wikipedia\.org\/wiki\//);
   });
 });

@@ -1,0 +1,82 @@
+import { IntentLink } from '@/components/ux-v1/intent-link';
+import { UxPage } from '@/components/ux-v1/page';
+import { type CourseArticle } from '@/lib/learn/korean/articles';
+import { COURSE_NAME } from '@/lib/learn/korean/course-text';
+import { LESSONS } from '@/lib/learn/korean/lessons';
+import { NUMBER_LESSONS } from '@/lib/learn/korean/numbers';
+import { lessonHash, type LessonId } from '@/lib/learn/korean/part-steps';
+import { WORD_LESSONS } from '@/lib/learn/korean/words';
+import { FOUNDER } from '@/lib/seo/founder';
+
+import css from './course.module.css';
+import { KoreanText } from './korean-text';
+
+/** Course text: <b> becomes an element and each Korean run is marked lang="ko". */
+const rich = (text: string): React.ReactNode =>
+  text.split(/<b>(.*?)<\/b>/).map((part, i) => (i % 2 ? <b key={i}><KoreanText text={part} /></b> : <KoreanText key={i} text={part} />));
+
+export function practised({ part, lesson }: CourseArticle['practise']): { id: LessonId; label: string } {
+  if (part === 'letters') return { id: `l${lesson}`, label: `Lesson ${lesson + 1}: read "${LESSONS[lesson]!.name}"` };
+  if (part === 'words') return { id: `w${lesson}`, label: `Words: ${WORD_LESSONS[lesson]!.title}` };
+  return { id: `n${lesson}`, label: `Numbers: ${NUMBER_LESSONS[lesson]!.title}` };
+}
+
+const day = (iso: string): string => new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+export function ArticleView({ article, next }: { article: CourseArticle; next: readonly CourseArticle[] }): React.ReactElement {
+  const lesson = practised(article.practise);
+  return (
+    <UxPage width="stage">
+      <nav className="ux-crumb" aria-label="Breadcrumb">
+        <IntentLink href="/">Home</IntentLink>
+        <span aria-hidden="true">/</span>
+        <IntentLink href="/learn-hangul">{COURSE_NAME}</IntentLink>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{rich(article.title)}</span>
+      </nav>
+
+      <article className={css.article}>
+        <h1 className="ux-h1">{rich(article.title)}</h1>
+        {article.answer ? <p className={css.answer}>{rich(article.answer)}</p> : null}
+        <p className="ux-muted">
+          By <a href="/about">{FOUNDER.name}</a>, founder of kpopquiz.org{article.updated ? ` · Last updated: ${day(article.updated)}` : ''}
+        </p>
+
+        {article.body.map((block, i) => {
+          if ('p' in block) return <p key={i}>{rich(block.p)}</p>;
+          if ('h2' in block) return <h2 key={i} className="ux-h2">{rich(block.h2)}</h2>;
+          if ('ul' in block) return <ul key={i}>{block.ul.map((li) => <li key={li}>{rich(li)}</li>)}</ul>;
+          const [head, ...rows] = block.table;
+          return (
+            <div key={i} className={css.tableWrap}>
+              <table>
+                <thead><tr>{head!.map((c, j) => (c ? <th key={j} scope="col">{rich(c)}</th> : <td key={j} />))}</tr></thead>
+                <tbody>{rows.map((r) => <tr key={r.join()}>{r.map((c, j) => <td key={j}>{rich(c)}</td>)}</tr>)}</tbody>
+              </table>
+            </div>
+          );
+        })}
+
+        {article.sources?.length ? (
+          <section aria-labelledby="kc-sources">
+            <h2 id="kc-sources" className="ux-h2">Sources</h2>
+            <ul>{article.sources.map((s) => <li key={s.url}><a href={s.url} rel="noopener">{s.label}</a></li>)}</ul>
+          </section>
+        ) : null}
+      </article>
+
+      <section className="ux-sec" aria-labelledby="kc-practise">
+        <h2 id="kc-practise" className="ux-h2">Practise it now</h2>
+        <p><a className="ux-chip" href={`/learn-hangul${lessonHash(lesson.id)}`}>{lesson.label}</a></p>
+        <p>All the lessons are in <IntentLink href="/learn-hangul">{COURSE_NAME}</IntentLink>.</p>
+      </section>
+
+      {next.length ? (
+        <section className="ux-sec" aria-labelledby="kc-next">
+          <h2 id="kc-next" className="ux-h2">Read next</h2>
+          <ul className={css.how}>{next.map((a) => <li key={a.slug}><IntentLink href={`/learn-hangul/${a.slug}`}>{a.title}</IntentLink></li>)}</ul>
+        </section>
+      ) : null}
+    </UxPage>
+  );
+}

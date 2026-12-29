@@ -127,7 +127,8 @@ describe('the switch', () => {
       vi.stubEnv('NEXT_PUBLIC_UX_V1', v1);
       const { isKnownRoute } = await import('@/lib/route-allowlist');
       expect(isKnownRoute('/learn-hangul'), `course=${course} v1=${v1}`).toBe(known);
-      expect(isKnownRoute('/learn-hangul/anything')).toBe(false);
+      expect(isKnownRoute('/learn-hangul/an-article'), `course=${course} v1=${v1}`).toBe(known);
+      expect(isKnownRoute('/learn-hangul/an-article/more')).toBe(false);
     }
   });
 

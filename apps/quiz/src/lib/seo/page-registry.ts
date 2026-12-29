@@ -235,6 +235,7 @@ export const PAGES: readonly PageEntry[] = [
     canonical: ['components/group/ux-v1/theme-page.tsx'], schema: [], sitemap: 'themes', inbound: 'unread-link',
   },
   { file: '(site)/learn-hangul/page.tsx', site: 'kpop', urls: ['/learn-hangul'], type: 'article', index: 'yes', by: 'open', canonical: ['page'], schema: ['BreadcrumbList', 'ListItem'], sitemap: 'rows', inbound: 'components/layout/ux-v1/ux-footer.tsx' },
+  { file: '(site)/learn-hangul/[slug]/page.tsx', site: 'kpop', urls: ['/learn-hangul/[slug]'], type: 'article', index: 'yes', by: 'open', canonical: ['page'], schema: ['Article', 'BreadcrumbList', 'ListItem', 'Organization'], sitemap: 'rows', inbound: 'components/learn-korean/course-app.tsx' },
   { file: '(site)/kpop-games/page.tsx', site: 'kpop', urls: ['/kpop-games'], type: 'game', index: 'yes', by: 'open', canonical: ['components/games/kpop-games-page.tsx'], schema: [], sitemap: 'rows', inbound: 'components/layout/footer.tsx' },
   {
     file: '(site)/kpop-groups-quiz/page.tsx', site: 'kpop', urls: ['/kpop-groups-quiz'], type: 'theme-hub', index: 'conditional',

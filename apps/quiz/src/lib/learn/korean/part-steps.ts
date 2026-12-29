@@ -19,6 +19,10 @@ export const LESSON_TOTAL = LESSONS.length + WORD_LESSONS.length + NUMBER_LESSON
 export const knownDone = (done: readonly string[]): LessonId[] =>
   (['l', 'w', 'n'] as const).flatMap((p) => Array.from({ length: PARTS[p].count }, (_, i): LessonId => `${p}${i}`)).filter((id) => done.includes(id));
 
+/** The address of a lesson is a fragment of the course page, never a query: '#lesson-l3'. */
+export const lessonHash = (id: LessonId): string => `#lesson-${id}`;
+export const lessonFromHash = (hash: string): LessonId | null => knownDone([hash.replace(/^#lesson-/, '')])[0] ?? null;
+
 /** The next lesson of the same part, or null after its last one. */
 export function nextId(id: LessonId): LessonId | null {
   const i = indexOf(id) + 1;

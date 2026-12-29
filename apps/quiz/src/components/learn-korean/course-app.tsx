@@ -7,7 +7,7 @@ import { IntentLink } from '@/components/ux-v1/intent-link';
 import { UxPage } from '@/components/ux-v1/page';
 import { COURSE_ANSWER, COURSE_H1, COURSE_NAME } from '@/lib/learn/korean/course-text';
 import { ALBUMS, LESSONS } from '@/lib/learn/korean/lessons';
-import { LESSON_TOTAL, knownDone, type LessonId } from '@/lib/learn/korean/part-steps';
+import { LESSON_TOTAL, knownDone, lessonFromHash, type LessonId } from '@/lib/learn/korean/part-steps';
 import { loadDone, saveDone } from '@/lib/learn/korean/progress';
 import { WORD_LESSONS } from '@/lib/learn/korean/words';
 
@@ -22,10 +22,17 @@ const namesOf = (done: readonly string[]): { k: string; name: string }[] =>
 const chip = (x: { k: string; name: string }): React.ReactElement => <li key={x.k} className="ux-chip"><b lang="ko">{x.k}</b> {x.name}</li>;
 
 /** The course page and its lessons. Rendered by the server without progress; the browser adds it after. */
-export function CourseApp(): React.ReactElement {
+export function CourseApp({ articles = [] }: { articles?: readonly { slug: string; title: string; tag: string; lead: string }[] }): React.ReactElement {
   const [done, setDone] = useState<string[]>([]);
   const [playing, setPlaying] = useState<{ id: LessonId; n: number } | null>(null);
-  useEffect(() => setDone(loadDone()), []);
+  useEffect(() => {
+    setDone(loadDone());
+    // "Practise it now" of an article: open the lesson, then drop the fragment so a reload shows the course.
+    const id = lessonFromHash(window.location.hash);
+    if (!id) return;
+    setPlaying({ id, n: 1 });
+    window.history.replaceState(window.history.state, '', window.location.pathname);
+  }, []);
 
   const play = (id: LessonId): void => setPlaying((p) => ({ id, n: (p?.n ?? 0) + 1 }));
   const finish = (id: LessonId): void => setDone((d) => {
@@ -108,6 +115,17 @@ export function CourseApp(): React.ReactElement {
 
       <WordsPart done={done} onPlay={play} />
       <NumbersPart done={done} onPlay={play} />
+
+      {articles.length ? (
+        <section className="ux-sec" aria-labelledby="kc-read">
+          <h2 id="kc-read" className="ux-h2">Read about Korean</h2>
+          <ul className={css.how}>
+            {articles.map((a) => (
+              <li key={a.slug}><IntentLink href={`/learn-hangul/${a.slug}`}>{a.title}</IntentLink> <small className="ux-muted">{a.tag} · {a.lead}</small></li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section className="ux-sec" aria-labelledby="kc-how">
         <h2 id="kc-how" className="ux-h2">How it works</h2>

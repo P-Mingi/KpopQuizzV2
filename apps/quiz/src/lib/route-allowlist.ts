@@ -147,7 +147,8 @@ export function isKnownRouteWith(pathname: string, flags: { v1: boolean; v12: bo
     if (UX_V12_ROUTES.some((r) => pathname.startsWith(r))) return true;
     if (isV12PrettyUrl(pathname)) return true;
   }
-  if (KOREAN_COURSE_ON && flags.v1 && pathname === '/learn-hangul') return true;
+  // The course and its articles; an article that has no page answers its own 404 (app/(site)/learn-hangul/[slug]).
+  if (KOREAN_COURSE_ON && flags.v1 && /^\/learn-hangul(\/[a-z0-9-]+)?$/.test(pathname)) return true;
   return KNOWN_ROUTES.some((r) => r !== '/' && pathname.startsWith(r));
 }
 

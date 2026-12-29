@@ -61,3 +61,11 @@
 .spoken { text-align: center; font-size: 44px; font-weight: 700; margin: 0 0 8px; }
 .typed { min-height: 64px; display: grid; place-items: center; margin: 0 0 12px; border: 1px solid var(--ux-input); border-radius: 16px; background: var(--ux-raised); font-size: 36px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .pad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+
+/* Article pages. */
+.article { display: grid; gap: 16px; }
+.article ul { padding-left: 20px; list-style: disc; }
+.article a { display: inline-block; min-height: 44px; line-height: 44px; }
+.tableWrap { overflow-x: auto; }
+.tableWrap table { border-collapse: collapse; width: 100%; }
+.tableWrap th, .tableWrap td { border: 1px solid var(--ux-hair); padding: 8px 10px; text-align: left; vertical-align: top; }

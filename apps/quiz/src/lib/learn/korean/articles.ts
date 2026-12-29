@@ -2,7 +2,7 @@
 // Never add or change a Korean string here: it goes back to the owner first. Closed list: nothing comes from idols.name_hangul.
 // The 12 articles. Slugs are proposed in docs/chantier/hangul/SEO-PLAN.md, not final before the kq-seo-lead read. Text may carry <b>
 // (components/learn-korean/bold-text.tsx renders that tag and nothing else). English titles and sentences revised after the SEO review of 29/12;
-// the Korean is the prototype's. An article with no source is not published (isPublishable).
+// the Korean is the prototype's. A thin or unsourced article is data only, never a page (isPublishable).
 
 export type ArticleBlock = { p: string } | { h2: string } | { ul: string[] } | { table: string[][] };
 export interface CourseArticle {
@@ -13,11 +13,27 @@ export interface CourseArticle {
   /** The lesson behind "Practise it now" (index in the list of that part). */
   practise: { part: 'letters' | 'words' | 'numbers'; lesson: number };
   body: ArticleBlock[];
-  /** Pages opened and checked to hold the facts of the article. */
+  /** Pages opened and checked (29/12) to hold facts of the article. */
   sources?: { label: string; url: string }[];
+  /** The answer block under the H1, 40 to 60 words. */
+  answer?: string;
+  /** The day of the last material change (YYYY-MM-DD): the byline, the JSON-LD and the sitemap say it. */
+  updated?: string | undefined;
 }
 
-export const isPublishable = (a: CourseArticle): boolean => (a.sources?.length ?? 0) > 0;
+/** The bar for a page (SEO review of 26/12): 350 words of body, an answer block of 40 to 60, two open sources. */
+export const MIN_WORDS = 350;
+export const MIN_SOURCES = 2;
+
+const countWords = (text: string): number => text.replace(/<\/?b>/g, '').split(/\s+/).filter(Boolean).length;
+
+export const bodyWords = (a: CourseArticle): number =>
+  countWords(a.body.flatMap((b) => ('p' in b ? [b.p] : 'h2' in b ? [b.h2] : 'ul' in b ? b.ul : b.table.flat())).join(' '));
+
+export const isPublishable = (a: CourseArticle): boolean => {
+  const answer = countWords(a.answer ?? '');
+  return (a.sources?.length ?? 0) >= MIN_SOURCES && bodyWords(a) >= MIN_WORDS && answer >= 40 && answer <= 60 && a.updated !== undefined;
+};
 
 export const COURSE_ARTICLES: readonly CourseArticle[] = [
   {
@@ -57,6 +73,9 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
       { p: 'The word is 동생 (dongsaeng). You don\'t usually call someone that to their face. You just use their name.' },
       { h2: 'Can fans say oppa?' },
       { p: 'Many do. In daily life, wait until you know someone well.' },
+    ],
+    sources: [
+      { label: 'Korean honorifics (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Korean_honorifics' },
     ],
   },
   {
@@ -126,6 +145,11 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
       },
       { p: 'That\'s the best reason to learn Hangul: in Korean, there\'s only one spelling.' },
     ],
+    sources: [
+      { label: 'Revised Romanization of Korean (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Revised_Romanization_of_Korean' },
+      { label: 'Jisoo (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Jisoo' },
+      { label: 'Jungkook (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Jungkook' },
+    ],
   },
   {
     slug: 'how-korean-names-work',
@@ -142,7 +166,10 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
       { h2: 'And stage names?' },
       { p: 'Many idols use only their given name, like Jimin. Others pick a new one, like Karina or Winter.' },
     ],
-    sources: [{ label: 'Korean name (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Korean_name' }],
+    sources: [
+      { label: 'Korean name (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Korean_name' },
+      { label: 'Jisoo (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Jisoo' },
+    ],
   },
   {
     slug: 'kpop-group-names-in-hangul',
@@ -223,6 +250,9 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
       { p: 'The first set is for counting things and for age. The second is for dates, prices and phone numbers.' },
       { h2: 'And after ten?' },
       { p: 'In the second set, you only put pieces together: 23 is 이십삼, "two ten three". The lessons here go to 99 in native Korean and to 100 in Sino-Korean.' },
+    ],
+    sources: [
+      { label: 'Korean numerals (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Korean_numerals' },
     ],
   },
   {
@@ -324,3 +354,6 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
     ],
   },
 ];
+
+/** The articles that have a page. */
+export const publishedArticles = (list: readonly CourseArticle[] = COURSE_ARTICLES): CourseArticle[] => list.filter(isPublishable);

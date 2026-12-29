@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 
 import { CourseApp } from '@/components/learn-korean/course-app';
+import { publishedArticles } from '@/lib/learn/korean/articles';
 import { COURSE_DESCRIPTION as DESCRIPTION, COURSE_NAME } from '@/lib/learn/korean/course-text';
 import { isKoreanCourseOn } from '@/lib/learn/korean/flag';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo/og';
@@ -34,7 +35,7 @@ export default function Page(): React.ReactElement {
   return (
     <>
       {jsonLdScript(breadcrumb)}
-      <CourseApp />
+      <CourseApp articles={publishedArticles().map(({ slug, title, tag, lead }) => ({ slug, title, tag, lead }))} />
     </>
   );
 }
