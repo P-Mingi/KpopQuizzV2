@@ -669,6 +669,8 @@ describe('page register: every page.tsx is covered', () => {
   it('each address of a page that is not "no" is a route its site knows (isKnownRouteFor, executed with NET_CARDS on)', async () => {
     // The route map of the hub holds the cards pages only with NET_CARDS on (hubRouteAllow reads it when the module loads).
     vi.stubEnv('NET_CARDS', '1');
+    // Korean course (test change required by it, an addition): its page is known only with its switch on, read when the module loads.
+    vi.stubEnv('NEXT_PUBLIC_KOREAN_COURSE', '1');
     vi.resetModules();
     const { isKnownRouteFor } = await import('@/lib/site/routing');
     const flags = { v1: true, v12: true };

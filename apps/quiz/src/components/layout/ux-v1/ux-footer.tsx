@@ -5,6 +5,7 @@ import { UxBrand } from '@/components/ux-v1/brand';
 import { Icon } from '@/components/ux-v1/icon';
 import { IntentLink } from '@/components/ux-v1/intent-link';
 import { NetFooterLine } from '@/components/network/net-footer-line';
+import { isKoreanCourseOn } from '@/lib/learn/korean/flag';
 import { SITE, SITE_ID, flagOn } from '@/lib/site/registry';
 import { isKnownRouteFor } from '@/lib/site/routing';
 
@@ -26,6 +27,7 @@ import type { FooterCol } from '@/lib/ux-v1/a0/nav';
 // are left out.
 type FooterLink = FooterCol['links'][number];
 const F = SITE.features;
+const COURSE = isKoreanCourseOn();
 const KPOP = SITE_ID === 'kpop';
 const FLAGS = { v1: true, v12: true } as const;
 // Run O1 (B6): the one anonymous cross-site link (link-allowlist.json "footer"), off unless the flag is on.
@@ -65,6 +67,8 @@ function columns(showFandoms: boolean): FooterCol[] {
       ...link('Pulse', '/data/pulse', F.mvPulse),
       ...link('Stats', '/stats', F.dataPages),
       ...link('Articles', '/articles', F.articles),
+      // The Korean course, only with its switch on (kpopquiz.org only): the full 'Learn' placement comes with the other ones.
+      ...(COURSE ? [{ label: 'Learn Hangul', href: '/learn-hangul' }] : []),
       ...link('News', '/news', F.news),
     ] },
     { title: 'Community', links: [

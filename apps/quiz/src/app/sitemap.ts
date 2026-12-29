@@ -1,3 +1,4 @@
+import { isKoreanCourseOn } from '@/lib/learn/korean/flag';
 import { communitySitemapEntries } from '@/lib/community/seo/sitemap';
 import { dailyHubOn } from '@/lib/daily-hub';
 import { createServiceRoleClient, createPublicReadClient } from '@/lib/supabase/server';
@@ -114,6 +115,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // SEO Mission 2 (owner, 2026-10-15): every game of the site in one page. lastmod is the day
     // the page was written; its counts move every day and never bump it (rulebook 9.6).
     { url: `${SITE_URL}/kpop-games`, lastModified: new Date('2026-11-23'), changeFrequency: 'weekly', priority: 0.8 },
+    // The Korean course: listed only while its switch is on. lastmod is the date of its content.
+    ...(isKoreanCourseOn() ? [{ url: `${SITE_URL}/learn-hangul`, lastModified: new Date('2026-12-29'), changeFrequency: 'monthly' as const, priority: 0.7 }] : []),
     { url: `${SITE_URL}/stats`, lastModified: STATIC_DATE, changeFrequency: 'weekly', priority: 0.6 },
     { url: `${SITE_URL}/about`, lastModified: STATIC_DATE, changeFrequency: 'monthly', priority: 0.4 },
     // SEO Mission 1 (owner, 2026-10-14): the editorial policy and its dated corrections log.

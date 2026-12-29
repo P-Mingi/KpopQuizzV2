@@ -19,7 +19,7 @@ export function ListenButton({ text, part }: { text: string; part: 'letters' | '
   if (!url) return null;
   return (
     <UxButton variant="ghost" size="lg" onClick={() => play(url)}>
-      Listen<span className="sr-only" lang="ko"> {text}</span>
+      Listen<span className="ux-sr" lang="ko"> {text}</span>
     </UxButton>
   );
 }

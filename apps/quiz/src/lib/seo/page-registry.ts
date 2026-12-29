@@ -234,6 +234,7 @@ export const PAGES: readonly PageEntry[] = [
     when: 'noindex when the category was read and holds fewer quizzes than the floor (a failed read says nothing)',
     canonical: ['components/group/ux-v1/theme-page.tsx'], schema: [], sitemap: 'themes', inbound: 'unread-link',
   },
+  { file: '(site)/learn-hangul/page.tsx', site: 'kpop', urls: ['/learn-hangul'], type: 'article', index: 'yes', by: 'open', canonical: ['page'], schema: ['BreadcrumbList', 'ListItem'], sitemap: 'rows', inbound: 'components/layout/ux-v1/ux-footer.tsx' },
   { file: '(site)/kpop-games/page.tsx', site: 'kpop', urls: ['/kpop-games'], type: 'game', index: 'yes', by: 'open', canonical: ['components/games/kpop-games-page.tsx'], schema: [], sitemap: 'rows', inbound: 'components/layout/footer.tsx' },
   {
     file: '(site)/kpop-groups-quiz/page.tsx', site: 'kpop', urls: ['/kpop-groups-quiz'], type: 'theme-hub', index: 'conditional',
