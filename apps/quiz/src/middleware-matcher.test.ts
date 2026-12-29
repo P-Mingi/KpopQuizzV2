@@ -20,7 +20,7 @@ import { isKnownRoute, isKnownRouteWith, UX_V12_ROUTES } from '@/lib/route-allow
 // stays excluded: /g/[slug] (blind test) is a kept cached page.
 
 const MATCHER =
-  '/((?!api/|_next/static|_next/image|_next/data|favicon.ico|apple-touch-icon.png|sitemap.xml|robots.txt|q/|g/|s/|u/|quiz/|group/|embed/|(?:quizzes|blindtest|leaderboard|trivia|articles|data|groups|trending|new|most-liked|build|search|profile|me|notifications|news|stats|create|guess-the-kpop-idol|kpop-true-or-false|easy-kpop-quizzes|hard-kpop-quizzes|kpop-quiz-2026|terms|privacy|legal|dmca|about|faq|contact|daily)(?:/|$)|[^/]+-(?:quiz|trivia)(?:/|$)|(?!admin/).*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|webmanifest|woff2)$|$).*)';
+  '/((?!learn/voice/|api/|_next/static|_next/image|_next/data|favicon.ico|apple-touch-icon.png|sitemap.xml|robots.txt|q/|g/|s/|u/|quiz/|group/|embed/|(?:quizzes|blindtest|leaderboard|trivia|articles|data|groups|trending|new|most-liked|build|search|profile|me|notifications|news|stats|create|guess-the-kpop-idol|kpop-true-or-false|easy-kpop-quizzes|hard-kpop-quizzes|kpop-quiz-2026|terms|privacy|legal|dmca|about|faq|contact|daily)(?:/|$)|[^/]+-(?:quiz|trivia)(?:/|$)|(?!admin/).*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|webmanifest|woff2)$|$).*)';
 
 // Next compiles the matcher string into a regex that tests the pathname.
 const re = new RegExp('^' + MATCHER + '$');
@@ -50,6 +50,7 @@ describe('middleware matcher (drift guard)', () => {
 describe('middleware matcher: excluded (skipped) cached page prefixes', () => {
   const skip = [
     '/', // home
+    '/learn/voice/s-c0ac.mp3', // the course's sound files: the middleware never runs for them
     '/q/seventeen-true-or-false',
     '/quizzes', '/quizzes/popular-today',
     '/blindtest', '/blindtest/group-bts',

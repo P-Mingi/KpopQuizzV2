@@ -265,6 +265,8 @@ describe('the home of a build gets the security headers and the noindex of every
     const c = await loadConfig('kpop', { fandomVerse: true, indexing: '' });
     expect(await c.headers!()).toEqual([
       { source: '/embed/:path*', headers: [{ key: 'Content-Security-Policy', value: 'frame-ancestors *' }] },
+      // Korean course (test change required by it, an addition): its sound files are never indexed (review 29/12).
+      { source: '/learn/voice/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },
       ...ADMIN_RULES,
       { source: '/((?!embed/).*)', headers: [{ key: 'Content-Security-Policy', value: "frame-ancestors 'self'" }, { key: 'X-Frame-Options', value: 'SAMEORIGIN' }, ...HYGIENE] },
       ...NO_REFERRER_RULES,
