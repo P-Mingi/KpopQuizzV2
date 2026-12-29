@@ -11,6 +11,7 @@ import { LESSON_TOTAL, knownDone, lessonFromHash, type LessonId } from '@/lib/le
 import { loadDone, saveDone } from '@/lib/learn/korean/progress';
 import { WORD_LESSONS } from '@/lib/learn/korean/words';
 
+import { CourseAd } from './course-ad';
 import { AlbumCard, NumbersPart, Track, WordsPart } from './course-parts';
 import css from './course.module.css';
 import { LessonPlayer } from './lesson-player';
@@ -141,6 +142,8 @@ export function CourseApp({ readList }: { readList?: React.ReactNode }): React.R
           <li>There&apos;s no timer and no account.</li>
         </ul>
       </section>
+
+      <CourseAd place="home" />
     </UxPage>
   );
 }

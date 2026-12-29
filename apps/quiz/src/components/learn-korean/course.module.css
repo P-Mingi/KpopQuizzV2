@@ -70,3 +70,21 @@
 .tableWrap table { border-collapse: collapse; width: 100%; }
 .tableWrap th, .tableWrap td { border: 1px solid var(--ux-hair); padding: 8px 10px; text-align: left; vertical-align: top; }
 .cite { display: flex; flex-wrap: wrap; gap: 0 4px; font-size: 13px; color: var(--ux-ink-2); }
+/* The 90 Day Korean card (course-ad.tsx). */
+.ad { max-width: 620px; margin: 30px auto 0; overflow: hidden; border: 1px solid var(--ux-hair); border-radius: 26px; background: var(--ux-raised); text-align: left; }
+.adTop { padding: 20px 22px 22px; background: var(--ux-surface-2); color: var(--ux-ink); }
+.adTop h3 { margin: 0 0 6px; font-size: 25px; line-height: 1.15; }
+.adTop p { margin: 0; font-size: 16px; }
+.adRow { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.adTag, .adName { padding: 6px 12px; border-radius: 12px; background: var(--ux-raised); font-weight: 800; }
+.adTag { font-size: 12px; }
+.adName { font-size: 15px; }
+.adBlocks { display: flex; gap: 10px; margin: 22px 0 18px; }
+.adBlocks i { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 19px; background: var(--ux-raised); color: var(--ux-pink-ink); font-size: 40px; font-style: normal; font-weight: 700; transform: rotate(-5deg); }
+.adBlocks i:nth-child(2) { transform: rotate(3deg) translateY(-5px); }
+.adBlocks i:nth-child(3) { transform: rotate(-2deg); }
+.adBody { padding: 18px 22px 20px; }
+.adBody ul { margin: 0 0 16px; padding: 0; list-style: none; }
+.adBody li { position: relative; padding: 5px 0 5px 28px; }
+.adBody li::before { content: "\2713"; position: absolute; left: 2px; color: var(--ux-pink-ink); font-weight: 800; }
+.adNote { margin: 12px 0 0; font-size: 13px; }

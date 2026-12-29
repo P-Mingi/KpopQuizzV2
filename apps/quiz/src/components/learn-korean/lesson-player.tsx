@@ -8,8 +8,10 @@ import { useShellMode } from '@/components/ux-v1/use-shell-mode';
 import { advanceRun, judgeBuild, preview, startRun } from '@/lib/learn/korean/lesson-steps';
 import { ALBUMS } from '@/lib/learn/korean/lessons';
 import { LETTERS } from '@/lib/learn/korean/letters';
+import { courseAdAfter } from '@/lib/learn/korean/course-ad';
 import { indexOf, nextId, partOf, stepsFor, won, type LessonId } from '@/lib/learn/korean/part-steps';
 
+import { CourseAd } from './course-ad';
 import css from './course.module.css';
 import { KoreanText } from './korean-text';
 import { ListenButton } from './listen-button';
@@ -55,6 +57,8 @@ export function LessonPlayer({ id, onDone, onNext, onLeave }: {
     const end = won(id);
     const album = part === 'letters' ? ALBUMS.find((a) => a.lessons.at(-1) === indexOf(id)) : undefined;
     const next = nextId(id);
+    // The paid card belongs to this end screen only, never inside a lesson.
+    const ad = courseAdAfter(id);
     return (
       <div className={css.player}>
         <h2 ref={heading} tabIndex={-1} className={css.ask}>{album ? `Album finished: ${album.title}` : end.title}</h2>
@@ -66,6 +70,7 @@ export function LessonPlayer({ id, onDone, onNext, onLeave }: {
           {next ? <UxButton size="lg" block onClick={() => onNext(next)}>Next lesson</UxButton> : null}
           <UxButton size="lg" block variant="ghost" onClick={onLeave}>Back to the course</UxButton>
         </div>
+        {ad ? <CourseAd place={ad} /> : null}
       </div>
     );
   }

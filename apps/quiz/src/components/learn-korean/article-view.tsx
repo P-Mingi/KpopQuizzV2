@@ -12,6 +12,7 @@ import { RELATED_GROUP_NAMES } from '@/lib/related-groups';
 import { FOUNDER } from '@/lib/seo/founder';
 
 import { BoldText } from './bold-text';
+import { CourseAd } from './course-ad';
 import css from './course.module.css';
 
 const rich = (text: string): React.ReactNode => <BoldText text={text} />;
@@ -89,6 +90,8 @@ export function ArticleView({ article, next }: { article: CourseArticle; next: r
         <p><a className="ux-chip" href={`/learn-hangul${lessonHash(lesson.id)}`}>{lesson.label}</a></p>
         <p>All the lessons are in <IntentLink href="/learn-hangul">{COURSE_NAME}</IntentLink>.</p>
       </section>
+
+      <CourseAd place="art" />
 
       {next.length ? (
         <section className="ux-sec" aria-labelledby="kc-next">
