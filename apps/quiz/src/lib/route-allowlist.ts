@@ -126,12 +126,16 @@ function isV12PrettyUrl(pathname: string): boolean {
 // (scripts/check-route-allowlist.mts) reads to skip pages that are unreachable on
 // purpose while their flag is off; isKnownRoute() below still opens the v11 ones with
 // NEXT_PUBLIC_UX_V1 alone and the v12 ones only with both flags.
-export const UX_V1_ROUTES = [...UX_V11_ROUTES, ...UX_V12_ROUTES, '/learn-hangul'];
-
-// The Korean course (lib/learn/korean/gate.ts, inlined): known only with NEXT_PUBLIC_KOREAN_COURSE on top of UX v1. In UX_V1_ROUTES
-// for the build guard, which skips it while the course is off.
+// The Korean course (lib/learn/korean/gate.ts, inlined): known only with NEXT_PUBLIC_KOREAN_COURSE on top of UX v1.
 const KOREAN_COURSE_ON =
   process.env.NEXT_PUBLIC_KOREAN_COURSE === '1' || process.env.NEXT_PUBLIC_KOREAN_COURSE === 'true';
+
+// The course address is in the list when the course is on, and always outside a browser: the build guard runs in Node with
+// the course off and must still skip its pages. A browser build with the course off drops the string (the footer reaches this file).
+export const UX_V1_ROUTES = [
+  ...UX_V11_ROUTES, ...UX_V12_ROUTES,
+  ...(KOREAN_COURSE_ON || typeof window === 'undefined' ? ['/learn-hangul'] : []),
+];
 
 /**
  * The allowlist decision for an explicit flag state. isKnownRoute() calls it with the
