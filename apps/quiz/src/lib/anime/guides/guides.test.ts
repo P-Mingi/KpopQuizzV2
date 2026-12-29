@@ -218,18 +218,18 @@ describe('a series hub with no guide', () => {
     expect(out).not.toContain('guide-h');
     expect(out).not.toContain('p3-about-h');
     expect(out).toContain(`Make your own ${hub.group.name} quiz`);
-    expect(out).not.toMatch(/fan-made/i);
+    expect(out).toContain(`${hub.quizzes.length} fan-made quizzes`);
   });
 });
 
 describe('the footer', () => {
-  it.each([['anime', false], ['kpop', true]])('on %s says made by fans: %s', async (site, byFans) => {
+  it.each(['anime', 'kpop'])('on %s says made by fans', async (site) => {
     vi.resetModules();
     vi.stubEnv('NEXT_PUBLIC_SITE_ID', site);
     const { UxFooter } = await import('@/components/layout/ux-v1/ux-footer');
     const out = plain(await render(createElement(UxFooter, { showFandoms: false, year: 2026 })));
-    expect(/made by fans/i.test(out)).toBe(byFans);
-    expect(out.includes('Each quiz shows who wrote it.')).toBe(!byFans);
+    expect(out).toContain('made by fans for fans.');
+    expect(out).toContain('Made by fans ');
   });
 });
 

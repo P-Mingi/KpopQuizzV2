@@ -407,19 +407,15 @@ export function seriesHubMetadata(hub: SeriesHub, origin: string, brand: string)
   // SEO-2B, B4-03: the spoiler shield, the series hub's own asset, stays in the title in the shorter "Spoiler-Free" wording when the long one does not fit.
   const max = 60 - ` | ${brand}`.length;
   const wordings = [
-    n >= 2 ? `${name} Quiz: ${n} Tests Without Spoilers` : `${name} Quiz: Tests Without Spoilers`,
-    n >= 2 ? `${name} Quiz: ${n} Spoiler-Free Tests` : `${name} Quiz: Spoiler-Free Tests`,
-    n >= 2 ? `${name} Quiz: ${n} Tests` : `${name} Quiz: Tests`,
+    n >= 2 ? `${name} Quiz: ${n} Fan-Made Tests Without Spoilers` : `${name} Quiz: Fan-Made Tests Without Spoilers`,
+    n >= 2 ? `${name} Quiz: ${n} Spoiler-Free Fan Tests` : `${name} Quiz: Spoiler-Free Fan Tests`,
+    n >= 2 ? `${name} Quiz: ${n} Fan-Made Tests` : `${name} Quiz: Fan-Made Tests`,
     `${name} Quiz`,
   ];
   const title = wordings.find((w) => w.length <= max) ?? wordings[wordings.length - 1]!;
-  const play = n >= 2 ? `Play ${n} free ${name} quizzes on ${brand}.` : `Play the free ${name} quiz on ${brand}.`;
-  const description = fitDescription(
-    `${play} Set how far you have watched or read, and only get questions that are safe for you.`,
-    `${play} Set your progress to get only the questions that are safe for you.`,
-    `${play} Only questions safe for your progress.`,
-    play,
-  );
+  const description = n >= 2
+    ? `Play ${n} free ${name} quizzes made by fans. Set how far you have watched or read, and only get questions that are safe for you.`
+    : `Play the free ${name} quiz made by fans. Set how far you have watched or read, and only get questions that are safe for you.`;
   const url = `${origin}/${slug}-quiz`;
   const image = OG_IMAGE(origin, slug);
   return {
@@ -437,9 +433,6 @@ export function seriesHubMetadata(hub: SeriesHub, origin: string, brand: string)
   };
 }
 
-/** The first of the wordings that fits a meta description (160 characters), else the last. */
-const fitDescription = (...wordings: string[]): string => wordings.find((w) => w.length <= 160) ?? wordings[wordings.length - 1]!;
-
 /** Metadata of /{series}-trivia (the page itself answers 404 under SERIES_TRIVIA_MIN facts). */
 export function seriesTriviaMetadata(hub: SeriesHub, factCount: number, origin: string, brand: string): Metadata {
   const name = hub.series.title_en;
@@ -451,7 +444,7 @@ export function seriesTriviaMetadata(hub: SeriesHub, factCount: number, origin: 
       `${name} Trivia: ${factCount} Facts for Fans`,
       `${name} Trivia: ${factCount} Facts`,
     ),
-    description: `${factCount} facts about ${name}, each with its source, then test yourself with quizzes.`,
+    description: `${factCount} facts about ${name}, each with its source, then test yourself with fan-made quizzes.`,
     alternates: { canonical: `/${slug}-trivia` },
     openGraph: {
       title: `${name} Trivia | ${brand}`,
@@ -473,14 +466,10 @@ export function mixHubMetadata(group: { readonly slug: string; readonly name: st
   const image = OG_IMAGE(origin, group.slug);
   return {
     title: fitTitle(
-      n >= 2 ? `${group.name} Quiz: ${n} Tests Without Spoilers` : `${group.name} Quiz: Tests Without Spoilers`,
-      n >= 2 ? `${group.name} Quiz: ${n} Tests` : `${group.name} Quiz: Tests`,
+      n >= 2 ? `${group.name} Quiz: ${n} Fan-Made Tests` : `${group.name} Quiz: Fan-Made Tests`,
       `${group.name} Quiz`,
     ),
-    description: fitDescription(
-      `Play ${n >= 2 ? `${n} free ${group.name} quizzes` : `the free ${group.name} quiz`}. Questions from many series, and only the ones safe for your progress.`,
-      `Play ${n >= 2 ? `${n} free ${group.name} quizzes` : `the free ${group.name} quiz`}. Questions from many series.`,
-    ),
+    description: `Play free ${group.name} quizzes made by fans, with questions from many series. Set how far you have watched or read, and only get questions that are safe for you.`,
     alternates: { canonical: `/${group.slug}-quiz` },
     openGraph: {
       title: `${group.name} Quiz | ${brand}`,
