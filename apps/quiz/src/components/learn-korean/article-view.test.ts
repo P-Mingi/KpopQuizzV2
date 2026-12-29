@@ -9,7 +9,7 @@ import { ArticleView, practised } from './article-view';
 
 const long = (n: number): string => Array.from({ length: n }, () => 'word').join(' ');
 const source = { label: 'A page', url: 'https://en.wikipedia.org/wiki/Hangul' };
-const full: CourseArticle = { ...COURSE_ARTICLES[0]!, answer: long(45), updated: '2026-12-29', sources: [source, { ...source, url: `${source.url}#2` }], body: [...COURSE_ARTICLES[0]!.body, { p: long(MIN_WORDS) }] };
+const full: CourseArticle = { ...COURSE_ARTICLES[0]!, answer: long(45), updated: '2026-12-29', sources: [source, { ...source, url: `${source.url}#2` }], body: [{ p: long(MIN_WORDS) }] };
 
 describe('the bar for an article page', () => {
   it('asks 350 words, a 40 to 60 word answer, two sources and a date', () => {
@@ -19,23 +19,39 @@ describe('the bar for an article page', () => {
     }
   });
 
-  it('publishes none of the prototype texts: they are all far under the bar', () => {
-    expect(publishedArticles()).toEqual([]);
-    for (const a of COURSE_ARTICLES) expect(bodyWords(a), a.slug).toBeLessThan(MIN_WORDS);
+  it('publishes the seven sourced and expanded articles, and nothing else', () => {
+    expect(publishedArticles().map((a) => a.slug)).toEqual([
+      'how-to-read-idol-names-in-hangul', 'oppa-hyung-noona-unnie', 'why-jisoo-is-written-jisu', 'how-korean-names-work',
+      'kpop-group-names-in-hangul', 'count-to-ten-in-korean', 'korean-final-consonants',
+    ]);
     expect(isPublishable(COURSE_ARTICLES.find((a) => a.slug === 'learn-hangul-in-7-days')!)).toBe(false);
+    for (const a of publishedArticles()) expect(bodyWords(a), a.slug).toBeGreaterThanOrEqual(MIN_WORDS);
   });
 
-  it('cites only Wikipedia so far, never a fan wiki', () => {
-    for (const a of COURSE_ARTICLES) for (const s of a.sources ?? []) expect(s.url).toMatch(/^https:\/\/en\.wikipedia\.org\/wiki\//);
+  it('puts an allowed source next to the facts, never a fan wiki, and keeps the description short', () => {
+    for (const a of publishedArticles()) {
+      const used = new Set(a.body.flatMap((b) => b.cite ?? []));
+      expect(used.size, a.slug).toBeGreaterThanOrEqual(2);
+      for (const n of used) expect(a.sources![n - 1], `${a.slug} ${n}`).toBeDefined();
+      expect(a.answer!.split(/(?<=[.!?]) /)[0]!.length, a.slug).toBeLessThanOrEqual(160);
+      expect(JSON.stringify(a), a.slug).not.toMatch(/[\u2013\u2014\u2026]/);
+    }
+    for (const a of COURSE_ARTICLES) for (const s of a.sources ?? []) expect(s.url).toMatch(/^https:\/\/(en\.wikipedia\.org\/wiki\/|www\.koreaherald\.com\/)/);
+  });
+
+  // The Korean of the articles is the reread one: a new word goes to docs/chantier/hangul/CORENNE-A-RELIRE.md first.
+  it('holds no Korean the owner has not read', () => {
+    const reread = 'ㄱ ㄲ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅆ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅓ ㅔ ㅜ ㅡ ㅣ 가세요 감사합니다 고마워 구 국 김 김지수 꽃 꿈 나 내일 너 네 넷 노래 누나 눈 뉴진스 니 다섯 다시 대상 동생 둘 떼창 르세라핌 마음 미안해 바람 박 받침 밤 방탄소년단 베이비몬스터 별 보고 블랙핑크 비 빛 사 사랑 사랑해 살 삼 세븐틴 세상 셋 손 수 슬 시간 십 싶었어 아니 아니요 아이브 아홉 안녕 안녕하세요 안녕히 앙코르 언니 에스파 엔하이픈 여덟 여섯 연습생 열 오 오늘 오빠 요 우리 육 응 응원봉 이 이름 이십삼 일 일곱 있 있지 정 정국 제 제니 죄송합니다 지 지금 지수 직캠 진 최고 최애 춤 칠 컴백 파이팅 팔 팬미팅 포토카드 하나 하늘 함께 형 홉'.split(' ');
+    for (const word of JSON.stringify(COURSE_ARTICLES).match(/[\u3131-\u318e\uac00-\ud7a3]+/g)!) expect(reread).toContain(word);
   });
 });
 
 describe('an article page', () => {
-  const html = renderToStaticMarkup(h(ArticleView, { article: full, next: [COURSE_ARTICLES[1]!] }));
+  const html = renderToStaticMarkup(h(ArticleView, { article: COURSE_ARTICLES[0]!, next: [COURSE_ARTICLES[1]!] }));
 
   it('has one H1, its sources, its lesson and one "Learn Hangul" link outside the breadcrumb', () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(html).toContain(`href="${source.url}"`);
+    for (const { url } of COURSE_ARTICLES[0]!.sources!) expect(html.split(`href="${url}"`).length, url).toBeGreaterThan(2);
     expect(html).toContain('href="/learn-hangul#lesson-l0"');
     const rest = html.slice(html.indexOf('</nav>'));
     expect(rest.match(/href="\/learn-hangul">Learn Hangul</g)).toHaveLength(1);
