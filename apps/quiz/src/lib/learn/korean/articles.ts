@@ -44,7 +44,17 @@ const countWords = (text: string): number => text.replace(/<\/?b>/g, '').split(/
 export const bodyWords = (a: CourseArticle): number =>
   countWords(a.body.flatMap((b) => ('p' in b ? [b.p] : 'h2' in b ? [b.h2] : 'ul' in b ? b.ul : b.table.flat())).join(' '));
 
+/**
+ * Korean written by us that the owner has not said yes to (docs/chantier/hangul/CORENNE-A-RELIRE.md). An article holding
+ * one of these words has no page. Take the word out of this list the day Mingi approves it.
+ */
+export const AWAITING_OWNER: readonly string[] = ['김영수', '영수'];
+
+export const awaitsOwner = (a: CourseArticle): boolean =>
+  (JSON.stringify(a).match(/[\u3131-\u318e\uac00-\ud7a3]+/g) ?? []).some((word) => AWAITING_OWNER.includes(word));
+
 export const isPublishable = (a: CourseArticle): boolean => {
+  if (awaitsOwner(a)) return false;
   const answer = countWords(a.answer ?? '');
   return (a.sources?.length ?? 0) >= MIN_SOURCES && bodyWords(a) >= MIN_WORDS && answer >= 40 && answer <= 60 && a.updated !== undefined && a.description !== undefined;
 };

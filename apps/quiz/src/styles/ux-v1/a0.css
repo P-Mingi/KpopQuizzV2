@@ -628,8 +628,6 @@ textarea.ux-inp { display: block; resize: vertical; padding: 14px 16px; min-heig
 /* ---------- footer ---------- */
 .ux-foot { background: var(--ux-surface); padding: 64px 0 32px; color: var(--ux-ink); }
 .ux-fgrid { display: grid; grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr)); gap: 32px; }
-/* The Korean course adds a fifth column (only with its switch on). */
-@media (min-width: 901px) { .ux-fgrid.ux-fgrid-learn { grid-template-columns: 1.4fr repeat(5, minmax(0, 1fr)); } }
 .ux-fbrand p { font-size: 14px; color: var(--ux-muted); margin-top: 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; line-height: 1.6; }
 .ux-fbrand p .ux-ico { width: 14px; height: 14px; color: var(--ux-pink); fill: var(--ux-pink); }
 .ux-fcol-h { font-size: 14px; font-weight: 600; margin-bottom: 12px; letter-spacing: 0; line-height: 1.6; }

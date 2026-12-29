@@ -5,7 +5,6 @@ import { UxBrand } from '@/components/ux-v1/brand';
 import { Icon } from '@/components/ux-v1/icon';
 import { IntentLink } from '@/components/ux-v1/intent-link';
 import { NetFooterLine } from '@/components/network/net-footer-line';
-import { isKoreanCourseOn } from '@/lib/learn/korean/flag';
 import { SITE, SITE_ID, flagOn } from '@/lib/site/registry';
 import { isKnownRouteFor } from '@/lib/site/routing';
 
@@ -27,8 +26,11 @@ import type { FooterCol } from '@/lib/ux-v1/a0/nav';
 // are left out.
 type FooterLink = FooterCol['links'][number];
 const F = SITE.features;
-const COURSE = isKoreanCourseOn();
 const KPOP = SITE_ID === 'kpop';
+// The Korean course (kpopquiz.org only): read as a literal so that, with the switch off, the build folds every use below away.
+const COURSE = (process.env.NEXT_PUBLIC_KOREAN_COURSE === '1' || process.env.NEXT_PUBLIC_KOREAN_COURSE === 'true') && KPOP;
+// A fifth column, styled here and not in a0.css: the stylesheet of every page keeps its bytes while the course is off.
+const LEARN_GRID = '@media (min-width: 901px) { .ux-fgrid.ux-fgrid-learn { grid-template-columns: 1.4fr repeat(5, minmax(0, 1fr)); } }';
 const FLAGS = { v1: true, v12: true } as const;
 // Run O1 (B6): the one anonymous cross-site link (link-allowlist.json "footer"), off unless the flag is on.
 const NET_FOOTER = flagOn(process.env.NEXT_PUBLIC_NET_FOOTER);
@@ -59,13 +61,13 @@ function columns(showFandoms: boolean): FooterCol[] {
       ...link('Popular quizzes', '/quizzes/popular-this-week', F.quizzes),
       ...link('Trivia', '/trivia', F.trivia),
     ] },
-    // The Korean course, only with its switch on (kpopquiz.org only); one address, its parts are anchors of the page.
-    { title: 'Learn', links: COURSE ? [
+    // The Korean course, only with its switch on; one address, its parts are anchors of the page.
+    ...(COURSE ? [{ title: 'Learn', links: [
       { label: 'Hangul', href: '/learn-hangul' },
       { label: 'First words', href: '/learn-hangul#lesson-w0' },
       { label: 'Numbers', href: '/learn-hangul#lesson-n0' },
       { label: 'Articles', href: '/learn-hangul#kc-read' },
-    ] : [] },
+    ] }] : []),
     { title: 'Explore', links: [
       ...link(capitalize(SITE.vocabulary.topicPlural), KPOP ? '/groups' : '/series', F.topicHubs),
       ...link('Trending', '/trending', F.quizzes),
@@ -136,12 +138,12 @@ export function UxFooter({ showFandoms, year }: { showFandoms: boolean; year: nu
               <p className="ux-fcol-h">{c.title}</p>
               {c.links.map((l) => l.external
                 ? <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>
-                : l.href.includes('#')
+                : COURSE && l.href.includes('#')
                   // A plain link: on the page it points to, the browser's hashchange opens the lesson.
                   ? <a key={l.label} href={l.href}>{l.label}</a>
                   : <IntentLink key={l.label} href={l.href}>{l.label}</IntentLink>)}
               {/* CR-021: drawn by the browser only, when the site has an image that needs a credit (nothing on the server). */}
-              {c.title === 'Support' ? <UxCreditsLink /> : null}
+              {c.title === 'Support' ? <UxCreditsLink /> : COURSE && c.title === 'Learn' ? <style>{LEARN_GRID}</style> : null}
             </div>
           ))}
         </div>

@@ -87,7 +87,9 @@ const nextConfig: NextConfig = {
   // Run O1: a non-kpop build inlines its resolved site id, so a build set with the server alias
   // SITE_ID alone gives client code the same answer (contract flags-env.md).
   env: {
-    NEXT_PUBLIC_BT_TRACKING: process.env.NEXT_PUBLIC_BT_TRACKING ?? '', UX_CSS_VERSION, NEXT_PUBLIC_DEEZER_LOGO: DEEZER_LOGO,
+    NEXT_PUBLIC_BT_TRACKING: process.env.NEXT_PUBLIC_BT_TRACKING ?? '', UX_CSS_VERSION,
+    // The Korean course, always inlined like the line above: unset, every import() of a course piece is dropped at build.
+    NEXT_PUBLIC_KOREAN_COURSE: process.env.NEXT_PUBLIC_KOREAN_COURSE ?? '', NEXT_PUBLIC_DEEZER_LOGO: DEEZER_LOGO,
     ...(SITE_ID === 'kpop' ? {} : { NEXT_PUBLIC_SITE_ID: SITE_ID }),
   },
   async redirects() {

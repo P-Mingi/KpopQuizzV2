@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
-import { getRail, getRailMeta } from '@/lib/ads/quiz-side-ad-store';
+import { getRail, getRailMeta, subscribeRail } from '@/lib/ads/quiz-side-ad-store';
 import { END_QUESTION_KEY, endQuestion, type EndQuestion } from '@/lib/learn/korean/placements';
 
 import css from './placements.module.css';
@@ -33,7 +34,7 @@ export function EndQuestionCard({ q, picked, onPick }: { q: EndQuestion; picked:
           {picked !== null ? (
             <>
               <p><b>{picked === q.answer ? 'Right!' : 'Not this time.'}</b> {q.after}</p>
-              <a className={css.button} href="/learn-hangul#lesson-l0">Start lesson 1</a>
+              <Link className={css.button} href="/learn-hangul#lesson-l0" prefetch={false}>Start lesson 1</Link>
             </>
           ) : null}
         </div>
@@ -42,13 +43,18 @@ export function EndQuestionCard({ q, picked, onPick }: { q: EndQuestion; picked:
   );
 }
 
+/** True when the 320 x 100 banner of the end screen belongs to this quiz. */
+export const bannerFor = (quizId: string): boolean => getRail()?.quizId === quizId && getRailMeta().format === '320x100';
+
 /** After Keep playing, under the result: one question, then the way to lesson 1. No XP, and never beside the ad banner of this end screen. */
 export function QuizEndQuestion({ groupSlug, quizId }: { groupSlug: string; quizId: string }): React.ReactElement | null {
   const [shown, setShown] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
+  // The banner can be decided after the results are on screen: the question then leaves.
+  const banner = useSyncExternalStore(subscribeRail, () => bannerFor(quizId), () => false);
   useEffect(() => {
-    if (getRail()?.quizId === quizId && getRailMeta().format === '320x100') return;
+    if (bannerFor(quizId)) return;
     if (takeTodaysTurn(new Date().toDateString())) setShown(true);
   }, [quizId]);
-  return shown ? <EndQuestionCard q={endQuestion(groupSlug)} picked={picked} onPick={setPicked} /> : null;
+  return shown && !banner ? <EndQuestionCard q={endQuestion(groupSlug)} picked={picked} onPick={setPicked} /> : null;
 }

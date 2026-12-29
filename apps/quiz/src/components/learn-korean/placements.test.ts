@@ -159,3 +159,20 @@ describe('the footer and the switch', () => {
     }
   });
 });
+
+describe('the ad banner of the end screen', () => {
+  it('counts for its own quiz only, and tells a question already on screen when it comes', async () => {
+    const { setRail, subscribeRail } = await import('@/lib/ads/quiz-side-ad-store');
+    // The same module graph as the store above (the footer tests reset it).
+    const { bannerFor } = await import('./quiz-end-question');
+    const heard = vi.fn();
+    const stop = subscribeRail(heard);
+    expect(bannerFor('q1')).toBe(false);
+    setRail({ quizId: 'q1', arm: 'ad', region: 'other' }, { format: '320x100', preview: false });
+    expect(heard).toHaveBeenCalledTimes(1);
+    expect(bannerFor('q1')).toBe(true);
+    expect(bannerFor('q2')).toBe(false);
+    setRail(null, { format: '300x600', preview: false });
+    stop();
+  });
+});

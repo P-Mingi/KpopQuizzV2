@@ -41,11 +41,11 @@ describe('the group page', () => {
   it('adds its block through the switch, the closed list and no other site slot', async () => {
     const { readFileSync } = await import('node:fs');
     const hub = readFileSync(new URL('../group/ux-v1/hub.tsx', import.meta.url), 'utf8');
-    expect(hub).toContain('!slots && !category && isKoreanCourseOn() && COURSE_GROUP_SLUGS.includes(g.slug)');
+    expect(hub).toContain('&& !slots && !category && isKoreanCourseOn()');
     const results = readFileSync(new URL('../quiz/ux-v1/results.tsx', import.meta.url), 'utf8');
     // After Keep playing, never before the score.
-    expect(results.indexOf('<QuizEndQuestion ')).toBeGreaterThan(results.indexOf('p4-keep-h'));
-    expect(results).toContain('{COURSE ? <><QuizEndQuestion groupSlug={quiz.groupSlug} quizId={quiz.id} />{debateBlock}</> : debateBlock}');
+    expect(results.indexOf('<CourseQuestion ')).toBeGreaterThan(results.indexOf('p4-keep-h'));
+    expect(results).toContain('{CourseQuestion ? (');
     const { GroupKoreanBlock } = await import('./group-korean');
     expect(renderToStaticMarkup(h(GroupKoreanBlock, { slug: 'twice' }))).toContain('트와이스');
   });

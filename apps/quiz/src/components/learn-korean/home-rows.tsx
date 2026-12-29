@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { CourseResume } from './islands';
+import { CourseResume } from './course-resume';
 import css from './placements.module.css';
 
 /** One line under today's games, the same height as the idol row. */

@@ -40,6 +40,6 @@ describe('/learn-hangul/[slug], switch on', () => {
     const { default: CoursePage } = await import('../page');
     const html = renderToStaticMarkup(CoursePage());
     expect(html).toContain('Read about Korean');
-    expect(html).toContain('href="/learn-hangul/how-korean-names-work"');
+    expect(html).toContain('href="/learn-hangul/why-jisoo-is-written-jisu"');
   });
 });
