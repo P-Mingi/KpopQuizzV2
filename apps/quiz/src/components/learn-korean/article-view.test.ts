@@ -40,9 +40,9 @@ describe('the bar for an article page', () => {
     for (const a of COURSE_ARTICLES) for (const s of a.sources ?? []) expect(s.url).toMatch(/^https:\/\/(en\.wikipedia\.org\/wiki\/|www\.koreaherald\.com\/)/);
   });
 
-  it('links quizzes of groups that have a page, and writes the BTS member one way', () => {
+  it('links quizzes of groups that have a page, and writes the BTS member as Wikipedia and the BTS hub do', () => {
     for (const a of COURSE_ARTICLES) for (const g of a.groupQuizzes ?? []) expect(NAME_ALL_GROUPS as readonly string[]).toContain(g);
-    expect(JSON.stringify(COURSE_ARTICLES)).not.toContain('Jung Kook');
+    expect(JSON.stringify(COURSE_ARTICLES)).not.toMatch(/Jungkook/);
   });
 
   // The Korean of the articles is the reread one: a new word goes to docs/chantier/hangul/CORENNE-A-RELIRE.md first.

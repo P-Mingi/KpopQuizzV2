@@ -104,7 +104,7 @@ describe('articles after the SEO review', () => {
   it('carries the reviewed titles', () => {
     expect(['kpop-group-names-in-hangul', 'korean-for-kpop-concerts', 'hello-and-thank-you-in-korean', 'korean-final-consonants', 'fan-words-in-korean'].map((x) => by(x).title)).toEqual([
       'How to read K-pop group names in Hangul', 'Korean phrases for a K-pop concert', 'Hello and thank you in Korean: polite or casual',
-      'Batchim: why Jungkook ends with a hard stop', 'K-pop fan words in Korean',
+      'Batchim: why Jung Kook ends with a hard stop', 'K-pop fan words in Korean',
     ]);
   });
 
