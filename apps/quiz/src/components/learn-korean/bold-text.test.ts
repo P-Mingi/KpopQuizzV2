@@ -10,7 +10,7 @@ const render = (text: string): string => renderToStaticMarkup(h(BoldText, { text
 
 describe('BoldText', () => {
   it('renders <b> and escapes every other tag', () => {
-    expect(render('a <b>지</b> b')).toBe('a <b>지</b> b');
+    expect(render('a <b>지</b> b')).toBe('a <b><span lang="ko">지</span></b> b');
     expect(render('<i>x</i> <img src=x onerror=1> <b onclick=1>y</b>')).not.toMatch(/<(i|img|b)[ >]/);
   });
 

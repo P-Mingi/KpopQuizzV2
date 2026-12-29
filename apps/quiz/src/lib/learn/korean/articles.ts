@@ -16,11 +16,24 @@ export interface CourseArticle {
   body: ArticleBlock[];
   /** Pages opened and checked (29/12) to hold facts of the article. */
   sources?: { label: string; url: string }[];
+  /** The meta description, 120 to 160 characters, with the words the page is for. */
+  description?: string;
   /** The answer block under the H1, 40 to 60 words. */
   answer?: string;
   /** The day of the last material change (YYYY-MM-DD): the byline, the JSON-LD and the sitemap say it. */
   updated?: string | undefined;
+  /** Group slugs whose quiz hub the article links ("{Group} quiz"). */
+  groupQuizzes?: string[];
 }
+
+/**
+ * The day the articles go live (datePublished). MERGE-DAY: set it to the day the course switch is turned on (YYYY-MM-DD), in
+ * that change and never after: what is corrected later moves `updated`.
+ */
+export const ARTICLES_PUBLISHED_ON = '2026-12-29';
+
+/** dateModified: a later material change, else the publication day. */
+export const modifiedOn = (a: CourseArticle, published: string = ARTICLES_PUBLISHED_ON): string => (a.updated && a.updated > published ? a.updated : published);
 
 /** The bar for a page (SEO review of 26/12): 350 words of body, an answer block of 40 to 60, two open sources. */
 export const MIN_WORDS = 350;
@@ -33,7 +46,7 @@ export const bodyWords = (a: CourseArticle): number =>
 
 export const isPublishable = (a: CourseArticle): boolean => {
   const answer = countWords(a.answer ?? '');
-  return (a.sources?.length ?? 0) >= MIN_SOURCES && bodyWords(a) >= MIN_WORDS && answer >= 40 && answer <= 60 && a.updated !== undefined;
+  return (a.sources?.length ?? 0) >= MIN_SOURCES && bodyWords(a) >= MIN_WORDS && answer >= 40 && answer <= 60 && a.updated !== undefined && a.description !== undefined;
 };
 
 export const COURSE_ARTICLES: readonly CourseArticle[] = [
@@ -43,6 +56,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
     lead: 'Start here with two names.',
     tag: 'Read',
     practise: { part: 'letters', lesson: 0 },
+    description: 'How to read idol names in Hangul: see how letters stack into blocks, then read Jisoo and Jennie step by step, one syllable at a time.',
     answer: 'To read an idol name in Hangul, take one block at a time, because each block is one syllable. Start with the consonant, then read the vowel beside it or under it, and finish with the bottom letter if there is one. Jisoo is two blocks and Jin is one.',
     updated: '2026-12-29',
     body: [
@@ -50,9 +64,9 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
       { h2: 'Where each letter goes' },
       { p: 'The shape of the vowel tells you where to look. A vowel with a long upright stroke, like ㅣ, sits to the right of the consonant. A vowel with a long flat stroke, like ㅜ or ㅡ, sits under it. If there is a last consonant, it goes at the bottom. So you read a block left to right or top to bottom, and the bottom letter comes last.', cite: [1] },
       { h2: "Let's read \"Jisoo\"" },
-      { p: 'ㅈ is j and ㅣ is ee. Together they make <b>지</b>, "ji". ㅅ is s and ㅜ is oo. Together they make <b>수</b>, "soo". Side by side: <b>지수</b>. That is her given name. Her full Korean name is <b>김지수</b>, and the first block is the family name, Kim.', cite: [2] },
+      { p: 'ㅈ is j and ㅣ is ee. Together they make <b>지</b>, "ji". ㅅ is s and ㅜ is oo. Together they make <b>수</b>, "soo". Side by side: <b>지수</b>. That is her given name. Her full Korean name is <b>김지수</b>, and the first block is the family name, Kim.', cite: [1, 2] },
       { h2: 'Now "Jennie"' },
-      { p: 'You already know ㅈ. Add ㅔ, "eh", and you get <b>제</b>. Then ㄴ and ㅣ make <b>니</b>. So <b>제니</b> is Jennie. Notice that ㅈ is written j here, just like in Jisoo, and that the official spelling of her given name is "Jeni". The spelling in our letters can change from one system to another, but the Hangul stays the same.', cite: [3] },
+      { p: 'You already know ㅈ. Add ㅔ, "eh", and you get <b>제</b>. Then ㄴ and ㅣ make <b>니</b>. So <b>제니</b> is Jennie. Notice that ㅈ is written j here, just like in Jisoo, and that the official romanization writes it "Jeni". The spelling in our letters can change from one system to another, but the Hangul stays the same.', cite: [3] },
       { h2: 'The silent letter' },
       { p: 'Every block starts with a consonant, even when the syllable starts with a vowel sound. In that case the block takes ㅇ, which is silent at the start and only holds the place. The same letter at the bottom of a block is not silent: there it sounds like "ng".', cite: [1] },
       { h2: 'Why the letters are worth learning' },
@@ -79,6 +93,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
     lead: 'It depends on who is talking.',
     tag: 'Words',
     practise: { part: 'words', lesson: 5 },
+    description: 'Oppa hyung noona unnie meaning: who says which word, what it tells you about age, and when fans use it. A short chart in Hangul.',
     answer: 'Oppa and hyung both mean older brother. Noona and unnie both mean older sister. The word you pick depends on who is speaking: a woman says oppa or unnie, a man says hyung or noona. These words are not only for family, so you will also hear them between people who are not related.',
     updated: '2026-12-29',
     body: [
@@ -92,13 +107,13 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
         cite: [1],
       },
       { h2: 'Why age matters so much' },
-      { p: 'Korean speech changes with age. Except between very close people, speakers choose their words according to whether the other person was born before them, in the same year, or after them. That is why it is common to be asked your age early in a conversation. The sibling words are one part of this wider habit.', cite: [1] },
+      { p: 'Korean speech changes with age. Except between very close people, speakers choose their words according to whether the other person was born before them, in the same year, or after them. It is also common in Korea to ask people about their age. The sibling words are one part of this wider habit.', cite: [1] },
       { h2: 'Are they only for family?' },
-      { p: 'No. These terms are not limited to real relatives. A person can use them for someone older who is close to them. So when you hear one between two people, it does not mean that they are brother and sister.', cite: [1] },
+      { p: 'No. These terms are not limited to real relatives. So when you hear one between two people, it does not mean that they are brother and sister.', cite: [1] },
       { h2: 'What about younger people?' },
-      { p: 'The word for a younger brother or sister is 동생 (dongsaeng). Unlike the four words above, it does not change with the gender of the speaker. When people speak to each other, names are a common choice, and Korean speakers often avoid the word "you" altogether.', cite: [1] },
+      { p: 'The word for a younger brother or sister is 동생 (dongsaeng). When Korean speakers address someone, kinship terms are the most common form, and they often avoid the word "you". Using the given name of someone older than you is considered rude.', cite: [1, 3] },
       { h2: 'Can fans say oppa?' },
-      { p: 'Female fans may. The Korea Herald described oppa as the word that females use to call older males in an affectionate way. It is a warm word, so think about who you are talking to before you use it with someone you do not know.', cite: [2] },
+      { p: 'Female fans may. The Korea Herald describes oppa as the term females use to affectionately call older males. It is a warm word, so think about who you are talking to before you use it with someone you do not know.', cite: [2] },
       { h2: 'Other words you may hear' },
       { p: 'The youngest member of a K-pop group is often called the maknae, a Korean word for the youngest sibling. You may also hear sunbae, used for a senior colleague or a mentor, and hubae, used for a junior.', cite: [2, 1] },
       { p: 'Another word to know is ssi, a polite ending used between people of about the same level. It goes after a full name or a first name. Putting it after a family name alone can sound rude, so fans who want to be polite should keep it with the whole name or the given name.', cite: [1] },
@@ -115,6 +130,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
     sources: [
       { label: 'Korean honorifics (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Korean_honorifics' },
       { label: 'The Korea Herald, 9 October 2017', url: 'https://www.koreaherald.com/article/1466467' },
+      { label: 'Korean name (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Korean_name' },
     ],
   },
   {
@@ -165,6 +181,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
     lead: 'One name, two spellings.',
     tag: 'Read',
     practise: { part: 'letters', lesson: 3 },
+    description: 'Jisoo or Jisu? See why one Korean name has two spellings, how the official South Korean romanization works and why stage names differ.',
     answer: 'Korean is written in Hangul, and there is more than one way to put it in our letters. The official South Korean system writes 지수 as "Jisu". The singer herself is known as Jisoo. Both point to the same Hangul, which has only one spelling.',
     updated: '2026-12-29',
     body: [
@@ -172,16 +189,16 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
       { h2: 'The official way' },
       { p: 'South Korea has a standard system, the Revised Romanization of Korean. It was released in July 2000. In that system, 지수 is "Jisu" and 정국 is "Jeongguk". The full name of the singer, 김지수, comes out as "Gim Jisu".', cite: [1, 2, 3] },
       { p: 'The system is used for place names, personal names and business names. It only uses the 26 letters of the basic Latin alphabet, so anyone can type it. Road signs and station maps in South Korea were changed to follow it.', cite: [1] },
-      { h2: 'The older system' },
-      { p: 'Before that, the McCune-Reischauer system was widely used. George McCune and Edwin Reischauer published it in 1939. It adds marks to some letters, such as ŏ and ŭ, and apostrophes to others. When people typed without the marks, different sounds looked the same. You can still meet its spellings in books and in older names.', cite: [4, 1] },
+      { h2: 'The other system' },
+      { p: 'George McCune and Edwin Reischauer published the McCune-Reischauer system in 1939. A variant of it is official in North Korea, North American library catalogues use it, and South Korea used another variant from 1984 to 2000. It adds marks to some letters, such as ŏ and ŭ, and apostrophes to others. When people typed without the marks, different sounds looked the same. You can still meet its spellings.', cite: [4, 1] },
       { h2: 'The stage name' },
-      { p: "A stage name does not always follow the official system. BLACKPINK's 지수 is known as \"Jisoo\". BTS's 정국 uses \"Jung Kook\". Neither is a mistake: they are chosen spellings.", cite: [2, 3] },
+      { p: "A stage name does not always follow the official system. BLACKPINK's 지수 is known as \"Jisoo\". BTS's 정국 uses \"Jungkook\". Neither is a mistake: they are chosen spellings.", cite: [2, 3] },
       { h2: 'Letters that cause trouble' },
       {
         table: [
           ['Hangul', 'Official', 'You may also see'],
           ['ㅜ', 'u', 'oo, as in Jisoo'],
-          ['ㅓ', 'eo', 'u, as in Jung Kook'],
+          ['ㅓ', 'eo', 'u, as in Jungkook'],
           ['ㅡ', 'eu', 'ŭ, in McCune-Reischauer'],
           ['ㅈ', 'j', 'ch, in McCune-Reischauer'],
         ],
@@ -206,6 +223,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
     lead: 'Family name first.',
     tag: 'Culture',
     practise: { part: 'letters', lesson: 7 },
+    description: 'How Korean names work: the family name comes first, most given names have two syllables, and Kim, Lee and Park are very common.',
     answer: 'A Korean name usually has a family name first and a given name second, with no middle name. In 김지수, 김 (Kim) is the family name and 지수 (Jisoo) is the given name. Most family names are one syllable, and most given names are two.',
     updated: '2026-12-29',
     body: [
@@ -213,14 +231,14 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
       { h2: 'How many syllables?' },
       { p: 'Most family names have one syllable, although a few have two, such as Namgung and Hwangbo. Given names usually have two syllables, but you will also meet names with one, three or more. So a typical full name has three blocks in Hangul: one for the family and two for the person.', cite: [1] },
       { h2: 'The most common family names' },
-      { p: '김 (Kim), 이 (Lee) and 박 (Park) are the three most common. Together they were the names of 44.6% of South Koreans in the 2015 census. Fewer than 300 family names were in use in 2000, which explains why you meet so many people called Kim.', cite: [1] },
+      { p: '김 (Kim), 이 (Lee) and 박 (Park) are the three most common. Together they were the names of 44.6% of South Koreans in the 2015 census. Historically, many people simply adopted popular, prestigious names, which is one reason a few names are so common. Fewer than 300 family names were in use in 2000.', cite: [1] },
       { p: '이 is only the sound "ee" in Korean. It has no L sound at all, even though it is usually written "Lee" in our letters. You may also see it written "Yi". The other two have their surprises as well: the official spelling of 김 is "Gim".', cite: [1, 2] },
       { h2: 'Where given names come from' },
       { p: 'Many given names are made with Chinese characters, called hanja, each with its own meaning. Some parents instead choose native Korean words, usually of two syllables. In some families, one syllable of the name is shared by everyone born in the same generation.', cite: [1] },
       { h2: 'What changes with marriage' },
       { p: 'In South Korea, both partners keep their full names when they marry. A mother and her children can therefore have different family names, because the children usually take the family name of one parent.', cite: [1] },
       { h2: 'How to address someone' },
-      { p: 'Adults of similar standing can call each other by the full name. Adding the polite ending ssi makes it gentler. Using the family name alone, even with that ending, is not appropriate. When in doubt, use the whole name.', cite: [1] },
+      { p: 'Adults of similar standing can address each other by the full name followed by the polite ending ssi. Using the family name alone, even with that ending, is not appropriate.', cite: [1] },
       { h2: 'And stage names?' },
       { p: 'Artists often go by a stage name. Jisoo is known by her given name alone. When you read a list of idol names, do not expect every one to show a family name, and do not assume that the first word is the given name.', cite: [2] },
       { h2: 'Reading a full name' },
@@ -237,6 +255,8 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
     lead: 'From two blocks to six.',
     tag: 'Read',
     practise: { part: 'letters', lesson: 14 },
+    groupQuizzes: ['itzy', 'ive', 'aespa', 'seventeen', 'newjeans', 'blackpink', 'enhypen', 'le-sserafim', 'bts', 'babymonster'],
+    description: 'K-pop group names in Korean: read BTS, aespa, BLACKPINK and more in Hangul, with how each one sounds, block by block, to practise.',
     answer: 'Many K-pop group names in Hangul copy the sound of the international name, so you can read them aloud and recognise them. 아이브 is IVE and 에스파 is aespa. BTS is different: its Korean name, 방탄소년단, is a full Korean phrase with its own meaning.',
     updated: '2026-12-29',
     body: [
@@ -257,12 +277,12 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
         ],
         cite: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
       },
-      { h2: 'Why all the "eu"?' },
-      { p: 'A Korean syllable starts with at most one consonant, which may be followed only by a glide such as y or w. A name like "Blackpink" has two consonants together at the start, and here the vowel ㅡ is added to carry the first one in a block of its own. That is why 블랙핑크 begins with "beu".', cite: [11] },
-      { h2: 'Why some endings change' },
-      { p: 'Only seven consonant sounds can end a Korean syllable, so a foreign sound does not always fit at the bottom of a block. Look at 아이브: the v of IVE becomes its own block, "beu", with a vowel added after the consonant.', cite: [11] },
+      { h2: 'Look for the "eu"' },
+      { p: 'A Korean syllable starts with at most one consonant, which may be followed only by a glide such as y or w. In 블랙핑크, the first block is b, then the vowel ㅡ, then l at the bottom.', cite: [11] },
+      { h2: 'Look at the ends' },
+      { p: 'Only seven consonant sounds can end a Korean syllable. Look at 아이브: the v of IVE is written in a block of its own, "beu", a b followed by the vowel ㅡ.', cite: [11] },
       { h2: 'A name with a meaning' },
-      { p: '방탄소년단 does not copy the letters B, T and S. It is read "bang-tan-so-nyeon-dan", and its literal translation is "Bulletproof Boy Scouts". Fans outside Korea mostly say BTS, so this is one name you have to learn as a word of its own.', cite: [9] },
+      { p: '방탄소년단 does not copy the letters B, T and S. It is read "bang-tan-so-nyeon-dan", and its literal translation is "Bulletproof Boy Scouts". Learn this one as a word of its own.', cite: [9] },
       { h2: 'Sounds that change on the way' },
       { p: 'Writers choose a close Korean sound. You can see it in 르세라핌, where the last block, read "pim", stands for the "fim" of LE SSERAFIM, and in 아이브, where the v of IVE is written with a b sound.', cite: [8, 2] },
       { h2: 'How to use this list' },
@@ -270,7 +290,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
         ul: [
           'Cover the right column and read the Hangul aloud.',
           'Count the blocks before you speak: 있지 has two, 방탄소년단 has five.',
-          'Listen for the added "eu" and soften it, as you would in a quick word.',
+          'Listen for the "eu" and soften it, as you would in a quick word.',
           'Then look for the same letters in names you have not learned yet.',
         ],
       },
@@ -322,6 +342,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
     lead: 'And why there are two sets of numbers.',
     tag: 'Words',
     practise: { part: 'numbers', lesson: 0 },
+    description: 'Count to ten in Korean: Korean numbers 1 to 10 in both sets, in Hangul with romanization, and when to use the native or the Sino-Korean set.',
     answer: 'Korean has two sets of numbers. The native set starts 하나, 둘, 셋 and is used for counting things and for age with 살. The Sino-Korean set starts 일, 이, 삼 and is used for dates, money, minutes and phone numbers. Learn both up to ten first.',
     updated: '2026-12-29',
     body: [
@@ -396,6 +417,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
     lead: 'The seven bottom sounds.',
     tag: 'Read',
     practise: { part: 'letters', lesson: 14 },
+    description: 'Korean final consonants, or batchim: the seven sounds at the bottom of a block and why Jungkook ends with a hard stop.',
     answer: 'A consonant at the bottom of a Hangul block is called 받침, batchim. Many letters can sit there, but only seven sounds come out. A final k, t or p is not released, so the word seems to stop. That is what you hear at the end of 국 in Jungkook.',
     updated: '2026-12-29',
     body: [
@@ -416,7 +438,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
       { h2: 'Why do several letters sound the same?' },
       { p: 'At the end of a syllable, Korean consonants are reduced. The sounds made with the tip or front of the tongue all become the same t. The sounds made with the lips become p, and those made at the back of the mouth become k. The letters stay different on the page, so spelling still shows which one you have.', cite: [1] },
       { h2: 'Why does it stop?' },
-      { p: 'For k, t and p, you close your mouth or tongue and do not let the air out. There is no small puff after the sound. Say "book" but do not finish the k. That is how 국 ends. The other sounds, n, m, ng and l, can be held for a moment.', cite: [1] },
+      { p: 'For k, t and p, you close your mouth or tongue and do not let the air out. There is no small puff after the sound. Say "book" but do not finish the k. That is how 국 ends.', cite: [1] },
       { h2: 'Jungkook' },
       { p: "The singer's name in Hangul is 정국, and the official romanization of his full name is Jeon Jeongguk. The first block of the given name ends in ng. The second ends in the k sound, unreleased. If you let a puff of air out after it, you add a sound that is not there.", cite: [2] },
       { h2: 'When the next sound changes it' },
@@ -427,7 +449,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
         ul: [
           'Read each example in the table and freeze on the last sound.',
           'Hold your hand near your mouth: for k, t and p at the end, you should feel no puff.',
-          'Compare 밤 and 홉: the lips close for both, but only m keeps humming.',
+          'Compare 밤 and 홉: the lips close for both, yet they are two different sounds.',
           'Look at the bottom of a block before you say it, so the ending does not surprise you.',
         ],
       },

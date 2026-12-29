@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 
 import { ArticleView } from '@/components/learn-korean/article-view';
-import { publishedArticles } from '@/lib/learn/korean/articles';
+import { ARTICLES_PUBLISHED_ON, modifiedOn, publishedArticles } from '@/lib/learn/korean/articles';
 import { COURSE_NAME } from '@/lib/learn/korean/course-text';
 import { isKoreanCourseOn } from '@/lib/learn/korean/flag';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo/og';
@@ -26,14 +26,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const article = find((await params).slug);
   if (!article) return {};
   const path = `/learn-hangul/${article.slug}`;
-  // The first sentence of the answer block.
-  const description = article.answer!.replace(/<\/?b>/g, '').split(/(?<=[.!?]) /)[0]!;
+  const description = article.description!;
   return {
     title: article.title,
     description,
     alternates: { canonical: path },
     authors: [{ name: FOUNDER.name, url: FOUNDER.url }],
-    openGraph: { title: article.title, description, type: 'article', url: path, modifiedTime: article.updated, images: [DEFAULT_OG_IMAGE] },
+    openGraph: { title: article.title, description, type: 'article', url: path, publishedTime: ARTICLES_PUBLISHED_ON, modifiedTime: modifiedOn(article), images: [DEFAULT_OG_IMAGE] },
     twitter: { card: 'summary_large_image' },
   };
 }
@@ -49,8 +48,9 @@ export default async function CourseArticlePage({ params }: PageProps): Promise<
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: article.title,
-    datePublished: article.updated,
-    dateModified: article.updated,
+    description: article.description,
+    datePublished: ARTICLES_PUBLISHED_ON,
+    dateModified: modifiedOn(article),
     author: founderPerson(),
     publisher: { '@type': 'Organization', name: 'KpopQuiz', url: SITE_URL },
     mainEntityOfPage: url,
@@ -66,8 +66,8 @@ export default async function CourseArticlePage({ params }: PageProps): Promise<
   };
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(articleLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(crumbs) }} />
+      {jsonLdScript(articleLd)}
+      {jsonLdScript(crumbs)}
       <ArticleView article={article} next={next} />
     </>
   );

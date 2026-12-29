@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { COURSE_ARTICLES, MIN_WORDS, bodyWords, isPublishable, publishedArticles, type CourseArticle } from '@/lib/learn/korean/articles';
 import { lessonFromHash, lessonHash } from '@/lib/learn/korean/part-steps';
+import { NAME_ALL_GROUPS } from '@/lib/name-all/spellings';
 
 import { ArticleView, practised } from './article-view';
 
@@ -33,10 +34,15 @@ describe('the bar for an article page', () => {
       const used = new Set(a.body.flatMap((b) => b.cite ?? []));
       expect(used.size, a.slug).toBeGreaterThanOrEqual(2);
       for (const n of used) expect(a.sources![n - 1], `${a.slug} ${n}`).toBeDefined();
-      expect(a.answer!.split(/(?<=[.!?]) /)[0]!.length, a.slug).toBeLessThanOrEqual(160);
+      expect(a.description!.length >= 120 && a.description!.length <= 160, `${a.slug} ${a.description!.length}`).toBe(true);
       expect(JSON.stringify(a), a.slug).not.toMatch(/[\u2013\u2014\u2026]/);
     }
     for (const a of COURSE_ARTICLES) for (const s of a.sources ?? []) expect(s.url).toMatch(/^https:\/\/(en\.wikipedia\.org\/wiki\/|www\.koreaherald\.com\/)/);
+  });
+
+  it('links quizzes of groups that have a page, and writes the BTS member one way', () => {
+    for (const a of COURSE_ARTICLES) for (const g of a.groupQuizzes ?? []) expect(NAME_ALL_GROUPS as readonly string[]).toContain(g);
+    expect(JSON.stringify(COURSE_ARTICLES)).not.toContain('Jung Kook');
   });
 
   // The Korean of the articles is the reread one: a new word goes to docs/chantier/hangul/CORENNE-A-RELIRE.md first.

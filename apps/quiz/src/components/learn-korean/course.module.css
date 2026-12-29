@@ -69,4 +69,4 @@
 .tableWrap { overflow-x: auto; }
 .tableWrap table { border-collapse: collapse; width: 100%; }
 .tableWrap th, .tableWrap td { border: 1px solid var(--ux-hair); padding: 8px 10px; text-align: left; vertical-align: top; }
-.cite { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 13px; color: var(--ux-ink-2); }
+.cite { display: flex; flex-wrap: wrap; gap: 0 4px; font-size: 13px; color: var(--ux-ink-2); }

@@ -2,20 +2,19 @@ import { Fragment } from 'react';
 
 import { IntentLink } from '@/components/ux-v1/intent-link';
 import { UxPage } from '@/components/ux-v1/page';
-import { type ArticleBlock, type CourseArticle } from '@/lib/learn/korean/articles';
+import { ARTICLES_PUBLISHED_ON, type ArticleBlock, type CourseArticle } from '@/lib/learn/korean/articles';
 import { COURSE_NAME } from '@/lib/learn/korean/course-text';
 import { LESSONS } from '@/lib/learn/korean/lessons';
 import { NUMBER_LESSONS } from '@/lib/learn/korean/numbers';
 import { lessonHash, type LessonId } from '@/lib/learn/korean/part-steps';
 import { WORD_LESSONS } from '@/lib/learn/korean/words';
+import { RELATED_GROUP_NAMES } from '@/lib/related-groups';
 import { FOUNDER } from '@/lib/seo/founder';
 
+import { BoldText } from './bold-text';
 import css from './course.module.css';
-import { KoreanText } from './korean-text';
 
-/** Course text: <b> becomes an element and each Korean run is marked lang="ko". */
-const rich = (text: string): React.ReactNode =>
-  text.split(/<b>(.*?)<\/b>/).map((part, i) => (i % 2 ? <b key={i}><KoreanText text={part} /></b> : <KoreanText key={i} text={part} />));
+const rich = (text: string): React.ReactNode => <BoldText text={text} />;
 
 export function practised({ part, lesson }: CourseArticle['practise']): { id: LessonId; label: string } {
   if (part === 'letters') return { id: `l${lesson}`, label: `Lesson ${lesson + 1}: read "${LESSONS[lesson]!.name}"` };
@@ -23,7 +22,7 @@ export function practised({ part, lesson }: CourseArticle['practise']): { id: Le
   return { id: `n${lesson}`, label: `Numbers: ${NUMBER_LESSONS[lesson]!.title}` };
 }
 
-const day = (iso: string): string => new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const month = (iso: string): string => new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', timeZone: 'UTC' });
 
 function Block({ block }: { block: ArticleBlock }): React.ReactElement {
   if ('p' in block) return <p>{rich(block.p)}</p>;
@@ -56,7 +55,7 @@ export function ArticleView({ article, next }: { article: CourseArticle; next: r
         <h1 className="ux-h1">{rich(article.title)}</h1>
         {article.answer ? <p className={css.answer}>{rich(article.answer)}</p> : null}
         <p className="ux-muted">
-          By <a href="/about">{FOUNDER.name}</a>, founder of kpopquiz.org{article.updated ? ` · Last updated: ${day(article.updated)}` : ''}
+          By <a href="/about">{FOUNDER.name}</a>, founder of kpopquiz.org{article.updated && article.updated > ARTICLES_PUBLISHED_ON ? ` · Updated ${month(article.updated)}` : ''}
         </p>
 
         {article.body.map((block, i) => (
@@ -64,11 +63,18 @@ export function ArticleView({ article, next }: { article: CourseArticle; next: r
             <Block block={block} />
             {block.cite ? (
               <p className={css.cite}>
-                Source: {block.cite.map((n) => { const s = article.sources![n - 1]!; return <a key={s.url} href={s.url} rel="noopener">{s.label}</a>; })}
+                Source: {block.cite.map((n, j) => { const s = article.sources![n - 1]!; return <Fragment key={s.url}>{j ? ', ' : null}<a href={s.url} rel="noopener">{s.label}</a></Fragment>; })}
               </p>
             ) : null}
           </Fragment>
         ))}
+
+        {article.groupQuizzes?.length ? (
+          <section aria-labelledby="kc-groups">
+            <h2 id="kc-groups" className="ux-h2">Play the group quizzes</h2>
+            <ul>{article.groupQuizzes.map((g) => <li key={g}><IntentLink href={`/${g}-quiz`}>{RELATED_GROUP_NAMES[g]} quiz</IntentLink></li>)}</ul>
+          </section>
+        ) : null}
 
         {article.sources?.length ? (
           <section aria-labelledby="kc-sources">

@@ -1,4 +1,4 @@
-import { publishedArticles } from '@/lib/learn/korean/articles';
+import { modifiedOn, publishedArticles } from '@/lib/learn/korean/articles';
 import { isKoreanCourseOn } from '@/lib/learn/korean/flag';
 import { communitySitemapEntries } from '@/lib/community/seo/sitemap';
 import { dailyHubOn } from '@/lib/daily-hub';
@@ -118,7 +118,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/kpop-games`, lastModified: new Date('2026-11-23'), changeFrequency: 'weekly', priority: 0.8 },
     // The Korean course: listed only while its switch is on. lastmod is the date of its content.
     ...(isKoreanCourseOn() ? [{ url: `${SITE_URL}/learn-hangul`, lastModified: new Date('2026-12-29'), changeFrequency: 'monthly' as const, priority: 0.7 }] : []),
-    ...(isKoreanCourseOn() ? publishedArticles().map((a) => ({ url: `${SITE_URL}/learn-hangul/${a.slug}`, lastModified: new Date(a.updated!), changeFrequency: 'monthly' as const, priority: 0.6 })) : []),
+    ...(isKoreanCourseOn() ? publishedArticles().map((a) => ({ url: `${SITE_URL}/learn-hangul/${a.slug}`, lastModified: new Date(modifiedOn(a)), changeFrequency: 'monthly' as const, priority: 0.6 })) : []),
     { url: `${SITE_URL}/stats`, lastModified: STATIC_DATE, changeFrequency: 'weekly', priority: 0.6 },
     { url: `${SITE_URL}/about`, lastModified: STATIC_DATE, changeFrequency: 'monthly', priority: 0.4 },
     // SEO Mission 1 (owner, 2026-10-14): the editorial policy and its dated corrections log.

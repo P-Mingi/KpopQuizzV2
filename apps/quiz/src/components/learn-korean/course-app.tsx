@@ -22,7 +22,7 @@ const namesOf = (done: readonly string[]): { k: string; name: string }[] =>
 const chip = (x: { k: string; name: string }): React.ReactElement => <li key={x.k} className="ux-chip"><b lang="ko">{x.k}</b> {x.name}</li>;
 
 /** The course page and its lessons. Rendered by the server without progress; the browser adds it after. */
-export function CourseApp({ articles = [] }: { articles?: readonly { slug: string; title: string; tag: string; lead: string }[] }): React.ReactElement {
+export function CourseApp({ readList }: { readList?: React.ReactNode }): React.ReactElement {
   const [done, setDone] = useState<string[]>([]);
   const [playing, setPlaying] = useState<{ id: LessonId; n: number } | null>(null);
   useEffect(() => {
@@ -116,16 +116,7 @@ export function CourseApp({ articles = [] }: { articles?: readonly { slug: strin
       <WordsPart done={done} onPlay={play} />
       <NumbersPart done={done} onPlay={play} />
 
-      {articles.length ? (
-        <section className="ux-sec" aria-labelledby="kc-read">
-          <h2 id="kc-read" className="ux-h2">Read about Korean</h2>
-          <ul className={css.how}>
-            {articles.map((a) => (
-              <li key={a.slug}><IntentLink href={`/learn-hangul/${a.slug}`}>{a.title}</IntentLink> <small className="ux-muted">{a.tag} · {a.lead}</small></li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+      {readList}
 
       <section className="ux-sec" aria-labelledby="kc-how">
         <h2 id="kc-how" className="ux-h2">How it works</h2>
