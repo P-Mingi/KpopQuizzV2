@@ -263,8 +263,8 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
       { p: 'Only seven consonant sounds can end a Korean syllable, so a foreign sound does not always fit at the bottom of a block. Look at 아이브: the v of IVE becomes its own block, "beu", with a vowel added after the consonant.', cite: [11] },
       { h2: 'A name with a meaning' },
       { p: '방탄소년단 does not copy the letters B, T and S. It is read "bang-tan-so-nyeon-dan", and its literal translation is "Bulletproof Boy Scouts". Fans outside Korea mostly say BTS, so this is one name you have to learn as a word of its own.', cite: [9] },
-      { h2: 'Sounds that have no twin' },
-      { p: 'Korean has no separate letters for f or v, so writers choose the closest sound. You can see it in 르세라핌, where the last block stands for the "fim" of LE SSERAFIM, and in 아이브, where the v is written with a b sound.', cite: [8, 2] },
+      { h2: 'Sounds that change on the way' },
+      { p: 'Writers choose a close Korean sound. You can see it in 르세라핌, where the last block, read "pim", stands for the "fim" of LE SSERAFIM, and in 아이브, where the v of IVE is written with a b sound.', cite: [8, 2] },
       { h2: 'How to use this list' },
       {
         ul: [
@@ -349,7 +349,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
       { h2: 'And after ten?' },
       { p: 'In the Sino-Korean set, you only put pieces together: 23 is 이십삼, "two ten three". The native set is used for everyday counting up to 99, and above that Sino-Korean numbers take over. The lessons here go to 99 in native Korean and to 100 in Sino-Korean.', cite: [1] },
       { h2: 'Zero' },
-      { p: 'Zero comes from the Sino-Korean side. You may meet it as yeong, or as gong when numbers are read out one by one.', cite: [1] },
+      { p: 'Zero comes from the Sino-Korean side. You may meet it as yeong or as gong.', cite: [1] },
       { h2: 'Counting your age' },
       { p: "With the word 살, age takes a native number. Under the traditional Korean count, a baby was one year old at birth and everyone gained a year on New Year's Day. Since 28 June 2023, South Korea has used the international count on official documents. You may still hear the older habit in conversation about idols and birth years.", cite: [1, 2] },
       { h2: 'How to learn them' },
