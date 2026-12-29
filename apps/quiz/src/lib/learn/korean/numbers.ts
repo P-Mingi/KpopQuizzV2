@@ -95,6 +95,7 @@ export const NUMBER_LESSONS: readonly NumberLesson[] = [
   },
   {
     set: 1,
+    // Review 29/12: three dots in this title (owner rule: no ellipsis). Kept as validated until the owner answers.
     title: '20, 30, 40 ... 90',
     list: [20, 30, 40, 50, 60, 70, 80, 90],
     rule: { title: 'The number, then ten', text: '20 is "two ten". 30 is "three ten". That\'s all.', example: '이 + 십 = 이십' },
@@ -137,6 +138,7 @@ export const NUMBER_LESSONS: readonly NumberLesson[] = [
   },
   {
     set: 2,
+    // Review 29/12: three dots in this title (owner rule: no ellipsis). Kept as validated until the owner answers.
     title: '20, 30, 40 ... 90',
     list: [20, 30, 40, 50, 60, 70, 80, 90],
     rule: { title: 'New words for the tens', text: 'Here, each ten has its own word. Take your time with these.', example: '20 = 스물, 30 = 서른' },

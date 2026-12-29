@@ -1,6 +1,8 @@
 // Ported as is from the validated prototype docs/chantier/pulse-proto/hangul.html (Korean reread by the owner on 26/12).
 // Never add or change a Korean string here: it goes back to the owner first. Closed list: nothing comes from idols.name_hangul.
-// The 12 articles. Slugs are proposed in docs/chantier/hangul/SEO-PLAN.md, not final before the kq-seo-lead read. Text may carry <b>.
+// The 12 articles. Slugs are proposed in docs/chantier/hangul/SEO-PLAN.md, not final before the kq-seo-lead read. Text may carry <b>
+// (components/learn-korean/bold-text.tsx renders that tag and nothing else). English titles and sentences revised after the SEO review of 29/12;
+// the Korean is the prototype's. An article with no source is not published (isPublishable).
 
 export type ArticleBlock = { p: string } | { h2: string } | { ul: string[] } | { table: string[][] };
 export interface CourseArticle {
@@ -11,13 +13,17 @@ export interface CourseArticle {
   /** The lesson behind "Practise it now" (index in the list of that part). */
   practise: { part: 'letters' | 'words' | 'numbers'; lesson: number };
   body: ArticleBlock[];
+  /** Pages opened and checked to hold the facts of the article. */
+  sources?: { label: string; url: string }[];
 }
+
+export const isPublishable = (a: CourseArticle): boolean => (a.sources?.length ?? 0) > 0;
 
 export const COURSE_ARTICLES: readonly CourseArticle[] = [
   {
     slug: 'how-to-read-idol-names-in-hangul',
     title: 'How to read idol names in Hangul',
-    lead: 'Start here. Two names in five minutes.',
+    lead: 'Start here with two names.',
     tag: 'Read',
     practise: { part: 'letters', lesson: 0 },
     body: [
@@ -136,15 +142,16 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
       { h2: 'And stage names?' },
       { p: 'Many idols use only their given name, like Jimin. Others pick a new one, like Karina or Winter.' },
     ],
+    sources: [{ label: 'Korean name (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Korean_name' }],
   },
   {
     slug: 'kpop-group-names-in-hangul',
-    title: 'Read these group names in Hangul',
+    title: 'How to read K-pop group names in Hangul',
     lead: 'From two blocks to six.',
     tag: 'Read',
     practise: { part: 'letters', lesson: 14 },
     body: [
-      { p: 'Group names in Hangul copy the sound, not the English spelling. Say them out loud and you\'ll hear it.' },
+      { p: 'Most group names in Hangul copy the sound, not the English spelling. Say them out loud and you\'ll hear it.' },
       {
         table: [
           ['Hangul', 'Sounds like', 'Group'],
@@ -166,7 +173,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
   },
   {
     slug: 'korean-for-kpop-concerts',
-    title: 'Korean you can use at a concert',
+    title: 'Korean phrases for a K-pop concert',
     lead: 'Eight things to shout or say.',
     tag: 'Words',
     practise: { part: 'words', lesson: 6 },
@@ -215,12 +222,12 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
       { h2: 'When do I use which?' },
       { p: 'The first set is for counting things and for age. The second is for dates, prices and phone numbers.' },
       { h2: 'And after ten?' },
-      { p: 'In the second set, you only put pieces together: 23 is 이십삼, "two ten three". Our lessons take you to 100 in both sets.' },
+      { p: 'In the second set, you only put pieces together: 23 is 이십삼, "two ten three". The lessons here go to 99 in native Korean and to 100 in Sino-Korean.' },
     ],
   },
   {
     slug: 'hello-and-thank-you-in-korean',
-    title: 'Polite or casual? Hello and thank you',
+    title: 'Hello and thank you in Korean: polite or casual',
     lead: 'Two versions of the same words.',
     tag: 'Words',
     practise: { part: 'words', lesson: 0 },
@@ -242,7 +249,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
   },
   {
     slug: 'korean-final-consonants',
-    title: 'Why "Jungkook" ends with a hard stop',
+    title: 'Batchim: why Jungkook ends with a hard stop',
     lead: 'The seven bottom sounds.',
     tag: 'Read',
     practise: { part: 'letters', lesson: 14 },
@@ -263,10 +270,14 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
       { h2: 'Why does it stop?' },
       { p: 'For k, t and p, you close your mouth or tongue and don\'t let the air out. Say "book" but don\'t finish the k. That\'s 국.' },
     ],
+    sources: [
+      { label: 'Korean phonology (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Korean_phonology' },
+      { label: 'Jungkook (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Jungkook' },
+    ],
   },
   {
     slug: 'fan-words-in-korean',
-    title: 'Fan words in Korean',
+    title: 'K-pop fan words in Korean',
     lead: 'Lightstick, fancam, comeback.',
     tag: 'Words',
     practise: { part: 'words', lesson: 4 },

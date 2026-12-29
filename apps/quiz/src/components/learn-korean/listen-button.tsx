@@ -13,11 +13,12 @@ function play(url: string): void {
 }
 
 /** "Listen" for a Korean text, nothing when that text has no sound (number lessons, a take the owner has not chosen). Never autoplays. */
-export function ListenButton({ text }: { text: string }): React.ReactElement | null {
-  const url = soundUrl(text);
+/** `part` is the part of the course: the numbers have no sounds yet, so their lessons never offer one (some words would match). */
+export function ListenButton({ text, part }: { text: string; part: 'letters' | 'words' | 'numbers' }): React.ReactElement | null {
+  const url = part === 'numbers' ? null : soundUrl(text);
   if (!url) return null;
   return (
-    <UxButton variant="ghost" onClick={() => play(url)}>
+    <UxButton variant="ghost" size="lg" onClick={() => play(url)}>
       Listen<span className="sr-only" lang="ko"> {text}</span>
     </UxButton>
   );

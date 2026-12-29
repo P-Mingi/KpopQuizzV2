@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ListenButton } from '@/components/learn-korean/listen-button';
 
-import { COURSE_ARTICLES } from './articles';
+import { COURSE_ARTICLES, isPublishable } from './articles';
 import { koreanCourseFrom } from './flag';
 import { ALBUMS, LESSONS } from './lessons';
 import { LETTERS } from './letters';
@@ -98,6 +98,29 @@ describe('numbers', () => {
   });
 });
 
+describe('articles after the SEO review', () => {
+  const by = (slug: string): (typeof COURSE_ARTICLES)[number] => COURSE_ARTICLES.find((a) => a.slug === slug)!;
+
+  it('carries the reviewed titles', () => {
+    expect(['kpop-group-names-in-hangul', 'korean-for-kpop-concerts', 'hello-and-thank-you-in-korean', 'korean-final-consonants', 'fan-words-in-korean'].map((x) => by(x).title)).toEqual([
+      'How to read K-pop group names in Hangul', 'Korean phrases for a K-pop concert', 'Hello and thank you in Korean: polite or casual',
+      'Batchim: why Jungkook ends with a hard stop', 'K-pop fan words in Korean',
+    ]);
+  });
+
+  it('claims no wrong range and types no duration in minutes it cannot compute', () => {
+    const text = JSON.stringify(COURSE_ARTICLES);
+    expect(text).not.toContain('100 in both sets');
+    expect(text).not.toMatch(/(about|in) (3|five) minutes/i);
+  });
+
+  it('holds back every article with no checked source, the concert and fan words ones first', () => {
+    for (const slug of ['korean-for-kpop-concerts', 'fan-words-in-korean']) expect(isPublishable(by(slug)), slug).toBe(false);
+    for (const slug of ['how-korean-names-work', 'korean-final-consonants']) expect(isPublishable(by(slug)), slug).toBe(true);
+    for (const a of COURSE_ARTICLES) for (const s of a.sources ?? []) expect(s.url, a.slug).toMatch(/^https:\/\/en\.wikipedia\.org\/wiki\//);
+  });
+});
+
 describe('sounds', () => {
   it('covers every letter, block, name and word, except the one on hold', () => {
     expect([...new Set(SPOKEN.filter((t) => !soundUrl(t)))]).toEqual([...SOUNDS_ON_HOLD]);
@@ -119,10 +142,23 @@ describe('sounds', () => {
   });
 
   it('shows a Listen button only where a sound exists, and asks for no file before the tap', () => {
-    const html = renderToStaticMarkup(h(ListenButton, { text: '모모' }));
+    const html = renderToStaticMarkup(h(ListenButton, { text: '모모', part: 'letters' }));
     expect(html).toContain('Listen');
     expect(html).not.toMatch(/<audio|autoplay|\.mp3|preload/i);
-    expect(renderToStaticMarkup(h(ListenButton, { text: '음악' }))).toBe('');
-    expect(renderToStaticMarkup(h(ListenButton, { text: '삼십' }))).toBe('');
+    expect(renderToStaticMarkup(h(ListenButton, { text: '음악', part: 'words' }))).toBe('');
+    expect(renderToStaticMarkup(h(ListenButton, { text: '삼십', part: 'words' }))).toBe('');
+  });
+
+  it('gives the Listen button a 48 px target (site size lg, above the 44 px floor)', () => {
+    expect(renderToStaticMarkup(h(ListenButton, { text: '모모', part: 'letters' }))).toContain('ux-btn-lg');
+    const css = readFileSync(fileURLToPath(new URL('../../../styles/ux-v1/a0.css', import.meta.url)), 'utf8');
+    expect(Number(/\.ux-btn-lg \{ height: (\d+)px/.exec(css)?.[1])).toBeGreaterThanOrEqual(44);
+  });
+
+  it('offers no sound on a number, even when a word of the course sounds the same', () => {
+    for (const t of ['사', '하나', '둘', '셋', '넷', '다섯', '여섯']) {
+      expect(soundUrl(t), t).not.toBeNull();
+      expect(renderToStaticMarkup(h(ListenButton, { text: t, part: 'numbers' })), t).toBe('');
+    }
   });
 });
