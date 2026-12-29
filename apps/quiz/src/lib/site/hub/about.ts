@@ -3,7 +3,7 @@
 import { FOUNDER } from '@/lib/seo/org';
 
 /** The day the page was last written. It is the lastmod of its sitemap row and the date it prints (rule 3.5: moved only by a real change of the text). */
-export const HUB_ABOUT_UPDATED = '2026-12-27';
+export const HUB_ABOUT_UPDATED = '2026-12-29';
 
 export const HUB_ABOUT_PATH = '/about';
 
