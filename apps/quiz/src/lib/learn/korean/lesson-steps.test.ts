@@ -79,7 +79,7 @@ describe('the steps of the 20 lessons', () => {
   });
 
   it('replays a mistake at the end and finishes only when everything is right', () => {
-    let run = startRun(0, seeded(2));
+    let run = startRun(lessonSteps(0, seeded(2)));
     const first = run.queue[0];
     run = advanceRun(run, false);
     expect(run.queue.at(-1)).toBe(first);

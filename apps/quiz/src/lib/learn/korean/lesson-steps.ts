@@ -35,8 +35,12 @@ export type Step =
   | { kind: 'rule'; rule: Rule }
   | { kind: 'teach'; letter: string }
   /** `big` is shown above the options; `korean` says the options are Korean; `say` is the text the Listen button plays after the answer. */
-  | { kind: 'choice'; ask: string; big: string; options: string[]; korean: boolean; answer: string; message: string; say: string }
-  | { kind: 'build'; ask: string; tiles: string[]; parts: string[]; message: string; say: string };
+  | { kind: 'choice'; ask: string; big: string; options: string[]; korean: boolean; answer: string; message: string; say: string; hints?: string[] }
+  /** `compose`: the tiles make one syllable block (letters); otherwise they are put side by side (numbers). */
+  | { kind: 'build'; ask: string; tiles: string[]; parts: string[]; message: string; say: string; compose: boolean }
+  | { kind: 'word'; ko: string; en: string; roman: string }
+  | { kind: 'number'; n: number; ko: string; roman: string; why: string }
+  | { kind: 'pad'; ask: string; big: string; n: number; message: string };
 
 const soundOf = (c: string): string => LETTERS[c]!.sound;
 const letterMessage = (c: string): string => `${c} is ${soundOf(c) === 'silent' ? 'silent at the start of a block' : `"${soundOf(c)}"`}.`;
@@ -65,7 +69,7 @@ export function lessonSteps(i: number, rng: Rng = Math.random): Step[] {
     }
     const parts = partsOf(b);
     const extra = shuffle(pool.filter((z) => !parts.includes(z) && !parts.some((q) => same(q, z))), rng).slice(0, 4 - parts.length);
-    steps.push({ kind: 'build', ask: `Build "${b.roman}"`, tiles: shuffle([...parts, ...extra], rng), parts, message: blockMessage(b), say: answer });
+    steps.push({ kind: 'build', ask: `Build "${b.roman}"`, tiles: shuffle([...parts, ...extra], rng), parts, message: blockMessage(b), say: answer, compose: true });
   });
 
   // Two letters of earlier lessons come back, from the third lesson on.
@@ -100,8 +104,7 @@ export function judgeBuild(step: Extract<Step, { kind: 'build' }>, picked: reado
 
 export interface Run { queue: Step[]; total: number; right: number; misses: number; turn: number }
 
-export function startRun(i: number, rng?: Rng): Run {
-  const queue = lessonSteps(i, rng);
+export function startRun(queue: Step[]): Run {
   return { queue, total: queue.length, right: 0, misses: 0, turn: 0 };
 }
 

@@ -45,3 +45,19 @@
 .won { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 0 0 16px; padding: 0; list-style: none; text-align: center; }
 .won li { border: 1px solid var(--ux-hair); border-radius: 18px; padding: 16px 8px; background: var(--ux-raised); }
 .won b { display: block; font-size: 27px; }
+/* Disabled answers are dimmed to .65: ink text stays above 4.5:1 in both themes (course-app.test.ts), so the hints are ink too. */
+.option small { display: block; font-size: 15px; font-weight: 500; }
+.words { list-style: none; margin-top: 16px; }
+.fold { margin-top: 12px; }
+.fold summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 600; color: var(--ux-pink-ink); }
+.wordList { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 6px 18px; margin: 8px 0 0; padding: 0; list-style: none; }
+.sets { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.sets button { min-height: 44px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.grid[hidden] { display: none; }
+.grid li { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border: 1px solid var(--ux-hair); border-radius: 12px; background: var(--ux-raised); }
+.grid b { font-size: 13px; color: var(--ux-muted); }
+.grid span { font-size: 17px; }
+.spoken { text-align: center; font-size: 44px; font-weight: 700; margin: 0 0 8px; }
+.typed { min-height: 64px; display: grid; place-items: center; margin: 0 0 12px; border: 1px solid var(--ux-input); border-radius: 16px; background: var(--ux-raised); font-size: 36px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }

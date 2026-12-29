@@ -224,6 +224,17 @@ export function shuffle<T>(list: readonly T[], rng: Rng = Math.random): T[] {
   return a;
 }
 
+/** What the "which set" answers show under their name (prototype, as is). */
+export const SET_HINTS: Readonly<Record<NumberSet, string>> = { 1: '일, 이, 삼', 2: '하나, 둘, 셋' };
+
+/** Every number the lessons of a set teach, in order: the full grid and the ranges the page announces. */
+export function taught(set: NumberSet): number[] {
+  const all = NUMBER_LESSONS.filter((l) => l.set === set).flatMap((l) => l.list ?? (l.from === undefined ? [] : Array.from({ length: l.to! - l.from + 1 }, (_, i) => l.from! + i)));
+  return [...new Set(all)].sort((a, b) => a - b);
+}
+
+export const rangeText = (set: NumberSet): string => `${taught(set)[0]!} to ${taught(set).at(-1)!}`;
+
 /** Three wrong answers close to n, from pool when the lesson has a closed list. */
 export function near(set: NumberSet, n: number, pool?: readonly number[], rng: Rng = Math.random): number[] {
   const lo = set === 2 ? 1 : 0, hi = set === 2 ? 99 : 100;
