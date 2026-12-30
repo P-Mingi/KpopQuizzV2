@@ -1,0 +1,107 @@
+{
+ "slug": "my-hero-academia-true-or-false-plus-ultra-edition",
+ "intro": "Ten statements on My Hero Academia: the manga, its awards, its spin-offs, the world of Quirks and the songs of the anime. Numbers and names, with no late story events.",
+ "items": [
+  {
+   "q_index": 0,
+   "question": "Kohei Horikoshi wrote and drew every chapter of the My Hero Academia manga himself.",
+   "answer": "True",
+   "explanation": "Horikoshi wrote and drew it after an earlier series of his own, Barrage, was canceled when it had only reached two volumes.",
+   "source_url": "https://en.wikipedia.org/wiki/My_Hero_Academia",
+   "preuve": "Writer Kōhei Horikoshi stated that after his previous series Barrage was canceled after just two volumes, he was depressed and out of ideas.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 1,
+   "question": "The My Hero Academia manga ran for twenty years, from July 2004 until August 2024.",
+   "answer": "False",
+   "explanation": "The run lasted ten years, from July 2014 to August 2024, so both the length and the start year are wrong.",
+   "source_url": "https://en.wikipedia.org/wiki/My_Hero_Academia",
+   "preuve": "The series ended after a ten-year run on August 5, 2024.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 2,
+   "question": "The My Hero Academia manga has won both a Sugoi Japan Award and a Harvey Award.",
+   "answer": "True",
+   "explanation": "The two honours come from different countries: the Sugoi Japan Award and a Harvey Award for Best Manga in the United States.",
+   "source_url": "https://en.wikipedia.org/wiki/My_Hero_Academia",
+   "preuve": "It has won several awards, including the Sugoi Japan Award and Harvey Award for Best Manga, and is considered one of the best of the 2010s.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 3,
+   "question": "The spin-off manga Vigilantes ran between 2016 and 2019.",
+   "answer": "False",
+   "explanation": "Vigilantes ran longer than that, from 2016 to 2022.",
+   "source_url": "https://en.wikipedia.org/wiki/My_Hero_Academia",
+   "preuve": "Smash!! (2015-2017) Vigilantes (2016-2022) Team-Up Missions (2019-2025) | Anime films",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 4,
+   "question": "Dish performed the opening No.1 in season 5.",
+   "answer": "True",
+   "explanation": "From episode 14 of season 5, Merry-Go-Round by Man with a Mission took over the opening that No.1 by Dish had held.",
+   "source_url": "https://en.wikipedia.org/wiki/My_Hero_Academia_(TV_series)",
+   "preuve": "From episode 14 onwards, the opening theme is \"Merry-Go-Round\" by Man with a Mission, while the ending theme is \"Uso ja Nai\" (嘘じゃない; lit. 'Not a Lie') by Soshi Sakiyama.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 5,
+   "question": "Roughly four in five people in the world of My Hero Academia have a superpower called a Quirk.",
+   "answer": "True",
+   "explanation": "About 80 percent of people have a Quirk in this world, which is why being without one stands out so much.",
+   "source_url": "https://en.wikipedia.org/wiki/My_Hero_Academia",
+   "preuve": "My Hero Academia is set in a world where about 80% of the human population has gained superpowers called \"Quirks\" (個性, Kosei) as a result of recent human evolution.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 6,
+   "question": "Izuku starts the story as a boy with a powerful Quirk.",
+   "answer": "False",
+   "explanation": "The reverse is true: Izuku begins as a Quirkless boy who still dreams of becoming a hero.",
+   "source_url": "https://en.wikipedia.org/wiki/My_Hero_Academia",
+   "preuve": "Izuku \"Deku\" Midoriya is a Quirkless boy who dreams of becoming a Hero by attending the Hero Course at U.A.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 7,
+   "question": "Four animated films have been released, starting with Two Heroes and ending with You're Next.",
+   "answer": "True",
+   "explanation": "The other two are Heroes Rising and World Heroes' Mission, between Two Heroes in 2018 and You're Next in 2024.",
+   "source_url": "https://en.wikipedia.org/wiki/My_Hero_Academia",
+   "preuve": "Main articles: My Hero Academia: Two Heroes, My Hero Academia: Heroes Rising, My Hero Academia: World Heroes' Mission, and My Hero Academia: You're Next",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 8,
+   "question": "Zarame performed Tsubomi, an ending of season 7.",
+   "answer": "False",
+   "explanation": "Tsubomi is by Omoinotake. Zarame performed a different season 7 ending, Rokutosei.",
+   "source_url": "https://en.wikipedia.org/wiki/My_Hero_Academia_(TV_series)",
+   "preuve": "From episode ten onwards, the opening theme is \"Curtain Call\" (カーテンコール) by Yuuri, while the ending theme is \"Rokutōsei\" (六等星; lit. 'Class 6 Star') by Zarame.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 9,
+   "question": "Blue Encount performed the season 4 opening Starmarker.",
+   "answer": "False",
+   "explanation": "Starmarker is a Kana-Boon song. Blue Encount did open season 4, but with Polaris.",
+   "source_url": "https://en.wikipedia.org/wiki/My_Hero_Academia_(TV_series)",
+   "preuve": "For the rest of the season, the opening theme is \"Starmarker\" (スターマーカー) by Kana-Boon and the ending theme is \"Shout Baby\" by Ryokuōshoku Shakai.",
+   "statut": "PROPOSE",
+   "raison": ""
+  }
+ ],
+ "quiz_fixes": []
+}

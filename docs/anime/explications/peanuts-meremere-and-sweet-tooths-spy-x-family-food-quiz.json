@@ -1,0 +1,107 @@
+{
+  "slug": "peanuts-meremere-and-sweet-tooths-spy-x-family-food-quiz",
+  "intro": "Ten food questions on Spy x Family: Anya's famous line about peanuts, a classmate with a sweet tooth, Yor's cooking and the dessert hunt in the 2023 film Code: White. It suits viewers of the first season, and it spoils the film's set-up and middle but not how it ends.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Which snack does the famous line about Anya say she likes?",
+      "answer": "Peanuts",
+      "explanation": "Anya likes peanuts topped a FinT survey of trending phrases among Japan's Generation Z in 2022, helped by a TikTok mash-up with Renai Circulation.",
+      "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family_(TV_series)",
+      "preuve": "In a survey conducted by FinT, Spy × Family and Anya were ranked first and fourth respectively, on the top trending things among Generation Z in Japan for 2022. In the same survey, \"Anya likes peanuts\" was the no. 1 trending phrase of the year in part due to a mash-up with the song Renai Circulation on TikTok.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "What kind of contest is held in Anya's class in the film Code: White?",
+      "answer": "A cooking competition",
+      "explanation": "Cooking is the theme of the contest. Sylvia has just warned Loid that without real progress, Operation Strix could be handed to someone else.",
+      "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family_Code:_White",
+      "preuve": "Loid Forger completes a mission for WISE but is informed by his handler, Sylvia Sherwood, that he may be replaced on Operation Strix unless he achieves meaningful progress. [...] At Eden Academy, Anya's class is holding a cooking competition",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "Which of Damian's two staunch followers loves sweet food?",
+      "answer": "Emile Elman",
+      "explanation": "Emile Elman is carefree and laid-back, with a love of sweets. He shares a dormitory at Cecil Hall with Damian and Ewen.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Spy_%C3%97_Family_characters",
+      "preuve": "Damian's classmate and one of his staunch followers. He is carefree, laidback and loves sweet food. He, Damian and Ewen are always seen together, and they are placed in the same dormitory of Cecil Hall.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "Which dessert does the principal love, the one that Loid wants to recreate in Code: White?",
+      "answer": "Meremere",
+      "explanation": "Meremere is a speciality of Frigis. Loid plans to taste it there with the family and then make it himself for the contest.",
+      "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family_Code:_White",
+      "preuve": "Learning that the judge, the principal, loves a dessert called Meremere from the northern city of Frigis, Loid decides to take the family there to sample and recreate it, hoping to improve Operation Strix.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "What does Anya eat from a suitcase on the train, not knowing that it hides a microfilm?",
+      "answer": "Chocolate",
+      "explanation": "Chocolate is what Anya finds in the suitcase. Its owners then try to grab her, but Yor knocks them out.",
+      "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family_Code:_White",
+      "preuve": "She opens a suitcase and eats the chocolate inside, unaware that it contains a microfilm. The suitcase owners try to capture her, but Yor knocks them out.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "Loid takes the family to a city in the north to taste the principal's favourite dessert. Which city is it?",
+      "answer": "Frigis",
+      "explanation": "Frigis is in the north. On the train journey there, Anya picks up a key and, reading Bond's visions of the future, decides a treasure is on board.",
+      "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family_Code:_White",
+      "preuve": "the northern city of Frigis [...] On the train ride, Anya discovers a key and, after reading their dog Bond's precognitive thoughts, believes there is a treasure aboard.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "Who snatches the last serving of that dessert from the Forgers at a restaurant?",
+      "answer": "Colonel Snidel",
+      "explanation": "Colonel Snidel, an Ostanian military officer, grabs it and humiliates Loid. With no ingredients left, the Forgers set out to collect them on their own.",
+      "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family_Code:_White",
+      "preuve": "In Frigis, the family tries the city's last Meremere at a restaurant, only for Colonel Snidel, an Ostanian military officer, to seize it and humiliate Loid. With no ingredients left, the Forgers decide to gather them themselves.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "Which ingredient is the last one that Loid struggles to find for the dessert?",
+      "answer": "Cherry liquor",
+      "explanation": "Loid fails to find the cherry liquor. Anya, eager to help, sneaks out with Bond and tracks it down with her telepathy and his visions.",
+      "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family_Code:_White",
+      "preuve": "Loid tries to find cherry liquor, the final ingredient for Meremere, but fails. Anya, determined to help, uses her telepathy and Bond's visions to locate it, sneaking out with Bond.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "Bond's glimpse of the future once showed him that the cooking of one person could kill him. Whose cooking is it?",
+      "answer": "Yor Forger",
+      "explanation": "Yor's home cooking is so bad it can be poisonous, though she seems immune to it herself. Bond now goes out of his way to avoid her meals.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Spy_%C3%97_Family_characters",
+      "preuve": "Yor is not good with basic household chores, particularly cooking; her homemade meals are bad to the point of being poisonous. [...] Bond dreads Yor's cooking after his future sight once showed him that it could kill him, and goes to great lengths to avoid it.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "What could the winner of the contest in Anya's class earn at Eden Academy?",
+      "answer": "A Stella Star",
+      "explanation": "A Stella Star may go to the winner, and the judge is the principal, whose taste for Meremere drives the whole trip.",
+      "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family_Code:_White",
+      "preuve": "At Eden Academy, Anya's class is holding a cooking competition, with the winner possibly earning a Stella star. Learning that the judge, the principal, loves a dessert called Meremere",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": []
+}

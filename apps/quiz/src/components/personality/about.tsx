@@ -149,7 +149,7 @@ export function WmaAbout(props: WmaAboutProps): React.ReactElement {
         <div className="g3-prose">
           <p>
             Your result is the {group.name} member whose quiz profile is closest to your answers, across six scales.
-            The same answers always give the same result: there is no randomness and no AI.
+            The same answers always give the same result: there is no randomness.
           </p>
           <ol className="ux-pers-steps">
             <li>Each of the {view.questions.length} answers you pick sets a position on one or more of the six scales below.</li>

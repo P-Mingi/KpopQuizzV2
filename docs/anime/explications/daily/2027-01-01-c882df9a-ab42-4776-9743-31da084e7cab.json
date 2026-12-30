@@ -1,0 +1,89 @@
+{
+  "bank_id": "c882df9a-ab42-4776-9743-31da084e7cab",
+  "scheduled_date": "2027-01-01",
+  "title": "Longship Statements: True or False",
+  "intro": "Eight true or false statements on Vinland Saga: the anime's cast and staff, its awards, the manga's inspiration and its stage plays. Each explanation gives the fact behind the answer plus one more detail from the cited page, with no plot spoilers.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Takahiko Abiru designed the characters for the Vinland Saga anime.",
+      "answer": "True",
+      "explanation": "Director Shūhei Yabuta said the detailed manga art put designer Takahiko Abiru through challenges. Abiru came back as character designer for the second season.",
+      "source_url": "https://en.wikipedia.org/wiki/Vinland_Saga_(TV_series)",
+      "preuve": "He found the artwork of the manga very detailed which was difficult to animate, and noted that designer Takahiko Abiru was put through some challenges to replicate it. [...] Shuhei Yabuta returned as director, and Takahiko Abiru returned as character designer.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1383317172."
+    },
+    {
+      "q_index": 1,
+      "question": "Akio Otsuka voices Canute in the Japanese version of the anime.",
+      "answer": "False",
+      "explanation": "Kensho Ono is the Japanese voice of Canute, while Akio Otsuka plays Thorkell. In the Sentai Filmworks dub, Canute is voiced by Jessie James Grelle.",
+      "source_url": "https://en.wikipedia.org/wiki/Vinland_Saga_(TV_series)",
+      "preuve": "| Canute | Kensho Ono | Jessie James Grelle | Griffin Burns [...] | Thorkell | Akio Otsuka | Joe Daniels | Patrick Seitz",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1383317172."
+    },
+    {
+      "q_index": 2,
+      "question": "Naoya Uchida voices Askeladd in the Japanese version of the anime.",
+      "answer": "True",
+      "explanation": "Naoya Uchida is Askeladd in Japanese. David Wald voices him in the Sentai Filmworks and Crunchyroll dub, and Kirk Thornton in the Netflix one.",
+      "source_url": "https://en.wikipedia.org/wiki/Vinland_Saga_(TV_series)",
+      "preuve": "| Askeladd | Naoya Uchida | David Wald | Kirk Thornton",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1383317172."
+    },
+    {
+      "q_index": 3,
+      "question": "In a 2008 interview, Makoto Yukimura said that reading Berserk as a boy inspired him to become a manga artist.",
+      "answer": "False",
+      "explanation": "Fist of the North Star is the manga he named. His unease with some of Kenshiro's actions in that story was also part of what led him to create Vinland Saga.",
+      "source_url": "https://en.wikipedia.org/wiki/Vinland_Saga_(manga)",
+      "preuve": "In a 2008 interview, Yukimura stated that reading Fist of the North Star as a boy inspired him to become a manga artist [...] Although Kenshiro was portrayed as a hero in Fist of the North Star, Yukimura was dissatisfied with some of his actions in the setting [...] This inspired Yukimura to create Vinland Saga.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1383626696."
+    },
+    {
+      "q_index": 4,
+      "question": "The two stage plays based on the manga ran in Tokyo in April 2024.",
+      "answer": "True",
+      "explanation": "Both ran side by side in Tokyo from April 19 to 29, 2024. Daisuke Nishida wrote and directed them, and Shohei Hashimoto played Thorfinn.",
+      "source_url": "https://en.wikipedia.org/wiki/Vinland_Saga_(manga)",
+      "preuve": "ran concurrently in Tokyo from April 19 to 29, 2024. The plays are directed and written by Daisuke Nishida. The cast includes Shohei Hashimoto as Thorfinn",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1383626696."
+    },
+    {
+      "q_index": 5,
+      "question": "In the Sentai Filmworks English dub, Thorfinn is voiced by Aleks Le.",
+      "answer": "False",
+      "explanation": "Mike Haimoto voices Thorfinn in the Sentai Filmworks and Crunchyroll dub. Aleks Le plays him in the separate Netflix dub, and Yūto Uemura in Japanese.",
+      "source_url": "https://en.wikipedia.org/wiki/Vinland_Saga_(TV_series)",
+      "preuve": "| Thorfinn | Yūto Uemura, Shizuka Ishigami (childhood) | Mike Haimoto, Shannon Emerick (childhood) | Aleks Le, Laura Stahl (childhood)",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1383317172."
+    },
+    {
+      "q_index": 6,
+      "question": "Vinland Saga won Best Drama at the 4th Crunchyroll Anime Awards.",
+      "answer": "True",
+      "explanation": "Best Drama was the award it took there. It was also nominated for Anime of the Year, and Shuhei Yabuta for Best Director.",
+      "source_url": "https://en.wikipedia.org/wiki/Vinland_Saga_(TV_series)",
+      "preuve": "4th Crunchyroll Anime Awards | Anime of the Year | Vinland Saga | Nominated [...] Best Director | Shuhei Yabuta | Nominated [...] Best Drama | Vinland Saga | Won",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1383317172."
+    },
+    {
+      "q_index": 7,
+      "question": "Vinland Saga Season 2 won Best Anime Series at the 2023 IGN Awards.",
+      "answer": "True",
+      "explanation": "Back in 2019 the first season had only been nominated by the IGN Awards, both for Best Anime Series and for Best Animation.",
+      "source_url": "https://en.wikipedia.org/wiki/Vinland_Saga_(TV_series)",
+      "preuve": "2019 | IGN Awards | Best Anime Series | Vinland Saga | Nominated | Best Animation | Vinland Saga | Nominated [...] IGN Awards | Best Anime Series | Vinland Saga Season 2 | Won",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1383317172."
+    }
+  ],
+  "quiz_fixes": []
+}

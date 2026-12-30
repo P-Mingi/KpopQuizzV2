@@ -1,0 +1,129 @@
+{
+  "slug": "a-fake-family-on-day-one-spy-x-family-basics",
+  "intro": "Ten easy questions on Spy x Family for newcomers: its creator, sales and volumes, the anime's studios, channel and episodes, the first film, and the secrets of the Forger family. It stays within the opening premise of the story.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who both writes and draws the Spy x Family manga?",
+      "answer": "Tatsuya Endo",
+      "explanation": "Tatsuya Endo is its sole creator. The title is stylized SPY×FAMILY and is simply pronounced spy family.",
+      "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family",
+      "preuve": "Spy × Family (stylized as SPY×FAMILY and pronounced \"spy family\") is a Japanese web manga series written and illustrated by Tatsuya Endo.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "By April 2026, circulation of the manga had climbed past how many copies?",
+      "answer": "42 million",
+      "explanation": "Over 42 million copies were in circulation by April 2026, a total that places it among the best-selling manga ever.",
+      "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family",
+      "preuve": "By April 2026, Spy × Family had over 42 million copies in circulation, making it one of the best-selling manga series of all time.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "How many collected volumes had the manga filled by April 2026?",
+      "answer": "17",
+      "explanation": "Eighteen volumes had come out by November 2026. The chapters first appear every two weeks on Shueisha's Shōnen Jump+, starting in March 2019.",
+      "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family",
+      "preuve": "The series has been serialized biweekly on Shueisha's Shōnen Jump+ app and website since March 2019, with its chapters collected in 18 tankōbon volumes as of November 2026.",
+      "statut": "PROPOSE",
+      "raison": "Keep only with quiz_fixes q_index 2 applied; otherwise RETIRER."
+    },
+    {
+      "q_index": 3,
+      "question": "Which two studios share the animation of the Spy x Family anime?",
+      "answer": "Wit Studio and CloverWorks",
+      "explanation": "Wit Studio and CloverWorks produce it together. Kazuhiro Furuhashi directed the first season, and (K)now Name wrote its music.",
+      "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family_(TV_series)",
+      "preuve": "a Japanese anime television series produced by Wit Studio and CloverWorks [...] The first season was directed by Kazuhiro Furuhashi, with music by (K)now Name",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 4,
+      "question": "Which channel aired the three seasons of the Spy x Family anime?",
+      "answer": "TV Tokyo",
+      "explanation": "TV Tokyo and its TXN affiliates carry the series in Japan, where it first aired on 9 April 2022.",
+      "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family_(TV_series)",
+      "preuve": "The series broadcasts on TV Tokyo and its TXN affiliates in Japan. [...] first_aired 2022-4-9",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "How many episodes do the three seasons of the anime add up to?",
+      "answer": "50",
+      "explanation": "Fifty in all: the first season has 25 episodes split into two parts, and the second has 12, broadcast between 7 October and 23 December 2023.",
+      "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family_(TV_series)",
+      "preuve": "num_episodes = 50 [...] the first season of Spy × Family was broadcast on TV Tokyo in 25 episodes divided into two parts. [...] The second season, consisting of 12 episodes, aired from 7 October to 23 December 2023.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "What is the gift that lets Anya see through the secret jobs of both of her new parents?",
+      "answer": "Telepathy",
+      "explanation": "Telepathy is Anya's secret. Loid, the spy known as Twilight, has no idea about it, nor that his new wife Yor is a professional assassin.",
+      "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family",
+      "preuve": "not realizing that his adopted daughter is a telepath, and the woman he agrees to marry is a skilled assassin. [...] However, unbeknownst to him, Anya is a telepath, and Yor is in fact a professional assassin.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "Where does Yor work by day?",
+      "answer": "City Hall",
+      "explanation": "Berlint City Hall is her day job, a cover for her life as a professional assassin nicknamed Thorn Princess.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Spy_%C3%97_Family_characters",
+      "preuve": "A 27-year-old professional assassin nicknamed \"Thorn Princess\", who has a day job as an employee at Berlint City Hall.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "Who is the handler who oversees Loid's mission, Operation Strix?",
+      "answer": "Sylvia Sherwood",
+      "explanation": "Sylvia Sherwood is Twilight's main contact at WISE. Her cover is a post as attaché and secretary at the Westalian embassy in Ostania.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Spy_%C3%97_Family_characters",
+      "preuve": "Twilight's handler and main contact at WISE, who gives him most of his missions and oversees Operation Strix. She works as an attaché and secretary in the Westalian embassy in Ostania as a front for her main job as the commanding officer of the Ostanian WISE agency.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "In which year did the theatrical film Code: White reach Japanese cinemas?",
+      "answer": "2023",
+      "explanation": "December 2023 saw Code: White open in Japan, with the TV cast back in their roles. US and Canadian screens got it in April 2024.",
+      "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family",
+      "preuve": "An anime film titled Spy × Family Code: White, featuring the cast from the television series reprising their roles, was released theatrically in Japan in December 2023 and in the United States and Canada in April 2024.",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": [
+    {
+      "q_index": 2,
+      "field": "question",
+      "today": "How many collected volumes had the manga filled by April 2026?",
+      "proposed": "How many collected volumes had the manga filled by November 2026?",
+      "reason": "Sourcing: the Wikipedia page now gives 18 tankōbon volumes as of November 2026 and no count for April 2026."
+    },
+    {
+      "q_index": 2,
+      "field": "options",
+      "today": "['12', '21', '25', '17']",
+      "proposed": "['12', '21', '25', '18']",
+      "reason": "Follows the new question: the correct option becomes 18, same position."
+    },
+    {
+      "q_index": 2,
+      "field": "explanation answer",
+      "today": "17",
+      "proposed": "18",
+      "reason": "Follows the option change above."
+    }
+  ]
+}

@@ -1,17 +1,23 @@
 import { SpoilerShieldIsland } from '@/components/spoilers/spoiler-shield';
 import { t, VOCAB_VARS } from '@/lib/anime/copy';
 import { kindEyebrow, kindName } from '@/lib/anime/manhwa';
+import { guideFor } from '@/lib/anime/guides';
+import { GUIDES_PUBLISHED_DATE } from '@/lib/anime/guides/published';
+import { guideView, keptText } from '@/lib/anime/guides/view';
 import { SERIES_TRIVIA_MIN, groupQuizzesByArc, hubEyebrow, hubIntro, openingRows, quizLevels, safeUrl, seriesFaqs, seriesShortTitle, shieldArcs, splitCharacters, storyMap, uniqueFacts, withPortraits, HUB_FACT_LIMIT } from '@/lib/anime/series-model';
 
 import { seriesDailyGame } from '@/lib/passerelles/series';
 
 import { CharacterTiles } from './character-tiles';
 import { OpeningsTable } from './openings-table';
+import { SeriesGuide } from './series-guide';
 import { SeriesFactList } from './series-fact-list';
 import { SeriesDailyCard } from './series-daily-card';
 import { SeriesFacts } from './series-facts';
 import { StoryMap } from './story-map';
 import { TitleCard } from './title-card';
+
+import { UxButton } from '@/components/ux-v1/button';
 
 import type { HubSlots } from '@/components/group/ux-v1/hub-slots';
 import type { GrowthWords } from '@/lib/ux-v1/p3/growth';
@@ -19,6 +25,9 @@ import type { TriviaVariant } from '@/app/(site)/[slug]/group-trivia-page';
 import type { RelatedSeries, SeriesHub } from '@/lib/anime/series';
 import type { OwnerPicture } from '@/lib/anime/entity-images-rules';
 import type { Group } from '@/lib/db/types';
+
+/** A quiz title is longer than a button: it wraps instead of leaving a phone screen. */
+const WRAP: React.CSSProperties = { whiteSpace: 'normal', height: 'auto', minHeight: 48, paddingTop: 10, paddingBottom: 10, maxWidth: '100%', textAlign: 'center' };
 
 /** The site the slots are for: its origin and brand name (the page passes SITE.url and SITE.brand.name). */
 export interface SlotSite { readonly origin: string; readonly brand: string }
@@ -56,6 +65,26 @@ export function buildSeriesSlots(hub: SeriesHub, related: readonly RelatedSeries
   // the H1 tail keeps the full title once; a series with no short title keeps the default H1 of the hub (no slot, the tree as before).
   const short = seriesShortTitle(series);
   const h1 = short !== series.title_en.trim() ? { h1: { main: `${short} Quiz`, tail: `Test How Well You Know ${group.name}` } } : {};
+  // Lot C: a series with a written guide opens with the guide's first paragraph and the buttons of its live quizzes, and the guide leads the lower band.
+  const guide = guideFor(group.slug);
+  const view = guide ? guideView(guide, new Set(hub.quizzes.map((q) => q.slug))) : null;
+  // The series' own curated text moves under the guide's title; it follows the same rule as the guide for a quiz that is not live.
+  const hidden = guide ? guide.quizzes.filter((q) => !view!.actions.some((a) => q.url.endsWith(`/${a.slug}`))).map((q) => q.title) : [];
+  const ownIntro = view && group.seo_intro?.trim() ? keptText(group.seo_intro.trim(), hidden) : null;
+  const guided = guide && view ? {
+    intro: view.answer.text,
+    introSources: view.answer.sources,
+    published: GUIDES_PUBLISHED_DATE,
+    ...(view.actions.length > 0 ? {
+      actions: (
+        <>
+          {view.actions.map((a, i) => (
+            <UxButton key={a.slug} href={`/q/${a.slug}`} size="lg" icon="play" variant={i === 0 ? 'primary' : 'ghost'} style={WRAP}>{a.title}</UxButton>
+          ))}
+        </>
+      ),
+    } : {}),
+  } : null;
   return {
     origin: site.origin,
     brand: site.brand,
@@ -63,6 +92,7 @@ export function buildSeriesSlots(hub: SeriesHub, related: readonly RelatedSeries
     eyebrow: kindEyebrow(series.type, hubEyebrow(published)),
     ...h1,
     intro: hubIntro(group.name, published, group.seo_intro),
+    ...guided,
     startLabel: t('hub.start'),
     heroArt: <TitleCard title={group.name} slug={group.slug} />,
     heroFacts: <SeriesFacts series={series} sources={hub.sources} name={group.name} />,
@@ -90,6 +120,7 @@ export function buildSeriesSlots(hub: SeriesHub, related: readonly RelatedSeries
     },
     main: (
       <>
+        {view ? <SeriesGuide view={view} intro={ownIntro} author={`${site.brand} Team`} published={GUIDES_PUBLISHED_DATE} /> : null}
         <CharacterTiles seriesSlug={group.slug} groupId={group.id} name={group.name} open={characters.open} lockedCount={characters.lockedCount} />
         <OpeningsTable name={group.name} rows={openingRows(hub.themes)} />
         <SeriesFactList name={group.name} facts={facts.slice(0, HUB_FACT_LIMIT)} total={facts.length} triviaHref={facts.length >= SERIES_TRIVIA_MIN ? `/${group.slug}-trivia` : null} />

@@ -23,7 +23,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Editorial Policy and Corrections',
-  description: `How ${siteAddress(SITE)} makes and moderates anime quizzes, where facts come from, how AI is used, and a dated log of corrections.`,
+  description: `How ${siteAddress(SITE)} makes and moderates anime quizzes, where facts come from, and a dated log of corrections.`,
   alternates: { canonical: '/editorial-policy' },
   openGraph: {
     title: 'Editorial Policy and Corrections | OtakuQuiz',
@@ -57,7 +57,7 @@ export default function EditorialPolicyPage(): React.ReactElement {
       <p className="mt-3">
         {`${siteAddress(SITE)} publishes anime quizzes written by the OtakuQuiz Team and by players, and a few pages written by the site itself. This page says `
           + 'who creates what, how quizzes are moderated, which sources our facts come from, '
-          + 'how we use AI, and how we correct mistakes. It is maintained by '}{FOUNDER.name}, the{' '}
+          + 'and how we correct mistakes. It is maintained by '}{FOUNDER.name}, the{' '}
         <Link href="/about" className={A}>founder</Link>.
       </p>
 
@@ -71,7 +71,7 @@ export default function EditorialPolicyPage(): React.ReactElement {
       <h2 className={H2}>How are quizzes moderated?</h2>
       <p>
         Any player can report a quiz. A quiz is hidden from the site when 5 different signed-in accounts have reported it,
-        and it stays hidden until it is reviewed. Pictures uploaded with a quiz are queued for a human review. We remove
+        and it stays hidden until it is reviewed.  We remove
         quizzes that break these rules; we do not rewrite a creator&apos;s questions.
       </p>
 
@@ -84,24 +84,18 @@ export default function EditorialPolicyPage(): React.ReactElement {
         need two sources that agree; when they do not, we write a less precise sentence that is true.
       </p>
 
-      <h2 className={H2}>How do we use AI?</h2>
-      <p>
-        AI tools can help draft articles and suggest quiz ideas. A person reviews and edits every draft before it is
-        published. AI never supplies our numbers: counts of quizzes, songs, plays and scores come from the site&apos;s
-        own records, rounded down so that a &quot;450+&quot; is always true.
-      </p>
-
       <h2 className={H2}>What do we never publish?</h2>
       <p>
         
         Nothing about the private lives of the people behind a series: no dating, health, family or rumors. No song lyrics.
-        No invented play counts, reviews or players.
+        No invented play counts, reviews or players. Counts of quizzes, songs, plays and scores come from the site&apos;s own
+        records, rounded down so that a &quot;450+&quot; is always true.
       </p>
 
       <h2 className={H2}>Which images do we use?</h2>
       <p>
-        Official assets, images under a Creative Commons licence with the credit shown, and our own visuals. Images
-        uploaded by fans are reviewed. To ask for an image to be removed, write to{' '}
+        Official assets, images under a Creative Commons licence with the credit shown, and our own visuals. To report
+        an image or ask for it to be removed, write to{' '}
         <a href={`mailto:${CONTACT_EMAIL}`} className={A}>{CONTACT_EMAIL}</a>.
       </p>
 

@@ -10,6 +10,9 @@ const state = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock('next/cache', () => ({ unstable_cache: <T extends (...a: never[]) => unknown>(fn: T) => fn }));
 vi.mock('@/lib/supabase/server', () => ({ createPublicReadClient: () => state.db, createServiceRoleClient: () => state.db }));
 
+// ADSENSE-2 lot C: a hub with a written guide also takes the guide's day (lib/anime/guides/guides.test.ts). These cases read the quiz dates alone.
+vi.mock('@/lib/anime/guides', () => ({ guideFor: () => null }));
+
 afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); state.db = null; });
 
 const select = (rec: RecordedQuery): string => String(rec.ops.find(([m]) => m === 'select')?.[1][0] ?? '');
@@ -98,7 +101,10 @@ describe('A3-07: the hub home and the children of the index are dated', () => {
     const both = { ...animeDb(), rpc: async (fn: string) => ({ data: fn === 'dle_pool' ? POOL : { game: 'g', now: '', date: '2026-11-27', game_no: 1, seconds_left: 1, stats: null, play: null, yesterday: null }, error: null }) };
     const rows = await zoneSitemapRows(REGISTRY.hub, [REGISTRY.anime], '1', both as never);
     expect(rows.map((r) => r.loc)).toEqual(['https://bunnyverse.org/sitemap-hub.xml', 'https://bunnyverse.org/anime/sitemap.xml']);
-    expect(iso(rows[0]!.lastmod)).toBe('2026-11-27T00:05:00.000Z');
+    // The hub's newest page is its /about, dated by HUB_ABOUT_UPDATED (later than the 2026-11-27 daily game of the fixture).
+    const { HUB_ABOUT_UPDATED } = await import('./hub/about');
+    expect(HUB_ABOUT_UPDATED > '2026-11-27').toBe(true);
+    expect(iso(rows[0]!.lastmod)).toBe(`${HUB_ABOUT_UPDATED}T00:00:00.000Z`);
     expect(iso(rows[1]!.lastmod)).toBe('2026-11-07T14:03:56.206Z');
     const broken = { rpc: async () => ({ data: null, error: { message: 'fetch failed' } }), from: () => { throw new Error('db down'); } };
     const err = vi.spyOn(console, 'error').mockImplementation(() => undefined);

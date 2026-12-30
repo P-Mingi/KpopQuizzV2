@@ -60,7 +60,7 @@ describe('G8: the OtakuQuiz llms.txt', () => {
     expect(t).not.toContain('/community');
   });
   it('says what the site is in the summary and lists Otakudle by Bunnyverse as an entry point, with an absolute URL', () => {
-    expect(t).toContain('> OtakuQuiz is a free anime quiz site on bunnyverse.org, with quizzes written by fans and a spoiler shield. Every statistic on the site comes from real plays, never simulated.');
+    expect(t).toContain('> OtakuQuiz is a free anime quiz site on bunnyverse.org, with quizzes written by the OtakuQuiz Team and players, and a spoiler shield. Every number on the site comes from database queries, never simulated.');
     expect(t).toContain('- https://bunnyverse.org/otakudle: Otakudle by Bunnyverse, the daily anime character game of the network');
     expect(t).not.toMatch(/kpopquiz|K-pop|kpop/i);
   });

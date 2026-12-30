@@ -1,0 +1,248 @@
+{
+  "slug": "survey-corps-and-cadets-name-the-character",
+  "intro": "Ten soldiers and cadets from the first season of Attack on Titan, each to be named from three clues, a few of them in Japanese. It suits viewers who have finished the first season and keeps every later reveal out.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Who is this? Clues: A boy from Shiganshina / Vows to wipe out the Titans after they wreck his home / His name is written エレン・イェーガー in Japanese",
+      "answer": "Eren Yeager",
+      "explanation": "Eren Yeager saw a Titan devour his mother when he was a young boy, and he dedicates his life to wiping the Titans out. He joins the Survey Corps to fight them.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Attack_on_Titan_characters",
+      "preuve": "after witnessing his mother being devoured by a Titan while escaping his hometown as a young boy, dedicates his life to their eradication and joins the Survey Corps.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 1,
+      "question": "Who is this? Clues: Eren's adoptive sister and childhood friend / A gifted fighter / His name is written ミカサ・アッカーマン in Japanese",
+      "answer": "Mikasa Ackerman",
+      "explanation": "Mikasa Ackerman was taken in by Eren's family after her parents were killed, and Eren gave her his scarf. She graduates top of her training class, praised by officers as a prodigy.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Attack_on_Titan_characters",
+      "preuve": "Mikasa is Eren's childhood friend, who was taken in by his family after seeing her parents brutally murdered by human traffickers. [...] Eren, who had saved her life and given her his scarf. [...] She graduates from the Training Corps at the top of her class, and is regarded by officers as an unprecedented genius and prodigy.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 2,
+      "question": "Who is this? Clues: Eren's bookish childhood friend / Physically frail but a sharp strategist / Dreams of seeing the world beyond the walls",
+      "answer": "Armin Arlert",
+      "explanation": "Armin Arlert grew up with his grandfather, who secretly kept a forbidden book about the world beyond the Walls. Sharing it with Eren lit their shared wish to see the outside world.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Attack_on_Titan_characters",
+      "preuve": "leaving Armin to be raised by his grandfather. Armin's grandfather secretly possessed an illegal book containing information about the world beyond the Walls, which Armin was fascinated by and showed to Eren, kindling their passion and desire to see the outside world.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 3,
+      "question": "Who is this? Clues: A blunt, cleanliness-obsessed Survey Corps captain / Widely regarded as humanity's strongest soldier / Modeled on Rorschach from Watchmen",
+      "answer": "Levi Ackerman",
+      "explanation": "Levi hand-picks the four elite soldiers of his Special Operations Squad. The squad takes Eren under its wing, both as his bodyguards and as possible executioners if he goes berserk.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Attack_on_Titan_characters",
+      "preuve": "He is known as humanity's most powerful soldier and head of an elite squad in the Survey Corps. Hange remarks that he is a bit of a \"clean freak\". [...] a squad of four elite soldiers with impressive combat records hand-picked by Captain Levi. The squad takes Eren under their wing as both his bodyguards and potential executors if he goes berserk.",
+      "statut": "PROPOSE",
+      "raison": "Keep only with quiz_fixes q_index 3 applied; otherwise RETIRER."
+    },
+    {
+      "q_index": 4,
+      "question": "Who is this? Clues: The calculating commander of the Survey Corps / Drives humanity to push expeditions beyond the walls / His name is written エルヴィン・スミス in Japanese",
+      "answer": "Erwin Smith",
+      "explanation": "Erwin Smith, the 13th Commander of the Survey Corps, created the Long-Range Scouting Formation, which cut the Corps' losses on expeditions. He is known for staking everything on unorthodox strategies.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Attack_on_Titan_characters",
+      "preuve": "The 13th Commander of the Survey Corps [...] he has a reputation for gambling everything on unorthodox battle strategies. A shrewd, bold and charismatic leader [...] Erwin developed the Long-Range Scouting Formation, which substantially reduced the Survey Corps' death toll during its expeditions",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 5,
+      "question": "Who is this? Clues: An energetic Survey Corps squad leader / Obsessed with studying Titans / Famed for eccentric experiments",
+      "answer": "Hange Zoë",
+      "explanation": "Hange Zoë, a scientist who studies the Titans, shows little fear around them. That is why Hange is so ecstatic on first meeting Eren.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Attack_on_Titan_characters",
+      "preuve": "Hange is a bespectacled Survey Corps veteran and the leader of 4th Squad. A scientist who studies the Titans, Hange shows little fear when interacting with them, and is thus ecstatic when initially meeting Eren. [...]",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 6,
+      "question": "Who is this? Clues: A blunt, hot-headed cadet / First aims for a safe life in the Military Police / The author's favourite character",
+      "answer": "Jean Kirstein",
+      "explanation": "Jean Kirstein graduates sixth in his class and hopes to live safely inside Wall Sina. Isayama counts him among his favorites because he says what he thinks.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Attack_on_Titan_characters",
+      "preuve": "he initially planned to join the Military Police in order to live safely within Wall Sina and manages to graduate within the top ten of his class, ranking sixth. [...] Isayama has said that Jean was one of his favorite characters because he says what he thinks.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 7,
+      "question": "Who is this? Clues: A cheerful, quick-footed cadet / Has a shaved head / A loyal streak",
+      "answer": "Connie Springer",
+      "explanation": "Connie Springer's instructor praises his balance on the vertical maneuvering equipment but says he makes strategic mistakes. He ranks eighth in his class.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Attack_on_Titan_characters",
+      "preuve": "Connie hails from the Ragako District of Wall Rose. [...] His training instructor describes him as having a good sense of balance and performing well with the vertical maneuvering equipment, but that he also has a slow mind and makes strategic mistakes.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 8,
+      "question": "Who is this? Clues: A food-loving cadet from a hunting village / Nicknamed Potato Girl / A sharp eye and a steady aim",
+      "answer": "Sasha Blouse",
+      "explanation": "Sasha Blouse earned the nickname Potato Girl by eating a potato during a training drill. She struggles, though, with structure and authority.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Attack_on_Titan_characters",
+      "preuve": "Sasha is a hunter from the mountainous Dauper District. [...] She seems obsessed with food and was nicknamed \"Potato Girl\" for eating one during a military training drill.",
+      "statut": "PROPOSE",
+      "raison": ""
+    },
+    {
+      "q_index": 9,
+      "question": "Who is this? Clues: A kind, level-headed cadet / Aims to join the Military Police and serve the king / His name is written マルコ・ボット in Japanese",
+      "answer": "Marco Bott",
+      "explanation": "Marco Bott ranked seventh in the trainee class and grows close to Armin and Jean. He comes from the Jinae District.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_Attack_on_Titan_characters",
+      "preuve": "Ranked seventh of the trainee class, Marco is from the Jinae District and becomes close friends with Armin and Jean. He was known to be a \"goody-two-shoes\" and aspired to join the Military Police so he could serve King Fritz",
+      "statut": "PROPOSE",
+      "raison": ""
+    }
+  ],
+  "quiz_fixes": [
+    {
+      "q_index": 0,
+      "field": "clues[0]",
+      "today": "A boy from Shiganshina",
+      "proposed": "Graduates fifth in his cadet class",
+      "reason": "Accuracy: the Wikipedia character list does not name Eren's home town; the new clue is stated there."
+    },
+    {
+      "q_index": 1,
+      "field": "clues[2]",
+      "today": "His name is written ミカサ・アッカーマン in Japanese",
+      "proposed": "Her name is written ミカサ・アッカーマン in Japanese",
+      "reason": "Pronoun: Mikasa is a woman."
+    },
+    {
+      "q_index": 3,
+      "field": "options+correct",
+      "today": "Levi Ackerman",
+      "proposed": "Levi",
+      "reason": "Spoiler: the character list says Kenny Ackerman later reveals the name Levi Ackerman, after this quiz's first-season scope."
+    },
+    {
+      "q_index": 4,
+      "field": "options",
+      "today": "Levi Ackerman",
+      "proposed": "Levi",
+      "reason": "Same spoiler as q3: the surname is revealed after the first season."
+    },
+    {
+      "q_index": 3,
+      "field": "explanation answer",
+      "today": "Levi Ackerman",
+      "proposed": "Levi",
+      "reason": "Follows the q3 fix."
+    },
+    {
+      "q_index": 3,
+      "field": "clues[0]",
+      "today": "A blunt, cleanliness-obsessed Survey Corps captain",
+      "proposed": "A blunt clean freak who heads an elite Survey Corps squad",
+      "reason": "Accuracy: the character list says he is blunt, a bit of a clean freak and head of an elite squad; captain is only implied by the Squad Levi entry."
+    },
+    {
+      "q_index": 2,
+      "field": "clues[0]",
+      "today": "Eren's bookish childhood friend",
+      "proposed": "Eren's and Mikasa's other childhood friend",
+      "reason": "Accuracy: the character list never calls Armin bookish."
+    },
+    {
+      "q_index": 2,
+      "field": "clues[1]",
+      "today": "Physically frail but a sharp strategist",
+      "proposed": "Falls behind in combat, but uses his brain and strategy",
+      "reason": "Accuracy: the character list says he fell behind in combat and endurance and used his brain and strategic abilities; it never says frail."
+    },
+    {
+      "q_index": 4,
+      "field": "clues[0]",
+      "today": "The calculating commander of the Survey Corps",
+      "proposed": "The shrewd 13th Commander of the Survey Corps",
+      "reason": "Accuracy: the character list says shrewd, bold and charismatic, not calculating."
+    },
+    {
+      "q_index": 4,
+      "field": "clues[1]",
+      "today": "Drives humanity to push expeditions beyond the walls",
+      "proposed": "Developed the Long-Range Scouting Formation",
+      "reason": "Accuracy: the first clue is not stated on the Wikipedia character list; the new one is."
+    },
+    {
+      "q_index": 5,
+      "field": "clues[0]",
+      "today": "An energetic Survey Corps squad leader",
+      "proposed": "A bespectacled Survey Corps veteran",
+      "reason": "Accuracy: the character list never calls Hange energetic; it says bespectacled veteran."
+    },
+    {
+      "q_index": 5,
+      "field": "clues[1]",
+      "today": "Obsessed with studying Titans",
+      "proposed": "A scientist who studies the Titans",
+      "reason": "Accuracy: the character list says scientist who studies the Titans, not obsessed."
+    },
+    {
+      "q_index": 5,
+      "field": "clues[2]",
+      "today": "Famed for eccentric experiments",
+      "proposed": "Leads the Survey Corps' 4th Squad",
+      "reason": "Accuracy: eccentric experiments are not on the character list; the 4th Squad is, and it stays inside the first season."
+    },
+    {
+      "q_index": 6,
+      "field": "clues[2]",
+      "today": "The author's favourite character",
+      "proposed": "One of the author's favourite characters",
+      "reason": "Accuracy: the character list says Isayama named Jean one of his favorite characters."
+    },
+    {
+      "q_index": 7,
+      "field": "clues[0]",
+      "today": "A cheerful, quick-footed cadet",
+      "proposed": "A cheerful, upbeat cadet",
+      "reason": "Accuracy: quick-footed is not on the character list; outgoing and upbeat is."
+    },
+    {
+      "q_index": 7,
+      "field": "clues[1]",
+      "today": "Has a shaved head",
+      "proposed": "Sports a buzz cut",
+      "reason": "Wording: the character list says buzz cut."
+    },
+    {
+      "q_index": 7,
+      "field": "clues[2]",
+      "today": "A loyal streak",
+      "proposed": "From the Ragako District of Wall Rose",
+      "reason": "Accuracy: a loyal streak is not on the character list; the district is."
+    },
+    {
+      "q_index": 8,
+      "field": "clues[0]",
+      "today": "A food-loving cadet from a hunting village",
+      "proposed": "A food-loving hunter from the Dauper District",
+      "reason": "Accuracy: the character list says she is a hunter from the mountainous Dauper District."
+    },
+    {
+      "q_index": 8,
+      "field": "clues[2]",
+      "today": "A sharp eye and a steady aim",
+      "proposed": "Skilled with a bow, with remarkable hearing",
+      "reason": "Accuracy: sharp eye and steady aim are not on the character list; bow skill and hearing are."
+    },
+    {
+      "q_index": 9,
+      "field": "clues[0]",
+      "today": "A kind, level-headed cadet",
+      "proposed": "Known as a goody-two-shoes",
+      "reason": "Accuracy: kind and level-headed are not on the character list; goody-two-shoes is."
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+ "slug": "net-check-haikyu-true-or-false",
+ "intro": "Ten statements about Haikyu!!: its author, its magazine, the anime seasons and Hinata first steps. A light test for fans of the volleyball series that gives away no match result.",
+ "items": [
+  {
+   "q_index": 0,
+   "question": "Haruichi Furudate is the single creator behind Haikyu!!, handling both the story and the drawings.",
+   "answer": "True",
+   "explanation": "Yes, Furudate did both. Much later came a 16-page one-shot by the same hand on Karasuno against Nekoma, published in February 2024.",
+   "source_url": "https://en.wikipedia.org/wiki/Haikyu!!",
+   "preuve": "A 16-page special one-shot chapter written and illustrated by Furudate, centered on Karasuno High vs.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 1,
+   "question": "Weekly Shōnen Jump magazine carried the manga from February 2012 until July 2020, published by Kodansha.",
+   "answer": "False",
+   "explanation": "The dates are right but the publisher is not: Weekly Shonen Jump is published by Shueisha.",
+   "source_url": "https://en.wikipedia.org/wiki/Haikyu!!",
+   "preuve": "It was serialized in Shueisha's shōnen manga magazine Weekly Shōnen Jump from February 2012 to July 2020, with its chapters collected in 45 tankōbon volumes.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 2,
+   "question": "The first two seasons each switched songs halfway through, so each of them has two openings and two endings.",
+   "answer": "True",
+   "explanation": "Seasons one and two each changed songs at episode 14. Season three, at only ten episodes, kept a single opening.",
+   "source_url": "https://en.wikipedia.org/wiki/Haikyu!!",
+   "preuve": "From episodes 1-13, the opening theme song is \"Imagination\" by Spyair, while the ending theme song is \"Tenchi Gaeshi\" by Nico Touches the Walls.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 3,
+   "question": "The first season of the anime has 13 episodes.",
+   "answer": "False",
+   "explanation": "The first season has 25 episodes. The third is the short one, with 10.",
+   "source_url": "https://en.wikipedia.org/wiki/Haikyu!!",
+   "preuve": "An anime television series adaptation produced by Production I.G, aired on MBS from April to September 2014, with 25 episodes.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 4,
+   "question": "The TV anime has 85 episodes over four seasons.",
+   "answer": "True",
+   "explanation": "The four seasons run 25, 25, 10 and 25 episodes, which adds up to 85.",
+   "source_url": "https://en.wikipedia.org/wiki/Haikyu!!",
+   "preuve": "A third season aired from October to December 2016, with 10 episodes.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 5,
+   "question": "The manga reached television in autumn 2014 through Production I.G.",
+   "answer": "False",
+   "explanation": "Production I.G first aired the anime in April 2014, so it was a spring start.",
+   "source_url": "https://en.wikipedia.org/wiki/Haikyu!!",
+   "preuve": "An anime television series adaptation produced by Production I.G, aired on MBS from April to September 2014, with 25 episodes.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 6,
+   "question": "The TV anime has seven opening songs and seven ending songs.",
+   "answer": "True",
+   "explanation": "Seasons one, two and four have two openings and two endings each, season three has one of each, and that makes seven.",
+   "source_url": "https://en.wikipedia.org/wiki/Haikyu!!",
+   "preuve": "From episodes 1-13, the opening theme song is \"Imagination\" by Spyair, while the ending theme song is \"Tenchi Gaeshi\" by Nico Touches the Walls.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 7,
+   "question": "Hinata won Best Boy at the first Crunchyroll Anime Awards.",
+   "answer": "False",
+   "explanation": "The award came later than the first ceremony: Hinata was named Best Boy at the 5th Crunchyroll Anime Awards.",
+   "source_url": "https://en.wikipedia.org/wiki/Haikyu!!",
+   "preuve": "At the 5th Crunchyroll Anime Awards, Shoyo Hinata was awarded \"Best Boy\" while he was nominated for \"Best Protagonist\".",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 8,
+   "question": "Hinata joins Karasuno after he sees a small ace called the Little Giant on TV.",
+   "answer": "True",
+   "explanation": "A glimpse of Karasuno at the national tournament on TV, and of the player nicknamed the Little Giant, is what hooks Hinata.",
+   "source_url": "https://en.wikipedia.org/wiki/Haikyu!!",
+   "preuve": "Junior high school student, Shoyo Hinata, becomes obsessed with volleyball after catching a glimpse of Karasuno High School playing in the Nationals on TV. Of short stature himself, Hinata is inspired by a player the commentators nickname 'The Little Giant'",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 9,
+   "question": "The first OVA, about the arrival of Lev Haiba, was shown at Comiket on November 9, 2014.",
+   "answer": "False",
+   "explanation": "The date is right, but the first OVA premiered at Jump Festa, not at Comiket.",
+   "source_url": "https://en.wikipedia.org/wiki/Haikyu!!",
+   "preuve": "The first, \"The Arrival of Haiba Lev\", premiered at the Jump Festa on November 9, 2014, and was released on March 4, 2015, in a limited-edition DVD release of the anime Haikyu!!, along with the 15th edition of the manga, while the second, \"VS Failing Grades\", premiered at the Jump Festa on November 3, 2015, and was released on May 2, 2016, in a limited-edition DVD release of Haikyu!!, along with t",
+   "statut": "PROPOSE",
+   "raison": ""
+  }
+ ],
+ "quiz_fixes": [
+  {
+   "q_index": 2,
+   "field": "question",
+   "today": "The first two seasons each switched songs halfway through, so every season has two openings and two endings.",
+   "proposed": "The first two seasons each switched songs halfway through, so each of them has two openings and two endings.",
+   "why": "\"every season\" reads as all four seasons, and season 3 has one opening and one ending."
+  }
+ ]
+}

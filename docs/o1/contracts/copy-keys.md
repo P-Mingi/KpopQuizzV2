@@ -92,7 +92,7 @@ are removed and nothing is reserved for them (the anime and kpop welcome cards w
 | `anime.o2` | quizzes: one key per slot of the twin `quizzes-page.tsx` and `controls.tsx` (CR-001, row 31) | |
 | `anime.o2` | lists: one title and one lede per twin list page: popularToday, popularThisWeek, popularThisMonth, new, mostLiked, trending (CR-001, rows 31b to 32c) | |
 | `anime.o2` | triviaIndex: one key per section of the twin `/trivia` (CR-001, row 33) | |
-| `anime.o3` | spoiler: safeForYou, covers, gatedQuestion, interstitialTitle, interstitialBody, showAnyway, setProgress | S (rendered only on the rows that list A5: 3, 5, 6, 9, 15, 23, 23b, 25 of TWINS.md; Q0a spoiler case) |
+| `anime.o3` | spoiler: safeForYou, covers, gatedQuestion, interstitialTitle, interstitialBody, showAnyway, setProgress, note, mangaNote, questions.one, questions.other, answers.one, answers.other | S (rendered only on the rows that list A5: 3, 5, 6, 9, 15, 23, 23b, 25 of TWINS.md; Q0a spoiler case) |
 | `anime.o3` | shield: title, progressLabel, spoilerFree, showEverything | S |
 | `anime.o3` | report: action, sent, covered | |
 | `anime.o3` | results: keepPlaying, share, playAgain | |

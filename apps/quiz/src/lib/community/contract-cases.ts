@@ -685,8 +685,8 @@ export const CASES: ContractCase[] = [
   {
     id: 'posts.polls-are-for-trusted-and-hide-results-under-5', title: 'polls need a trusted member; results show from 5 votes only',
     steps: [
-      st('service', 'cm_post_create', POST('mira', { p_poll: { options: ['A', 'B'], closes_at: '2026-12-30T00:00:00.000Z' } }), bad('poll_locked')),
-      st('service', 'cm_post_create', POST('hanbyul', { p_poll: { options: ['A'], closes_at: '2026-12-30T00:00:00.000Z' } }), bad('poll_invalid')),
+      st('service', 'cm_post_create', (c) => POST('mira', { p_poll: { options: ['A', 'B'], closes_at: new Date(c.driver.now() + 12 * 3600_000).toISOString() } })(c), bad('poll_locked')),
+      st('service', 'cm_post_create', (c) => POST('hanbyul', { p_poll: { options: ['A'], closes_at: new Date(c.driver.now() + 12 * 3600_000).toISOString() } })(c), bad('poll_invalid')),
       st('service', 'cm_post_create', (c) => POST('hanbyul', { p_poll: { options: ['Era one', 'Era two'], closes_at: new Date(c.driver.now() + 2 * 86400_000).toISOString() } })(c), { save: 'p' }),
       st('service', 'cm_poll_vote', (c) => ({ p_actor: c.u('mira'), p_poll: (c.v.p as { post: { poll: { id: number } } }).post.poll.id, p_option_id: 1 }), { check: ((r: { poll: { results: unknown; voted: boolean } }) => expect([r.poll.voted, r.poll.results]).toEqual([true, null])) as never }),
       st('service', 'cm_poll_vote', (c) => ({ p_actor: c.u('mira'), p_poll: (c.v.p as { post: { poll: { id: number } } }).post.poll.id, p_option_id: 2 }), bad('already_voted')),
@@ -1187,9 +1187,9 @@ export const CASES: ContractCase[] = [
   {
     id: 'cron.daily-is-idempotent-and-sets-trusted-and-bands', title: 'cm_daily replaces the day (a second run changes nothing), recomputes trusted and bands, archives and purges',
     steps: [
-      st('service', 'cm_daily', () => ({ p_day: '2026-11-24' }), { save: 'a' }),
-      st('service', 'cm_daily', () => ({ p_day: '2026-11-24' }), { check: ((r: { stats_rows: number }, c: Ctx) => expect(r.stats_rows).toBe((c.v.a as { stats_rows: number }).stats_rows)) as never }),
-      st('service', 'cm_stats', (c) => ({ p_actor: c.u('mingi'), p_site: 'kpop', p_from: '2026-11-24', p_to: '2026-11-24' }), { check: ((r: { rows: Array<{ space_id: number | null }> }) => { expect(r.rows.length).toBe(3); expect(r.rows.filter((x) => x.space_id === null).length).toBe(1); }) as never }),
+      st('service', 'cm_daily', (c) => ({ p_day: new Date(c.driver.now()).toISOString().slice(0, 10) }), { save: 'a' }),
+      st('service', 'cm_daily', (c) => ({ p_day: new Date(c.driver.now()).toISOString().slice(0, 10) }), { check: ((r: { stats_rows: number }, c: Ctx) => expect(r.stats_rows).toBe((c.v.a as { stats_rows: number }).stats_rows)) as never }),
+      st('service', 'cm_stats', (c) => ({ p_actor: c.u('mingi'), p_site: 'kpop', p_from: new Date(c.driver.now()).toISOString().slice(0, 10), p_to: new Date(c.driver.now()).toISOString().slice(0, 10) }), { check: ((r: { rows: Array<{ space_id: number | null }> }) => { expect(r.rows.length).toBe(3); expect(r.rows.filter((x) => x.space_id === null).length).toBe(1); }) as never }),
       st('service', 'cm_site_facts', (c) => ({ p_actor: c.u('mingi'), p_site: 'kpop' }), { check: ((r: { open_fandom_spaces: number }) => expect(r.open_fandom_spaces).toBe(1)) as never }),
       st('service', 'cm_admin_spaces', (c) => ({ p_actor: c.u('mingi') }), { check: ((r: { spaces: unknown[] }) => expect(r.spaces.length).toBe(4)) as never }),
       st('service', 'cm_admin_spaces', (c) => ({ p_actor: c.u('dawoon') }), bad('forbidden')),

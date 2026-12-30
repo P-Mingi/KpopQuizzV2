@@ -44,6 +44,16 @@ def option_labels(x):
     return [o if isinstance(o, str) else o.get('label', '') for o in x.get('options', [])]
 
 
+# A5 as of 2026-12-26, "never visible without a click": the closed blocks may hold tagged text, the rest of the page may not.
+SPOILER_BLOCK = re.compile(r'<div data-nosnippet=""><details class="p4-acc p4-review anime-o3-spoil">.*?</details></div>', re.S)
+
+
+def outside_spoiler_blocks(html):
+    """The page without the closed blocks and without its scripts but JSON-LD: the page data (self.__next_f) holds the
+    blocks' text too. The same cut as e2e/o1/C3/network.o1.ts."""
+    return re.sub(r'<script(?![^>]*ld\+json)[\s\S]*?</script>', '', SPOILER_BLOCK.sub('', html))
+
+
 def tagged_text_in(html, x, quiz):
     """True when the question, its fun fact, a clue, or a distinctive option (15+ characters and not also used by a
     spoiler-free question of the same quiz) is readable in the HTML."""
@@ -108,7 +118,7 @@ for slug in SERIES:
                 miss.append(f'/q/{q["slug"]}: no spoiler gate')
             for x in tagged:
                 n['tagged_total'] += 1
-                if tagged_text_in(qh, x, q):
+                if tagged_text_in(outside_spoiler_blocks(qh), x, q):
                     n['tagged_leaks'] += 1
                     miss.append(f'/q/{q["slug"]}: tagged question text in the HTML: {x["question"][:50]}')
         else:

@@ -1,0 +1,89 @@
+{
+  "bank_id": "2e56e897-2c94-4c42-8c60-f7eed5564cde",
+  "scheduled_date": "2027-01-08",
+  "title": "Naruto Playlist: Who Sang the Openings",
+  "intro": "Eight questions on the bands and singers behind opening songs of Naruto and Naruto: Shippuden. Each explanation adds a detail about the act from its own Wikipedia page.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Which band performed Guren, the 15th opening of Naruto: Shippuden?",
+      "answer": "DOES",
+      "explanation": "DOES, a three-piece rock band formed in Fukuoka in 2000, released Guren in summer 2014. Its earlier single Donten was the fifth opening of Gintama.",
+      "source_url": "https://en.wikipedia.org/wiki/Does_(band)",
+      "preuve": "DOES is a three-piece Japanese rock band. DOES was formed in 2000 in the Fukuoka prefecture [...] In 2008, their sixth single \"Donten\" reached third on the Oricon weekly music ranking charts. It was also the fifth opening for the anime Gintama. [...] In summer 2014 they released a CD single called \"Guren\"",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1347071489."
+    },
+    {
+      "q_index": 1,
+      "question": "Which band performed Silhouette, the 16th opening of Naruto: Shippuden?",
+      "answer": "Kana-Boon",
+      "explanation": "Kana-Boon released Silhouette on November 26, 2014. Revived on social media in late 2025, it spent three weeks in a row at the top of Japan's TikTok music chart.",
+      "source_url": "https://en.wikipedia.org/wiki/Silhouette_(Kana-Boon_song)",
+      "preuve": "The single was released on November 26, 2014 [...] By November, the song had topped Japan's TikTok music chart for three consecutive weeks.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1379275078."
+    },
+    {
+      "q_index": 2,
+      "question": "Which band performed Seishun Kyosokyoku, the fifth opening of Naruto?",
+      "answer": "Sambomaster",
+      "explanation": "Sambomaster is fronted by singer and guitarist Takashi Yamaguchi. The trio released its first album on a major label in 2003, the same year it played Rookie GO GO at the Fuji Rock festival.",
+      "source_url": "https://en.wikipedia.org/wiki/Sambomaster",
+      "preuve": "Lead vocalist and guitarist Takashi Yamaguchi [...] The year 2003 saw the release of their very first major-label album, Atarashiki Nihongo Rock no Michi to Hikari and a live performance at the Fuji Rock festival's Rookie GO GO",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1331817481."
+    },
+    {
+      "q_index": 3,
+      "question": "Which singer performed Closer, the fourth opening of Naruto: Shippuden?",
+      "answer": "Joe Inoue",
+      "explanation": "Joe Inoue, born and raised in Los Angeles, plays every instrument on his recordings. He says manga and anime are how he learned Japanese.",
+      "source_url": "https://en.wikipedia.org/wiki/Joe_Inoue",
+      "preuve": "He was born and raised in Los Angeles, California, to two Japanese immigrants. [...] Inoue performs every instrument on his recordings [...] He claims to have learned Japanese by reading manga and watching anime.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1355737024."
+    },
+    {
+      "q_index": 4,
+      "question": "Which band performed Distance, the second opening of Naruto: Shippuden?",
+      "answer": "Long Shot Party",
+      "explanation": "Long Shot Party, a six-piece ska band formed in Sendai in 1998, put out Distance in January 2008 as its first major-label single. It announced its breakup in December 2010.",
+      "source_url": "https://en.wikipedia.org/wiki/Long_Shot_Party",
+      "preuve": "Long Shot Party was a Japanese six-piece ska band, formed in Sendai, 1998. [...] released their first major single, \"Distance\", in January 2008 [...] The band announced their disbandment in December 2010.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1322432688."
+    },
+    {
+      "q_index": 5,
+      "question": "Which act performed LINE, the 18th opening of Naruto: Shippuden?",
+      "answer": "Sukima Switch",
+      "explanation": "Sukima Switch, the duo of Takuya Ōhashi and Shintarō Tokita, released LINE as its 23rd single on November 11, 2015. Their 22nd single, Hoshi no Utsuwa, ends The Last: Naruto the Movie.",
+      "source_url": "https://en.wikipedia.org/wiki/Sukima_Switch",
+      "preuve": "consisting of core members Takuya Ōhashi [...] and Shintarō Tokita [...] Their 22nd single, \"Hoshi no Utsuwa\", is the ending theme song for the anime film The Last: Naruto the Movie. Their 23rd single, \"LINE\" [...] 23rd single, \"LINE\", November 11, 2015",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1377073743."
+    },
+    {
+      "q_index": 6,
+      "question": "Which band performed Kanashimi wo Yasashisa ni, the third opening of Naruto?",
+      "answer": "Little by Little",
+      "explanation": "Little by Little, a pop rock band made up of vocalist Hideco and Tetsuhiko, also sang Kimi Monogatari, used as the third Shippūden ending.",
+      "source_url": "https://en.wikipedia.org/wiki/Little_by_Little_(band)",
+      "preuve": "Little by Little was a Japanese pop rock band, consisting of vocalist Hideco and Tetsuhiko. [...] and \"Kimi Monogatari\", the third closing theme of Naruto: Shippūden.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1373076632."
+    },
+    {
+      "q_index": 7,
+      "question": "Which band performed No Boy No Cry, an opening song of Naruto?",
+      "answer": "Stance Punks",
+      "explanation": "Stance Punks, a punk rock band formed in 1998, made its name playing a rooftop venue in Shimokitazawa. Its song I Wanna Be became an ending theme of Soul Eater.",
+      "source_url": "https://en.wikipedia.org/wiki/Stance_Punks",
+      "preuve": "Stance Punks are a Japanese punk rock band, formed in 1998. The band gained fame through their performances at a rooftop live-venue in Shimokitazawa. [...] the song \"I Wanna Be\" was used as the ending theme song for the anime Soul Eater.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1350831151."
+    }
+  ],
+  "quiz_fixes": []
+}

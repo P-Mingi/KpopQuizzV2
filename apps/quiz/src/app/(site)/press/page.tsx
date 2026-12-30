@@ -118,7 +118,7 @@ export default async function PressPage(): Promise<React.ReactElement> {
       <h2 className={H2}>Who runs kpopquiz.org?</h2>
       <p>
         kpopquiz.org is run by {FOUNDER.name}, its founder. It is an independent fan site: it is not affiliated
-        with any artist, label or agency. Fans write the quizzes; see{' '}
+        with any artist, label or agency. Fans and the Team write the quizzes; see{' '}
         <Link href="/about" className={A}>about kpopquiz.org</Link> and the{' '}
         <Link href="/editorial-policy" className={A}>editorial policy</Link>.
       </p>
@@ -162,7 +162,7 @@ export default async function PressPage(): Promise<React.ReactElement> {
         <CopyCredit text={REPORT_CREDIT} />
       </div>
       <p className="mt-3">
-        The quizzes are written by fans and stay theirs: they are not under this licence. To show a quiz on your
+        The quizzes are written by fans and the Team: they are not under this licence. To show a quiz on your
         site, use the &quot;Embed this quiz&quot; button on its page. It adds a visible credit link, which you may
         mark nofollow.
       </p>

@@ -1,0 +1,87 @@
+{
+ "slug": "karakura-roll-call-who-is-this",
+ "intro": "Eight faces from the opening arc of Bleach, each to name from three clues. It is made for newcomers: Soul Reapers, classmates, family and the shopkeeper of Karakura Town.",
+ "items": [
+  {
+   "q_index": 0,
+   "question": "Who is this hero? Clues: The lead of the story / A Substitute Soul Reaper / His name is written 黒崎 一護 in Japanese",
+   "answer": "Ichigo Kurosaki",
+   "explanation": "Ichigo is the tall orange-haired student at the centre of Bleach. He becomes a Substitute Soul Reaper after absorbing most of Rukia Kuchiki's powers.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Bleach_characters",
+   "preuve": "A tall orange-haired high school student, Ichigo becomes a \"Substitute Soul Reaper\" after unintentionally absorbing most of Rukia Kuchiki's powers.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 1,
+   "question": "Who is this Soul Reaper? Clues: A Soul Reaper from the Soul Society / She hands her powers to the hero / Her name is written 朽木 ルキア in Japanese",
+   "answer": "Rukia Kuchiki",
+   "explanation": "Her job in Karakura Town is to destroy hollows. She first runs into Ichigo inside his own house, unaware that he is able to see her.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Bleach_characters",
+   "preuve": "She meets Ichigo for the first time when she breaks into his house, not knowing that he can see her.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 2,
+   "question": "Who is this classmate? Clues: Ichigo's classmate / Commands a group of protective spirits / Her name is written 井上 織姫 in Japanese",
+   "answer": "Orihime Inoue",
+   "explanation": "She has shared Ichigo's class for a long time and counts among his best friends. Later she gains a godlike ability to warp reality by rejecting past phenomena.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Bleach_characters",
+   "preuve": "Orihime Inoue (井上 織姫, Inoue Orihime) is a long-time classmate of Ichigo and one of his closest friends.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 3,
+   "question": "Who is this Quincy? Clues: A classmate of the hero / A descendant of the Quincy / His name is written 石田 雨竜 in Japanese",
+   "answer": "Uryū Ishida",
+   "explanation": "Uryu comes from an almost extinct line of hollow-hunting archers. He starts as an antagonist with a deep grudge against Soul Reapers and later becomes an ally.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Bleach_characters",
+   "preuve": "He bears a deep grudge against all Soul Reapers, including Ichigo, and is an early antagonist in the series, along with a double-agent for Yhwach in the Thousand-Year Blood War arc.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 4,
+   "question": "Who is this tall classmate? Clues: Known by a short nickname / A very tall and quiet classmate / His name is written 茶渡 泰虎 in Japanese",
+   "answer": "Yasutora Sado",
+   "explanation": "Yasutora Sado goes by Chad. At 6 feet 5 inches he towers over his class, yet he would rather not fight unless it is to protect someone.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Bleach_characters",
+   "preuve": "Yasutora Sado (茶渡 泰虎, Sado Yasutora), better known as Chad (チャド, Chado), is one of Ichigo's friends at school.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 5,
+   "question": "Who is this shopkeeper? Clues: Owner of a shop in the human world / A laid-back keen inventor / His name is written 浦原 喜助 in Japanese",
+   "answer": "Kisuke Urahara",
+   "explanation": "Kisuke Urahara runs the Urahara Shop and earned the nickname Mr. Hat-and-Clogs. Behind the lazy manner is a sharp and inventive mind.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Bleach_characters",
+   "preuve": "Kisuke Urahara (浦原 喜助, Urahara Kisuke) is the owner of the Urahara Shop, whose habit of wearing traditional Japanese wooden sandals and a bucket hat earned him the nickname \"Mr. Hat-and-Clogs\" (ゲタ帽子, geta-bōshi).",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 6,
+   "question": "Who is Ichigo's father? Clues: Ichigo's father / Head of the Kurosaki family / His name is written 黒崎 一心 in Japanese",
+   "answer": "Isshin Kurosaki",
+   "explanation": "Isshin is first shown as an easygoing father to Ichigo and to his two younger sisters, Karin and Yuzu.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Bleach_characters",
+   "preuve": "Isshin Kurosaki (黒崎 一心, Kurosaki Isshin) is, at the beginning of the series, the unassuming father of Ichigo, Karin and Yuzu, and the head of the family.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 7,
+   "question": "Which Mod-Soul is this? Clues: A Mod-Soul / The Mod-Soul who shows up before any other / His name is written コン in Japanese",
+   "answer": "Kon",
+   "explanation": "Kon is a Mod-Soul built for leg strength. He ends up living with Ichigo and is mostly there to make the reader laugh.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Bleach_characters",
+   "preuve": "Kon (コン) is the first Mod-Soul to appear in Bleach, designated an Underpod (部下強化型（アンダーポッド）, Andāpoddo; Japanese for \"Lower Part-Strengthened Form\") model with strong leg strength.",
+   "statut": "PROPOSE",
+   "raison": ""
+  }
+ ],
+ "quiz_fixes": []
+}

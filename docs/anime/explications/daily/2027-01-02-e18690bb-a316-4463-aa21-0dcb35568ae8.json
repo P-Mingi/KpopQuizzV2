@@ -1,0 +1,105 @@
+{
+  "bank_id": "e18690bb-a316-4463-aa21-0dcb35568ae8",
+  "scheduled_date": "2027-01-02",
+  "title": "Odd One Out: Born Online or in Print",
+  "intro": "Eight rounds of four titles: three began in a printed magazine and one began online as a web novel. Each explanation tells where and when that web novel first appeared, from the series' Wikipedia page.",
+  "items": [
+    {
+      "q_index": 0,
+      "question": "Three of these began in a printed magazine. Which one began as a web novel?",
+      "answer": {
+        "label": "KonoSuba"
+      },
+      "explanation": "KonoSuba ran on Shōsetsuka ni Narō from December 2012 to October 2013, posted by Akatsuki as Jitakukeibihei. Once it came out as a book, the online text was taken down on December 10, 2013.",
+      "source_url": "https://en.wikipedia.org/wiki/KonoSuba",
+      "preuve": "Akatsuki released the original web novel series on Shōsetsuka ni Narō from December 20, 2012, to October 21, 2013, under the pen name Jitakukeibihei. Following its publication as a book, the web novel was removed from the website on December 10, 2013.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384421829."
+    },
+    {
+      "q_index": 1,
+      "question": "Three of these started in a printed magazine. Which one was first posted online as a web novel?",
+      "answer": {
+        "label": "Overlord"
+      },
+      "explanation": "Overlord first appeared in 2010 on the novel site Arcadia, then on Shōsetsuka ni Narō in 2012, before Enterbrain released the first printed volume on July 30, 2012.",
+      "source_url": "https://en.wikipedia.org/wiki/Overlord_(novel_series)",
+      "preuve": "began its serialization online in 2010 via the novel publishing website Arcadia. It was also uploaded to the novel publishing website Shōsetsuka ni Narō in 2012, prior to Enterbrain's acquisition. The first volume was released on July 30, 2012.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1382190939."
+    },
+    {
+      "q_index": 2,
+      "question": "Which of these stories was first published online at Shosetsuka ni Naro, not in a printed magazine?",
+      "answer": {
+        "label": "Mushoku Tensei"
+      },
+      "explanation": "Mushoku Tensei went up on Shōsetsuka ni Narō in November 2012. Rifujin na Magonote discovered the site while reading Re:Monster by Kanekiru Kogitsune.",
+      "source_url": "https://en.wikipedia.org/wiki/Mushoku_Tensei",
+      "preuve": "The series was originally published online at Shōsetsuka ni Narō in November 2012. [...] he was reading Kanekiru Kogitsune's Re:Monster, where he learned of the web fiction website Shōsetsuka ni Narō.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1384614694."
+    },
+    {
+      "q_index": 3,
+      "question": "Three of these began in print. Which one was serialized online as a web novel from 2013 to 2016?",
+      "answer": {
+        "label": "That Time I Got Reincarnated as a Slime"
+      },
+      "explanation": "Fuse posted it on Shōsetsuka ni Narō from February 20, 2013, to January 1, 2016. Micro Magazine then printed it as light novels, 23 volumes released from 2014 to 2025.",
+      "source_url": "https://en.wikipedia.org/wiki/That_Time_I_Got_Reincarnated_as_a_Slime",
+      "preuve": "Fuse originally serialized the series as a web novel on the user-generated content site Shōsetsuka ni Narō between February 20, 2013, and January 1, 2016. [...] Micro Magazine, who published the story as a series of light novels from 2014 to 2025 for twenty-three volumes.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1381575839."
+    },
+    {
+      "q_index": 4,
+      "question": "Three of these first appeared in a printed magazine. Which one first appeared as an online novel in 2012?",
+      "answer": {
+        "label": "The Rising of the Shield Hero"
+      },
+      "explanation": "Aneko Yusagi first posted it on Shōsetsuka ni Narō in 2012. The Media Factory light novel, illustrated by Seira Minami, rewrites that web version with a longer storyline.",
+      "source_url": "https://en.wikipedia.org/wiki/The_Rising_of_the_Shield_Hero",
+      "preuve": "| author = Aneko Yusagi | publisher = Shōsetsuka ni Narō | first = 2012 [...] Originally published as a web novel, the series has been re-written with an expanded story-line. The series is currently published by Media Factory and features illustrations by Seira Minami.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1371170534."
+    },
+    {
+      "q_index": 5,
+      "question": "Which of these started as a web novel, among three print-first manga?",
+      "answer": {
+        "label": "Log Horizon"
+      },
+      "explanation": "Mamare Touno began posting it on Shōsetsuka ni Narō, whose name means So You Want to be a Novelist, on April 13, 2010. Enterbrain has printed it as books since March 2011.",
+      "source_url": "https://en.wikipedia.org/wiki/Log_Horizon",
+      "preuve": "It initially appeared in installments on the user-generated content site Shōsetsuka ni Narō (\"So You Want to be a Novelist\") starting on April 13, 2010, and subsequently published in book form by Enterbrain since March 2011.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1379469314."
+    },
+    {
+      "q_index": 6,
+      "question": "Three of these started in a printed magazine. Which one started as a web novel in 2013?",
+      "answer": {
+        "label": "Ascendance of a Bookworm"
+      },
+      "explanation": "Miya Kazuki posted it free to read on Shōsetsuka ni Narō between 2013 and 2017. TO Books printed the first volume in January 2015 and the 33rd and last in December 2023.",
+      "source_url": "https://en.wikipedia.org/wiki/Ascendance_of_a_Bookworm",
+      "preuve": "Ascendance of a Bookworm was originally published by Miya Kazuki as a free-to-read web novel on Shōsetsuka ni Narō from 2013 to 2017. It was acquired by TO Books which published the first volume in print [...] in January 2015. The thirty-third and last volume was published in December 2023.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1383856781."
+    },
+    {
+      "q_index": 7,
+      "question": "Which of these began on a website rather than in a print magazine?",
+      "answer": {
+        "label": "The Eminence in Shadow"
+      },
+      "explanation": "Daisuke Aizawa began posting it on Shōsetsuka ni Narō in May 2018. Enterbrain acquired it that November and has since published seven volumes.",
+      "source_url": "https://en.wikipedia.org/wiki/The_Eminence_in_Shadow",
+      "preuve": "The series is written by Daisuke Aizawa and illustrated by Tōzai. It began serialization online in May 2018 on the user-generated novel publishing website Shōsetsuka ni Narō. It was acquired by Enterbrain in November 2018, who have published seven volumes.",
+      "statut": "PROPOSE",
+      "raison": "Pinned revision 1380156387."
+    }
+  ],
+  "quiz_fixes": []
+}
