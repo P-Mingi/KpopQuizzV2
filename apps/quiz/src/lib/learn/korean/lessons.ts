@@ -182,7 +182,7 @@ export const LESSONS: readonly Lesson[] = [
   },
   {
     k: '정국',
-    name: 'Jungkook',
+    name: 'Jung Kook',
     group: 'BTS',
     rule: { title: 'ㄱ at the bottom', text: 'At the bottom of a block, ㄱ stops short, like the k in "book".', example: 'ㄱ + ㅜ + ㄱ = 국' },
     newLetters: [],

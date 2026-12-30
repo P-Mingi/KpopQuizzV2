@@ -6,7 +6,7 @@ import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { COURSE_AD_COPY, COURSE_AD_URL, courseAdAfter, isCourseAdUrl, type CourseAdPlace } from '@/lib/learn/korean/course-ad';
+import { COURSE_AD_COPY, COURSE_AD_HIDE_KEY, COURSE_AD_HIDE_MS, COURSE_AD_URL, courseAdAfter, hideCourseAd, isCourseAdHidden, isCourseAdUrl, type CourseAdPlace } from '@/lib/learn/korean/course-ad';
 import { ALBUMS } from '@/lib/learn/korean/lessons';
 
 import { CourseAd, CourseAdCard } from './course-ad';
@@ -33,6 +33,22 @@ describe('the 90 Day Korean card', () => {
     expect(html).toContain('target="_blank"');
     expect(html).toContain('>90 Day Korean<');
     expect(html).not.toMatch(/<img|<svg|[\u2013\u2014\u2026]/);
+  });
+
+  it('has a close button, and stays away for 30 days after a click or a close', () => {
+    expect(renderToStaticMarkup(h(CourseAdCard, { place: 'home', url }))).toContain('aria-label="Close this ad"');
+    const kept = new Map<string, string>();
+    const store = () => ({ getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) });
+    const at = Date.UTC(2027, 0, 1);
+    expect(isCourseAdHidden(at, store)).toBe(false);
+    hideCourseAd(at, store);
+    expect(kept.get(COURSE_AD_HIDE_KEY)).toBe(String(at));
+    expect(COURSE_AD_HIDE_MS).toBe(30 * 86_400_000);
+    expect(isCourseAdHidden(at + COURSE_AD_HIDE_MS - 1, store)).toBe(true);
+    expect(isCourseAdHidden(at + COURSE_AD_HIDE_MS, store)).toBe(false);
+    const closed = () => { throw new Error('closed'); };
+    expect(isCourseAdHidden(at, closed)).toBe(false);
+    expect(() => hideCourseAd(at, closed)).not.toThrow();
   });
 
   it('comes after a finished album, a words lesson or a number series, never after another lesson', () => {

@@ -20,12 +20,14 @@ describe('the bar for an article page', () => {
     }
   });
 
-  it('publishes the six sourced and expanded articles whose Korean the owner has read, and nothing else', () => {
+  it('publishes the ten sourced and expanded articles whose Korean the owner has read, and nothing else', () => {
     expect(publishedArticles().map((a) => a.slug)).toEqual([
-      'how-to-read-idol-names-in-hangul', 'oppa-hyung-noona-unnie', 'why-jisoo-is-written-jisu',
-      'kpop-group-names-in-hangul', 'count-to-ten-in-korean', 'korean-final-consonants',
+      'how-to-read-idol-names-in-hangul', 'oppa-hyung-noona-unnie', 'korean-words-in-kpop', 'why-jisoo-is-written-jisu',
+      'how-korean-names-work', 'kpop-group-names-in-hangul', 'korean-for-kpop-concerts', 'count-to-ten-in-korean',
+      'hello-and-thank-you-in-korean', 'korean-final-consonants',
     ]);
     expect(isPublishable(COURSE_ARTICLES.find((a) => a.slug === 'learn-hangul-in-7-days')!)).toBe(false);
+    expect(isPublishable(COURSE_ARTICLES.find((a) => a.slug === 'fan-words-in-korean')!)).toBe(false);
     for (const a of publishedArticles()) expect(bodyWords(a), a.slug).toBeGreaterThanOrEqual(MIN_WORDS);
   });
 
@@ -37,7 +39,7 @@ describe('the bar for an article page', () => {
       expect(a.description!.length >= 120 && a.description!.length <= 160, `${a.slug} ${a.description!.length}`).toBe(true);
       expect(JSON.stringify(a), a.slug).not.toMatch(/[\u2013\u2014\u2026]/);
     }
-    for (const a of COURSE_ARTICLES) for (const s of a.sources ?? []) expect(s.url).toMatch(/^https:\/\/(en\.wikipedia\.org\/wiki\/|www\.koreaherald\.com\/)/);
+    for (const a of COURSE_ARTICLES) for (const s of a.sources ?? []) expect(s.url).toMatch(/^https:\/\/(en\.wikipedia\.org\/wiki\/|www\.koreaherald\.com\/|kdict\.korean\.go\.kr\/standard\/)/);
   });
 
   it('links quizzes of groups that have a page, and writes the BTS member as Wikipedia and the BTS hub do', () => {
@@ -49,7 +51,7 @@ describe('the bar for an article page', () => {
 
   // The Korean of the articles is the reread one: a new word goes to docs/chantier/hangul/CORENNE-A-RELIRE.md first.
   it('holds no Korean the owner has not read', () => {
-    const reread = 'ㄱ ㄲ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅆ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅓ ㅔ ㅜ ㅡ ㅣ 가세요 감사합니다 고마워 구 국 김 김지수 꽃 꿈 나 내일 너 네 넷 노래 누나 눈 뉴진스 니 다섯 다시 대상 동생 둘 떼창 르세라핌 마음 미안해 바람 박 받침 밤 방탄소년단 베이비몬스터 별 보고 블랙핑크 비 빛 사 사랑 사랑해 살 삼 세븐틴 세상 셋 손 수 슬 시간 십 싶었어 아니 아니요 아이브 아홉 안녕 안녕하세요 안녕히 앙코르 언니 에스파 엔하이픈 여덟 여섯 연습생 열 오 오늘 오빠 요 우리 육 응 응원봉 이 이름 이십삼 일 일곱 있 있지 정 정국 제 제니 죄송합니다 지 지금 지수 직캠 진 최고 최애 춤 칠 컴백 파이팅 팔 팬미팅 포토카드 하나 하늘 함께 형 홉'.split(' ');
+    const reread = 'ㄱ ㄲ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅆ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅓ ㅔ ㅜ ㅡ ㅣ 가세요 감사합니다 고마워 구 국 김 김지수 꽃 꿈 나 내일 너 네 넷 노래 누나 눈 뉴진스 니 다섯 다시 대상 동생 둘 떼창 르세라핌 마음 미안해 바람 박 받침 밤 방탄소년단 베이비몬스터 별 보고 블랙핑크 비 빛 사 사랑 사랑해 살 삼 세븐틴 세상 셋 손 수 슬 시간 십 싶었어 아니 아니요 아이브 아홉 안녕 안녕하세요 안녕히 앙코르 언니 에스파 엔하이픈 씨 한국말 김영수 영수 여덟 여섯 연습생 열 오 오늘 오빠 요 우리 육 응 응원봉 이 이름 이십삼 일 일곱 있 있지 정 정국 제 제니 죄송합니다 지 지금 지수 직캠 진 최고 최애 춤 칠 컴백 파이팅 팔 팬미팅 포토카드 하나 하늘 함께 형 홉'.split(' ');
     for (const a of COURSE_ARTICLES) {
       for (const word of JSON.stringify(a).match(/[\u3131-\u318e\uac00-\ud7a3]+/g) ?? []) {
         if (!AWAITING_OWNER.includes(word)) expect(reread, a.slug).toContain(word);
@@ -59,12 +61,24 @@ describe('the bar for an article page', () => {
 
   it('gives no page to an article whose Korean awaits the owner, however complete it is', () => {
     const names = COURSE_ARTICLES.find((a) => a.slug === 'how-korean-names-work')!;
-    expect(awaitsOwner(names)).toBe(true);
-    expect(isPublishable(names)).toBe(false);
-    // Only that: without the word it meets the bar.
-    const read = JSON.parse(JSON.stringify(names).replace(/김영수|영수/g, '지수')) as typeof names;
-    expect(isPublishable(read)).toBe(true);
+    // The owner said yes on 30/12: nothing waits now, and the bar still refuses a word that would.
+    expect(AWAITING_OWNER).toEqual([]);
+    expect(awaitsOwner(names, ['영수'])).toBe(true);
+    expect(isPublishable(names, ['영수'])).toBe(false);
+    expect(isPublishable(names)).toBe(true);
     for (const a of publishedArticles()) expect(awaitsOwner(a), a.slug).toBe(false);
+  });
+
+  it('cites the dictionary next to each word of the vocabulary articles', () => {
+    for (const slug of ['korean-words-in-kpop', 'korean-for-kpop-concerts', 'hello-and-thank-you-in-korean']) {
+      const a = COURSE_ARTICLES.find((x) => x.slug === slug)!;
+      const table = a.body.find((b) => 'table' in b)!;
+      if (!('table' in table)) throw new Error(slug);
+      expect(table.dict, slug).toHaveLength(table.table.length - 1);
+      for (const row of table.dict!) expect(row.length, slug).toBeGreaterThanOrEqual(1);
+      const html = renderToStaticMarkup(h(ArticleView, { article: a, next: [] }));
+      for (const [, wordNo] of table.dict!.flat()) expect(html).toContain(`wordNo=${wordNo}&amp;searchKeywordTo=3`);
+    }
   });
 });
 

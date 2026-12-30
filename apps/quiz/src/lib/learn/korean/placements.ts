@@ -6,7 +6,7 @@ interface Spec { slug: string; name: string; roman?: string; members: readonly s
 
 /** The closed list: the groups whose name the lessons teach to read. A group outside it gets no block. */
 const GROUPS: readonly Spec[] = [
-  { slug: 'bts', name: 'BTS', roman: 'Bang-tan-so-nyeon-dan', members: ['Jin', 'Jimin', 'Jungkook', 'j-hope', 'V'] },
+  { slug: 'bts', name: 'BTS', roman: 'Bang-tan-so-nyeon-dan', members: ['Jin', 'Jimin', 'Jung Kook', 'j-hope', 'V'] },
   { slug: 'blackpink', name: 'BLACKPINK', roman: 'Beul-laek-ping-keu', members: ['Jisoo', 'Lisa', 'Jennie', 'Rosé'] },
   { slug: 'twice', name: 'TWICE', roman: 'Teu-wa-i-seu', members: ['Momo', 'Sana', 'Mina', 'Dahyun', 'Jihyo', 'Nayeon', 'Jeongyeon', 'Chaeyoung', 'Tzuyu'] },
   { slug: 'seventeen', name: 'SEVENTEEN', roman: 'Se-beun-tin', members: [] },
@@ -20,9 +20,6 @@ const GROUPS: readonly Spec[] = [
 ];
 
 export const COURSE_GROUP_SLUGS: readonly string[] = GROUPS.map((g) => g.slug);
-
-/** The spelling the articles use (the lesson keeps its own). */
-const DISPLAY: Record<string, string> = { Jungkook: 'Jung Kook' };
 
 const WORDS = LESSONS.flatMap((l, lesson) => [l, ...l.extras].map((w) => ({ name: w.name, k: w.k, lesson })));
 const wordOf = (name: string): (typeof WORDS)[number] => WORDS.find((w) => w.name === name)!;
@@ -38,7 +35,7 @@ export function groupInKorean(slug: string): GroupKorean | null {
     name: spec.name,
     ko: word.k,
     roman: spec.roman,
-    members: members.map((m) => ({ ko: m.k, name: DISPLAY[m.name] ?? m.name })),
+    members: members.map((m) => ({ ko: m.k, name: m.name })),
     lessons: [...new Set([word, ...members].map((w) => w.lesson + 1))].sort((a, b) => a - b),
     href: `/learn-hangul#lesson-l${word.lesson}`,
   };

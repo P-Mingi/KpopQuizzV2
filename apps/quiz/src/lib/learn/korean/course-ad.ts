@@ -34,4 +34,29 @@ export function courseAdAfter(id: LessonId): CourseAdPlace | null {
   return partOf(id) === 'numbers' ? 'num' : 'alb';
 }
 
+/** AF-1: after a click or a close, no card for 30 days in this browser. */
+export const COURSE_AD_HIDE_KEY = 'kq_korean_ad_hidden';
+export const COURSE_AD_HIDE_MS = 30 * 24 * 60 * 60 * 1000;
+
+type Store = Pick<Storage, 'getItem' | 'setItem'>;
+const browserStore = (): Store => window.localStorage;
+
+/** Closed or full storage (private windows): the card shows, the course goes on. */
+export function isCourseAdHidden(now: number = Date.now(), store: () => Store = browserStore): boolean {
+  try {
+    const at = Number(store().getItem(COURSE_AD_HIDE_KEY) ?? '');
+    return at > 0 && now - at < COURSE_AD_HIDE_MS;
+  } catch {
+    return false;
+  }
+}
+
+export function hideCourseAd(now: number = Date.now(), store: () => Store = browserStore): void {
+  try {
+    store().setItem(COURSE_AD_HIDE_KEY, String(now));
+  } catch {
+    // Nothing kept: the card still closes for this visit.
+  }
+}
+
 export const isCourseAdUrl = (url: string): boolean => /^https:\/\/[^\s]+$/.test(url);

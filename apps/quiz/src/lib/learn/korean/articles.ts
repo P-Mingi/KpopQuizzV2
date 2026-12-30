@@ -4,8 +4,17 @@
 // (components/learn-korean/bold-text.tsx renders that tag and nothing else). English titles and sentences revised after the SEO review of 29/12;
 // the Korean is the prototype's. A thin or unsourced article is data only, never a page (isPublishable).
 
-/** cite: the sources (1 is the first) that hold the facts of the block; the page links them next to it. */
-export type ArticleBlock = ({ p: string } | { h2: string } | { ul: string[] } | { table: string[][] }) & { cite?: number[] };
+/** A dictionary entry: its headword spelled in our letters, and its number in the Standard Korean Language Dictionary. */
+export type DictRef = readonly [roman: string, wordNo: number];
+/** Entries opened and checked on 30/12. stdict.korean.go.kr sends to this address. */
+export const DICT_HOME = 'https://kdict.korean.go.kr/standard/main/main.do';
+export const dictEntry = (wordNo: number): string => `https://kdict.korean.go.kr/standard/search/searchView.do?wordNo=${wordNo}&searchKeywordTo=3`;
+
+/**
+ * cite: the sources (1 is the first) that hold the facts of the block; the page links them next to it.
+ * dict: one list of dictionary entries per table row under the header, shown in a last column, next to the word.
+ */
+export type ArticleBlock = ({ p: string } | { h2: string } | { ul: string[] } | { table: string[][]; dict?: DictRef[][] }) & { cite?: number[] };
 export interface CourseArticle {
   slug: string;
   title: string;
@@ -30,7 +39,7 @@ export interface CourseArticle {
  * The day the articles go live (datePublished). MERGE-DAY: set it to the day the course switch is turned on (YYYY-MM-DD), in
  * that change and never after: what is corrected later moves `updated`.
  */
-export const ARTICLES_PUBLISHED_ON = '2026-12-29';
+export const ARTICLES_PUBLISHED_ON = '2026-12-30';
 
 /** dateModified: a later material change, else the publication day. */
 export const modifiedOn = (a: CourseArticle, published: string = ARTICLES_PUBLISHED_ON): string => (a.updated && a.updated > published ? a.updated : published);
@@ -48,13 +57,13 @@ export const bodyWords = (a: CourseArticle): number =>
  * Korean written by us that the owner has not said yes to (docs/chantier/hangul/CORENNE-A-RELIRE.md). An article holding
  * one of these words has no page. Take the word out of this list the day Mingi approves it.
  */
-export const AWAITING_OWNER: readonly string[] = ['김영수', '영수'];
+export const AWAITING_OWNER: readonly string[] = [];
 
-export const awaitsOwner = (a: CourseArticle): boolean =>
-  (JSON.stringify(a).match(/[\u3131-\u318e\uac00-\ud7a3]+/g) ?? []).some((word) => AWAITING_OWNER.includes(word));
+export const awaitsOwner = (a: CourseArticle, waiting: readonly string[] = AWAITING_OWNER): boolean =>
+  (JSON.stringify(a).match(/[\u3131-\u318e\uac00-\ud7a3]+/g) ?? []).some((word) => waiting.includes(word));
 
-export const isPublishable = (a: CourseArticle): boolean => {
-  if (awaitsOwner(a)) return false;
+export const isPublishable = (a: CourseArticle, waiting: readonly string[] = AWAITING_OWNER): boolean => {
+  if (awaitsOwner(a, waiting)) return false;
   const answer = countWords(a.answer ?? '');
   return (a.sources?.length ?? 0) >= MIN_SOURCES && bodyWords(a) >= MIN_WORDS && answer >= 40 && answer <= 60 && a.updated !== undefined && a.description !== undefined;
 };
@@ -105,7 +114,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
     practise: { part: 'words', lesson: 5 },
     description: 'Oppa hyung noona unnie meaning: who says which word, what it tells you about age, and when fans use it. A short chart in Hangul.',
     answer: 'Oppa and hyung both mean older brother. Noona and unnie both mean older sister. The word you pick depends on who is speaking: a woman says oppa or unnie, a man says hyung or noona. These words are not only for family, so you will also hear them between people who are not related.',
-    updated: '2026-12-29',
+    updated: '2026-12-30',
     body: [
       { p: 'These words mean older brother or older sister. Which one you use depends on you, not only on the other person. A speaker first asks two questions: am I a man or a woman, and is this person older than me?', cite: [1] },
       {
@@ -126,7 +135,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
       { p: 'The Korea Herald lists oppa among the Korean words K-pop fans use, and describes it as "the term females use to affectionately call older males".', cite: [2] },
       { h2: 'Other words you may hear' },
       { p: 'The youngest member of a K-pop group is often called the maknae, a Korean word for the youngest sibling. You may also hear sunbae, used for a senior colleague or a mentor, and hubae, used for a junior.', cite: [2, 1] },
-      { p: 'Another word to know is ssi, a polite ending used between people of about the same level. It goes after a full name or a first name. Putting it after a family name alone can sound rude, so keep it with the whole name or the given name.', cite: [1] },
+      { p: 'Another word to know is ssi (씨), a polite ending used between people of about the same level. It goes after a full name or a first name. Putting it after a family name alone can sound rude, so keep it with the whole name or the given name.', cite: [1, 4] },
       { h2: 'A quick way to choose' },
       {
         ul: [
@@ -141,16 +150,20 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
       { label: 'Korean honorifics (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Korean_honorifics' },
       { label: 'The Korea Herald, 9 October 2017', url: 'https://www.koreaherald.com/article/1466467' },
       { label: 'Korean name (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Korean_name' },
+      { label: 'Standard Korean Language Dictionary, entry ssi', url: dictEntry(454589) },
     ],
   },
   {
     slug: 'korean-words-in-kpop',
-    title: '25 Korean words you\'ll hear in K-pop',
-    lead: 'Short words that come back all the time.',
+    title: '25 Korean words for K-pop fans',
+    lead: 'Short words, each with its dictionary entry.',
     tag: 'Words',
     practise: { part: 'words', lesson: 2 },
+    description: '25 short Korean words for K-pop fans, in Hangul with how to say them, their meaning and the dictionary entry: love, dream, star, song and more.',
+    answer: 'Here are 25 short Korean words worth knowing as a K-pop fan: love, heart, dream, star, night, song, dance and more. Each one is shown in Hangul with a romanization and a meaning, and with a link to its entry in the Standard Korean Language Dictionary.',
+    updated: '2026-12-30',
     body: [
-      { p: 'You don\'t need full sentences to start. Learn these, then listen again to your favourite song.' },
+      { p: 'You do not need full sentences to start. Learn these words, then look for them the next time you read lyrics or watch a video. The romanization follows the Revised Romanization of Korean, the official system of South Korea.', cite: [1, 2] },
       {
         table: [
           ['Korean', 'Say it', 'Meaning'],
@@ -180,9 +193,54 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
           ['다시', 'dasi', 'again'],
           ['함께', 'hamkke', 'together'],
         ],
+        dict: [
+          [['sarang', 435977]],
+          [['maeum', 422607]],
+          [['kkum', 406060]],
+          [['byeol', 429104]],
+          [['bam', 427276]],
+          [['haneul', 503497]],
+          [['baram', 426114]],
+          [['bi', 158924]],
+          [['kkot', 405544]],
+          [['bit', 437713]],
+          [['nun, eye', 409998], ['nun, snow', 71074]],
+          [['son', 448742]],
+          [['na', 58349]],
+          [['neo', 64767]],
+          [['uri', 467930]],
+          [['jigeum', 309296]],
+          [['oneul', 460284]],
+          [['naeil', 406113]],
+          [['sigan', 448126]],
+          [['sesang', 447232]],
+          [['norae', 67005]],
+          [['chum', 496999]],
+          [['ireum', 471236]],
+          [['dasi', 407370]],
+          [['hamkke', 501524]],
+        ],
+        cite: [1],
       },
-      { h2: 'Watch out for 눈' },
-      { p: 'It means both eye and snow. The rest of the line tells you which one.' },
+      { h2: 'One spelling, two words' },
+      { p: 'Some Korean words are written the same but mean different things, and the dictionary gives them separate entries. 눈 is an eye in one entry and snow in another, where it is said with a long vowel. 밤 is the night, and also a chestnut. 비 is rain, and also a broom. 손 is a hand, and also a guest. Read the whole line to find out which one you have.', cite: [1] },
+      { h2: 'Who is 나, who is 너?' },
+      { p: '나 is the word for yourself when you speak to someone of your own standing or below. 너 points at the listener, when that person is a friend or someone below you. Both are casual words, so do not use 너 with a person you do not know well.', cite: [1] },
+      { h2: 'How to practise' },
+      {
+        ul: [
+          'Cover the meaning column and read each word aloud from the Hangul.',
+          'Take five words a day: that covers the whole list in five days.',
+          'Start with the one block words, such as 꿈, 별, 밤 and 비, then move to 사랑, 하늘 and 노래.',
+          'Write the words you know from memory, then compare the blocks with the table.',
+          'Play a song you like and note every word from this list that you catch.',
+        ],
+      },
+      { p: 'The last column of the table opens the entry of each word. The entries are written in Korean, so they are also a good way to see how far you can already read: find the word at the top of the page, then look for it again in the example sentences.' },
+    ],
+    sources: [
+      { label: 'Standard Korean Language Dictionary (National Institute of Korean Language)', url: DICT_HOME },
+      { label: 'Revised Romanization of Korean (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Revised_Romanization_of_Korean' },
     ],
   },
   {
@@ -235,7 +293,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
     practise: { part: 'letters', lesson: 7 },
     description: 'How Korean names work: the family name comes first, most given names have two syllables, and Kim, Lee and Park are very common.',
     answer: 'A Korean name usually has a family name first and a given name second, with no middle name. In 김영수, a name made up as an example, 김 (Kim) is the family name and 영수 (Yeongsu) is the given name. Most family names are one syllable, and most given names are two.',
-    updated: '2026-12-29',
+    updated: '2026-12-30',
     body: [
       { p: 'In Korean, the family name comes first. Take 김영수, a name made up as an example: <b>김</b> (Kim) is the family name and <b>영수</b> (Yeongsu) is the given name. There is no middle name.', cite: [1] },
       { h2: 'How many syllables?' },
@@ -248,7 +306,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
       { h2: 'What changes with marriage' },
       { p: 'In South Korea, both partners keep their full names when they marry. A mother and her children can therefore have different family names, because most children take the family name of the father.', cite: [1] },
       { h2: 'How to address someone' },
-      { p: 'Adults of similar standing can address each other by the full name followed by the polite ending ssi. Using the family name alone, even with that ending, is not appropriate.', cite: [1] },
+      { p: 'Adults of similar standing can address each other by the full name followed by the polite ending ssi (씨). Using the family name alone, even with that ending, is not appropriate.', cite: [1, 3] },
       { h2: 'And stage names?' },
       { p: 'Some artists go by one name. Jisoo of BLACKPINK is one of them. When you read a list of idol names, do not expect every one to show a family name, and do not assume that the first word is the given name.', cite: [2] },
       { h2: 'Reading a full name' },
@@ -257,6 +315,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
     sources: [
       { label: 'Korean name (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Korean_name' },
       { label: 'Jisoo (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Jisoo' },
+      { label: 'Standard Korean Language Dictionary, entry ssi', url: dictEntry(454589) },
     ],
   },
   {
@@ -328,8 +387,11 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
     lead: 'Eight things to shout or say.',
     tag: 'Words',
     practise: { part: 'words', lesson: 6 },
+    description: 'Korean you can use at a K-pop concert: eight things to shout or say, in Hangul, with how to pronounce them and when to use each one.',
+    answer: 'At a K-pop concert you can use short Korean words: saranghae for I love you, angkoreu to ask for one more song, choego for the best. Keep polite forms such as gamsahamnida for staff. The table gives each phrase in Hangul, when to use it and its dictionary entry.',
+    updated: '2026-12-30',
     body: [
-      { p: 'You\'ll hear these before, during and after the show.' },
+      { p: 'Eight phrases are enough for a first concert. Say them out loud at home a few times, so that they come out easily in the crowd. The last column of the table opens the dictionary entry behind each phrase.' },
       {
         table: [
           ['Korean', 'Say it', 'When'],
@@ -342,9 +404,42 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
           ['감사합니다', 'gamsahamnida', 'Thank you, to staff'],
           ['안녕히 가세요', 'annyeonghi gaseyo', 'Goodbye, to someone who is leaving'],
         ],
+        dict: [
+          [['saranghada', 166266]],
+          [['angkoreu', 220801]],
+          [['choego', 491576]],
+          [['paiting', 499351]],
+          [['boda', 149229], ['sipda', 455652]],
+          [['gomapda', 396122]],
+          [['gamsahada', 387972]],
+          [['annyeonghi', 217942], ['gada', 707]],
+        ],
+        cite: [1],
       },
-      { h2: 'Can I be casual with an idol?' },
-      { p: 'Fans often shout 사랑해, which is casual, and nobody minds. If you talk to staff, use the polite words.' },
+      { h2: 'Where the words come from' },
+      { p: '앙코르 comes from the word encore: calling a performer back with applause. 파이팅 comes from the English word fighting. In sport, players shout it to each other, and supporters shout it to cheer a player on. 최고 means the highest.', cite: [1] },
+      { h2: 'Casual or polite?' },
+      { p: '사랑해, 고마워 and 보고 싶었어 are casual forms, without the yo ending. The casual style is used between close friends and relatives, and by adults to children. 감사합니다 and 안녕히 가세요 are polite forms, so keep them for staff and for people you do not know.', cite: [2] },
+      { h2: 'Reading the long ones' },
+      { p: '보고 싶었어 is built from two words: boda, to see, and sipda, which says that you want to do something. Put together, they say that you wanted to see someone: I missed you. 안녕히 가세요 starts with annyeonghi, an adverb for being well and at ease, and ends with a form of gada, to go.', cite: [1] },
+      { h2: 'How the dictionary lists them' },
+      { p: 'A Korean dictionary lists verbs and adjectives under a form that ends in da. So you find 사랑해 under saranghada and 고마워 under gomapda. The links in the table take you to that form, and the ending shows how polite the sentence is.', cite: [3, 1, 2] },
+      { h2: 'Before the show' },
+      {
+        ul: [
+          'Cover the Korean and read the romanization, then do it the other way round.',
+          'Practise 사랑해 and 최고 first: they are short and easy to shout.',
+          'Keep the polite phrases for the people who check your ticket or help you.',
+          'Write the eight phrases on a card and read it on the way to the venue.',
+          'After the show, note the phrases you heard, and look them up in the table.',
+        ],
+      },
+      { p: 'Do not worry about a perfect accent. Read one block at a time, and give every block its own beat: 감사합니다 has five blocks, so it has five beats. 앙코르 has three. Counting the blocks first stops you from swallowing the end of a long phrase.' },
+    ],
+    sources: [
+      { label: 'Standard Korean Language Dictionary (National Institute of Korean Language)', url: DICT_HOME },
+      { label: 'Korean speech levels (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Korean_speech_levels' },
+      { label: 'Korean verbs (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Korean_verbs' },
     ],
   },
   {
@@ -406,8 +501,11 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
     lead: 'Two versions of the same words.',
     tag: 'Words',
     practise: { part: 'words', lesson: 0 },
+    description: 'Hello, thank you, sorry, yes and no in Korean: the polite and the casual versions side by side, with a quick trick to hear politeness.',
+    answer: 'Korean has polite and casual versions of everyday words. Say 안녕하세요 and 감사합니다 to people you do not know well, and keep short forms such as 안녕 and 고마워 for close friends. Many polite sentences end in yo, so listen for that ending.',
+    updated: '2026-12-30',
     body: [
-      { p: 'Korean changes with the person you\'re talking to. When you\'re not sure, be polite.' },
+      { p: 'Korean changes with the person you are talking to. Speakers choose a speech level that shows how formal the moment is and who is listening. When you are not sure, choose the polite column.', cite: [2] },
       {
         table: [
           ['Meaning', 'Polite', 'With close friends'],
@@ -417,9 +515,39 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
           ['Yes', '네', '응'],
           ['No', '아니요', '아니'],
         ],
+        dict: [
+          [['annyeonghada', 217941], ['annyeong', 456064]],
+          [['gamsahada', 387972], ['gomapda', 396122]],
+          [['joesonghada', 481942], ['mianhada', 428103]],
+          [['ne', 65013], ['eung', 471402]],
+          [['aniyo', 450458], ['ani', 207169]],
+        ],
+        cite: [1],
       },
+      { h2: 'Which style when' },
+      { p: 'The polite style that ends in 요 (yo) is used between strangers, especially those who are older or of the same age, and between colleagues. The casual style, without it, is used between close friends and relatives, and by adults to children. A more formal style, as in 감사합니다, is common with customers and on television.', cite: [2] },
+      { h2: 'Yes and no' },
+      { p: 'The dictionary keeps 네 for answering someone above you, or saying yes to their question. 응 is for someone of your own standing or below. 아니요 and 아니 split the same way: the first answers someone above you, the second an equal or a junior.', cite: [1] },
+      { h2: 'Hello and goodbye' },
+      { p: '안녕 is not only hello. Friends who are at ease with each other say it when they meet and when they part. The word comes from a noun for peace and well being, and annyeonghada means to be at ease, without trouble. 안녕하세요 is built on that same word.', cite: [1] },
+      { h2: 'Sorry, two ways' },
+      { p: '죄송합니다 comes from joesonghada, which the dictionary explains as being sorry to the point of feeling at fault. 미안해 comes from mianhada, to feel uneasy or ashamed towards someone. Keep the first for people you owe more respect, and the second for friends.', cite: [1] },
       { h2: 'A quick trick' },
-      { p: 'Many polite sentences end in 요 (yo). If you hear it, the person is being polite.' },
+      { p: 'Many polite sentences end in 요 (yo). If you hear it in a video or a live stream, the person is being polite. Phrasebooks for people learning Korean mostly use this style, so it is a safe one to learn first.', cite: [2] },
+      { h2: 'How to practise' },
+      {
+        ul: [
+          'Say each polite word, then its casual partner, without looking at the table.',
+          'Picture who you are talking to before you pick a column.',
+          'Read the Hangul block by block: 안녕하세요 has five blocks.',
+          'Listen for 요 at the end of sentences in the next video you watch.',
+          'Come back after a day and cover the polite column to test yourself.',
+        ],
+      },
+    ],
+    sources: [
+      { label: 'Standard Korean Language Dictionary (National Institute of Korean Language)', url: DICT_HOME },
+      { label: 'Korean speech levels (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Korean_speech_levels' },
     ],
   },
   {
@@ -430,9 +558,9 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
     practise: { part: 'letters', lesson: 14 },
     description: 'Korean final consonants, or batchim: the seven sounds you hear at the bottom of a Hangul block, and why Jung Kook ends with a hard stop.',
     answer: 'A consonant at the bottom of a Hangul block is called 받침, batchim. Many letters can sit there, but only seven sounds come out. A final k, t or p is not released, so the word seems to stop. That is what you hear at the end of 국 in Jung Kook.',
-    updated: '2026-12-29',
+    updated: '2026-12-30',
     body: [
-      { p: 'A letter at the bottom of a block is called 받침 (batchim). Many letters can sit there, but you only hear seven sounds: k, n, t, l, m, p and ng.', cite: [1] },
+      { p: 'A letter at the bottom of a block is called 받침 (batchim). Many letters can sit there, but you only hear seven sounds: k, n, t, l, m, p and ng.', cite: [1, 3] },
       {
         table: [
           ['You see', 'You hear', 'Example'],
@@ -454,7 +582,7 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
       { p: 'Jung Kook of BTS is written 정국 in Hangul.', cite: [2] },
       { p: 'The first block ends in ng. The second ends in a k sound with no audible release.', cite: [1] },
       { h2: 'When the next sound changes it' },
-      { p: 'A bottom letter can change because of what follows. Before a nasal sound such as m or n, a stop becomes nasal too. In the Korean word for "Korean language", hangukmal, the k is said as ng before the m: "hangungmal".', cite: [1] },
+      { p: 'A bottom letter can change because of what follows. Before a nasal sound such as m or n, a stop becomes nasal too. In the Korean word for "Korean language", 한국말 (hangukmal), the k is said as ng before the m: "hangungmal".', cite: [1, 4] },
       { p: 'When a vowel follows, the picture changes again. Some blocks end with two consonants, and Korean only pronounces both of them when a vowel comes after. Do not worry about these pairs at the start. Learn the seven sounds first.', cite: [1] },
       { h2: 'How to practise' },
       {
@@ -469,6 +597,8 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
     sources: [
       { label: 'Korean phonology (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Korean_phonology' },
       { label: 'Jung Kook (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Jung_Kook' },
+      { label: 'Standard Korean Language Dictionary, entry batchim', url: dictEntry(430898) },
+      { label: 'Standard Korean Language Dictionary, entry hangukmal', url: dictEntry(361475) },
     ],
   },
   {
@@ -522,4 +652,4 @@ export const COURSE_ARTICLES: readonly CourseArticle[] = [
 ];
 
 /** The articles that have a page. */
-export const publishedArticles = (list: readonly CourseArticle[] = COURSE_ARTICLES): CourseArticle[] => list.filter(isPublishable);
+export const publishedArticles = (list: readonly CourseArticle[] = COURSE_ARTICLES): CourseArticle[] => list.filter((a) => isPublishable(a));

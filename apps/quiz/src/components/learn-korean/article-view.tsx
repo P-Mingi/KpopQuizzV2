@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 
 import { IntentLink } from '@/components/ux-v1/intent-link';
 import { UxPage } from '@/components/ux-v1/page';
-import { ARTICLES_PUBLISHED_ON, type ArticleBlock, type CourseArticle } from '@/lib/learn/korean/articles';
+import { ARTICLES_PUBLISHED_ON, dictEntry, type ArticleBlock, type CourseArticle } from '@/lib/learn/korean/articles';
 import { COURSE_NAME } from '@/lib/learn/korean/course-text';
 import { LESSONS } from '@/lib/learn/korean/lessons';
 import { NUMBER_LESSONS } from '@/lib/learn/korean/numbers';
@@ -30,11 +30,30 @@ function Block({ block }: { block: ArticleBlock }): React.ReactElement {
   if ('h2' in block) return <h2 className="ux-h2">{rich(block.h2)}</h2>;
   if ('ul' in block) return <ul>{block.ul.map((li) => <li key={li}>{rich(li)}</li>)}</ul>;
   const [head, ...rows] = block.table;
+  const dict = block.dict;
   return (
     <div className={css.tableWrap}>
       <table>
-        <thead><tr>{head!.map((c, j) => (c ? <th key={j} scope="col">{rich(c)}</th> : <td key={j} />))}</tr></thead>
-        <tbody>{rows.map((r) => <tr key={r.join()}>{r.map((c, j) => <td key={j}>{rich(c)}</td>)}</tr>)}</tbody>
+        <thead>
+          <tr>
+            {head!.map((c, j) => (c ? <th key={j} scope="col">{rich(c)}</th> : <td key={j} />))}
+            {dict ? <th scope="col">Dictionary</th> : null}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={r.join()}>
+              {r.map((c, j) => <td key={j}>{rich(c)}</td>)}
+              {dict ? (
+                <td>
+                  {dict[i]!.map(([roman, wordNo], j) => (
+                    <Fragment key={wordNo}>{j ? ', ' : null}<a href={dictEntry(wordNo)} rel="noopener">{roman}</a></Fragment>
+                  ))}
+                </td>
+              ) : null}
+            </tr>
+          ))}
+        </tbody>
       </table>
     </div>
   );

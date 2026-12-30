@@ -114,12 +114,14 @@ describe('articles after the SEO review', () => {
     expect(text).not.toMatch(/(about|in) (3|five) minutes/i);
   });
 
-  it('holds back every article with no checked source, the concert and fan words ones first', () => {
-    for (const slug of ['korean-for-kpop-concerts', 'fan-words-in-korean']) expect(isPublishable(by(slug)), slug).toBe(false);
+  it('holds back every article with no checked source, the fan words one first', () => {
+    // Its words are not all in the dictionary (30/12). The concert phrases are, so that page is published.
+    for (const slug of ['fan-words-in-korean', 'learn-hangul-in-7-days']) expect(isPublishable(by(slug)), slug).toBe(false);
+    expect(isPublishable(by('korean-for-kpop-concerts'))).toBe(true);
     // Sourced and expanded to the bar (article-view.test.ts).
     expect(isPublishable(by('korean-final-consonants'))).toBe(true);
-    // Complete, but its made-up name awaits the owner.
-    expect(isPublishable(by('how-korean-names-work'))).toBe(false);
+    // Its made-up name was approved by the owner on 30/12.
+    expect(isPublishable(by('how-korean-names-work'))).toBe(true);
   });
 });
 
