@@ -1,4 +1,5 @@
 // Run O1 twin (rule 18) of apps/quiz/src/app/(site)/personality/[group]/page.tsx, rows 14: copied by scripts/o1/twins-codemod.mjs; kpop modules imported, not copied.
+import { whichCharacterDescription } from '@/lib/anime/which-character-meta';
 import { SITE as O1_SITE, SITE_ID as O1_SITE_ID } from '@/lib/site/registry';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -63,7 +64,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     `Which ${name} character are you? Take the quiz`,
     `Which ${name} character are you?`,
   );
-  const description = `Eight questions about you, no right answers, no timer. Find out which ${name} character matches how you move through life, then see how other fans came out.`;
+  const description = whichCharacterDescription(name);
   const url = whichCharacterPath(page.group.slug);
   return {
     title,
