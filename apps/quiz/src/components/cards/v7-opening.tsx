@@ -23,9 +23,12 @@ import { paletteFor } from '@/lib/cards/ui-palette';
 import { withBasePath } from '@/lib/site/base-path';
 import { UPGRADE_COPY } from '@/lib/kpopcards/upgrade-contract';
 
+import { useDesign3 } from './card-design3-ctx';
+import { design3Api } from './card-design3-slot';
 import { useCards } from './cards-provider';
 import { PanoReveal, panoLine } from './pano-reveal';
 import { useUpgrade } from './use-upgrade';
+import { setCardHtmlDesign3 } from './v7-cards';
 import { Engine } from './v7-engine';
 
 import '@/styles/cards/cards-opening-v7.css';
@@ -57,9 +60,16 @@ const BOKEH: [string, string][] = [
 ];
 const styleOf = (s: string): React.CSSProperties => Object.fromEntries(s.split(';').filter(Boolean).map((kv) => { const [k, v] = kv.split(':'); return [k!.startsWith('--') ? k : k!.replace(/-([a-z])/g, (_m, c: string) => c.toUpperCase()), v]; })) as React.CSSProperties;
 
+/** CARDS-V4, Mingi 2026-12-26: with both flags on (ctx.opening4), the Open 5 summary has no "New to you: meet" link and no edition ladder,
+ *  as the v4 single-pack summary. With one flag or none, both stay as today. */
+export const v4Quiet = <T,>(opening4: boolean, v: T | null): T | null => (opening4 ? null : v);
+
 export function PackOpeningV7({ cards, source, look, packs = 1, golden: goldenProp, goldenPacks: _gp = 0, finished = [], kept = false, fullArtOdds = null, onClose, demo, cardHref, bonusLeft = 0 }: OpeningPropsV7): React.ReactElement {
   const ctx = useCards();
   const flags = useUpgrade();
+  // CARDS-V4: with NET_CARDS_OPENING4 on, Open 5 keeps this flow but deals the new faces and the new back (the gradients of their names come with them).
+  const design3 = useDesign3(), opening4 = ctx.opening4 === true, d3 = design3Api();
+  setCardHtmlDesign3(design3 || opening4);
   const [prefs, setPrefs] = useKcPrefs();
   const root = useRef<HTMLDivElement>(null);
   const engine = useRef<Engine | null>(null);
@@ -82,7 +92,7 @@ export function PackOpeningV7({ cards, source, look, packs = 1, golden: goldenPr
       wished: c.wished === true, fullArtGuarantee: c.fullArtGuarantee === true, pity: c.pity === true, pair: c.completesPair === true, name: card.name, ...(pano ? { pano } : {}),
     } as EngineRow & { pano?: SlimPano }];
   })), [cards, ctx.byN, ctx.panoByP, flags.autoShards]);
-  const meet = useMemo(() => meetIdol(rows.map((r) => ({ isNew: r.isNew, card: r.card })), ctx.catalog.cards, ctx.owned, !!demo), [rows, ctx.catalog.cards, ctx.owned, demo]);
+  const meet = useMemo(() => v4Quiet(opening4, meetIdol(rows.map((r) => ({ isNew: r.isNew, card: r.card })), ctx.catalog.cards, ctx.owned, !!demo)), [opening4, rows, ctx.catalog.cards, ctx.owned, demo]);
   const newPanos = useMemo(() => (rows as (EngineRow & { pano?: SlimPano })[]).flatMap((r) => (r.pano ? [r.pano] : [])).filter((p, k, a) => a.findIndex((x) => x.p === p.p) === k), [rows]);
   // What the player owned before this pack, by edition: the "Your first Gold" line and the idol ladder count from it, plus the cards already shown (never the ones to come).
   const fresh = useMemo(() => new Set(rows.filter((r) => r.isNew).map((r) => r.card.n)), [rows]);
@@ -103,7 +113,7 @@ export function PackOpeningV7({ cards, source, look, packs = 1, golden: goldenPr
 
   // U1 W1, the same counts as the binder: the ladder of the best idol (from Holo up) and where the best card takes its section.
   const top = rows[rows.length - 1];
-  const topLadder = useMemo(() => { const l = lineInfo(rows.length - 1); return !demo && top && ri(top.r) >= 2 && l.exists.length ? l : null; }, [demo, top, rows.length, lineInfo]);
+  const topLadder = useMemo(() => { const l = lineInfo(rows.length - 1); return v4Quiet(opening4, !demo && top && ri(top.r) >= 2 && l.exists.length ? l : null); }, [opening4, demo, top, rows.length, lineInfo]);
   const progress = useMemo(() => (demo || multi || !top ? [] : progressChips({ n: top.card.n, rarity: top.r }, ctx.catalog.sections, (n) => ctx.byN.get(n)?.rarity, (n) => ctx.owned.has(n), fresh)), [demo, multi, top, ctx.catalog.sections, ctx.byN, ctx.owned, fresh]);
   const more = { ladder: !!topLadder, progress: progress.length > 0, rows: finished.length + (newPanos.length && !demo ? 1 : 0) };
 
@@ -154,6 +164,7 @@ export function PackOpeningV7({ cards, source, look, packs = 1, golden: goldenPr
 
   return (
     <div ref={root} className="kcu-v7" data-testid="cards-opening-v7">
+      {opening4 && !design3 && d3 ? <d3.Design3Defs /> : null}
       <div className="v7-room" aria-hidden="true">
         <div className="v7-r-far">{BOKEH.map(([c, s]) => <i key={s} style={{ '--c': c, ...styleOf(s) } as React.CSSProperties} />)}</div>
         <div className="v7-r-spot" />

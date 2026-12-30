@@ -15,6 +15,7 @@ import { UPGRADE_FLAGS_OFF } from '@/lib/kpopcards/upgrade-contract';
 import { syncPrefs } from './opening-prefs-sync';
 import { ownedMap, withOwnedRetired } from '@/lib/cards/ui-model';
 
+import { Design3Provider } from './card-design3-ctx';
 import { clearPendingDemo, deviceId, pendingDemo } from './demo-store';
 
 import type { CardsApi, RecycleResult } from '@/lib/cards/ui-api';
@@ -45,6 +46,8 @@ export interface CardsCtx {
   demo: boolean;
   /** NET_CARDS_SOCIAL_HIDDEN (server flag, read by the layout): the friends panel and the "Everyone" ranking are hidden. */
   socialHidden: boolean;
+  /** CARDS-V4: NET_CARDS_OPENING4 (server flag, read by the layout): one pack opens in the v4 opening (opening-mount.tsx). Absent: today's opening. */
+  opening4?: boolean;
   /** CARDS-UPGRADE-1 (hour 0, seam S0): the lot's six flags, read on the server by the layout (lib/cards/upgrade-flags.ts). All off: today's UI.
    *  Screens read it with use-upgrade.ts useUpgrade(), never directly. */
   upgrade: UpgradeFlags;
@@ -78,7 +81,7 @@ export function useCards(opt?: { clock: true }): CardsCtx | (CardsCtx & CardsClo
   return opt?.clock ? { ...c, now: use(ClockCtx) } : c;
 }
 
-export function CardsProvider({ catalog: base, fixture, demo = false, socialHidden = false, upgrade = UPGRADE_FLAGS_OFF, children }: { catalog: SlimCatalog; fixture: boolean; demo?: boolean; socialHidden?: boolean; upgrade?: UpgradeFlags; children: React.ReactNode }): React.ReactElement {
+export function CardsProvider({ catalog: base, fixture, demo = false, socialHidden = false, upgrade = UPGRADE_FLAGS_OFF, design3 = false, opening4 = false, children }: { catalog: SlimCatalog; fixture: boolean; demo?: boolean; socialHidden?: boolean; upgrade?: UpgradeFlags; design3?: boolean; opening4?: boolean; children: React.ReactNode }): React.ReactElement {
   const [api, setApi] = useState<CardsApi | null>(null);
   const [kc, setKc] = useState<KpopCardsApi | null>(null);
   const [kcu, setKcu] = useState<KpopCardsUpgradeApi | null>(null);
@@ -232,12 +235,12 @@ export function CardsProvider({ catalog: base, fixture, demo = false, socialHidd
   }, [api]);
 
   const value = useMemo<CardsCtx>(() => ({
-    status, state, catalog, byN, owned, panoByP, panoOwned, api, kc, lobby: (state as LobbyState | null), fixture, protoExample, demo, socialHidden, upgrade: flags, kcu, lastPack, newSet, clearNew: (n?: number) => setNewSet((prev) => { if (n === undefined) return new Set(); const s = new Set(prev); s.delete(n); return s; }), applyResult, refresh, toggleFav, recycle, toast,
-  }), [status, state, catalog, byN, owned, panoByP, panoOwned, api, kc, fixture, protoExample, demo, socialHidden, flags, kcu, lastPack, newSet, applyResult, refresh, toggleFav, recycle, toast]);
+    status, state, catalog, byN, owned, panoByP, panoOwned, api, kc, lobby: (state as LobbyState | null), fixture, protoExample, demo, socialHidden, opening4, upgrade: flags, kcu, lastPack, newSet, clearNew: (n?: number) => setNewSet((prev) => { if (n === undefined) return new Set(); const s = new Set(prev); s.delete(n); return s; }), applyResult, refresh, toggleFav, recycle, toast,
+  }), [status, state, catalog, byN, owned, panoByP, panoOwned, api, kc, fixture, protoExample, demo, socialHidden, opening4, flags, kcu, lastPack, newSet, applyResult, refresh, toggleFav, recycle, toast]);
 
   return (
     <Ctx.Provider value={value}>
-      <ClockCtx.Provider value={now}>{children}</ClockCtx.Provider>
+      <ClockCtx.Provider value={now}><Design3Provider value={design3} load={design3 || opening4}>{children}</Design3Provider></ClockCtx.Provider>
       <div id="toast" className={toastOn ? 'show' : undefined} role="status" aria-live="polite">{toastMsg}</div>
     </Ctx.Provider>
   );

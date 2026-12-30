@@ -19,7 +19,8 @@ const ctx: Record<string, unknown> = {
 vi.mock('./cards-provider', () => ({ useCards: () => ctx }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => '/kpopcards' }));
 
-import { PackOpeningV7 } from './v7-opening';
+import { meetIdol } from '@/lib/cards/kc-idol';
+import { PackOpeningV7, v4Quiet } from './v7-opening';
 import { Core, cx, pfx, spring } from './v7-core';
 import { Fx, MAX_P } from './v7-fx';
 
@@ -118,5 +119,32 @@ describe('the mount and the sources', () => {
   it('the old opening component is gone; the panorama reveal keeps the old stage files it still uses', () => {
     expect(() => read('pack-opening.tsx')).toThrow();
     expect(read('pano-reveal.tsx')).toMatch(/cards-opening\.css/);
+  });
+});
+
+describe('CARDS-V4, Mingi 2026-12-26: the Open 5 summary with both flags on has no meet link and no edition ladder', () => {
+  const rows = slim.cards.filter((c) => c.kind === 'idol').slice(0, 5).map((card) => ({ isNew: true, card }));
+  const meet = meetIdol(rows, slim.cards, new Map(), false);
+  const ladder = { owned: ['C'], exists: ['C', 'U', 'R', 'SR', 'UR', 'L'], first: null };
+  it('both flags on (ctx.opening4): the two are gone', () => {
+    expect(meet).not.toBeNull();
+    expect(v4Quiet(true, meet)).toBeNull();
+    expect(v4Quiet(true, ladder)).toBeNull();
+  });
+  it('one flag or none (ctx.opening4 is only true with both): the two stay as today', () => {
+    expect(v4Quiet(false, meet)).toBe(meet);
+    expect(v4Quiet(false, ladder)).toBe(ladder);
+    expect(v4Quiet(false, null)).toBeNull();
+  });
+  it('the summary reads both through the gate, and its markup of the two is unchanged', () => {
+    const src = readFileSync(join(__dirname, 'v7-opening.tsx'), 'utf8');
+    expect(src).toContain('const meet = useMemo(() => v4Quiet(opening4, meetIdol(');
+    expect(src).toContain('return v4Quiet(opening4, !demo && top && ri(top.r) >= 2 && l.exists.length ? l : null); }, [opening4,');
+    expect(src).toContain('opening4 = ctx.opening4 === true');
+    expect(src).toContain('{meet ? <p className="v7-meet"><Link href={meet.href}>New to you: meet {meet.name}</Link></p> : null}');
+    expect(src).toContain('{topLadder && top && sum.vars.ladder ? <span className="v7-sum-lad"><EditionLadder');
+    // the layout makes room for them only when they show (the reserve counts meet, the grid reads more.ladder)
+    expect(src).toContain('24 * ((meet ? 1 : 0)');
+    expect(src).toContain('const more = { ladder: !!topLadder,');
   });
 });

@@ -8,6 +8,10 @@ import '@/styles/cards/cards-face.css';
 
 import { withBasePath } from '@/lib/site/base-path';
 import { MASCOT_PATH } from '@/lib/cards/ui-logo';
+import { use } from 'react';
+
+import { useDesign3 } from './card-design3-ctx';
+import { loadDesign3 } from './card-design3-slot';
 import { faceOf } from './card-face-ext';
 import { EditionFace, eraYear, faceVars, longClass, plateMeta } from './card-face';
 import { eventShort, monogram, paletteFor } from '@/lib/cards/ui-palette';
@@ -174,8 +178,13 @@ export interface CardFrontExt {
 /** The front of a card, in the edition's own face (card-face.tsx). `live` marks the one foreground card that moves: it gets the will-change hints, the Holo blend and the Full Art rim spin. */
 export function CardFront({ card, className = '', numberLine, missing, live }: { card: SlimCard; className?: string; live?: boolean } & CardFrontExt): React.ReactElement {
   // CARDS-UPGRADE-1 seam (lane E, wave 2): a card of a new type draws the face registered for its variant; no entry, no variant: today's face.
+  const d3 = useDesign3();
+  // CARDS-V4: the renderer of the new face is fetched on demand (card-design3-slot.ts); the provider already waited for it, so this never waits in the app.
+  const m = d3 ? use(loadDesign3()) : null;
   const ext = faceOf(card);
   if (ext) return ext({ card, className, numberLine, missing });
+  // CARDS-DESIGN-3: with NET_CARDS_DESIGN3 on the whole front is the prototype's (card-design3.tsx Design3Card); off, the markup below is the one of before the lot.
+  if (m) return <m.Design3Card card={card} art={artOf(card)} chip={<KindChip card={card} />} tag={kindTag(card)} className={className} numberLine={numberLine} missing={missing} live={live} />;
   const p = paletteFor(card.entity);
   const half = card.part === 1 || card.part === 2 || card.part === 3;
   return (
@@ -195,6 +204,10 @@ export function CardFront({ card, className = '', numberLine, missing, live }: {
 
 /** The back of every card: the rabbit of Bunnyverse and the name of the game (the B design: lattice, rays, frame, seal with a ring of text, the mascot). `tell` lights its edge in the colour of the best card of a pack. */
 export function CardBack({ tell = null, live = false }: { tell?: Rarity | null; live?: boolean } = {}): React.ReactElement {
+  // CARDS-V4: with NET_CARDS_DESIGN3 on the back is the smoothed back of the kit (cards/out/back.webp, the bunny emblem), one image; off, the markup below is the one of before.
+  const d3 = useDesign3();
+  const m = d3 ? use(loadDesign3()) : null;
+  if (m) return <m.Design3Back tell={tell} live={live} />;
   const ring = 'Bunnyverse \u00B7 KpopCards \u00B7 Collector series 01 \u00B7 ';
   return (
     <div className={`cback kb-back${live ? ' kb-live' : ''}`} data-tell={tell && tell !== 'C' && tell !== 'U' ? tell : undefined}>
