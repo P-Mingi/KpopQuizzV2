@@ -18,7 +18,7 @@
 .kco4 .hit{position:absolute;pointer-events:auto;border:0;background:none;padding:0;cursor:pointer;display:none;z-index:60;border-radius:16px}
 .kco4 .hit:focus-visible{outline:3px solid #FF8DB8;outline-offset:6px}
 
-.kco4 .ov-top{position:absolute;z-index:6;left:16px;right:16px;top:calc(14px + env(safe-area-inset-top,0px));display:flex;align-items:center;justify-content:space-between;min-height:44px;pointer-events:none}
+.kco4 .ov-top{position:absolute;z-index:6;left:16px;right:16px;width:auto;max-width:none;top:calc(14px + env(safe-area-inset-top,0px));display:flex;align-items:center;justify-content:space-between;min-height:44px;pointer-events:none}
 .kco4 .ov-top button{pointer-events:auto}
 .kco4 .ov-step{display:flex;flex-direction:column;line-height:1.3;font-size:14px;color:var(--txt2);font-weight:600}
 .kco4 .ov-path{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.02em;color:var(--txt3)}

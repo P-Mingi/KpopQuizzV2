@@ -10,6 +10,8 @@
 .card.kd3 .kb-face.kd3-face{background:var(--dk,#0D0B12)}
 .kd3 .kd3-bd,.kd3 .kd3-frame{position:absolute;inset:0;pointer-events:none;background:no-repeat center/100% 100%}
 .card.kd3 .kb-win.kd3-win{background:transparent;border-radius:0;border:0;box-shadow:none}
+/* CARDS B1: the kind chip of a group or event card sat half under the edition tab; the plate already says "Group 1/2" or the event type. */
+.kd3 .kd3-win .c-kind{display:none}
 .kd3 .kd3-dim{filter:brightness(.72) saturate(.6)}
 /* CARDS B1: the face fit (card-design3-fit.ts). --fyf: the y the face needs when the card's own focal would hide it. A photo that cannot cover the window
    with its face showing is drawn whole (.kd3-placed) over a soft copy of itself (.kd3-under). */
