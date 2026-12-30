@@ -13,7 +13,7 @@ import { unstable_cache } from 'next/cache';
 
 import { CACHE_TTL, GROUP_FACTS_TAG } from '@/lib/db/cache-policy';
 import { forSite } from '@/lib/site/scope';
-import { createPublicReadClient, createServiceRoleClient } from '@/lib/supabase/server';
+import { PUBLIC_READ_TIMEOUT_MS, createPublicReadClient, createServiceRoleClient } from '@/lib/supabase/server';
 
 import { legacyRows, parseRawStats, publicStats, roundRows } from './round';
 import { buildRoster, everyoneAdult } from './roster';
@@ -40,20 +40,36 @@ export interface NameAllSet {
   noMemberStats?: true;
 }
 
+/**
+ * A read that ran out of time (the 8 s limit of the public client) is tried once more. The set is refreshed in the background when
+ * its cache entry is old: a failure there keeps the old value, but it is logged and tried again on every next request.
+ * The second try carries its own signal: inside a render, a read without one is shared with the first, failed one.
+ */
+async function twice<R extends { error: { message: string } | null }>(run: (signal: AbortSignal | null) => PromiseLike<R>): Promise<R> {
+  const first = await run(null);
+  return first.error && /abort|timeout|timed out/i.test(first.error.message) ? run(AbortSignal.timeout(PUBLIC_READ_TIMEOUT_MS)) : first;
+}
+
 async function readSet(slug: string): Promise<NameAllSet | null> {
   const db = createPublicReadClient();
-  const { data: group, error: gErr } = await forSite(db.from('groups').select('id, slug, name, fandom_name')).eq('slug', slug).maybeSingle();
+  const { data: group, error: gErr } = await twice((signal) => {
+    const q = forSite(db.from('groups').select('id, slug, name, fandom_name')).eq('slug', slug);
+    return (signal ? q.abortSignal(signal) : q).maybeSingle();
+  });
   // ISR fail-closed: an error must not be cached as "this group has no page".
   if (gErr) throw new Error(`name-all ${slug}: group read: ${gErr.message}`);
   if (!group) return null;
-  const { data: idols, error: iErr } = await db
-    .from('idols')
-    .select('name, name_romanized, name_hangul, ord, birth_date')
-    .eq('group_id', group.id)
-    .eq('active', true)
-    .is('detached_at', null)
-    .order('ord', { ascending: true })
-    .order('id', { ascending: true });
+  const { data: idols, error: iErr } = await twice((signal) => {
+    const q = db
+      .from('idols')
+      .select('name, name_romanized, name_hangul, ord, birth_date')
+      .eq('group_id', group.id)
+      .eq('active', true)
+      .is('detached_at', null)
+      .order('ord', { ascending: true })
+      .order('id', { ascending: true });
+    return signal ? q.abortSignal(signal) : q;
+  });
   if (iErr) throw new Error(`name-all ${slug}: idols read: ${iErr.message}`);
   const rows = (idols ?? []) as (IdolRow & { birth_date?: string | null })[];
   const members = buildRoster(slug, rows);

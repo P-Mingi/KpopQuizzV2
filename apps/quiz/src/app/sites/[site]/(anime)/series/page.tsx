@@ -5,7 +5,8 @@ import Link from 'next/link';
 
 import { alphaKey } from '@/lib/db/queries/group-directory';
 import { getSeriesDirectory } from '@/lib/anime/directory';
-import { CUT_SERIES_HUBS, isClicked } from '@/lib/anime/release/pages';
+import { CUT_SERIES_HUBS, GUIDE_SERIES, isClicked } from '@/lib/anime/release/pages';
+import { AnimeSeriesFaq, AnimeSeriesStart, readFirstQuizzes } from '@/components/anime/series-index-more';
 import { ManhwaTag } from '@/components/anime/manhwa-tag';
 import { SeriesArt } from '@/components/anime/series-art';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
@@ -80,6 +81,8 @@ export default async function SeriesDirectoryPage(): Promise<React.ReactElement>
   const letterKeys = [...letters.keys()].sort((a, b) =>
     a === '#' ? 1 : b === '#' ? -1 : a.localeCompare(b),
   );
+  const firsts = await readFirstQuizzes();
+  const guides = rows.filter((r) => r.quizzes > 0 && GUIDE_SERIES.includes(r.group.slug)).length;
 
   return (
     <div className="gdir">
@@ -88,11 +91,7 @@ export default async function SeriesDirectoryPage(): Promise<React.ReactElement>
       <header className="gdir-head">
         <h1 className="gdir-title">All anime series</h1>
         <p className="gdir-intro">
-          Every series with at least one quiz on OtakuQuiz. {rows.length} series, A to Z, each
-          with its number of quizzes.
-        </p>
-        <p className="gdir-intro">
-          A series page gathers the quizzes of one series, grouped by arc where the series has arcs, and, where they exist, its characters, its openings and a short FAQ. The spoiler shield on that page hides what you have not watched or read yet. New series are added when fans publish quizzes about them.
+          {`${rows.every((r) => r.quizzes > 0) ? 'Every series here has at least one quiz. ' : ''}Pick one you know, or start from a quiz that needs no story knowledge.${guides > 0 ? ` ${guides} series have a written guide that tells the premise, where to begin with the anime or the manga, and how far to be before each quiz.` : ''}`}
         </p>
       </header>
 
@@ -102,6 +101,8 @@ export default async function SeriesDirectoryPage(): Promise<React.ReactElement>
         <p className="gdir-empty">The series list could not be loaded right now.</p>
       ) : (
         <>
+          <AnimeSeriesStart rows={firsts} />
+          <h2 className="ux-h2" style={{ margin: '32px 0 12px' }}>{`${rows.length} series, A to Z`}</h2>
           <nav className="gdir-jump" aria-label="Jump to letter">
             {letterKeys.map(l => (
               <a key={l} href={`#letter-${l === '#' ? 'other' : l}`} className="gdir-jump-link">
@@ -118,6 +119,7 @@ export default async function SeriesDirectoryPage(): Promise<React.ReactElement>
               </ul>
             </section>
           ))}
+          <AnimeSeriesFaq />
         </>
       )}
     </div>

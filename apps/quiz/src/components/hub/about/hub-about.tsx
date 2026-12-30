@@ -1,4 +1,4 @@
-// SEO-LAUNCH-1, lane C: /about of bunnyverse.org, the trust page of rule 12: the mission, who runs it, how the content is made (team, sources, AI drafts and a person reviews), the Team accounts
+// SEO-LAUNCH-1, lane C: /about of bunnyverse.org, the trust page of rule 12: the mission, who runs it, how the content is made (Team quizzes, player quizzes, sources), the Team accounts
 // and the contact. Server component, no number: it counts nothing. app/sites/[site]/about/page.tsx dispatches here when SITE_ID is 'hub' (OtakuQuiz keeps its own about page there).
 // Who may be named: the owner chose to appear by his first name and his role, nothing more (lib/seo/org.ts FOUNDER). The links to kpopquiz.org are in context, on its own pages, without a query string.
 import Link from 'next/link';

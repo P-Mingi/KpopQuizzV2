@@ -11,8 +11,10 @@ import type { WindowDays } from '@/lib/plays/window-counts';
 export type PopularWindow = 'today' | 'week' | 'month';
 
 const WINDOW_DAYS: Record<PopularWindow, WindowDays> = { today: 1, week: 7, month: 30 };
-const MIN_PLAYS = 3;           // window plays a quiz needs to qualify
-const PARTIAL_MIN_QUIZZES = 3; // >= this many qualifiers -> honest smaller list
+/** Window plays a quiz needs to qualify. */
+export const POPULAR_MIN_PLAYS = 3;
+/** At least this many qualifiers: the honest smaller list; fewer: the all-time fallback. */
+export const POPULAR_MIN_QUIZZES = 3;
 const FULL_MIN_QUIZZES = 6;    // >= this many -> the full window list
 const DISPLAY_LIMIT = 24;      // max rows rendered
 const CANDIDATE_FETCH = 50;    // top-N candidate ids resolved to cards
@@ -55,7 +57,7 @@ export async function getPopularQuizzes(window: PopularWindow, nowMs: number): P
 
   const { counts, scanned } = await aggregateWindow(window, nowMs);
   const candidates = [...counts.entries()]
-    .filter(([, n]) => n >= MIN_PLAYS)
+    .filter(([, n]) => n >= POPULAR_MIN_PLAYS)
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); // deterministic ties
 
   const topIds = candidates.slice(0, CANDIDATE_FETCH).map(([id]) => id);
@@ -73,7 +75,7 @@ export async function getPopularQuizzes(window: PopularWindow, nowMs: number): P
   if (qualifyingCount >= FULL_MIN_QUIZZES) {
     return { window, generatedAt, state: 'full', rows: qualified.slice(0, DISPLAY_LIMIT), rowsScanned: scanned, qualifyingCount };
   }
-  if (qualifyingCount >= PARTIAL_MIN_QUIZZES) {
+  if (qualifyingCount >= POPULAR_MIN_QUIZZES) {
     return { window, generatedAt, state: 'partial', rows: qualified, rowsScanned: scanned, qualifyingCount };
   }
   // Not enough real window data: labeled all-time favorites instead of padding.

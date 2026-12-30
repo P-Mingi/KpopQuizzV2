@@ -1,6 +1,7 @@
 import Image from 'next/image';
 
 import { withBasePath } from '@/lib/site/base-path';
+import { releasedStats } from '@/lib/anime/released-counts';
 import { animeHomeAnswer, kpopHomeAnswer } from '@/lib/seo/home-answer';
 import { IS_KPOP } from '@/lib/site/genre';
 import { SITE } from '@/lib/site/registry';
@@ -13,7 +14,7 @@ import { getHomeGroups } from '@/lib/ux-v1/p1/home-data';
  * UX-2 H: `mascot` (kpopquiz.org) draws the mascot before the heading, in the card of the page. The numbers are the stats function's quizzes (the head's value) and the rail's directory count; a read that fails leaves them out.
  */
 export async function HomeAnswer({ mascot = false }: { mascot?: boolean } = {}): Promise<React.ReactElement> {
-  const [stats, groups] = await Promise.all([getPublicStatsOrNull(), getHomeGroups().catch(() => null)]);
+  const [stats, groups] = await Promise.all([getPublicStatsOrNull().then(releasedStats), getHomeGroups().catch(() => null)]);
   const base = { brand: SITE.brand.name, quizzes: stats?.quizzes ?? null, topics: groups?.visibleGroups ?? null, asOf: stats?.asOf ?? null };
   // OtakuQuiz names two series of its rail (the famous series first) that have an indexable hub, never one it does not cover.
   const series = (groups?.groups ?? []).filter((g) => g.quizzes >= SITE.seo.minPublishedForIndexableHub).map((g) => g.name).slice(0, 2);

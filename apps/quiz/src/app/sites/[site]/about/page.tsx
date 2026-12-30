@@ -4,9 +4,14 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { pr } from '@/components/pages/class';
 import { HubAbout, hubAboutMetadata } from '@/components/hub/about/hub-about';
 
-import { getPendingQuizzes, releasedTotal } from '@/lib/anime/release/state';
+import { releasedStats } from '@/lib/anime/released-counts';
+import { GUIDE_SERIES } from '@/lib/anime/release/pages';
+import { Faq, Rows, Sec, Steps } from '@/components/pages/filled';
+import { UxPage } from '@/components/ux-v1/page';
+import { editorialHref } from '@/lib/network/links';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo/og';
 import { FOUNDER } from '@/lib/seo/org';
 import { siteAddress } from '@/lib/site/brand';
@@ -40,20 +45,21 @@ const CONTACT_EMAIL = MAILBOX;
 
 // Owner, 2026-10-14: live counts (lib/stats/site-stats.ts), the same as every other page.
 // This said "42k+" plays for 73,425, "500+" quizzes for 456, and "3k+ fans every week",
-// which nothing measures (removed).
-function statsOf(s: PublicStats | null): Array<{ num: string; label: string }> {
+// which nothing measures (removed). Both counts are of released quizzes (lib/anime/released-counts.ts).
+type ReleasedStats = Awaited<ReturnType<typeof releasedStats<PublicStats>>>;
+function statsOf(s: ReleasedStats): Array<{ num: string; label: string }> {
   if (!s) return [];
   return [
-    { num: atLeast(s.plays), label: 'Quizzes played' },
     { num: atLeast(s.quizzes), label: 'Quizzes published' },
-    { num: atLeast(s.groupsWithQuizzes), label: 'Series with quizzes' },
+    ...(s.groupsWithQuizzes === null ? [] : [{ num: atLeast(s.groupsWithQuizzes), label: 'Series with quizzes' }]),
+    { num: String(GUIDE_SERIES.length), label: 'Written series guides' },
   ];
 }
 
 const FEATURES = [
   {
-    title: 'Five quiz types',
-    desc: 'Classic multiple choice, Image, Odd-one-out, True or False, and Guess from Clues.',
+    title: 'Four quiz types',
+    desc: 'Classic multiple choice, Odd-one-out, True or False, and Guess from Clues.',
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
@@ -96,98 +102,76 @@ const FEATURES = [
 ];
 
 // ADSENSE: the dated sentence of the answer block; without the counts (a failed read) the block stands without it.
-function countSentence(s: PublicStats | null): string {
+function countSentence(s: ReleasedStats): string {
   if (!s) return '';
   const day = new Date(s.asOf).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  return ` As of ${day} it has ${atLeast(s.quizzes)} published quizzes across ${atLeast(s.groupsWithQuizzes)} series.`;
+  const series = s.groupsWithQuizzes === null ? '' : ` across ${atLeast(s.groupsWithQuizzes)} series`;
+  return ` As of ${day} it has ${atLeast(s.quizzes)} published quizzes${series}.`;
 }
 
 async function AnimeAboutPage(): Promise<React.ReactElement> {
   // ADSENSE: a Team quiz still waiting for its release is in no list, so it is not counted here either.
-  const [read, pending] = await Promise.all([getPublicStatsOrNull(), getPendingQuizzes()]);
-  const stats = read && { ...read, quizzes: releasedTotal(pending, read.quizzes) };
+  const stats = await releasedStats(await getPublicStatsOrNull());
   const STATS = statsOf(stats);
   return (
-    <div className="py-8 max-w-2xl mx-auto">
-      {/* Hero */}
-      <div className="text-center">
-        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[var(--accent-bg)] text-[var(--accent)] anime-c1-pill text-xs font-semibold">
-          For anime fans
-        </span>
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
-          About <span className="text-[var(--accent)] anime-c1-link">OtakuQuiz</span>
-        </h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-[var(--text-secondary)]">
-          {`OtakuQuiz is a free site for anime quizzes, run by ${FOUNDER.name}, its founder. The OtakuQuiz Team and players write the quizzes, `
-            + `each signed by its author. Where an answer has an explanation, its source is linked. `
-            + `It is not affiliated with any studio or publisher.${countSentence(stats)}`}
+    <UxPage width="text" className={pr('wrap')}>
+      <h1 className="ux-h1">About OtakuQuiz</h1>
+      <p className={pr('lead')}>
+        {`OtakuQuiz is a free site for anime quizzes, run by ${FOUNDER.name}, its founder. The OtakuQuiz Team and players write the quizzes, `
+          + `each signed by its author. Where an answer has an explanation, its source is linked. `
+          + `It is not affiliated with any studio or publisher.${countSentence(stats)}`}
+      </p>
+
+      {STATS.length > 0 ? (
+        <div className={pr('stats')}>
+          {STATS.map((s) => <div key={s.label}><b>{s.num}</b><span>{s.label}</span></div>)}
+        </div>
+      ) : null}
+
+      {/* Owner, 2026-10-14 (SEO Mission 1, trust): who runs the site, how the quizzes are made, where facts come from, and how
+          to reach us. The owner chose to appear by his first name and role only. */}
+      <Sec title="Who runs it">
+        <Rows items={[
+          { title: `${FOUNDER.name}, founder`, body: `OtakuQuiz (${siteAddress(SITE)}) is an independent fan site. It is not affiliated with any studio, publisher or rights holder of the series it features.`, href: editorialHref('hub', '/legal'), label: 'Legal notice' },
+          { title: 'The Team desks', body: 'Team quizzes are signed OtakuQuiz Team followed by a desk name, such as Shonen action or Sports. A desk is a label for a group of series, not a person, and it never posts in community spaces as a player.', href: '/quizzes', label: 'See who wrote each quiz' },
+          { title: 'Players', body: 'Anyone with a free account can write a quiz. It carries their username, so you always know whose questions you are answering.', href: '/create', label: 'Write one' },
+        ]} />
+      </Sec>
+
+      <Sec title="From a question to your score">
+        <Steps four items={[
+          { title: 'A quiz is written', body: 'Its author picks the series, the type and the questions, and signs it.' },
+          { title: 'Answers can be explained', body: 'An explanation sits under the answers, with a link to the page it comes from.' },
+          { title: 'Spoilers stay covered', body: 'On a series page you say how far you have got, and you see what is safe for you.' },
+          { title: 'Numbers come from play', body: 'Play counts, scores and averages are recorded results. We never estimate them.' },
+        ]} />
+      </Sec>
+
+      <Sec title="Sources we use">
+        <ul className={pr('chips')}>
+          {['Official series sites', 'Verified accounts', 'Wikidata', 'MusicBrainz', 'Wikipedia'].map((x) => <li key={x} className="ux-chip">{x}</li>)}
+        </ul>
+        <p className={pr('note')}>
+          Fan wikis are not sources. The full rules, and the log of corrections with their dates, are in the{' '}
+          <Link href="/editorial-policy" className="ux-lnk">editorial policy</Link>.
         </p>
-      </div>
+      </Sec>
 
-      {/* Stats */}
-      <div className="mt-7 grid grid-cols-3 gap-2.5">
-        {STATS.map((s) => (
-          <div
-            key={s.label}
-            className="rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-4 text-center"
-          >
-            <p className="text-xl font-extrabold text-[var(--accent)] anime-c1-link">{s.num}</p>
-            <p className="mt-1 text-[11px] text-[var(--text-tertiary)] anime-c1-quiet">{s.label}</p>
-          </div>
-        ))}
-      </div>
+      <Sec title="Found an error?">
+        <Steps items={[
+          { title: 'Report it', body: `Use Report this quiz on the quiz page, or write to ${CONTACT_EMAIL}.` },
+          { title: 'Repeated reports hide a quiz', body: 'When 5 different signed-in accounts report a quiz, it is hidden until it is reviewed.' },
+          { title: 'A fix is logged', body: 'A corrected mistake is written down in the editorial policy with its date.' },
+        ]} />
+      </Sec>
 
-      {/* Owner, 2026-10-14 (SEO Mission 1, trust): who runs the site, how the quizzes are
-          made, where facts come from, and how to reach us. The owner chose to appear by his
-          first name and role only. */}
-      <section className="mt-9 space-y-6 text-[15px] leading-relaxed text-[var(--text-secondary)]" aria-label="About the site">
-        <div>
-          <h2 className="mb-2 text-lg font-bold text-[var(--text-primary)]">Who runs OtakuQuiz?</h2>
-          <p>
-            {`OtakuQuiz (${siteAddress(SITE)}) is run by `}{FOUNDER.name}, its founder. It is an independent fan site: it is not affiliated
-            with any studio, publisher or rights holder of the series it features.
-          </p>
-        </div>
-        <div>
-          <h2 className="mb-2 text-lg font-bold text-[var(--text-primary)]">How are the quizzes made?</h2>
-          <p>
-            The OtakuQuiz Team writes quizzes, and players can also create their own with an account. Each quiz shows who
-            wrote it. Play counts, scores and averages come from real recorded plays, never from estimates.
-          </p>
-        </div>
-        <div>
-          <h2 className="mb-2 text-lg font-bold text-[var(--text-primary)]">Who are the Team accounts?</h2>
-          <p>
-            Team quizzes are signed OtakuQuiz Team with the name of a desk, for example the Shonen action desk or the Sports
-            desk. A desk is a label for a group of series, not a person. Team accounts never post in community spaces as if
-            they were players.
-          </p>
-        </div>
-        <div>
-          <h2 className="mb-2 text-lg font-bold text-[var(--text-primary)]">Where do the facts come from?</h2>
-          <p>
-            Our sources are official series sites and their verified accounts, Wikidata, MusicBrainz and Wikipedia. Fan
-            wikis are not sources. When an answer comes with an explanation, its source is linked next to it.
-          </p>
-        </div>
-        <div>
-          <h2 className="mb-2 text-lg font-bold text-[var(--text-primary)]">How are mistakes corrected?</h2>
-          <p>
-            Players can report a quiz. A quiz is hidden from the site when 5 different signed-in accounts report it, until
-            it is reviewed. When we find or are told about a mistake, we fix it and log it with its date. The log and the
-            full rules are in the{' '}
-            <Link href="/editorial-policy" className="font-medium text-[var(--accent)] anime-c1-link hover:underline">editorial policy</Link>.
-          </p>
-        </div>
-        <div>
-          <h2 className="mb-2 text-lg font-bold text-[var(--text-primary)]">How can I contact you?</h2>
-          <p>
-            Write to{' '}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-[var(--accent)] anime-c1-link hover:underline">{CONTACT_EMAIL}</a>
-            {' '}for questions, corrections or press requests.
-          </p>
-        </div>
-      </section>
+      <Sec title="Questions">
+        <Faq items={[
+          { q: 'Do I have to pay or sign up to play?', a: 'No. Playing is free and needs no account. A free account saves your scores and lets you create quizzes.' },
+          { q: 'Can I play without a timer?', a: 'Yes. Quizzes give 15 seconds per question, and each quiz page has a button to play without it.' },
+          { q: 'How do I send a press question?', a: <>Write to <a href={`mailto:${CONTACT_EMAIL}`} className="ux-lnk">{CONTACT_EMAIL}</a>. One mailbox serves every site of the network.</> },
+        ]} />
+      </Sec>
 
       {/* Features */}
       <h2 className="mt-9 mb-3 text-sm font-bold uppercase tracking-wide text-[var(--text-tertiary)] anime-c1-quiet">
@@ -224,7 +208,7 @@ async function AnimeAboutPage(): Promise<React.ReactElement> {
         </Link>
         .
       </p>
-    </div>
+    </UxPage>
   );
 }
 

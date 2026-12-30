@@ -93,7 +93,8 @@ function formatTs(iso: string): string {
 
 const EMPTY: PopularResult = { window: 'today', generatedAt: new Date().toISOString(), state: 'fallback', rows: [], rowsScanned: 0, qualifyingCount: 0 };
 
-export async function PopularPage({ window }: { window: PopularWindow }): Promise<React.ReactElement> {
+/** `more`: a twin's own blocks under the list (ADSENSE-2). kpop passes none, its tree is as before. */
+export async function PopularPage({ window, more }: { window: PopularWindow; more?: React.ReactNode }): Promise<React.ReactElement> {
   const c = CONFIG[window];
   const result = await safeFetch(getPopularQuizzes(window, Date.now()), { ...EMPTY, window }, `[popular-${window}]`);
   const { rows, state } = result;
@@ -120,7 +121,7 @@ export async function PopularPage({ window }: { window: PopularWindow }): Promis
 
   const others: PopularWindow[] = (['today', 'week', 'month'] as PopularWindow[]);
 
-  return (
+  const page = (
     <div className="pop-page">
       {/* QA class 4: c.title (user-authored quiz titles) escaped at the sink. */}
       {jsonLdScript(itemListLd)}
@@ -206,4 +207,5 @@ export async function PopularPage({ window }: { window: PopularWindow }): Promis
       )}
     </div>
   );
+  return more ? <>{page}{more}</> : page;
 }

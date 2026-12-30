@@ -193,3 +193,22 @@ describe.each(FIXTURE_SLUGS)('the blocks of the %s fixture', (slug) => {
     for (const name of lockedNames(hub)) expect(parts).not.toContain(name);
   });
 });
+
+describe('ADSENSE-2: the story map of a long series', () => {
+  const node = (ord: number, name: string) => ({ ord, name, kindLabel: 'Arc', kind: 'arc' as const, range: null, mangaOnly: false, animeOnly: false, quizzes: 0, children: [] });
+  const nodes = Array.from({ length: 9 }, (_, i) => node(i + 1, i === 7 ? "Itachi's True Story: Light and Darkness" : `Arc number ${i + 1}`));
+
+  it('shows six arcs, keeps the rest closed in the same HTML, and covers a name that tells a death or a twist', () => {
+    const out = plain(html(h(StoryMap, { nodes })));
+    for (const n of nodes) expect(out).toContain(n.name);
+    const [shown, rest] = out.split(/<details class="[a-z]+-filled-arcs">/);
+    expect(shown!.match(/anime-o2-arc-node/g)).toHaveLength(6);
+    expect(rest).toContain('Show all arcs');
+    expect(rest).toMatch(/data-nosnippet=""><details class="[a-z]+-filled-cover"><summary>Spoiler: show the arc name<\/summary>/);
+    expect(out).not.toContain('<details open');
+  });
+
+  it('has no "Show all arcs" with six arcs or fewer', () => {
+    expect(html(h(StoryMap, { nodes: nodes.slice(0, 6) }))).not.toContain('<details');
+  });
+});

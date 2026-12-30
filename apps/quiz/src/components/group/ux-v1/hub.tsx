@@ -592,7 +592,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
           )}
 
           {hasSide ? <div className="p3-low-side">
-            {hasQuizzes ? (
+            {hasQuizzes ? (comments.length === 0 && slots?.emptyCommunity ? slots.emptyCommunity : (
               <section aria-labelledby="p3-com-h">
                 <SectionHeader id="p3-com-h" title={slots?.labels.community ?? 'From the community'} action={{ href: '/community', label: slots?.labels.communityAll ?? 'All posts' }} />
                 {comments.length > 0 ? (
@@ -623,7 +623,7 @@ export async function GroupHubV11({ group, slots }: { group: Group; slots?: HubS
                   </p>
                 )}
               </section>
-            ) : null}
+            )) : null}
 
             {fans.length > 0 ? (
               <section className="p3-side-sec" aria-labelledby="p3-fans-h">

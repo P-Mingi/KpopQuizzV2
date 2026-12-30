@@ -4,6 +4,12 @@
 // Every sentence says what the code does: the rules of KpopCards are the ones of lib/cards (rules, ad-packs, ads, report, push, social).
 import Link from 'next/link';
 
+import { pr } from '@/components/pages/class';
+import { Faq, Rows, Sec, Steps } from '@/components/pages/filled';
+import { UxPage } from '@/components/ux-v1/page';
+import { editorialHref } from '@/lib/network/links';
+import { DELETION_GRACE_DAYS } from '@/lib/passport/deletion/policy';
+
 import { CommunityLegalSections } from '@/components/community/legal/sections';
 import { AD_SHARDS } from '@/lib/cards/rules';
 import { cardsOn } from '@/lib/cards/ui-flag';
@@ -21,6 +27,16 @@ import type { Metadata } from 'next';
 
 /** The day the three pages were last written (shown on the page). */
 export const HUB_LEGAL_UPDATED = 'November 20, 2026';
+/** /dmca was rewritten on its own day: the terms keep theirs. */
+export const HUB_DMCA_UPDATED = 'December 30, 2026';
+
+/** One sentence per daily game on /dmca, each one as the game's own pictures are (lib/dle/copy.ts, lib/dle/idol-pictures.ts). */
+const DMCA_GAMES: ReadonlyArray<readonly [string, string]> = [
+  ['Kpopdle', 'idol photos are licensed, and a photo whose licence asks for a credit is listed on the credits page.'],
+  ['Otakudle', 'character pictures belong to their rights holders.'],
+  ['Otakudle One Piece', 'character pictures belong to their rights holders.'],
+  ['Otakudle Dragon Ball', 'character pictures belong to their rights holders.'],
+];
 
 const H2 = 'text-lg font-medium mt-8 mb-3';
 const P = 'text-sm text-secondary leading-relaxed';
@@ -218,49 +234,47 @@ export function HubTerms(): React.ReactElement {
 export function HubContact(): React.ReactElement {
   const name = SITE.brand.name;
   const cards = cardsOn();
+  const topics = [
+    { title: 'A wrong answer or a broken quiz', body: 'Open the quiz and use Report this quiz, under the questions. You do not need an account. Pick a reason and add a short note.', href: editorialHref('anime', '/quizzes'), label: 'Find the quiz' },
+    ...(cards ? [{ title: 'A photo on a card', body: 'The report form names the card for you when you open it from the card page. We remove a reported photo within 48 hours.', href: '/kpopcards/report', label: 'Report a photo' }] : []),
+    { title: 'A copy of your data', body: 'Write to us and ask for an export of your data. We answer a rights request within one month.', href: `mailto:${HUB_EMAIL}?subject=My%20data`, label: 'Ask for my data' },
+    { title: 'Delete your account', body: `You can do it yourself from the settings. You have ${DELETION_GRACE_DAYS} days to change your mind before anything is erased.`, href: '/settings', label: 'Open settings' },
+    ...(cards ? [{ title: 'KpopCards: packs, shards, odds', body: 'Most answers are already on the help page, from how the odds work to why a card is locked.', href: '/kpopcards/help', label: 'Read the help page' }] : []),
+    { title: 'A quiz you would like to see', body: 'With a free account you can write it yourself and publish it under your name. Or send us the idea.', href: editorialHref('anime', '/create'), label: 'Create a quiz' },
+  ];
   return (
-    <div className="py-8 max-w-xl">
-      <h1 className="text-2xl font-bold text-[var(--text-primary)]">Contact</h1>
-
-      <p className="mt-3 text-sm text-[var(--text-secondary)] leading-relaxed">
+    <UxPage width="wide" className={pr('wrap')}>
+      <h1 className="ux-h1">Contact</h1>
+      <p className={pr('lead')}>
         Questions, feedback, a photo you want removed or a request about your data? We would love to hear from you.
         {` ${name} is made by fans, for fans, and we read every message.`}
       </p>
 
-      <h2 className={H2}>What you can write to us</h2>
-      <ul className={UL}>
-        <li>A mistake in a quiz, a game or a page: say which page and what is wrong, and we check it.</li>
-        <li>A photo you want removed: give the address of the page and say who you are.</li>
-        <li>A request about your data, such as access, correction or deletion: the privacy policy explains each right.</li>
-        <li>An idea for a quiz, a game or a series we do not cover yet.</li>
-        <li>A problem signing in or playing: say which browser and device you use.</li>
-      </ul>
-      <p className={`${P} mt-3`}>One mailbox serves all the sites of the network. Write in English or in French.</p>
+      <Sec title="What you can write to us">
+        <Rows two items={topics} />
+      </Sec>
 
-      <div className="mt-6 flex flex-col gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-tertiary)]">Email</p>
-          <a href={`mailto:${HUB_EMAIL}`} className="text-sm font-medium text-[var(--accent)] hover:underline">{HUB_EMAIL}</a>
-        </div>
+      <Sec title="If you write to us, put this in your message">
+        <Steps items={[
+          { title: 'The address of the page', body: 'Copy it from your browser. For a card, its number also works.' },
+          { title: 'What you saw', body: 'What happened, and what you expected to happen instead.' },
+          { title: 'Your browser and device', body: 'Needed for a problem with signing in or playing. A screenshot helps.' },
+        ]} />
+        <p className={pr('note')}><a href={`mailto:${HUB_EMAIL}`} className="ux-btn ux-btn-primary">{`Email ${HUB_EMAIL}`}</a></p>
+        <p className={pr('note')}>One mailbox serves all the sites of the network. Write in English or in French.</p>
+      </Sec>
 
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-tertiary)]">Who runs this</p>
-          <Link href="/legal" className="text-sm font-medium text-[var(--accent)] hover:underline">Legal notice: publisher and host</Link>
-        </div>
-
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-tertiary)]">Your data</p>
-          <Link href="/privacy" className="text-sm font-medium text-[var(--accent)] hover:underline">Privacy policy and your rights</Link>
-        </div>
-
-        {cards ? (
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-tertiary)]">A photo or a card</p>
-            <Link href="/kpopcards/report" className="text-sm font-medium text-[var(--accent)] hover:underline">Report a photo</Link>
-          </div>
-        ) : null}
-      </div>
-    </div>
+      <Sec title="Common questions">
+        <Faq items={[
+          { q: 'I forgot which sign-in I used. What now?', a: 'No password is asked for, so there is none to reset. Try the other sign-in buttons, and if your progress is still missing, write to us with the username you remember.' },
+          { q: `Is ${name} an official fan site of a label or a studio?`, a: 'No. It is made by fans and is not affiliated with any artist, label, studio or publisher.' },
+          {
+            q: 'Who is behind the site?',
+            a: <>The publisher and the host are named in the <Link href="/legal" className={A}>legal notice</Link>. What we keep about you is in the <Link href="/privacy" className={A}>privacy policy</Link>.</>,
+          },
+        ]} />
+      </Sec>
+    </UxPage>
   );
 }
 
@@ -268,15 +282,35 @@ export function HubDmca(): React.ReactElement {
   const name = SITE.brand.name;
   const cards = cardsOn();
   return (
-    <div className="max-w-2xl mx-auto px-4 py-10">
+    <UxPage width="text" className={pr('wrap')}>
       <h1 className="text-2xl font-medium mb-2">DMCA &amp; Photo Takedown</h1>
-      <p className="text-sm text-secondary mb-8">Last updated: {HUB_LEGAL_UPDATED}</p>
+      <p className="text-sm text-secondary mb-8">Last updated: {HUB_DMCA_UPDATED}</p>
 
       <p className={P}>
-        {`${name} (${siteAddress(SITE)}) shows photos under free licences, mostly from Wikimedia Commons, on its cards and in its daily games. `}
-        The author and the licence of each photo are on the credits page. If you own a photo and want it removed, we act on a valid
-        request quickly.
+        {`${name} (${siteAddress(SITE)}) shows photos under free licences, mostly from Wikimedia Commons, on its cards. `}
+        The author and the licence of each card photo are on the credits page. If you own a picture and want it removed, we act on a
+        valid request quickly.
       </p>
+      {SITE.features.dailyGuess ? (
+        <ul className={UL}>
+          {DMCA_GAMES.map(([game, sentence]) => <li key={game}><b>{game}:</b> {sentence}</li>)}
+        </ul>
+      ) : null}
+
+      <Sec title="Which way should you report?">
+        <Rows two items={[
+          ...(cards ? [{ title: 'The photo is on a KpopCards card', body: 'Use the report form. No sign-in is needed, and opening it from the card page tells us which photo you mean.', href: '/kpopcards/report', label: 'Open the report form' }] : []),
+          { title: cards ? 'The picture is anywhere else' : 'The picture you mean', body: 'A daily game, a quiz or a profile: send a notice from the contact page with the address of that page.', href: '/contact', label: 'Go to contact' },
+        ]} />
+      </Sec>
+
+      <Sec title="After you send it">
+        <Steps items={[
+          { title: 'We match it to the page', body: 'The address or the card number lets us find every place where the picture is used.' },
+          { title: 'Within 48 hours', body: 'A reported photo leaves the game, the packs included.' },
+          { title: 'If we got it wrong', body: 'Whoever thinks a removal was a mistake can answer with a counter-notice, described below.' },
+        ]} />
+      </Sec>
 
       <h2 className={H2}>1. How to request a takedown</h2>
       <p className={P}>
@@ -315,9 +349,19 @@ export function HubDmca(): React.ReactElement {
         removed from the platform.
       </p>
 
+      <Sec title="Questions about photos">
+        <Faq items={[
+          { q: 'Where can I check who took a photo and under which licence?', a: <>The <Link href="/credits" className={A}>credits page</Link> lists the author, the licence and the source of the licensed photos, and what we changed, such as cropping.</> },
+          ...(cards ? [
+            { q: 'I am in the photo, not the photographer. Can I still ask?', a: 'Yes. The report form has its own choice for the person shown, and another for an agency acting for them.' },
+            { q: 'Do I have to leave my email?', a: 'On the report form it is optional. Without it we can still remove the photo, but we cannot answer you.' },
+          ] : []),
+        ]} />
+      </Sec>
+
       <p className={`${P} mt-8`}>
         See also our <Link href="/terms" className={A}>Terms</Link> and <Link href="/privacy" className={A}>Privacy</Link> pages.
       </p>
-    </div>
+    </UxPage>
   );
 }

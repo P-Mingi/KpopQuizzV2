@@ -18,12 +18,14 @@ import { StoryMap } from './story-map';
 import { TitleCard } from './title-card';
 
 import { UxButton } from '@/components/ux-v1/button';
+import { UxRow } from '@/components/ux-v1/panel';
 
 import type { HubSlots } from '@/components/group/ux-v1/hub-slots';
 import type { GrowthWords } from '@/lib/ux-v1/p3/growth';
 import type { TriviaVariant } from '@/app/(site)/[slug]/group-trivia-page';
 import type { RelatedSeries, SeriesHub } from '@/lib/anime/series';
 import type { OwnerPicture } from '@/lib/anime/entity-images-rules';
+import type { QuizCardData } from '@/lib/db/types';
 import type { Group } from '@/lib/db/types';
 
 /** A quiz title is longer than a button: it wraps instead of leaving a phone screen. */
@@ -51,7 +53,7 @@ const labels = (): HubSlots['labels'] => ({
  * A2 quizzes by arc through `grouping`, A3 characters, A4 openings and the facts first in the lower band, and the
  * series' own FAQ. The HTML is built for the spoiler-free view; the islands refine it from the reader's progress.
  */
-export function buildSeriesSlots(hub: SeriesHub, related: readonly RelatedSeries[], site: SlotSite, portraits: Readonly<Record<string, OwnerPicture>> = {}): HubSlots {
+export function buildSeriesSlots(hub: SeriesHub, related: readonly RelatedSeries[], site: SlotSite, portraits: Readonly<Record<string, OwnerPicture>> = {}, daily: QuizCardData | null = null): HubSlots {
   const { group, series } = hub;
   const published = hub.quizzes.length;
   const facts = uniqueFacts(hub.trivia);
@@ -85,7 +87,20 @@ export function buildSeriesSlots(hub: SeriesHub, related: readonly RelatedSeries
       ),
     } : {}),
   } : null;
+  // ADSENSE-2: a series nobody has posted about offers real next steps in place of an empty community block.
+  const first = hub.quizzes[0];
+  const more = first ? (
+    <section aria-labelledby="anime-more-h">
+      <h2 id="anime-more-h" className="ux-h2">{t('hub.more')}</h2>
+      <div className="ux-rows">
+        <UxRow href={`/q/${first.slug}`} prefetch={false} title={first.title} sub={t('hub.moreFirst')} />
+        {view ? <UxRow href={`/${group.slug}-quiz#guide-h`} prefetch={false} title={t('hub.moreGuideTitle', { name: group.name })} sub={t('hub.moreGuide')} /> : null}
+        {daily && daily.slug !== first.slug ? <UxRow href={`/q/${daily.slug}`} prefetch={false} title={daily.title} sub={t('hub.moreDaily')} /> : null}
+      </div>
+    </section>
+  ) : null;
   return {
+    ...(more ? { emptyCommunity: more } : {}),
     origin: site.origin,
     brand: site.brand,
     crumb: { href: '/series', label: t('hub.crumbSeries') },

@@ -255,11 +255,11 @@ describe('the metadata', () => {
     }
   });
 
-  it('the real copy, anime and hub open: no placeholder, indexable, the build does not fail, the phone is printed', async () => {
+  it('the real copy, anime and hub open: no placeholder, noindex, follow (ADSENSE-2), the build does not fail, the phone is printed', async () => {
     for (const site of ['anime', 'hub'] as const) {
       const { meta, text } = await render(site, { indexing: '1' });
       expect(() => meta(), site).not.toThrow();
-      expect(meta().robots).toEqual({ index: true, follow: true });
+      expect(meta().robots).toEqual({ index: false, follow: true });
       expect(text).toContain(`Phone: ${PHONE}`);
       expect(text).toContain('The publication director is: Louis Pecchia');
       expect(text).not.toMatch(/\[[A-ZÉ ]+\]/);

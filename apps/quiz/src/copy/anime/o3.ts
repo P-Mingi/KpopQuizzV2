@@ -7,6 +7,7 @@ export const COPY = {
   'spoiler.gatedQuestion': 'This question comes from a part of the story you have not reached.',
   'spoiler.interstitialTitle': 'This quiz can spoil {name}',
   'spoiler.interstitialBody': 'It covers {arc}, and you have set your progress before that. Set how far you have got, or play anyway.',
+  'spoiler.arcName': 'Spoiler: show the arc name',
   'spoiler.showAnyway': 'Show anyway',
   'spoiler.setProgress': 'Set my progress',
   'spoiler.note': 'This quiz can spoil {name}: it covers {arc}.',

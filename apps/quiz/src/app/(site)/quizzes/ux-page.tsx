@@ -5,15 +5,16 @@ import { safeFetch } from '@/lib/error-handling';
 import { languageLabel } from '@/lib/languages';
 import { getP2FacetRows, getP2Page, getP2Pages } from '@/lib/ux-v1/p2/queries';
 import {
-  P2_GENERAL_GROUP, P2_LEVELS, P2_PAGE_SIZE, P2_SORTS, P2_TYPES,
+  P2_DEFAULT_SORT, P2_GENERAL_GROUP, P2_LEVELS, P2_PAGE_SIZE, P2_SORTS, P2_TYPES,
   hasFacet, levelLabel, p2Concat, p2Facets, p2FilterKey, p2Href, p2Languages, p2PageCount, p2ShownPages,
   p2Trigger, parseP2Filters, quizCountLabel, typeLabel,
 } from '@/lib/ux-v1/p2/filters';
 import { P2QuizzesPage } from '@/components/quizzes/ux-v1/quizzes-page';
+import { releasedStats } from '@/lib/anime/released-counts';
 import { atLeast, getPublicStatsOrNull } from '@/lib/stats/site-stats';
 import { GENRE, titleCase } from '@/lib/site/genre';
 import { joinSiteUrl } from '@/lib/site/base-path';
-import { SITE } from '@/lib/site/registry';
+import { SITE, SITE_ID } from '@/lib/site/registry';
 import { cardAnchorOf } from '@/lib/seo/card-title';
 import { quizzesFaqJsonLd, quizzesFaqs } from './faq';
 
@@ -44,7 +45,8 @@ function option(key: string, label: string, href: string, current: boolean, coun
   return { key, label, href, current, count };
 }
 
-export async function renderP2Quizzes(sp: P2SearchParams): Promise<React.ReactElement> {
+/** `under`: a twin's own blocks below the first unfiltered page (ADSENSE-2). kpop passes none, its tree is as before. */
+export async function renderP2Quizzes(sp: P2SearchParams, under?: () => Promise<React.ReactElement>): Promise<React.ReactElement> {
   const now = Date.now();
   const [groups, rows] = await Promise.all([
     safeFetch(getAllGroups(), [], '[browse ux] getAllGroups'),
@@ -82,7 +84,9 @@ export async function renderP2Quizzes(sp: P2SearchParams): Promise<React.ReactEl
   const offered = (count: number | undefined, current: boolean): boolean => current || facets === null || (count ?? 0) > 0;
 
   const sort = P2_SORTS.map((s) => option(s.key, s.label, p2Href(f, { sort: s.key, page: 1 }), f.sort === s.key, null));
+  // OtakuQuiz has no image quiz online: the Image type is not offered there (it stays selected if asked for by URL).
   const types = P2_TYPES
+    .filter((t) => SITE_ID !== 'anime' || t.key !== 'image' || f.type === 'image')
     .filter((t) => offered(facets?.types[t.key], f.type === t.key))
     .map((t) => option(t.key, t.label, p2Href(f, { type: t.key, page: 1 }), f.type === t.key, facets ? facets.types[t.key] : null));
   const levels = P2_LEVELS
@@ -146,10 +150,10 @@ export async function renderP2Quizzes(sp: P2SearchParams): Promise<React.ReactEl
     })),
   } : null;
   const showFaq = !group && f.page === 1;
-  const faqStats = await getPublicStatsOrNull();
-  const faqs = quizzesFaqs((href, label) => <Link href={href} className="p2-inl">{label}</Link>, faqStats ? { quizzes: atLeast(faqStats.quizzes), groups: atLeast(faqStats.groupsWithQuizzes) } : null);
+  const faqStats = await releasedStats(await getPublicStatsOrNull());
+  const faqs = quizzesFaqs((href, label) => <Link href={href} className="p2-inl">{label}</Link>, faqStats && faqStats.groupsWithQuizzes !== null ? { quizzes: atLeast(faqStats.quizzes), groups: atLeast(faqStats.groupsWithQuizzes) } : null);
 
-  return (
+  const page = (
     <P2QuizzesPage
       filters={{ ...f, page: last }}
       notice={notice}
@@ -174,4 +178,6 @@ export async function renderP2Quizzes(sp: P2SearchParams): Promise<React.ReactEl
       faqLd={showFaq ? quizzesFaqJsonLd(faqs) : null}
     />
   );
+  if (!under || group || f.type || f.level || f.lang || f.page !== 1 || f.sort !== P2_DEFAULT_SORT) return page;
+  return <>{page}{await under()}</>;
 }

@@ -94,3 +94,18 @@ describe('the same files still serve OtakuQuiz, and 404 on kpop', () => {
     });
   }
 });
+
+describe('ADSENSE-2: the hub /dmca says what each game shows', () => {
+  it('one sentence per daily game, no "in its daily games", and its own date', async () => {
+    const t = text(html(await load('hub', 'dmca')));
+    expect(t).not.toContain('in its daily games');
+    expect(t).toContain('Last updated: December 30, 2026');
+    expect(text(html(await load('hub', 'terms')))).toContain('November 20, 2026');
+  });
+
+  it('contact: a data export by email, and the delay before an account is erased', async () => {
+    const h = html(await load('hub', 'contact'));
+    expect(h).toContain(`mailto:${MAILBOX}?subject=My%20data`);
+    expect(h).toContain('href="/settings"');
+  });
+});

@@ -16,7 +16,8 @@ import type { Metadata } from 'next';
 const animeMetadata: Metadata = {
   title: 'DMCA & Image Takedown',
   description: 'How to report a copyrighted image on OtakuQuiz and have it taken down.',
-  robots: robotsFor(true),
+  // ADSENSE-2 (thin pages): kept out of the index; its links are still followed.
+  robots: robotsFor(false, true),
   alternates: { canonical: '/dmca' },
 };
 

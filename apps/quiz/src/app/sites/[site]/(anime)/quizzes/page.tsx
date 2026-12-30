@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { getBrowseQuizzes, getLanguageCounts, type BrowseSort } from '@/lib/db/queries/quizzes';
 import { isLanguage } from '@/lib/languages';
 import { getAllGroups } from '@/lib/db/queries/groups';
+import { releasedStats } from '@/lib/anime/released-counts';
+import { AnimeQuizzesGuide } from '@/components/anime/quizzes-guide';
 import { atLeast, getPublicStatsOrNull } from '@/lib/stats/site-stats';
 import { BrowseQuizzes, type BrowseGroup, type SortKey, type TypeKey } from '@/components/quiz/browse-quizzes';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
@@ -64,7 +66,7 @@ export async function generateMetadata(
   // CTR sprint: lead the title with the real catalog size, rounded down by the shared
   // helper so "N+" is always true (owner, 2026-10-14: the live stats of
   // lib/stats/site-stats.ts; the old floor of 380 and a week-old cache said 430+ for 455).
-  const stats = await getPublicStatsOrNull();
+  const stats = await releasedStats(await getPublicStatsOrNull());
   const countLabel = stats ? `${atLeast(stats.quizzes)} ` : '';
 
   return {
@@ -128,7 +130,7 @@ export default async function BrowseQuizzesPage({ searchParams }: PageProps): Pr
   // /quizzes ships no P2 code at all.
   if (process.env.NEXT_PUBLIC_UX_V1 === '1' || process.env.NEXT_PUBLIC_UX_V1 === 'true') {
     const { renderP2Quizzes } = await import('@/app/(site)/quizzes/ux-page');
-    return renderP2Quizzes(sp);
+    return renderP2Quizzes(sp, AnimeQuizzesGuide);
   }
 
   const groups = await safeFetch(getAllGroups(), [], '[browse] getAllGroups');
@@ -216,8 +218,8 @@ export default async function BrowseQuizzesPage({ searchParams }: PageProps): Pr
   // group-canonicalized facet URLs.
   const showFaq = !resolvedGroup && page === 1;
   const faqLink: React.CSSProperties = { color: 'var(--brand)', fontWeight: 600 };
-  const faqStats = await getPublicStatsOrNull();
-  const quizFaqs = quizzesFaqs((href, label) => <Link href={href} style={faqLink}>{label}</Link>, faqStats ? { quizzes: atLeast(faqStats.quizzes), groups: atLeast(faqStats.groupsWithQuizzes) } : null);
+  const faqStats = await releasedStats(await getPublicStatsOrNull());
+  const quizFaqs = quizzesFaqs((href, label) => <Link href={href} style={faqLink}>{label}</Link>, faqStats && faqStats.groupsWithQuizzes !== null ? { quizzes: atLeast(faqStats.quizzes), groups: atLeast(faqStats.groupsWithQuizzes) } : null);
 
   return (
     <div className="pt-4 md:pt-6 pb-8">

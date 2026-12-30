@@ -12,6 +12,9 @@ import { buildMixSlots, buildSeriesSlots, buildTriviaVariant } from '@/component
 import { getOwnerCharacterPictures } from '@/lib/anime/entity-images-read';
 import { getRelatedSeries, getSeriesHub } from '@/lib/anime/series';
 import { getSeriesHubSlugs } from '@/lib/anime/directory';
+import { listed } from '@/lib/anime/release/state';
+import { getQuizOfTheDay } from '@/lib/db/queries/quizzes';
+import { safeFetch } from '@/lib/error-handling';
 import { mixHubMetadata, seriesHubMetadata, seriesTriviaMetadata, uniqueFacts } from '@/lib/anime/series-model';
 import { ANIME_MIX_SLUG } from '@/lib/anime/types';
 import { SITE } from '@/lib/site/registry';
@@ -104,7 +107,10 @@ export default async function SlugPage({ params }: SlugPageProps): Promise<React
     if (!UX_V1) return GroupQuizPage({ group: hub.group });
     const related = await getRelatedSeries(hub.group.id);
     const portraits = await getOwnerCharacterPictures(hub.group.slug);
-    return GroupHubV11({ group: hub.group, slots: buildSeriesSlots(hub, related, site, portraits) });
+    // ADSENSE-2: today's pick may still wait for its release (it is played as the daily quiz): it is linked only once released.
+    const pick = await safeFetch(getQuizOfTheDay(), null, '[hub] quiz of the day');
+    const [daily] = await listed(pick ? [pick] : []);
+    return GroupHubV11({ group: hub.group, slots: buildSeriesSlots(hub, related, site, portraits, daily ?? null) });
   }
   return GroupTriviaPage({ group: hub.group, variant: buildTriviaVariant(hub, site) });
 }

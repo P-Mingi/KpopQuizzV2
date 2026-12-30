@@ -32,6 +32,10 @@ describe('SEO-2 sitemap dates', () => {
     expect(e).toBeDefined();
     expect(new Date(e!.lastModified!).toISOString().slice(0, 10)).toBe('2026-11-23');
   });
+  it('/editorial-policy carries the day its text last changed (30 December 2026)', async () => {
+    const e = (await entries()).find((x) => x.url === 'https://kpopquiz.org/editorial-policy');
+    expect(new Date(e!.lastModified!).toISOString().slice(0, 10)).toBe('2026-12-30');
+  });
   it('A7-15: no entry carries the 2026-06-15 placeholder, and the pages that had it have no lastmod', async () => {
     const all = await entries();
     for (const x of all) if (x.lastModified) expect(new Date(x.lastModified).toISOString().slice(0, 10), x.url).not.toBe('2026-06-15');
