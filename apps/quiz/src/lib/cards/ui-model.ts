@@ -14,6 +14,9 @@ export function photoPicture(photo: UiPhoto | null): CardPicture | null {
   const fresh = photo.fileFocalX != null && photo.fileFocalY != null && photo.fileFocalX === (photo.focalX ?? 50) && photo.fileFocalY === (photo.focalY ?? 50);
   if (photo.url && fresh) return { src: photo.url, srcSet: photo.url2x ? `${photo.url} 1x, ${photo.url2x} 2x` : null, cut: true };
   if (photo.sourceUrl) return { src: photo.sourceUrl, srcSet: null, cut: false };
+  // Owner rule (pictures stay visible): a file cut at an older framing is still the card's photo. 402 of the 466 Holo cards had a framing that
+  // no longer matched their file and showed no picture at all (30/12). Shown as cut, the window places it at the card's focal point.
+  if (photo.url) return { src: photo.url, srcSet: photo.url2x ? `${photo.url} 1x, ${photo.url2x} 2x` : null, cut: true };
   return null;
 }
 
