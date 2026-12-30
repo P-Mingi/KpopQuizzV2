@@ -1,0 +1,91 @@
+/* The Korean course. A CSS module: loaded by this page only, so no other page changes. Site tokens (ux-v1). */
+.hero { margin-top: 16px; }
+.answer { max-width: 66ch; margin: 12px 0 20px; font-size: 17px; line-height: 1.6; color: var(--ux-ink); }
+.stats { display: flex; flex-wrap: wrap; gap: 24px; margin: 12px 0; padding: 0; list-style: none; }
+.stats b { font-size: 26px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.albums { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 18px; margin-top: 16px; align-items: start; }
+.album { border: 1px solid var(--ux-hair); border-radius: 20px; padding: 14px; background: var(--ux-raised); }
+.albumTitle { display: flex; align-items: center; gap: 12px; font-size: 17px; margin: 0 0 6px; }
+.albumTitle small { display: block; font-size: 13px; font-weight: 500; color: var(--ux-muted); }
+.cover { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; font-size: 26px; color: #1F1B17; }
+.tracks { margin: 0; padding: 0; list-style: none; }
+.track { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 6px 10px; border: 0; border-radius: 12px; background: none; color: var(--ux-ink); font: inherit; text-align: left; cursor: pointer; }
+.track:hover { background: var(--ux-surface); }
+.track small { display: block; font-size: 13px; color: var(--ux-muted); }
+.track b { font-size: 22px; }
+.how { padding-left: 20px; line-height: 1.8; }
+
+.player { max-width: 600px; margin: 0 auto; }
+.bar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.bar button { min-width: 44px; min-height: 44px; }
+.progress { flex: 1; height: 10px; border-radius: 9px; background: var(--ux-surface-2); overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--ux-pink-fill); }
+.ask { font-size: 23px; line-height: 1.25; font-weight: 700; margin: 8px 0 18px; }
+.ask:focus { outline: none; }
+.glyph { margin: 0 0 16px; padding: 12px; border: 1px solid var(--ux-hair); border-radius: 24px; background: var(--ux-raised); font-size: 84px; line-height: 1.25; font-weight: 700; text-align: center; }
+.rule { font-size: 28px; font-weight: 700; text-align: center; padding: 28px 10px; border: 1px solid var(--ux-hair); border-radius: 24px; background: var(--ux-raised); }
+.sound { text-align: center; font-size: 24px; font-weight: 700; }
+.tip { text-align: center; margin: 8px 0 16px; }
+.center { text-align: center; }
+.options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.option { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; padding: 8px; border: 1px solid var(--ux-input); border-radius: 16px; background: var(--ux-raised); color: var(--ux-ink); font: inherit; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; cursor: pointer; }
+.option:disabled { cursor: default; opacity: .65; }
+.korean { font-size: 30px; }
+.option[data-state="right"] { border: 3px solid var(--ux-ok); background: var(--ux-ok-soft); opacity: 1; }
+.option[data-state="wrong"] { border: 3px dashed var(--ux-no); background: var(--ux-no-soft); opacity: 1; }
+.slots { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 0 0 16px; }
+.slot { display: grid; place-items: center; min-width: 56px; min-height: 56px; border: 1px dashed var(--ux-input); border-radius: 14px; font-size: 30px; font-weight: 700; }
+.result { min-width: 76px; min-height: 76px; font-size: 44px; }
+.feedback { margin-top: 16px; padding: 14px 16px; border-radius: 16px; }
+.feedback[data-state="right"] { background: var(--ux-ok-soft); }
+.feedback[data-state="wrong"] { background: var(--ux-no-soft); }
+.verdict { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.actions { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-top: 16px; }
+.won { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 0 0 16px; padding: 0; list-style: none; text-align: center; }
+.won li { border: 1px solid var(--ux-hair); border-radius: 18px; padding: 16px 8px; background: var(--ux-raised); }
+.won b { display: block; font-size: 27px; }
+/* Disabled answers are dimmed to .65: ink text stays above 4.5:1 in both themes (course-app.test.ts), so the hints are ink too. */
+.option small { display: block; font-size: 15px; font-weight: 500; }
+.words { list-style: none; margin-top: 16px; }
+.fold { margin-top: 12px; }
+.fold summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 600; color: var(--ux-pink-ink); }
+.wordList { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 6px 18px; margin: 8px 0 0; padding: 0; list-style: none; }
+.sets { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.sets button { min-height: 44px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.grid[hidden] { display: none; }
+.grid li { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border: 1px solid var(--ux-hair); border-radius: 12px; background: var(--ux-raised); }
+.grid b { font-size: 13px; color: var(--ux-muted); }
+.grid span { font-size: 17px; }
+.spoken { text-align: center; font-size: 44px; font-weight: 700; margin: 0 0 8px; }
+.typed { min-height: 64px; display: grid; place-items: center; margin: 0 0 12px; border: 1px solid var(--ux-input); border-radius: 16px; background: var(--ux-raised); font-size: 36px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+
+/* Article pages. */
+.article { display: grid; gap: 16px; }
+.article ul { padding-left: 20px; list-style: disc; }
+.article a { display: inline-block; min-height: 44px; line-height: 44px; }
+.tableWrap { overflow-x: auto; }
+.tableWrap table { border-collapse: collapse; width: 100%; }
+.tableWrap th, .tableWrap td { border: 1px solid var(--ux-hair); padding: 8px 10px; text-align: left; vertical-align: top; }
+.cite { display: flex; flex-wrap: wrap; gap: 0 4px; font-size: 13px; color: var(--ux-ink-2); }
+/* The 90 Day Korean card (course-ad.tsx). */
+.ad { max-width: 620px; margin: 30px auto 0; overflow: hidden; border: 1px solid var(--ux-hair); border-radius: 26px; background: var(--ux-raised); text-align: left; }
+.adTop { padding: 20px 22px 22px; background: var(--ux-surface-2); color: var(--ux-ink); }
+.adTop h3 { margin: 0 0 6px; font-size: 25px; line-height: 1.15; }
+.adTop p { margin: 0; font-size: 16px; }
+.adRow { display: flex; align-items: center; gap: 10px; }
+.adTag, .adName { padding: 6px 12px; border-radius: 12px; background: var(--ux-raised); font-weight: 800; }
+.adTag { font-size: 12px; }
+.adClose { flex: none; min-width: 44px; min-height: 44px; margin-left: auto; padding: 0 12px; border: 0; border-radius: 14px; background: var(--ux-raised); color: var(--ux-ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.adName { font-size: 15px; }
+.adBlocks { display: flex; gap: 10px; margin: 22px 0 18px; }
+.adBlocks i { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 19px; background: var(--ux-raised); color: var(--ux-pink-ink); font-size: 40px; font-style: normal; font-weight: 700; transform: rotate(-5deg); }
+.adBlocks i:nth-child(2) { transform: rotate(3deg) translateY(-5px); }
+.adBlocks i:nth-child(3) { transform: rotate(-2deg); }
+.adBody { padding: 18px 22px 20px; }
+.adBody ul { margin: 0 0 16px; padding: 0; list-style: none; }
+.adBody li { position: relative; padding: 5px 0 5px 28px; }
+.adBody li::before { content: "\2713"; position: absolute; left: 2px; color: var(--ux-pink-ink); font-weight: 800; }
+.adNote { margin: 12px 0 0; font-size: 13px; }

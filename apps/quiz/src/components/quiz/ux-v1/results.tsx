@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { IntentLink } from '@/components/ux-v1/intent-link';
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 
 import { QuizInlineAdMount } from '@/components/ads/quiz-side-ad-mount';
 import { BragButton } from '@/components/discord/brag-button';
@@ -84,6 +84,11 @@ function useCountUp(to: number, ms: number): number {
   }, [to, ms]);
   return v;
 }
+
+// The Korean course (kpopquiz.org): the env is read here as a literal so that, with the switch off, the build drops the import() below.
+const CourseQuestion = (process.env.NEXT_PUBLIC_KOREAN_COURSE === '1' || process.env.NEXT_PUBLIC_KOREAN_COURSE === 'true') && SITE.id === 'kpop'
+  ? lazy(() => import('@/components/learn-korean/quiz-end-question').then((m) => ({ default: m.QuizEndQuestion })))
+  : null;
 
 /**
  * Quiz results (DESIGN-SPEC 16.7 "Results (600)", 17.4, prototype #end): photocard
@@ -374,7 +379,13 @@ export function P4Results({ quiz, result, extras, signedIn, claimed, onShare, on
 
       {/* KQ-FIX-1 P5: the debate, the Discord line and This or that move to the bottom, under Keep playing. */}
       {/* O1: the daily debate, one result in three, once per visit, only if not yet voted (lib/result-debate). */}
-      {debate ? <ResultDebate debate={debate} guest={slotGuest} /> : null}
+      {/* The Korean course (its switch on): one question a day, before the debate. Off: no child added, so the page and its generated ids are as before. */}
+      {CourseQuestion ? (
+        <>
+          <Suspense fallback={null}><CourseQuestion groupSlug={quiz.groupSlug} quizId={quiz.id} /></Suspense>
+          {debate ? <ResultDebate debate={debate} guest={slotGuest} /> : null}
+        </>
+      ) : debate ? <ResultDebate debate={debate} guest={slotGuest} /> : null}
       {/* EXISTS (quiz-player.tsx K2 + K7, WIRING-MAP R117): the Discord line, and Brag on a good
           result (70% and up); BragButton hides itself while the flex webhook is unset. */}
       {/* Run C1: the Discord server of that line is the K-pop one, so only kpop shows it. */}

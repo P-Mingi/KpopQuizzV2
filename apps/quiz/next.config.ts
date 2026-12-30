@@ -14,11 +14,15 @@ import { buildUxStylesheet, uxStylesheetVersion } from './src/lib/ux-v1/a0/style
 import { quizGoneRewrites, quizMergeRedirects } from './src/lib/seo/quiz-redirects';
 import { privateLaunchHeaders, privateLaunchRewrites, readPrivateLaunch } from './src/lib/private-launch/config';
 import { staticGenLoad } from './src/lib/site/static-gen-load';
+import { koreanCourseFrom, voiceBlocksFor, voiceHeaders } from './src/lib/learn/korean/gate';
 
 // V12 (NEXT_PUBLIC_UX_V12, default off, and only together with NEXT_PUBLIC_UX_V1: the
 // rule of lib/ux-v12.ts, inlined because this file is read before the app).
 const on = (v: string | undefined): boolean => v === '1' || v === 'true';
 const UX_V12_ON = on(process.env.NEXT_PUBLIC_UX_V1) && on(process.env.NEXT_PUBLIC_UX_V12);
+
+// The Korean course (lib/learn/korean/gate.ts): off, anime or hub, its sound files answer 404.
+const VOICE_BLOCKS = voiceBlocksFor(SITE_ID, koreanCourseFrom(process.env.NEXT_PUBLIC_KOREAN_COURSE, on(process.env.NEXT_PUBLIC_UX_V1), SITE_ID));
 
 // The flag-on stylesheet's ?v= (app/layout.tsx): a hash of the very bytes
 // /api/ux-v1/a0/styles serves for this build's flags, so its immutable address changes
@@ -83,7 +87,9 @@ const nextConfig: NextConfig = {
   // Run O1: a non-kpop build inlines its resolved site id, so a build set with the server alias
   // SITE_ID alone gives client code the same answer (contract flags-env.md).
   env: {
-    NEXT_PUBLIC_BT_TRACKING: process.env.NEXT_PUBLIC_BT_TRACKING ?? '', UX_CSS_VERSION, NEXT_PUBLIC_DEEZER_LOGO: DEEZER_LOGO,
+    NEXT_PUBLIC_BT_TRACKING: process.env.NEXT_PUBLIC_BT_TRACKING ?? '', UX_CSS_VERSION,
+    // The Korean course, always inlined like the line above: unset, every import() of a course piece is dropped at build.
+    NEXT_PUBLIC_KOREAN_COURSE: process.env.NEXT_PUBLIC_KOREAN_COURSE ?? '', NEXT_PUBLIC_DEEZER_LOGO: DEEZER_LOGO,
     ...(SITE_ID === 'kpop' ? {} : { NEXT_PUBLIC_SITE_ID: SITE_ID }),
   },
   async redirects() {
@@ -170,7 +176,7 @@ const nextConfig: NextConfig = {
     if (SITE_ID !== 'kpop') {
       // The private launch rules come last: they match the paths the site's own rules leave (empty with the gate off).
       return {
-        beforeFiles: [...rewritesFor(SITE_ID), ...communityRewrites, ...privateLaunchRewrites(SITE_ID, PRIVATE_LAUNCH)],
+        beforeFiles: [...rewritesFor(SITE_ID), ...VOICE_BLOCKS, ...communityRewrites, ...privateLaunchRewrites(SITE_ID, PRIVATE_LAUNCH)],
         afterFiles: [...afterFilesFor(SITE_ID)],
         fallback: [...fallbackFor(SITE_ID)],
       };
@@ -187,7 +193,7 @@ const nextConfig: NextConfig = {
     ];
     // Its icons are its own (public/brand/kpop/), at the same addresses; the root files stay the bytes anime and hub copy.
     // O1 audit 03 P2-4: a quiz removed with no successor answers 410 (lib/seo/quiz-redirects.ts; empty until the owner lists one).
-    return { beforeFiles: [...communityRewrites, ...indexNowBlocks, ...kpopIconRewrites(), ...quizGoneRewrites()], afterFiles: v12Rewrites };
+    return { beforeFiles: [...communityRewrites, ...indexNowBlocks, ...kpopIconRewrites(), ...quizGoneRewrites(), ...VOICE_BLOCKS], afterFiles: v12Rewrites };
   },
   images: {
     formats: ['image/avif', 'image/webp'],
@@ -261,6 +267,8 @@ const nextConfig: NextConfig = {
           { key: 'Content-Security-Policy', value: 'frame-ancestors *' },
         ],
       },
+      // The course's sound files are never indexed, switch on or off (anime and hub answer 404 for them).
+      ...(SITE_ID === 'kpop' ? voiceHeaders() : []),
       { source: '/admin', headers: adminHeaders() },
       { source: '/admin/:path*', headers: adminHeaders() },
       { source: '/api/admin/:path*', headers: adminHeaders() },
