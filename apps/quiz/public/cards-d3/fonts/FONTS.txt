@@ -1,0 +1,8 @@
+Fonts of the KpopCards card face (CARDS-DESIGN-3). The woff2 files are the untouched Latin files of the packages; each licence text sits beside them.
+
+Kumar One Regular      Indian Type Foundry, 2016      SIL OFL 1.1 (OFL-kumar-one.txt)              names
+Genos ExtraBold        The Genos Project Authors      SIL OFL 1.1 (OFL-genos.txt)                  group line, percent
+Saira Semi Condensed   The Saira Project Authors      SIL OFL 1.1 (OFL-saira-semi-condensed.txt)   numbers, edition tab (reserved font name "Saira")
+Bunnyverse Pixel       drawn for KpopCards            own work                                     the big edition word
+
+Do not modify Saira and publish it under its own name.
