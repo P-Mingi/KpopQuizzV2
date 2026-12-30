@@ -103,11 +103,9 @@ const TOP_GROUPS: { name: string; slug: string }[] = [
 
 // The two lines that carry the brand. Each is ONE string (one text node in the served HTML, as the literal it
 // replaces on kpop): the registry brand name on anime and hub, today's lines on kpop.
-// ADSENSE-2: on the anime site the quizzes come from the OtakuQuiz Team and from players (/about), so no line says they are all made by fans.
-const ANIME = SITE.id === 'anime';
 const TAGLINE = KPOP
   ? 'Free K-pop quizzes and blind tests, made by fans for fans.'
-  : ANIME ? 'Free quizzes written by the OtakuQuiz Team. Players can create their own.' : `Free ${F.blindTest ? 'quizzes and blind tests' : 'quizzes'}, made by fans for fans.`;
+  : `Free ${F.blindTest ? 'quizzes and blind tests' : 'quizzes'}, made by fans for fans.`;
 const COPYRIGHT_TAIL = KPOP ? ' KpopQuiz. Group photos belong to their owners.' : ` ${SITE.brand.name}.`;
 
 /** Site footer of the v11 shell. `showFandoms` = the Verse is public
@@ -120,7 +118,7 @@ export function UxFooter({ showFandoms, year }: { showFandoms: boolean; year: nu
           <div className="ux-fbrand">
             <UxBrand />
             <p>{TAGLINE}</p>
-            {ANIME ? <p>Each quiz shows who wrote it.</p> : <p>Made by fans <Icon name="heart" label="with love" /></p>}
+            <p>Made by fans <Icon name="heart" label="with love" /></p>
           </div>
           {columns(showFandoms).map((c) => (
             <div key={c.title} className="ux-fcol">

@@ -78,8 +78,8 @@ describe('sitemapEntriesFor', () => {
     const db = animeDb();
     const paths = (await sitemapEntriesFor(REGISTRY.anime, db)).map((e) => e.path);
     // spy-x-family has 1 published quiz: under the floor of 3, so its hub is not listed; its quiz is.
-    // SEO-2 A7-13 adds /faq and /editorial-policy (indexable, self canonical) before the quizzes; no series has 9 facts here, so no /trivia and no -trivia page.
-    expect(paths).toEqual(['/', '/series', '/death-note-quiz', '/faq', '/editorial-policy', '/q/dn-1', '/q/dn-2', '/q/dn-3', '/q/sxf-1&x']);
+    // SEO-2 A7-13 adds /faq and /editorial-policy (and ADSENSE /about) (indexable, self canonical) before the quizzes; no series has 9 facts here, so no /trivia and no -trivia page.
+    expect(paths).toEqual(['/', '/series', '/death-note-quiz', '/about', '/faq', '/editorial-policy', '/q/dn-1', '/q/dn-2', '/q/dn-3', '/q/sxf-1&x']);
     for (const table of ['groups', 'quizzes']) {
       const eqs = db.calls(table, 'eq').filter((a) => a[0] === 'site_id').map((a) => a[1]);
       expect(eqs.length, `${table} is read for site anime`).toBeGreaterThan(0);
@@ -189,7 +189,7 @@ describe('the route handlers', () => {
     expect(res.status).toBe(200);
     expect(locs.slice(0, 3)).toEqual(['https://bunnyverse.org/anime', 'https://bunnyverse.org/anime/series', 'https://bunnyverse.org/anime/death-note-quiz']);
     // SEO-2 A7-13: the 7 URLs of before, plus /faq and /editorial-policy.
-    expect(locs.length).toBe(9);
+    expect(locs.length).toBe(10);
     expect(locs.every((l) => l === 'https://bunnyverse.org/anime' || l.startsWith('https://bunnyverse.org/anime/'))).toBe(true);
   });
 

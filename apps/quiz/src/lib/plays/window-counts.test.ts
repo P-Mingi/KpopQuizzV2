@@ -74,9 +74,11 @@ describe('playsPerQuiz', () => {
 });
 
 describe('fetchRowsByTime', () => {
+  // About 93 pages of 97 over 9000 rows, and the fake re-filters and re-sorts the whole table on each request: 1.9 s alone, past the 5 s default on a
+  // loaded CI shard (6.5 and 6.8 s on 29/12). Owner 30/12 (question 27): an explicit 20 s limit, nothing checked is removed or weakened.
   it('every row once, in order, across pages that cut a shared instant', async () => {
     const rows = await fetchRowsByTime<P>(() => (rest.client as { from: (t: string) => { select: (s: string) => unknown } }).from('plays').select('id, created_at'), {}, 97);
     expect(rows).toHaveLength(plays.length);
     expect(new Set(rows.map((r) => r.id)).size).toBe(plays.length);
-  });
+  }, 20_000);
 });

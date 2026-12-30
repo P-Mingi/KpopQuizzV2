@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 
 import { HubAbout, hubAboutMetadata } from '@/components/hub/about/hub-about';
 
+import { getPendingQuizzes, releasedTotal } from '@/lib/anime/release/state';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo/og';
 import { FOUNDER } from '@/lib/seo/org';
 import { siteAddress } from '@/lib/site/brand';
@@ -16,9 +17,9 @@ import type { PublicStats } from '@/lib/stats/site-stats';
 import type { Metadata } from 'next';
 
 const animeMetadata: Metadata = {
-  title: 'About OtakuQuiz',
+  title: { absolute: 'About OtakuQuiz' },
   description:
-    'OtakuQuiz is a free site to play and create anime quizzes about every series, with leaderboards and mini-games. Each quiz shows who wrote it.',
+    'Who runs OtakuQuiz, how its anime quizzes are written and sourced, what the Team accounts are, how mistakes get corrected and how to contact us.',
   alternates: {
     canonical: '/about',
     languages: {
@@ -94,8 +95,18 @@ const FEATURES = [
   },
 ];
 
+// ADSENSE: the dated sentence of the answer block; without the counts (a failed read) the block stands without it.
+function countSentence(s: PublicStats | null): string {
+  if (!s) return '';
+  const day = new Date(s.asOf).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return ` As of ${day} it has ${atLeast(s.quizzes)} published quizzes across ${atLeast(s.groupsWithQuizzes)} series.`;
+}
+
 async function AnimeAboutPage(): Promise<React.ReactElement> {
-  const STATS = statsOf(await getPublicStatsOrNull());
+  // ADSENSE: a Team quiz still waiting for its release is in no list, so it is not counted here either.
+  const [read, pending] = await Promise.all([getPublicStatsOrNull(), getPendingQuizzes()]);
+  const stats = read && { ...read, quizzes: releasedTotal(pending, read.quizzes) };
+  const STATS = statsOf(stats);
   return (
     <div className="py-8 max-w-2xl mx-auto">
       {/* Hero */}
@@ -107,9 +118,9 @@ async function AnimeAboutPage(): Promise<React.ReactElement> {
           About <span className="text-[var(--accent)] anime-c1-link">OtakuQuiz</span>
         </h1>
         <p className="mt-3 text-[15px] leading-relaxed text-[var(--text-secondary)]">
-          
-          OtakuQuiz is a free community platform where anime fans play and create quizzes about
-          their favorite series, settle debates with mini-games, and compete on the leaderboards.
+          {`OtakuQuiz is a free site for anime quizzes, run by ${FOUNDER.name}, its founder. The OtakuQuiz Team and players write the quizzes, `
+            + `each signed by its author. Where an answer has an explanation, its source is linked. `
+            + `It is not affiliated with any studio or publisher.${countSentence(stats)}`}
         </p>
       </div>
 
@@ -141,21 +152,31 @@ async function AnimeAboutPage(): Promise<React.ReactElement> {
           <h2 className="mb-2 text-lg font-bold text-[var(--text-primary)]">How are the quizzes made?</h2>
           <p>
             The OtakuQuiz Team writes quizzes, and players can also create their own with an account. Each quiz shows who
-            wrote it. Team quizzes are signed with the name of a team desk. Play counts, scores and averages come from real
-            recorded plays, never from estimates.
+            wrote it. Play counts, scores and averages come from real recorded plays, never from estimates.
           </p>
-          <p className="mt-2">
-            Players can report a quiz. A quiz is hidden from the site when 5 different signed-in accounts report it, until
-            it is reviewed.
+        </div>
+        <div>
+          <h2 className="mb-2 text-lg font-bold text-[var(--text-primary)]">Who are the Team accounts?</h2>
+          <p>
+            Team quizzes are signed OtakuQuiz Team with the name of a desk, for example the Shonen action desk or the Sports
+            desk. A desk is a label for a group of series, not a person. Team accounts never post in community spaces as if
+            they were players.
           </p>
         </div>
         <div>
           <h2 className="mb-2 text-lg font-bold text-[var(--text-primary)]">Where do the facts come from?</h2>
           <p>
-            Facts on our pages come from official sources, Wikidata, MusicBrainz and Wikipedia, and every correction is
-            logged with its date. Read the{' '}
-            <Link href="/editorial-policy" className="font-medium text-[var(--accent)] anime-c1-link hover:underline">editorial policy</Link>
-            {' '}for the details.
+            Our sources are official series sites and their verified accounts, Wikidata, MusicBrainz and Wikipedia. Fan
+            wikis are not sources. When an answer comes with an explanation, its source is linked next to it.
+          </p>
+        </div>
+        <div>
+          <h2 className="mb-2 text-lg font-bold text-[var(--text-primary)]">How are mistakes corrected?</h2>
+          <p>
+            Players can report a quiz. A quiz is hidden from the site when 5 different signed-in accounts report it, until
+            it is reviewed. When we find or are told about a mistake, we fix it and log it with its date. The log and the
+            full rules are in the{' '}
+            <Link href="/editorial-policy" className="font-medium text-[var(--accent)] anime-c1-link hover:underline">editorial policy</Link>.
           </p>
         </div>
         <div>
