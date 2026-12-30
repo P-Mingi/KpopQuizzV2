@@ -413,9 +413,13 @@ export function seriesHubMetadata(hub: SeriesHub, origin: string, brand: string)
     `${name} Quiz`,
   ];
   const title = wordings.find((w) => w.length <= max) ?? wordings[wordings.length - 1]!;
-  const description = n >= 2
-    ? `Play ${n} free ${name} quizzes made by fans. Set how far you have watched or read, and only get questions that are safe for you.`
-    : `Play the free ${name} quiz made by fans. Set how far you have watched or read, and only get questions that are safe for you.`;
+  const play = n >= 2 ? `Play ${n} free ${name} quizzes made by fans.` : `Play the free ${name} quiz made by fans.`;
+  const description = fitDescription(
+    `${play} Set how far you have watched or read, and only get questions that are safe for you.`,
+    `${play} Set your progress and only get the questions that are safe for you.`,
+    `${play} Only questions safe for your progress.`,
+    play,
+  );
   const url = `${origin}/${slug}-quiz`;
   const image = OG_IMAGE(origin, slug);
   return {
@@ -432,6 +436,10 @@ export function seriesHubMetadata(hub: SeriesHub, origin: string, brand: string)
     ...((hub.indexable ?? hubIndexable(n)) ? {} : { robots: { index: false, follow: true } }),
   };
 }
+
+/** Rulebook 2.3: the first wording that fits a meta description (120 to 160 characters), else the first that is not too long, else the last. */
+const fitDescription = (...wordings: string[]): string =>
+  wordings.find((w) => w.length >= 120 && w.length <= 160) ?? wordings.find((w) => w.length <= 160) ?? wordings[wordings.length - 1]!;
 
 /** Metadata of /{series}-trivia (the page itself answers 404 under SERIES_TRIVIA_MIN facts). */
 export function seriesTriviaMetadata(hub: SeriesHub, factCount: number, origin: string, brand: string): Metadata {
@@ -469,7 +477,12 @@ export function mixHubMetadata(group: { readonly slug: string; readonly name: st
       n >= 2 ? `${group.name} Quiz: ${n} Fan-Made Tests` : `${group.name} Quiz: Fan-Made Tests`,
       `${group.name} Quiz`,
     ),
-    description: `Play free ${group.name} quizzes made by fans, with questions from many series. Set how far you have watched or read, and only get questions that are safe for you.`,
+    description: fitDescription(
+      `Play free ${group.name} quizzes made by fans, with questions from many series. Set how far you have watched or read, and only get questions that are safe for you.`,
+      `Play free ${group.name} quizzes made by fans, with questions from many series. Set your progress and only get the questions that are safe for you.`,
+      `Play free ${group.name} quizzes made by fans, with questions from many series and only the ones safe for your progress.`,
+      `Play free ${group.name} quizzes made by fans, with questions from many series.`,
+    ),
     alternates: { canonical: `/${group.slug}-quiz` },
     openGraph: {
       title: `${group.name} Quiz | ${brand}`,
