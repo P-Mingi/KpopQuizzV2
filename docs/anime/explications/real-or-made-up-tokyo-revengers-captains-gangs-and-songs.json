@@ -1,0 +1,107 @@
+{
+ "slug": "real-or-made-up-tokyo-revengers-captains-gangs-and-songs",
+ "intro": "Ten statements on Tokyo Revengers, some real and some twisted: the time leap, the gang divisions and the music. Light spoilers up to the Tenjiku Arc.",
+ "items": [
+  {
+   "q_index": 0,
+   "question": "Takemichi can leap exactly twelve years into the past.",
+   "answer": "True",
+   "explanation": "Naoto explains that the ability sends Takemichi back exactly twelve years to the day.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Tokyo_Revengers_episodes",
+   "preuve": "Naoto explains that Takemichi's ability allows him to leap exactly twelve years to the day into the past, triggered by a handshake between them.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 1,
+   "question": "A hug with Naoto is what triggers Takemichi's time leap.",
+   "answer": "False",
+   "explanation": "No hug is involved. Naoto spends two sleepless days briefing Takemichi on the gang, and it is a handshake that sends Takemichi back.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Tokyo_Revengers_episodes",
+   "preuve": "For two sleepless days, Naoto briefs him on the Tokyo Manji gang's history, including classified details obtained by his murdered investigator predecessor, whose death was recorded during an undercover operation.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 2,
+   "question": "Ken Ryuguji is nicknamed Draken and is known for a mature, big-brother attitude.",
+   "answer": "True",
+   "explanation": "Yes, Ken Ryuguji goes by Draken. In the anime, Masaya Fukunishi took over the Japanese voice from Tatsuhisa Suzuki for the second season.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Tokyo_Revengers_characters",
+   "preuve": "\"Tokyo Revengers Anime Replaces Tatsuhisa Suzuki With Masaya Fukunishi as Draken\".",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 3,
+   "question": "Mitsuya is the captain of the fourth division of the gang.",
+   "answer": "False",
+   "explanation": "Mitsuya is captain of the second division, not the fourth.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Tokyo_Revengers_characters",
+   "preuve": "Takashi Mitsuya (三ツ谷 隆): The Captain of the Second Division of the Tokyo Manji Gang.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 4,
+   "question": "Haruki Hayashida, nicknamed Pah-chin, leads the third division.",
+   "answer": "True",
+   "explanation": "True at first: once Pah-chin has turned himself in to the police, Tetta Kisaki ends up succeeding him at the head of that division.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Tokyo_Revengers_characters",
+   "preuve": "So instead he ended up becoming the Captain of the Third Division of the gang succeeding Pah-chin who turned himself in to the police.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 5,
+   "question": "Kiyomasa organizes underground cooking contests.",
+   "answer": "False",
+   "explanation": "Kiyomasa runs a fighting ring, with nothing to do with cooking.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Tokyo_Revengers_episodes",
+   "preuve": "Mikey casually beats Kiyomasa down for disgracing the gang's reputation with his fighting ring and unexpectedly declares Takemichi his friend, impressed by his resolve.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 6,
+   "question": "Izana Kurokawa is the president of Tenjiku, a gang based in Yokohama.",
+   "answer": "True",
+   "explanation": "Izana heads Tenjiku, which is based in Yokohama.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Tokyo_Revengers_characters",
+   "preuve": "The president of the team \"Tenjiku\" based in Yokohama.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 7,
+   "question": "Cry Baby by Official Hige Dandism is an ending theme of the first season.",
+   "answer": "False",
+   "explanation": "Cry Baby by Official Hige Dandism is the opening theme of the first season, not an ending.",
+   "source_url": "https://en.wikipedia.org/wiki/Tokyo_Revengers",
+   "preuve": "It aired on MBS and other networks from April 11 to September 19, 2021.[b] Official Hige Dandism performed the opening theme song, \"Cry Baby\", while Eill [ja] performed the ending theme song \"Koko de Iki o Shite\" (ここで息をして; lit. 'Take a Breath Here').",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 8,
+   "question": "ChibiReve is a series of chibi shorts released on YouTube.",
+   "answer": "True",
+   "explanation": "ChibiReve is a set of chibi shorts by Studio Puyukai, put on YouTube from April to September 2021.",
+   "source_url": "https://en.wikipedia.org/wiki/Tokyo_Revengers",
+   "preuve": "A series of anime shorts produced by Studio Puyukai featuring chibi versions of the characters, titled ChibiReve (ちびりべ) lit. 'Chibi Revengers', was released on YouTube from April 12 to September 20, 2021.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 9,
+   "question": "The fourth anime season is called the Tenjiku Arc.",
+   "answer": "False",
+   "explanation": "Tenjiku is the arc of season three. The fourth season is subtitled War of the Three Titans.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Tokyo_Revengers_episodes",
+   "preuve": "Season 4: War of the Three Titans Arc (2026)[edit | edit source]",
+   "statut": "PROPOSE",
+   "raison": ""
+  }
+ ],
+ "quiz_fixes": []
+}

@@ -1,0 +1,107 @@
+{
+ "slug": "cover-story-or-truth-spy-x-family-true-or-false",
+ "intro": "Ten true or false statements on Spy x Family: its creator, Japanese title, volumes, studios, broadcast, film, award and mission. Some change a single detail, so read slowly.",
+ "items": [
+  {
+   "q_index": 0,
+   "question": "Tatsuya Endo both writes and draws the Spy x Family manga.",
+   "answer": "True",
+   "explanation": "Tatsuya Endo, who writes and draws it, reused elements from three earlier one-shots made for Jump Square.",
+   "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family",
+   "preuve": "Spy × Family takes elements from three of Endo's Jump Square one-shots: Rengoku no Āshe (煉獄のアーシェ; lit.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 1,
+   "question": "In Japan the title is written スパイファミリー, a hiragana spelling of the English words spy and family.",
+   "answer": "False",
+   "explanation": "Those characters are katakana, not hiragana. Japanese mostly uses katakana for words taken from foreign languages.",
+   "source_url": "https://en.wikipedia.org/wiki/Katakana",
+   "preuve": "In modern Japanese, katakana is most often used for transcription of words from foreign languages or loanwords (other than words historically imported from Chinese), called gairaigo.[9] For example, \"ice cream\" is written アイスクリーム (aisukurīmu).",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 2,
+   "question": "In a survey of Generation Z in Japan, the line about Anya liking peanuts came out as the most trending phrase of 2022.",
+   "answer": "True",
+   "explanation": "FinT asked young people in Japan about trends, and the phrase about Anya and peanuts came first for 2022.",
+   "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family_(TV_series)",
+   "preuve": "In the same survey, \"Anya likes peanuts\" (アーニャピーナッツが好き) was the no.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 3,
+   "question": "By the spring of 2026 the chapters filled twenty-seven collected volumes.",
+   "answer": "False",
+   "explanation": "Twenty-seven is well too high: the count was 18 volumes as late as November 2026.",
+   "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family",
+   "preuve": "The series has been serialized biweekly on Shueisha's Shōnen Jump+ app and website since March 2019, with its chapters collected in 18 tankōbon volumes as of November 2026.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 4,
+   "question": "Two studios share the animation, Wit Studio and CloverWorks.",
+   "answer": "True",
+   "explanation": "Yes. The show that these two studios make together is streamed by Crunchyroll outside Asia.",
+   "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family_(TV_series)",
+   "preuve": "It has been streamed by Crunchyroll outside of Asia.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 5,
+   "question": "Yukiko Imai is credited as the director of season 1.",
+   "answer": "False",
+   "explanation": "Imai's name arrives with season 3, as successor to Furuhashi and Takahiro Harada. The first season was Furuhashi's work.",
+   "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family_(TV_series)",
+   "preuve": "Yukiko Imai is replacing Furuhashi and Takahiro Harada as the season's director, while the remaining staff and cast reprising their roles.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 6,
+   "question": "The TV anime aired 50 episodes in three seasons on TV Tokyo between April 2022 and December 2025.",
+   "answer": "True",
+   "explanation": "Season one ran to 25 episodes, season two to 12 and season three to 13, ending in December 2025.",
+   "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family_(TV_series)",
+   "preuve": "Produced by Wit Studio and CloverWorks, the first season of Spy × Family was broadcast on TV Tokyo in 25 episodes divided into two parts.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 7,
+   "question": "The theatrical film Code: White reached Japanese cinemas in December 2022.",
+   "answer": "False",
+   "explanation": "Code: White came out on December 22, 2023, a year after the date given.",
+   "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family",
+   "preuve": "On March 25, 2023, it was revealed to be titled Spy × Family Code: White, and the film was released on December 22, 2023.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 8,
+   "question": "The Tokyo Anime Award Festival named the series its Animation of the Year.",
+   "answer": "True",
+   "explanation": "The Tokyo Anime Award Festival gave it Animation of the Year in the television category.",
+   "source_url": "https://en.wikipedia.org/wiki/Spy_%C3%97_Family_(TV_series)",
+   "preuve": "The series has received critical acclaim for its storytelling, humor, action sequences, characters, animation, voice acting, and world-building, as well as numerous awards, including Animation of the Year at the Tokyo Anime Award Festival.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 9,
+   "question": "Loid's mission is code-named Operation Strix, and Yor Forger is the handler who oversees it.",
+   "answer": "False",
+   "explanation": "Yor is not part of the chain of command. Loid takes the orders for Operation Strix from his handler, Sylvia Sherwood.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Spy_%C3%97_Family_characters",
+   "preuve": "Twilight's handler and main contact at WISE, who gives him most of his missions and oversees Operation Strix.",
+   "statut": "PROPOSE",
+   "raison": ""
+  }
+ ],
+ "quiz_fixes": []
+}

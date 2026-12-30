@@ -281,7 +281,7 @@ export function ogFamily(id: FamilyId, data: FamilyData = {}): BigMarkSpec {
       return {
         id, ground: GROUNDS.anime, motif: { kind: 'dots' }, mark: { kind: 'rabbit', width: 176, height: 204 },
         title: { face: 'M PLUS Rounded 1c', size: 102, spacing: -3, lineHeight: 1, gap: 20, lines: [parts(['Otaku', WHITE], ['Quiz', ANIME_TAIL])] },
-        sub: { kind: 'line', text: 'Quizzes by the OtakuQuiz Team', size: 38, ink: white92, gap: 22 },
+        sub: { kind: 'line', text: 'Anime quizzes made by fans', size: 38, ink: white92, gap: 22 },
         address: WINGS_WHITE, chip: null, shift: 0,
       };
     case 'anime-series': {

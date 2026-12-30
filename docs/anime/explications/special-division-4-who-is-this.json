@@ -1,0 +1,102 @@
+{
+ "slug": "special-division-4-who-is-this",
+ "intro": "Eight characters from the first part of Chainsaw Man, each to name from three clues. It covers the Devil Hunters and devils around Public Safety Division 4, without telling how their stories turn out.",
+ "items": [
+  {
+   "q_index": 0,
+   "question": "Who is this hero? Clues: The hero of the story / A young man weighed down by a debt his father left behind / Takes devil-hunting jobs to get by",
+   "answer": "Denji",
+   "explanation": "After an attack leaves Denji dead, Pochita fuses with the body and revives Denji as a hybrid who can turn into Chainsaw Man.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+   "preuve": "When the yakuza send the Zombie Devil to kill him, Pochita fuses with his corpse, reviving him as a hybrid with the ability to transform into Chainsaw Man.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 1,
+   "question": "Who is this companion? Clues: A small companion devil / Known as the Chainsaw Devil / Shares a close bond with Denji",
+   "answer": "Pochita",
+   "explanation": "Orange, large-eyed and dog-like, Pochita has a chainsaw sticking out of the face. That shape is a weakened state, left after a fight.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+   "preuve": "He first appears in his dog form, sporting an orange hue and large eyes, with a chainsaw-like appendage protruding from his face, which is actually his weakened state following a fight with unknown opponents.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 2,
+   "question": "Who is this fiend? Clues: A Blood Fiend / A Devil Hunter in the squad of her division head / Teams up with Denji in Special Division 4",
+   "answer": "Power",
+   "explanation": "Power is a Blood Fiend who works for Public Safety as a Devil Hunter under Makima.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+   "preuve": "A Blood Fiend serving as a Public Safety Devil Hunter under Makima.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 3,
+   "question": "Who is this Devil Hunter? Clues: A Devil Hunter of Special Division 4 / Driven by a wish for revenge on the Gun Devil / Himeno was his first partner",
+   "answer": "Aki Hayakawa",
+   "explanation": "Shogo Sakata gives Aki his Japanese voice in the anime, and Ayumu Murase voices him as a child.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+   "preuve": "Voiced by: Shogo Sakata, Ayumu Murase (young) (Japanese); Reagan Murdock, Bryson Baugus (young) (English)",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 4,
+   "question": "Who leads the division? Clues: Head of Special Division 4 / Calm in every situation / Recruits Denji",
+   "answer": "Makima",
+   "explanation": "Makima heads Public Safety Division 4. She comes across as kind, and she is the one who brings Denji in.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+   "preuve": "The enigmatic head of Public Safety Division 4, Makima initially appears compassionate but manipulates Denji through affection to ensure his loyalty, threatening to treat him as a Devil if he disobeys.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 5,
+   "question": "Who is this Devil Hunter? Clues: Aki's first partner / A member of Special Division 4 / Contracted to the Ghost Devil",
+   "answer": "Himeno",
+   "explanation": "Himeno had a crush on Aki, the partner she worked with first. Mariya Ise is her Japanese voice in the anime.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+   "preuve": "Aki's first partner, who had a crush on him, and a late member of Special Division 4 contracted to the Ghost Devil, allowing her to use its invisible right hand from anywhere.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 6,
+   "question": "Who is this veteran? Clues: Cynical and experienced / A veteran Devil Hunter / Used to belong to the first of Tokyo's Special Divisions",
+   "answer": "Kishibe",
+   "explanation": "A transfer brought Kishibe from Special Division 1 to Division 4, where he takes on the training of Denji and Power.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+   "preuve": "After transferring to Division 4, he trains Denji and Power while secretly opposing Makima, eventually leading the Anti-Makima Squad.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 7,
+   "question": "Which devil is this? Clues: A youthful-looking devil / Can drain a person's lifespan by touch / Keeps away from people to protect them",
+   "answer": "Angel Devil",
+   "explanation": "Angel Devil looks like an androgynous youth. In the anime, Maaya Uchida voices him in Japanese and Casey Mongillo in English.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_characters",
+   "preuve": "Voiced by: Maaya Uchida (Japanese); Casey Mongillo (English)",
+   "statut": "PROPOSE",
+   "raison": ""
+  }
+ ],
+ "quiz_fixes": [
+  {
+   "q_index": 5,
+   "field": "clues[2]",
+   "today": "Listed among the people around Denji in the first half of the cast",
+   "proposed": "Contracted to the Ghost Devil",
+   "why": "The clue described the layout of a Wikipedia cast list, not the character."
+  },
+  {
+   "q_index": 7,
+   "field": "clues[2]",
+   "today": "Listed with the devils of the first half of the cast",
+   "proposed": "Keeps away from people to protect them",
+   "why": "The clue described the layout of a Wikipedia cast list, not the character."
+  }
+ ]
+}

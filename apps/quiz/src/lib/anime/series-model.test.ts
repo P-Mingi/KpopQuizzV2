@@ -188,9 +188,9 @@ describe('facts, FAQ and texts', () => {
 
   it('the intro and the eyebrow follow the real count', () => {
     expect(hubEyebrow(0)).toBe('No quiz yet');
-    expect(hubEyebrow(1)).toBe('1 quiz');
-    expect(hubEyebrow(5)).toBe('5 quizzes');
-    expect(hubIntro('Death Note', 5, null)).toContain('5 quizzes');
+    expect(hubEyebrow(1)).toBe('1 fan-made quiz');
+    expect(hubEyebrow(5)).toBe('5 fan-made quizzes');
+    expect(hubIntro('Death Note', 5, null)).toContain('5 fan-made quizzes');
     expect(hubIntro('Death Note', 0, null)).toContain('Be the first');
     expect(hubIntro('Death Note', 5, '  Our own intro.  ')).toBe('Our own intro.');
   });

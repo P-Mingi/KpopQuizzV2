@@ -61,7 +61,7 @@ describe('DEFAULT_OG_IMAGE', () => {
   });
   it('anime: its brand and no genre word', async () => {
     const { DEFAULT_OG_IMAGE } = await onSite('anime', () => import('@/lib/seo/og'));
-    expect(DEFAULT_OG_IMAGE.alt).toBe('OtakuQuiz: quizzes by the OtakuQuiz Team');
+    expect(DEFAULT_OG_IMAGE.alt).toBe('OtakuQuiz: quizzes made by fans');
   });
 });
 

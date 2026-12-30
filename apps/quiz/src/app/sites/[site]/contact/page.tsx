@@ -22,7 +22,7 @@ function AnimeContactPage(): React.ReactElement {
       <p className="mt-3 text-sm text-[var(--text-secondary)] leading-relaxed">
         
         Questions, feedback, or an idea for a quiz? We would love to hear from you.
-        We read every message sent to OtakuQuiz.
+        OtakuQuiz is made by fans, for fans, and we read every message.
       </p>
 
       <h2 className="mt-8 text-lg font-medium text-[var(--text-primary)]">What you can write to us</h2>

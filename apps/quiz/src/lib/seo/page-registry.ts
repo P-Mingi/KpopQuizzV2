@@ -339,7 +339,7 @@ export const PAGES: readonly PageEntry[] = [
   { file: 'sites/[site]/(anime)/create/page.tsx', site: 'anime', urls: ['/create'], type: 'account', index: 'no', by: 'metadata' },
   { file: 'sites/[site]/(anime)/editorial-policy/page.tsx', site: 'anime', urls: ['/editorial-policy'], type: 'trust', index: 'yes', by: 'open', canonical: ['page'], schema: ['BreadcrumbList', 'ListItem'], sitemap: 'rows', inbound: 'components/layout/footer.tsx' },
   { file: 'sites/[site]/(anime)/faq/page.tsx', site: 'anime', urls: ['/faq'], type: 'trust', index: 'yes', by: 'open', canonical: ['page'], schema: ['Answer', 'FAQPage', 'Question'], sitemap: 'rows', inbound: 'components/layout/footer.tsx' },
-  { file: 'sites/[site]/(anime)/leaderboard/page.tsx', site: 'anime', urls: ['/leaderboard'], type: 'list', index: 'yes', by: 'open', canonical: ['page'], schema: [], sitemap: null, inbound: 'lib/ux-v1/a0/nav.ts' },
+  { file: 'sites/[site]/(anime)/leaderboard/page.tsx', site: 'anime', urls: ['/leaderboard'], type: 'list', index: 'no', by: 'metadata' },
   { file: 'sites/[site]/(anime)/me/page.tsx', site: 'anime', urls: ['/me'], type: 'account', index: 'no', by: 'metadata' },
   { file: 'sites/[site]/(anime)/most-liked/page.tsx', site: 'anime', urls: ['/most-liked'], type: 'list', index: 'no', by: 'metadata' },
   { file: 'sites/[site]/(anime)/name-all/[group]/page.tsx', site: 'anime', urls: ['/name-all/[group]'], type: 'game', index: 'no', by: 'no-pretty-rule' },
@@ -476,7 +476,7 @@ export const PAGES: readonly PageEntry[] = [
   { file: 'sites/[site]/[...rest]/page.tsx', site: 'hub', urls: ['/[...rest]'], type: 'internal', index: 'no', by: 'not-found' },
   { file: 'sites/[site]/[...rest]/page.tsx', site: 'anime', urls: ['/[...rest]'], type: 'internal', index: 'no', by: 'not-found' },
   { file: 'sites/[site]/about/page.tsx', site: 'hub', urls: ['/about'], type: 'trust', index: 'yes', by: 'open', canonical: ['components/hub/about/hub-about.tsx'], schema: [], sitemap: 'rows', inbound: 'components/hub/dle/dle-chrome.tsx' },
-  { file: 'sites/[site]/about/page.tsx', site: 'anime', urls: ['/about'], type: 'trust', index: 'yes', by: 'open', canonical: ['page'], schema: [], sitemap: null, inbound: 'components/layout/footer.tsx' },
+  { file: 'sites/[site]/about/page.tsx', site: 'anime', urls: ['/about'], type: 'trust', index: 'yes', by: 'open', canonical: ['page'], schema: [], sitemap: 'rows', inbound: 'components/layout/footer.tsx' },
   { file: 'sites/[site]/contact/page.tsx', site: 'hub', urls: ['/contact'], type: 'trust', index: 'yes', by: 'open', canonical: ['components/hub/legal/hub-legal-pages.tsx'], schema: [], sitemap: 'rows', inbound: 'components/hub/about/hub-about.tsx' },
   { file: 'sites/[site]/contact/page.tsx', site: 'anime', urls: ['/contact'], type: 'trust', index: 'yes', by: 'open', canonical: ['page'], schema: [], sitemap: null, inbound: 'components/layout/footer.tsx' },
   { file: 'sites/[site]/credits/page.tsx', site: 'hub', urls: ['/credits'], type: 'trust', index: 'no', by: 'metadata' },
@@ -544,10 +544,8 @@ export const PAGE_TREES: readonly PageTree[] = [
 //   listed-noindex  a page that is never indexed and that the sitemap lists.
 export const KNOWN_GAPS: readonly string[] = [
   'inbound kpop (site)/g/[slug]/page.tsx',
-  'sitemap anime sites/[site]/(anime)/leaderboard/page.tsx',
   'sitemap anime sites/[site]/(anime)/quizzes/page.tsx',
   'sitemap anime sites/[site]/(anime)/quizzes/popular-this-week/page.tsx',
-  'sitemap anime sites/[site]/about/page.tsx',
   'sitemap anime sites/[site]/contact/page.tsx',
   'sitemap anime sites/[site]/dmca/page.tsx',
   'sitemap anime sites/[site]/legal/page.tsx',

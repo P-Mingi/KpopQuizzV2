@@ -1,0 +1,122 @@
+{
+ "slug": "brothers-mentors-and-soldiers-who-is-this",
+ "intro": "Ten members of the Fullmetal Alchemist cast to name from three clues, with the last written in Japanese for most of them. The clues stay with who each person is, not with what happens to them.",
+ "items": [
+  {
+   "q_index": 0,
+   "question": "Which character is this? Clues: Holds the title of the Fullmetal Alchemist / Has a younger brother who also does alchemy / His name is written エドワード・エルリック in Japanese",
+   "answer": "Edward Elric",
+   "explanation": "Edward Elric is the youngest State Alchemist in history, having joined at age 12.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters",
+   "preuve": "Edward \"Ed\" Elric (エドワード・エルリック, Edowādo Erurikku), the \"Fullmetal Alchemist\" (鋼の錬金術師, Hagane no Renkinjutsushi), is the youngest State Alchemist in history, joining the program at the age of 12.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 1,
+   "question": "Which character is this? Clues: The younger brother of the Fullmetal Alchemist / Shares a surname with the lead alchemist / His name is written アルフォンス・エルリック in Japanese",
+   "answer": "Alphonse Elric",
+   "explanation": "Alphonse is the younger of the two. With Edward he scours the country for the Philosopher's Stone, hoping to get their bodies back.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters",
+   "preuve": "Alphonse \"Al\" Elric (アルフォンス・エルリック, Arufonsu Erurikku) is Edward's younger brother. Together, both of them scour the country in search of the Philosopher's Stone in the hopes of restoring their bodies.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 2,
+   "question": "Which character is this? Clues: Known as the Flame Alchemist / A military officer / Lieutenant Riza Hawkeye serves under him",
+   "answer": "Roy Mustang",
+   "explanation": "Roy Mustang is the Flame Alchemist and the direct superior of Edward, with ambitions of one day leading the country.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters",
+   "preuve": "Colonel/Major Roy Mustang (ロイ・マスタング, Roi Masutangu), the \"Flame Alchemist\" (焔の錬金術師, Honō no Renkinjutsushi), is a State Alchemist and Edward's direct superior.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 3,
+   "question": "Which character is this? Clues: Works as an automail mechanic / Her name is written ウィンリィ・ロックベル in Japanese / A childhood friend of the two brothers",
+   "answer": "Winry Rockbell",
+   "explanation": "Winry grew up in Resembool with the Elric brothers and became a gifted automail mechanic like her grandmother.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters",
+   "preuve": "Winry is a practicing and gifted automail mechanic; a prodigy following in her grandmother's footsteps, continually designing and maintaining Edward Elric's automail prosthetics.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 4,
+   "question": "Which character is this? Clues: Serves as a lieutenant / Her superior is the Flame Alchemist / Her name is written リザ・ホークアイ in Japanese",
+   "answer": "Riza Hawkeye",
+   "explanation": "Lieutenant Hawkeye is the most trusted subordinate of Mustang and also works as his assistant.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters",
+   "preuve": "First Lieutenant Riza Hawkeye (リザ・ホークアイ, Riza Hōkuai) is Roy Mustang's most trusted and dearest subordinate.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 5,
+   "question": "Which character is this? Clues: Goes by the Strong Arm Alchemist / Part of the military allies of the main cast / His name is written アレックス・ルイ・アームストロング in Japanese",
+   "answer": "Alex Louis Armstrong",
+   "explanation": "Major Armstrong is a tall and very muscular State Alchemist, comically emotional and proud to show off his strength.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters",
+   "preuve": "Major Alex Louis Armstrong (アレックス・ルイ・アームストロング, Arekkusu Rui Āmusutorongu), the \"Strong Arm Alchemist\" (豪腕の錬金術師, Gōwan no Renkinjutsushi), is a tall, large and comically emotional State Alchemist who will burst into tears or joyous praise, given the right situation, and embraces others in an effort to console them.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 6,
+   "question": "Which character is this? Clues: Works in military intelligence / An officer and ally of the lead alchemists / His name is written マース・ヒューズ in Japanese",
+   "answer": "Maes Hughes",
+   "explanation": "Hughes works in military intelligence, is an old friend of Mustang and loves to talk about his family.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters",
+   "preuve": "He works in the military's intelligence division but spends much of his time using the military phone lines to brag to Mustang about his family.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 7,
+   "question": "Which character is this? Clues: Teaches alchemy to the two brothers / One of the elders of the story / Her name is written イズミ・カーティス in Japanese",
+   "answer": "Izumi Curtis",
+   "explanation": "Izumi Curtis taught the Elric brothers alchemy, and she is also a butcher in the family business.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters",
+   "preuve": "Izumi Curtis (イズミ・カーティス, Izumi Kātisu) is the short-tempered, buxom and caring alchemy teacher of the Elric brothers who is also a butcher at her family business Curtis Meats.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 8,
+   "question": "Which character is this? Clues: The father of the two brothers / One of the elders of their story / His name is written ヴァン・ホーエンハイム in Japanese",
+   "answer": "Van Hohenheim",
+   "explanation": "Van Hohenheim is the estranged father of the two brothers and left home years before the story starts.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters",
+   "preuve": "Van Hohenheim (ヴァン・ホーエンハイム, Van Hōenhaimu) is the Elric brothers' estranged father with a keen knowledge of alchemy processes.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 9,
+   "question": "Which character is this? Clues: A survivor of the Ishbalan people / Depicted as a warrior priest / His name is written 傷の男（スカー） in Japanese",
+   "answer": "Scar",
+   "explanation": "Scar lived through the Ishbalan Extermination Campaign and at first hunted State Alchemists for their part in the slaughter of his people.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters",
+   "preuve": "Scar's brother, who had been researching Amestrian alchemy and Xingese alkahestry (considered heresy by Ishbalans) in an attempt to gain power against the State, gives Scar his right arm in order to save his life.[ch. 61] Scar initially targeted State Alchemists for their role in his people's slaughter, even becoming an enemy of the Elrics after he killed Nina Tucker as an act of mercy after she w",
+   "statut": "PROPOSE",
+   "raison": ""
+  }
+ ],
+ "quiz_fixes": [
+  {
+   "q_index": 3,
+   "field": "clues[2]",
+   "today": "Appears in the main cast beside the two brothers",
+   "proposed": "A childhood friend of the two brothers",
+   "why": "The clue described the cast list, not the character."
+  },
+  {
+   "q_index": 9,
+   "field": "clues[1]",
+   "today": "Listed among the main cast",
+   "proposed": "Depicted as a warrior priest",
+   "why": "The clue described the cast list, not the character."
+  }
+ ]
+}

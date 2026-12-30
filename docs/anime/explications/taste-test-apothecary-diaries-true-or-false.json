@@ -1,0 +1,107 @@
+{
+ "slug": "taste-test-apothecary-diaries-true-or-false",
+ "intro": "Ten true or false statements about how The Apothecary Diaries reached readers and viewers: the author, the web novel, the two manga, the setting and the first anime season. No plot secrets are given away.",
+ "items": [
+  {
+   "q_index": 0,
+   "question": "Hyūganatsu is the author of the story, and Touko Shino draws the illustrations of the published light novels.",
+   "answer": "True",
+   "explanation": "Yes. Shino's art for the light novels was also gathered in an artbook, which Shufunotomo released on January 31, 2024.",
+   "source_url": "https://en.wikipedia.org/wiki/The_Apothecary_Diaries",
+   "preuve": "On January 31, 2024, Shufunotomo released an artbook for the series, which included all the illustrations featured in the light novel up to that point as well as new art by Touko Shino.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 1,
+   "question": "The tale began as a web novel on Shōsetsuka ni Narō in 2017, then Shufunotomo issued a single book in 2012 and a Hero Bunko light novel line from August 29, 2014.",
+   "answer": "False",
+   "explanation": "False: the web novel started in October 2011, not 2017. A single-volume book followed in 2012, and the Hero Bunko light novels began in 2014.",
+   "source_url": "https://en.wikipedia.org/wiki/The_Apothecary_Diaries",
+   "preuve": "The series was first published by Hyūganatsu on the user-generated web novel site Shōsetsuka ni Narō in October 2011.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 2,
+   "question": "The tale began as a web novel on Shōsetsuka ni Narō in 2011, then Shufunotomo issued a single book in 2012 and a Hero Bunko light novel line from August 29, 2014.",
+   "answer": "True",
+   "explanation": "True. J-Novel Club later picked up the light novels for English readers, announcing the license in November 2020.",
+   "source_url": "https://en.wikipedia.org/wiki/The_Apothecary_Diaries",
+   "preuve": "J-Novel Club announced in November 2020 that it had licensed the light novel series.",
+   "statut": "RETIRER",
+   "raison": "Second FAIL of the independent check (claim not proven by the page), so the question is removed."
+  },
+  {
+   "q_index": 3,
+   "question": "Hyūganatsu is the author of the story, and Nekokurage draws the illustrations of the published light novels.",
+   "answer": "False",
+   "explanation": "Nekokurage draws one of the manga, not the light novels. The novel illustrations are by Touko Shino.",
+   "source_url": "https://en.wikipedia.org/wiki/The_Apothecary_Diaries",
+   "preuve": "Two manga adaptations began serialization in 2017.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 4,
+   "question": "Square Enix publishes the first manga adaptation, drawn by Nekokurage, in Monthly Big Gangan; it started on May 25, 2017 and has reached 17 volumes.",
+   "answer": "True",
+   "explanation": "The Square Enix version began on May 25, 2017 with art by Nekokurage, and its collected edition had reached 17 volumes by July 2026.",
+   "source_url": "https://en.wikipedia.org/wiki/The_Apothecary_Diaries",
+   "preuve": "As of July 24, 2026, 17 volumes have been published.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 5,
+   "question": "The story takes place in an invented empire modeled on Ming-era China.",
+   "answer": "False",
+   "explanation": "False: the fictional country takes its inspiration from Tang dynasty China. Some of its knowledge is closer to the late Ming period, which makes the two easy to mix up.",
+   "source_url": "https://en.wikipedia.org/wiki/The_Apothecary_Diaries",
+   "preuve": "Set in a fictional country inspired by Tang Dynasty-era China, the series follows Maomao, a girl trained in medicine by her apothecary father.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 6,
+   "question": "A second manga take, drawn by Minoji Kurata for Shogakukan's Monthly Sunday Gene-X, launched on August 19, 2017.",
+   "answer": "True",
+   "explanation": "Yes. This second version is subtitled Maomao's Notes on the Inner Palace, and it had 23 volumes as of December 9, 2026.",
+   "source_url": "https://en.wikipedia.org/wiki/The_Apothecary_Diaries",
+   "preuve": "As of December 9, 2026, 23 volumes have been published.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 7,
+   "question": "Square Enix publishes the first manga adaptation, drawn by Minoji Kurata, in Monthly Big Gangan; it started on May 25, 2017 and has reached 17 volumes.",
+   "answer": "False",
+   "explanation": "The artist is swapped here. Minoji Kurata draws the Shogakukan manga, while Nekokurage is the artist in Monthly Big Gangan.",
+   "source_url": "https://en.wikipedia.org/wiki/The_Apothecary_Diaries",
+   "preuve": "The first is published by Square Enix in Monthly Big Gangan with art by Nekokurage, while the second is published by Shogakukan in Monthly Sunday Gene-X with art by Minoji Kurata.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 8,
+   "question": "Toho Animation Studio and OLM made the first anime season together, and its 24 episodes ran on Nippon TV from October 22, 2023 until March 24, 2024.",
+   "answer": "True",
+   "explanation": "Two studios, Toho Animation Studio and OLM, shared the work on the first season, which ran on Nippon TV into March 2024.",
+   "source_url": "https://en.wikipedia.org/wiki/List_of_The_Apothecary_Diaries_episodes",
+   "preuve": "Produced by Toho Animation Studio and OLM, the series was written by Norihiro Naganuma and directed by Naganuma and Akinori Fudesaka.",
+   "statut": "PROPOSE",
+   "raison": ""
+  },
+  {
+   "q_index": 9,
+   "question": "Counting the light novels and both manga series, the franchise had more than 17 million copies in circulation by August 2026.",
+   "answer": "False",
+   "explanation": "False: 17 million is much too low. The franchise had already passed 31 million copies by January 2024.",
+   "source_url": "https://en.wikipedia.org/wiki/The_Apothecary_Diaries",
+   "preuve": "By January 2024, the franchise had over 31 million copies in circulation.",
+   "statut": "PROPOSE",
+   "raison": ""
+  }
+ ],
+ "quiz_fixes": []
+}

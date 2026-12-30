@@ -15,7 +15,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Editorial Policy and Corrections',
-  description: 'How kpopquiz.org makes and moderates K-pop quizzes, where facts come from, how generations are labelled, how AI is used, and a dated log of corrections.',
+  description: 'How kpopquiz.org makes and moderates K-pop quizzes, where facts come from, how generations are labelled, and a dated log of corrections.',
   alternates: { canonical: '/editorial-policy' },
   openGraph: {
     title: 'Editorial Policy and Corrections | KpopQuiz',
@@ -47,24 +47,23 @@ export default function EditorialPolicyPage(): React.ReactElement {
       </nav>
       <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">Editorial policy</h1>
       <p className="mt-3">
-        kpopquiz.org publishes K-pop quizzes written by fans, and a few pages written by the site itself. This page says
+        kpopquiz.org publishes K-pop quizzes written by fans and the Team, and a few pages written by the site itself. This page says
         who creates what, how quizzes are moderated, which sources our facts come from, how we label K-pop generations,
-        how we use AI, and how we correct mistakes. It is maintained by {FOUNDER.name}, the{' '}
+        and how we correct mistakes. It is maintained by {FOUNDER.name}, the{' '}
         <Link href="/about" className={A}>founder</Link>.
       </p>
 
       <h2 className={H2}>Who creates the content?</h2>
       <p>
-        Fans write the quizzes. Anyone with an account can create one, and the creator&apos;s name is shown on it. A few
-        accounts are labelled <b>Team</b>: they publish quizzes and articles for the site, only through an editorial
-        review, and they never post in community spaces as if they were fans. Articles and data pages carry the name of
-        their author.
+        Fans and the Team write the quizzes. Anyone with an account can create one, and the creator&apos;s name is shown on
+        it. A few accounts are labelled <b>Team</b>: they publish quizzes and articles for the site, and they never post
+        in community spaces as if they were ordinary players. Articles and data pages carry the name of their author.
       </p>
 
       <h2 className={H2}>How are quizzes moderated?</h2>
       <p>
         Any player can report a quiz. A quiz is hidden from the site when 5 different signed-in accounts have reported it,
-        and it stays hidden until it is reviewed. Pictures uploaded with a quiz are queued for a human review. We remove
+        and it stays hidden until it is reviewed.  We remove
         quizzes that break these rules; we do not rewrite a creator&apos;s questions.
       </p>
 
@@ -86,23 +85,17 @@ export default function EditorialPolicyPage(): React.ReactElement {
         page reads the same data, so the site does not contradict itself.
       </p>
 
-      <h2 className={H2}>How do we use AI?</h2>
-      <p>
-        AI tools can help draft articles and suggest quiz ideas. A person reviews and edits every draft before it is
-        published. AI never supplies our numbers: counts of quizzes, songs, plays and scores come from the site&apos;s
-        own records, rounded down so that a &quot;450+&quot; is always true.
-      </p>
-
       <h2 className={H2}>What do we never publish?</h2>
       <p>
         Nothing about the private lives of artists: no dating, health, family or rumors. For members who are minors, only
-        their stage name and role. No song lyrics. No invented play counts, reviews or players.
+        their stage name and role. No song lyrics. No invented play counts, reviews or players. Counts of quizzes, songs, plays and scores come from the site&apos;s own
+        records, rounded down so that a &quot;450+&quot; is always true.
       </p>
 
       <h2 className={H2}>Which images do we use?</h2>
       <p>
-        Official assets, images under a Creative Commons licence with the credit shown, and our own visuals. Images
-        uploaded by fans are reviewed. To ask for an image to be removed, write to{' '}
+        Official assets, images under a Creative Commons licence with the credit shown, and our own visuals. To report
+        an image or ask for it to be removed, write to{' '}
         <a href={`mailto:${CONTACT_EMAIL}`} className={A}>{CONTACT_EMAIL}</a>.
       </p>
 
