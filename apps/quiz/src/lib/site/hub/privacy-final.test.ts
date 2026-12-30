@@ -159,7 +159,7 @@ describe('point 1: closed is a draft, open is the policy', () => {
     // SEO-LAUNCH-1 (lane C): /about joins them, dated by its own last change (lib/site/hub/about.ts), not by the launch date.
     expect(open.map((e) => e.path)).toEqual(['/', '/privacy', '/legal', '/terms', '/contact', '/dmca', '/about']);
     for (const e of open.slice(1, -1)) expect(e.lastModified?.toISOString(), e.path).toBe('2026-11-01T00:00:00.000Z');
-    expect(open.at(-1)?.lastModified?.toISOString()).toBe('2026-12-29T00:00:00.000Z');
+    expect(open.at(-1)?.lastModified?.toISOString()).toBe('2026-12-30T00:00:00.000Z');
   });
 });
 
