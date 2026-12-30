@@ -12,6 +12,8 @@ import { pgList, teamIdsToExclude } from '@/lib/db/queries/profiles';
 import { getTeamIds } from '@/lib/editorial/accounts';
 import { teamCacheKey } from '@/lib/editorial/surfaces/team';
 import { listed, quizPage } from '@/lib/anime/release/state';
+import { GUIDE_SERIES } from '@/lib/anime/release/pages';
+import { ANIME_MIX_SLUG } from '@/lib/anime/types';
 import { getBrowseQuizzes, getMostLikedQuizzes, getQuizOfTheDay } from '@/lib/db/queries/quizzes';
 import { createPublicReadClient } from '@/lib/supabase/server';
 import { groupPhotoUrl } from '@/lib/ux-v1/a0/group-photos';
@@ -166,9 +168,11 @@ type GroupRow = { id: number; slug: string; name: string };
 
 async function readGroups(): Promise<HomeGroups> {
   const db = createPublicReadClient();
+  // OtakuQuiz counts released quizzes only, and its rail shows the series with a guide.
+  const anime = SITE_ID === 'anime';
   const [rows, groupsRes] = await Promise.all([
-    fetchAllRows<{ group_id: number | null; created_at: string }>(
-      () => forSite(db.from('quizzes').select('group_id, created_at')).eq('status', 'published').order('id'),
+    fetchAllRows<{ id?: string; group_id: number | null; created_at: string }>(
+      () => forSite(db.from('quizzes').select(anime ? 'id, group_id, created_at' : 'group_id, created_at')).eq('status', 'published').order('id'),
     ),
     forSite(db.from('groups').select('id, slug, name')),
   ]);
@@ -176,7 +180,7 @@ async function readGroups(): Promise<HomeGroups> {
   // General K-pop is a category, not a group: out of the rail and of the count (owner, 2026-10-06).
   const groups = ((groupsRes.data ?? []) as GroupRow[]).filter((g) => isVisibleGroupSlug(g.slug) && !isCategoryGroup(g.slug));
   const stats = new Map<number, { quizzes: number; newest: string }>();
-  for (const r of rows) {
+  for (const r of anime ? await listed(rows) : rows) {
     if (r.group_id == null) continue;
     const st = stats.get(r.group_id) ?? { quizzes: 0, newest: '' };
     st.quizzes += 1;
@@ -194,16 +198,20 @@ async function readGroups(): Promise<HomeGroups> {
   };
   // Every live hub, in the live order (as on the live home), then up to 3 more
   // groups with a quiz published in the last 7 days. On anime, the famous series first (hubs.ts).
-  const live = homeRailOrder(SITE_ID).map((slug) => bySlug.get(slug)).filter((g): g is GroupRow => !!g);
+  const released = (g: GroupRow): boolean => (stats.get(g.id)?.quizzes ?? 0) > 0;
+  const inRail = (g: GroupRow): boolean => !anime || (GUIDE_SERIES.includes(g.slug) && released(g));
+  const live = homeRailOrder(SITE_ID).map((slug) => bySlug.get(slug)).filter((g): g is GroupRow => !!g && inRail(g));
   const inLive = new Set(live.map((g) => g.slug));
   const extra = groups
-    .filter((g) => !inLive.has(g.slug) && (stats.get(g.id)?.newest ?? '') >= since)
+    .filter((g) => !inLive.has(g.slug) && inRail(g) && (stats.get(g.id)?.newest ?? '') >= since)
     .sort((a, b) => (stats.get(b.id)?.newest ?? '').localeCompare(stats.get(a.id)?.newest ?? ''))
     .slice(0, MAX_EXTRA);
-  return { groups: [...live, ...extra].map(toRail), visibleGroups: groups.length };
+  // The count beside the rail is the list it links: on OtakuQuiz every series with a released quiz (the Anime Mix is not a series).
+  const visibleGroups = anime ? groups.filter((g) => g.slug !== ANIME_MIX_SLUG && released(g)).length : groups.length;
+  return { groups: [...live, ...extra].map(toRail), visibleGroups };
 }
 
-export const getHomeGroups = unstable_cache(readGroups, ['ux-v1:p1:groups:v3'], { revalidate: CACHE_TTL.stats, tags: ['groups', 'quizzes'] });
+export const getHomeGroups = unstable_cache(readGroups, ['ux-v1:p1:groups:v4'], { revalidate: CACHE_TTL.stats, tags: ['groups', 'quizzes'] });
 
 /* ------------------------------------------------------------ quiz rows --- */
 
@@ -233,8 +241,9 @@ const getMostLikedCached = unstable_cache(
  * then an earlier list) is skipped and the list takes the next one.
  */
 export async function getHomeLists(exclude: string[] = []): Promise<HomeLists> {
-  const [trendingSrc, likedSrc, newestSrc] = await Promise.all([
-    getBrowseQuizzes({ sort: 'trending', offset: 0, limit: 12 }),
+  const [trendingRead, likedSrc, newestSrc] = await Promise.all([
+    // OtakuQuiz reads more, then keeps the series with a guide.
+    getBrowseQuizzes({ sort: 'trending', offset: 0, limit: SITE_ID === 'anime' ? 48 : 12 }),
     getMostLikedCached(),
     getBrowseQuizzes({ sort: 'new', offset: 0, limit: 12 }),
   ]);
@@ -251,6 +260,7 @@ export async function getHomeLists(exclude: string[] = []): Promise<HomeLists> {
   };
   // 16.8: never the same photo twice side by side. A card without its own cover
   // shows its group's photo (or its typographic cover), so group = photo.
+  const trendingSrc = SITE_ID === 'anime' ? trendingRead.filter((q) => GUIDE_SERIES.includes(q.group_slug ?? '')) : trendingRead;
   const trending = spreadBy(take(trendingSrc, isUxV12() ? TRENDING_SIZE_V12 : LIST_SIZE), (q) => q.cover_image_url ?? `group:${q.group_slug}`);
   const best = take(likedSrc);
   const fresh = take(newestSrc);

@@ -52,10 +52,10 @@ export function gameQuestions(game: DleGameId, locale: DleLocale): readonly DleQ
   const label = gameLabel(game);
   const kpop = g.universe === 'kpop';
   const sources = fr
-    ? (kpop ? 'Les données viennent de Wikidata, de MusicBrainz et de sites officiels, et chaque photo est sous licence et créditée.'
+    ? (kpop ? 'Les données viennent de Wikidata, de MusicBrainz et de sites officiels, et chaque photo est sous licence, et créditée quand sa licence le demande.'
       : g.series ? `Chaque colonne indique sa source dans le tableau de Comment jouer. Les images des personnages appartiennent à leurs ayants droit : pour en faire retirer une, écris à ${MAILBOX}.`
       : `Les données viennent de Wikidata et de Wikipedia. Les images des personnages appartiennent à leurs ayants droit : pour en faire retirer une, écris à ${MAILBOX}.`)
-    : (kpop ? 'The data comes from Wikidata, MusicBrainz and official sites, and every photo is licensed and credited.'
+    : (kpop ? 'The data comes from Wikidata, MusicBrainz and official sites, and every photo is licensed, and credited where its licence asks for it.'
       : g.series ? `Each column lists its source in the table under How to play. Character pictures belong to their rights holders. To have one removed, write to ${MAILBOX}.`
       : `The data comes from Wikidata and Wikipedia. Character pictures belong to their rights holders. To have one removed, write to ${MAILBOX}.`);
   const grace = hhmm();

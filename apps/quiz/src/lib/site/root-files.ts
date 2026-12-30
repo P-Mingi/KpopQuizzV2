@@ -223,8 +223,8 @@ export async function sitemapEntriesFor(site: SiteConfig, db: SeriesDb = createP
       ...cardsSitemapRows(),
       ...community,
       { path: '/privacy', ...(launch ? { lastModified: new Date(`${launch}T00:00:00Z`) } : {}), changeFrequency: 'yearly', priority: 0.3 },
-      { path: '/legal', ...(launch ? { lastModified: new Date(`${launch}T00:00:00Z`) } : {}), changeFrequency: 'yearly', priority: 0.3 },
-      // Launch polish (owner, 2026-11-20): the terms, the contact page and the DMCA page, indexable like /legal (components/hub/legal).
+      // /legal is noindex (ADSENSE-2), so it is not listed.
+      // Launch polish (owner, 2026-11-20): the terms, the contact page and the DMCA page, indexable (components/hub/legal).
       { path: '/terms', ...(launch ? { lastModified: new Date(`${launch}T00:00:00Z`) } : {}), changeFrequency: 'yearly', priority: 0.3 },
       { path: '/contact', ...(launch ? { lastModified: new Date(`${launch}T00:00:00Z`) } : {}), changeFrequency: 'yearly', priority: 0.3 },
       { path: '/dmca', ...(launch ? { lastModified: new Date(`${launch}T00:00:00Z`) } : {}), changeFrequency: 'yearly', priority: 0.3 },

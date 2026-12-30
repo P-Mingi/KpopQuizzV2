@@ -7,7 +7,6 @@ import { getBrowseQuizzes, getNewQuizzes, getMostLikedQuizzes, getQuizOfTheDay }
 import { getAllGroups } from '@/lib/db/queries/groups';
 import { safeFetch } from '@/lib/error-handling';
 import { HomeHero } from '@/components/home/home-hero';
-import { ActivityTicker } from '@/components/home/activity-ticker';
 import { HomeStreakNudge } from '@/components/home/home-streak-nudge';
 import { HomeQotd } from '@/components/home/home-qotd';
 import { QuizCardHover } from '@/components/quiz/quiz-card-hover';
@@ -25,6 +24,8 @@ import { UX_V1 } from '@/lib/ux-v1';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo/og';
 import { organizationId, websiteId } from '@/lib/site/jsonld';
 import { REGISTRY, SITE } from '@/lib/site/registry';
+import { releasedStats } from '@/lib/anime/released-counts';
+import { GUIDE_SERIES } from '@/lib/anime/release/pages';
 import { atLeast, getPublicStatsOrNull } from '@/lib/stats/site-stats';
 
 import type { Metadata } from 'next';
@@ -48,7 +49,7 @@ function homeCopy(quizzes: string | null): { title: string; social: string; desc
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const stats = await getPublicStatsOrNull();
+  const stats = await releasedStats(await getPublicStatsOrNull());
   const copy = homeCopy(stats ? atLeast(stats.quizzes) : null);
   return {
   // SEO P1.1: the home is the #1 page and it is what ranks for the head term
@@ -228,11 +229,13 @@ async function GroupSection(): Promise<React.ReactElement> {
 // crawlable /q/<slug> URLs. Renders nothing when there is no data. Emits a <script>
 // only, no visible UI, so it stays out of the way of the static/ISR render.
 async function HomeFeaturedJsonLd(): Promise<React.ReactElement | null> {
-  const quizzes = await safeFetch(
-    getBrowseQuizzes({ sort: 'trending', offset: 0, limit: 10 }),
+  // The same series as the Trending rail (lib/ux-v1/p1/home-data.ts): the ones with a guide.
+  const read = await safeFetch(
+    getBrowseQuizzes({ sort: 'trending', offset: 0, limit: 48 }),
     [],
     '[home] itemlist',
   );
+  const quizzes = read.filter((q) => GUIDE_SERIES.includes(q.group_slug ?? '')).slice(0, 10);
   if (quizzes.length === 0) return null;
   return (
     <script
@@ -310,10 +313,6 @@ export default function HomePage(): React.ReactElement {
       <Suspense fallback={null}>
         <HomeFeaturedJsonLd />
       </Suspense>
-
-      {/* 0. Activity ticker (Option A; client island; home stays static/ISR;
-          renders nothing when the feed is quiet) */}
-      <ActivityTicker />
 
       {/* 1. Hero */}
       <HomeHero />

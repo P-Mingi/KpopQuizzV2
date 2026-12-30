@@ -2,6 +2,8 @@
 import Link from 'next/link';
 
 import { createServerClient, createPublicReadClient } from '@/lib/supabase/server';
+import { getSeriesDirectory } from '@/lib/anime/directory';
+import { safeFetch } from '@/lib/error-handling';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import { QuizCard } from '@/components/ui/quiz-card';
 import { SeriesArt } from '@/components/anime/series-art';
@@ -94,6 +96,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps): Pro
     .limit(10);
   const groups = (groupsRes.data ?? []) as Array<{ id: number; name: string; slug: string; fandom_name: string | null; display_color: string; text_color: string; quiz_count: number }>;
   const groupIds = groups.map((g) => g.id);
+  // ADSENSE-2: groups.quiz_count also counts quizzes that are not released yet. The number shown is the one of /series.
+  const directory = groups.length > 0 ? await safeFetch(getSeriesDirectory(), null, '[search] series counts') : null;
+  const released = new Map((directory ?? []).map((r) => [r.group.id, r.quizzes]));
   const hasGroups = groupIds.length > 0;
 
   const [qTitle, qGroup, peopleRes] = await Promise.all([
@@ -156,7 +161,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps): Pro
                 {groups.map((g) => (
                   <Link key={g.id} href={`/quizzes?series=${g.slug}`} className="anime-o2-art-pill">
                     <span className="anime-o2-art-pill-av" aria-hidden="true"><SeriesArt slug={g.slug} title={g.name} size="avatar" /></span>
-                    <span className="anime-o2-art-pill-name">{g.name} ({g.quiz_count})</span>
+                    <span className="anime-o2-art-pill-name">{g.name}{released.get(g.id) ? ` (${released.get(g.id)})` : ''}</span>
                   </Link>
                 ))}
               </div>

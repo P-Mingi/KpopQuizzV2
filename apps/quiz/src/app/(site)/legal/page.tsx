@@ -2,7 +2,7 @@
 // the OtakuQuiz and Bunnyverse page (app/sites/[site]/legal/page.tsx) re-exports it (rule 18). Fusion A5 (main wins for kpop): on
 // kpopquiz.org the page is main's, node for node (KpopLegal, lib/legal-notice.ts), always a known route. OtakuQuiz and Bunnyverse print the
 // same notice from the legal.* keys of copy/hub/h1.ts, site name and domain from the registry (NetworkLegal, lib/site/hub/legal.ts).
-import { legalEmail, legalLaunchGate, legalPlaceholders, legalPrivacyUrl, lt } from '@/lib/site/hub/legal';
+import { legalEmail, legalLaunchGate, legalPrivacyUrl, lt } from '@/lib/site/hub/legal';
 import { robotsFor } from '@/lib/site/indexing';
 import { LEGAL, legalIsComplete } from '@/lib/legal-notice';
 import { SITE, SITE_ID } from '@/lib/site/registry';
@@ -77,13 +77,14 @@ function KpopLegal(): React.ReactElement {
   );
 }
 
-// While a [BRACKETED] fact is still printed the page says noindex; a build with NET_INDEXING on and one left fails here (legalLaunchGate).
+// The legal notice of OtakuQuiz and Bunnyverse is noindex, follow (ADSENSE-2, the thin pages rule: a legal courtesy, not a landing page).
+// A build with NET_INDEXING on and a [BRACKETED] fact left still fails here (legalLaunchGate).
 export function networkLegalMetadata(): Metadata {
   legalLaunchGate();
   return {
     title: lt('legal.metaTitle'),
     description: lt('legal.metaDescription'),
-    robots: robotsFor(legalPlaceholders().length === 0),
+    robots: robotsFor(false, true),
     alternates: { canonical: '/legal' },
   };
 }

@@ -1,0 +1,58 @@
+/* ADSENSE-2: the blocks of the filled pages (components/pages/filled.tsx). The same rules for anime and hub. */
+html.ux-v1[data-site="hub"] .hub-filled-wrap { padding-top: 24px; padding-bottom: 32px; }
+html.ux-v1[data-site="hub"] .hub-filled-wrap h1 { margin: 0 0 8px; }
+html.ux-v1[data-site="hub"] .hub-filled-lead { font-size: 16px; line-height: 1.6; color: var(--ux-muted); max-width: 66ch; margin: 0; }
+html.ux-v1[data-site="hub"] .hub-filled-sec { margin-top: 40px; }
+html.ux-v1[data-site="hub"] .hub-filled-sec > h2 { margin: 0 0 14px; }
+html.ux-v1[data-site="hub"] .hub-filled-steps, html.ux-v1[data-site="hub"] .hub-filled-rows { list-style: none; margin: 0; padding: 4px 16px; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 24px; }
+html.ux-v1[data-site="hub"] .hub-filled-steps { counter-reset: s; }
+html.ux-v1[data-site="hub"] .hub-filled-steps > li { counter-increment: s; position: relative; padding: 12px 0 12px 36px; font-size: 14px; line-height: 1.5; color: var(--ux-muted); }
+html.ux-v1[data-site="hub"] .hub-filled-steps > li + li, html.ux-v1[data-site="hub"] .hub-filled-rows > li + li { border-top: 1px solid var(--ux-line); }
+html.ux-v1[data-site="hub"] .hub-filled-steps > li::before { content: counter(s); position: absolute; left: 0; top: 12px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; background: var(--ux-surface); color: var(--ux-ink); font-weight: 700; font-size: 13px; }
+html.ux-v1[data-site="hub"] .hub-filled-steps b { display: block; color: var(--ux-ink); font-size: 15px; }
+html.ux-v1[data-site="hub"] .hub-filled-row { display: flex; align-items: center; gap: 8px; padding: 11px 0; color: inherit; text-decoration: none; min-height: 44px; }
+html.ux-v1[data-site="hub"] .hub-filled-row > svg { flex: none; width: 18px; height: 18px; color: var(--ux-muted); }
+html.ux-v1[data-site="hub"] .hub-filled-row-t { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.45; color: var(--ux-muted); }
+html.ux-v1[data-site="hub"] .hub-filled-row-t b { display: block; font-size: 15px; font-weight: 600; color: var(--ux-ink); }
+html.ux-v1[data-site="hub"] .hub-filled-row em { font-style: normal; font-weight: 600; color: var(--ux-pink-ink); white-space: nowrap; }
+html.ux-v1[data-site="hub"] .hub-filled-arcs { margin-top: 8px; }
+html.ux-v1[data-site="hub"] .hub-filled-arcs > summary { list-style: none; cursor: pointer; width: max-content; }
+html.ux-v1[data-site="hub"] .hub-filled-arcs > summary::-webkit-details-marker { display: none; }
+html.ux-v1[data-site="hub"] .hub-filled-arcs[open] > summary { margin-bottom: 8px; }
+html.ux-v1[data-site="hub"] .hub-filled-cover > summary { cursor: pointer; color: var(--ux-muted); }
+html.ux-v1[data-site="hub"] .hub-filled-faq { max-width: 760px; }
+html.ux-v1[data-site="hub"] .hub-filled-note { font-size: 14px; color: var(--ux-muted); line-height: 1.6; max-width: 66ch; margin: 12px 0 0; }
+html.ux-v1[data-site="hub"] .hub-filled-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 20px; max-width: 640px; }
+html.ux-v1[data-site="hub"] .hub-filled-stats > div { background: var(--ux-raised); border: 1px solid var(--ux-line); border-radius: 16px; padding: 14px 10px; text-align: center; }
+html.ux-v1[data-site="hub"] .hub-filled-stats b { display: block; font-size: 24px; line-height: 1.2; color: var(--ux-pink-ink); }
+html.ux-v1[data-site="hub"] .hub-filled-stats span { font-size: 12px; color: var(--ux-muted); }
+html.ux-v1[data-site="hub"] .hub-filled-chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0 0 10px; padding: 0; }
+html.ux-v1[data-site="hub"] .hub-filled-quiz { max-width: 640px; }
+html.ux-v1[data-site="hub"] .hub-filled-quiz fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
+html.ux-v1[data-site="hub"] .hub-filled-quiz legend { font-weight: 600; font-size: 17px; margin-bottom: 12px; padding: 0; }
+html.ux-v1[data-site="hub"] .hub-filled-quiz input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+html.ux-v1[data-site="hub"] .hub-filled-quiz label { display: flex; align-items: center; min-height: 48px; padding: 0 16px; border: 1px solid var(--ux-line); border-radius: 14px; cursor: pointer; font-size: 15px; }
+html.ux-v1[data-site="hub"] .hub-filled-quiz input:focus-visible + label { outline: 2px solid var(--ux-pink-fill); outline-offset: 2px; }
+html.ux-v1[data-site="hub"] .hub-filled-quiz input:checked + label.hub-filled-ok { background: var(--ux-ok-soft); border-color: var(--ux-ok); }
+html.ux-v1[data-site="hub"] .hub-filled-quiz input:checked + label.hub-filled-no { background: var(--ux-no-soft); border-color: var(--ux-no); }
+html.ux-v1[data-site="hub"] .hub-filled-quiz .hub-filled-res { display: none; margin-top: 12px; font-size: 14px; line-height: 1.6; color: var(--ux-muted); }
+html.ux-v1[data-site="hub"] .hub-filled-quiz fieldset:has(input:checked) ~ .hub-filled-res { display: block; }
+
+@media (min-width: 720px) {
+  html.ux-v1[data-site="hub"] .hub-filled-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px 18px; }
+  html.ux-v1[data-site="hub"] .hub-filled-steps.hub-filled-n4, html.ux-v1[data-site="hub"] .hub-filled-rows.hub-filled-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html.ux-v1[data-site="hub"] .hub-filled-steps > li + li, html.ux-v1[data-site="hub"] .hub-filled-rows.hub-filled-two > li:nth-child(2) { border-top: 0; }
+  html.ux-v1[data-site="hub"] .hub-filled-steps.hub-filled-n4 > li:nth-child(n+3) { border-top: 1px solid var(--ux-line); }
+}
+
+@media (max-width: 719px) {
+  html.ux-v1[data-site="hub"] .hub-filled-wrap { padding-top: 16px; }
+  html.ux-v1[data-site="hub"] .hub-filled-sec { margin-top: 24px; }
+  html.ux-v1[data-site="hub"] .hub-filled-sec > h2 { margin-bottom: 8px; }
+  html.ux-v1[data-site="hub"] .hub-filled-steps, html.ux-v1[data-site="hub"] .hub-filled-rows { padding: 2px 14px; }
+  html.ux-v1[data-site="hub"] .hub-filled-steps > li { padding: 9px 0 9px 34px; line-height: 1.45; }
+  html.ux-v1[data-site="hub"] .hub-filled-steps > li::before { top: 9px; }
+  html.ux-v1[data-site="hub"] .hub-filled-row { padding: 9px 0; }
+  html.ux-v1[data-site="hub"] .hub-filled-row-t { line-height: 1.4; }
+  html.ux-v1[data-site="hub"] .hub-filled-note { margin-top: 8px; }
+}

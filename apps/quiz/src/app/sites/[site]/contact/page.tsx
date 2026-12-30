@@ -4,10 +4,14 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { HubContact, hubContactMetadata } from '@/components/hub/legal/hub-legal-pages';
+import { robotsFor } from '@/lib/site/indexing';
 import { SITE_ID } from '@/lib/site/registry';
+
 import type { Metadata } from 'next';
 
 const animeMetadata: Metadata = {
+  // ADSENSE-2 (thin pages): kept out of the index; its links are still followed.
+  robots: robotsFor(false, true),
   title: 'Contact',
   description:
     'Get in touch with the OtakuQuiz team. Questions, feedback, or a quiz idea? Email us or join the community on Reddit.',

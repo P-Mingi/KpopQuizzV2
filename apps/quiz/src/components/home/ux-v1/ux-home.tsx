@@ -9,7 +9,7 @@ import { GENERATIONS_HUB_PATH } from '@/lib/generations/generations';
 import { SERIES_ART } from '@/lib/ux-v1/a0/group-photos';
 import { getHomeBand, getHomeCommunity, getHomeGroups, getHomeLists, getHomeQotd } from '@/lib/ux-v1/p1/home-data';
 import { IS_KPOP, titleCase } from '@/lib/site/genre';
-import { SITE } from '@/lib/site/registry';
+import { SITE, SITE_ID } from '@/lib/site/registry';
 import { loadAnimeDailyHome } from '@/lib/ux-v1/p1/anime-daily-home';
 import { loadCardsHome } from '@/lib/cards-bridge/home';
 import { loadKpopdleHome, loadKpopdleToday } from '@/lib/ux-v1/p1/kpopdle-home';
@@ -99,7 +99,8 @@ export async function UxHome({ head, afterHeader, afterTrending, foot }: {
         <>
           {/* Live ticker: the live component, imported as is (its two endpoints). The
               slot keeps its height so the page does not jump when it fills in. */}
-          <div className="p1-ticker"><ActivityTicker /></div>
+          {/* OtakuQuiz shows no live strip: its count is the whole network's plays. */}
+          {SITE_ID === 'anime' ? null : <div className="p1-ticker"><ActivityTicker /></div>}
           <HomeHeader {...(qotd ? { daily: { slug: qotd.slug, title: qotd.title } } : {})} />
         </>
       )}

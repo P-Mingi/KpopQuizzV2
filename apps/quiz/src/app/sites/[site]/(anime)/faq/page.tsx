@@ -39,7 +39,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'What types of quizzes are there?',
-    a: 'There are five quiz types: Classic multiple choice, Image, Odd-one-out (Intruder), True or False, and Guess from Clues.',
+    a: 'There are four quiz types: Classic multiple choice, Odd-one-out (Intruder), True or False, and Guess from Clues.',
   },
   {
     q: 'Which anime series are covered?',

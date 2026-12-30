@@ -72,6 +72,8 @@ export interface HubSlots {
   readonly main?: ReactNode;
   readonly faqs: readonly HubFaqSlot[];
   readonly related: readonly HubRelatedSlot[];
+  /** While the group has no post yet: shown in place of the community block. */
+  readonly emptyCommunity?: ReactNode;
   /** The words of the growth blocks (ways to play, "be the first", templates). Default: today's kpop words. */
   readonly growthWords?: GrowthWords | undefined;
   readonly labels: {

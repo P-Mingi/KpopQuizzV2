@@ -135,3 +135,29 @@ describe('the Anime Mix hub', () => {
     expect(out).not.toMatch(BANNED);
   });
 });
+
+describe('ADSENSE-2: a series nobody has posted about offers real next steps', () => {
+  const DAILY = { id: 'd', slug: 'daily-pick', title: 'The daily pick' } as never;
+
+  it('says More to play with a quiz of the series and the quiz of the day, in place of the community block', async () => {
+    (globalThis as { __v12?: boolean }).__v12 = false;
+    const hub = hubFromFixture('death-note');
+    quizzes = [...hub.quizzes];
+    const { GroupHubV11 } = await import('./hub');
+    const out = await render(await GroupHubV11({ group: hub.group, slots: buildSeriesSlots(hub, [], SITE, {}, DAILY) }));
+    expect(out).toContain('More to play');
+    expect(out).toContain(`href="/q/${hub.quizzes[0]!.slug}"`);
+    expect(out).toContain('href="/q/daily-pick"');
+    expect(out).toContain('Anime quiz of the day');
+    expect(out).not.toContain('From the community');
+  });
+
+  it('with no quiz of the day, nothing is linked for it', async () => {
+    const hub = hubFromFixture('death-note');
+    quizzes = [...hub.quizzes];
+    const { GroupHubV11 } = await import('./hub');
+    const out = await render(await GroupHubV11({ group: hub.group, slots: buildSeriesSlots(hub, [], SITE) }));
+    expect(out).toContain('More to play');
+    expect(out).not.toContain('Anime quiz of the day');
+  });
+});

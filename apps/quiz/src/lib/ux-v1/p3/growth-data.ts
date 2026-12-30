@@ -9,6 +9,7 @@
 
 import { unstable_cache } from 'next/cache';
 
+import { isDeskAccount } from '@/lib/anime/desks';
 import { CACHE_TTL, ownPageTags } from '@/lib/db/cache-policy';
 import { pgList } from '@/lib/db/queries/profiles';
 import { getTeamIds } from '@/lib/editorial/accounts';
@@ -177,6 +178,7 @@ export async function getHubGrowth(g: { id: number; slug: string; name: string }
     fansPicked: ranked ? fansPicked : null,
     recentPlays,
     btPlays,
-    firstCreator: first && !team.has(first.id) ? { username: first.username, href: `/u/${encodeURIComponent(first.username)}` } : null,
+    // An editorial pen name (oq_creator_NN) is never printed as a person's handle.
+    firstCreator: first && !team.has(first.id) && !isDeskAccount(first.username) ? { username: first.username, href: `/u/${encodeURIComponent(first.username)}` } : null,
   };
 }

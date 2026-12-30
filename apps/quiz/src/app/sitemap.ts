@@ -117,7 +117,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/stats`, lastModified: STATIC_DATE, changeFrequency: 'weekly', priority: 0.6 },
     { url: `${SITE_URL}/about`, lastModified: STATIC_DATE, changeFrequency: 'monthly', priority: 0.4 },
     // SEO Mission 1 (owner, 2026-10-14): the editorial policy and its dated corrections log.
-    { url: `${SITE_URL}/editorial-policy`, lastModified: new Date('2026-10-15'), changeFrequency: 'monthly', priority: 0.4 },
+    { url: `${SITE_URL}/editorial-policy`, lastModified: new Date('2026-12-30'), changeFrequency: 'monthly', priority: 0.4 },
     // SEO Mission 3, part F.2: the press kit. lastmod is its content date, never its live counts.
     { url: `${SITE_URL}/press`, lastModified: new Date('2026-10-15'), changeFrequency: 'monthly', priority: 0.4 },
     { url: `${SITE_URL}/faq`, lastModified: STATIC_DATE, changeFrequency: 'monthly', priority: 0.5 },
