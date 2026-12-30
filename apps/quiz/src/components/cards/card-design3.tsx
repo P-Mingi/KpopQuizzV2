@@ -13,6 +13,7 @@ import { ODDS, RARITIES, RARITY_LABEL } from '@/lib/cards/rules';
 import { SOLOIST } from '@/lib/cards/ui-model';
 import { paletteFor } from '@/lib/cards/ui-palette';
 
+import { faceOnCard, fitFace, cropOf } from './card-design3-fit';
 import { ADVANCE, HOLE, WIN } from './card-design3-metrics';
 import { eraYear, faceVars, longClass } from './card-face';
 import { registerDesign3 } from './card-design3-slot';
@@ -164,6 +165,25 @@ export interface Design3Props {
   /** The cut-out of the person (transparent around them), per card. Drawn only when validated (cutoutOf): the backdrop shows around the person, and on Full
    *  Art the hair passes in front of the frame. Absent or not validated: the whole photo fills the window and the hair stays behind the frame. */
   cutout?: CardCutout | null | undefined;
+  /** The card's photo and its focal y, for the face fit. Absent (no photo): the art as it is. */
+  photo?: { src: string; fy: number } | null | undefined;
+}
+
+/** A photo whose face cannot show while it covers the window: the whole photo, placed by the fit, over a soft copy of itself (no dark band). */
+function placedPhoto(r: Rarity, photo: { src: string }, at: { s: number; t: number }): React.ReactElement {
+  const [, y0, , y1] = HOLE[r];
+  return (
+    <>
+      <i className="c-bg" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="kd3-under" src={photo.src} alt="" aria-hidden="true" loading="lazy" decoding="async" draggable={false} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        className="c-photo kd3-placed" src={photo.src} alt="" loading="lazy" decoding="async" draggable={false}
+        style={{ left: `${R1((1 - at.s) * 50)}%`, width: `${R1(at.s * 100)}%`, top: `${R1((at.t / (y1 - y0)) * 100)}%`, aspectRatio: '640 / 989', height: 'auto' }}
+      />
+    </>
+  );
 }
 
 export const soloistLine = (g: string | null): string => g ?? SOLOIST;
@@ -191,7 +211,7 @@ export function hairStyle(): Vars {
 }
 
 /** The inside of a card: `.kb-tilt > .kb-face` with the backdrop, the window, the frame and the words. */
-export function Design3Face({ rarity: r, art, name, group, num, year, missing, chip, cutout }: Design3Props): React.ReactElement {
+export function Design3Face({ rarity: r, art, name, group, num, year, missing, chip, cutout, photo }: Design3Props): React.ReactElement {
   const sl = SLOTS[r], ink = INK[r], ed = RARITY_LABEL[r], pct = oddsText(r);
   const printed = missing ? 'Missing' : num;
   const all = sl.mid === 'all', midName = !!sl.mid;
@@ -206,7 +226,13 @@ export function Design3Face({ rarity: r, art, name, group, num, year, missing, c
   const ok = cutoutOf(cutout);
   // eslint-disable-next-line @next/next/no-img-element
   const cut = ok ? <img className="c-cut" src={ok.src} alt="" draggable={false} /> : null;
-  const person = cut ?? art.drawn ?? art.photo(1);
+  // CARDS B1: the face is never under the frame (card-design3-fit.ts). The card's own focal stays when the face already shows.
+  const fit = !cut && photo ? fitFace(r, photo.src, photo.fy) : null;
+  const person = cut ?? art.drawn ?? (fit?.place ? placedPhoto(r, photo!, fit.place) : art.photo(1));
+  const moved = !!fit && !fit.place && fit.fy !== photo!.fy;
+  const face = fit?.box ? faceOnCard(r, fit.box, fit.place ?? { s: 1, t: (-cropOf(r) * fit.fy) / 100 }) : null;
+  // a sparkle never sits on the face
+  const sparks = sl.sparks?.filter(([x, y, rr]) => !face || ((x - face.cx) / (face.rx + rr)) ** 2 + ((y - face.cy) / (face.ry + rr)) ** 2 >= 1);
   // The name: its edge under its fill (two layers of one text; the edge is decoration, the fill is the text).
   const name2 = (t: string, x: number, y: number, s: number, fill: string, anchor: boolean, cls: string): React.ReactElement => (
     <g className={cls}>
@@ -219,15 +245,18 @@ export function Design3Face({ rarity: r, art, name, group, num, year, missing, c
       <link rel="stylesheet" href={DESIGN3_CSS} precedence="kpopcards-d3" />
       <div className="kb-face kd3-face">
         <i className="kd3-bd" />
-        <div className={`kb-win kd3-win${missing ? ' kd3-dim' : ''}${cut ? ' kd3-cut' : ''}`} style={windowStyle(r)}>{person}{chip}</div>
+        <div
+          className={`kb-win kd3-win${missing ? ' kd3-dim' : ''}${cut ? ' kd3-cut' : ''}${moved ? ' kd3-fit' : ''}`}
+          style={moved ? { ...windowStyle(r), '--fyf': `${fit!.fy}%` } : windowStyle(r)}
+        >{person}{chip}</div>
         <i className="kd3-frame" />
         {cut && r === 'L' ? <div className="kd3-hair" aria-hidden="true" style={hairStyle()}>{cut}</div> : null}
         <svg className="kd3-type" viewBox={`0 0 1000 ${CARD_H}`} preserveAspectRatio="none" role="img" aria-label={readingOf({ name, group, edition: ed, num: printed, pct })}>
           <g aria-hidden="true">
-            {sl.sparks ? (
+            {sparks && sparks.length ? (
               <g className="kd3-sparks kd3-full">
-                {sl.sparks.map(([x, y, rr]) => <path key={`g${x}`} className="kd3-spg" d={sparkPath(x, y, rr)} />)}
-                {sl.sparks.map(([x, y, rr]) => <path key={`s${x}`} className="kd3-spk" d={sparkPath(x, y, rr)} />)}
+                {sparks.map(([x, y, rr]) => <path key={`g${x}`} className="kd3-spg" d={sparkPath(x, y, rr)} />)}
+                {sparks.map(([x, y, rr]) => <path key={`s${x}`} className="kd3-spk" d={sparkPath(x, y, rr)} />)}
               </g>
             ) : null}
             <g {...(sl.rot ? { transform: sl.rot } : {})}>
@@ -272,7 +301,7 @@ export function Design3Card({ card, art, chip, tag, className = '', numberLine, 
     >
       <Design3Face
         rarity={card.rarity} art={art} chip={chip} missing={missing === true}
-        name={card.name} group={group} cutout={cutout} num={numberLine ?? card.num} year={card.rarity === 'SR' ? eraYear({ photoYear: card.photoYear ?? null, debutYear: null }) : null}
+        name={card.name} group={group} cutout={cutout} photo={art.drawn || !card.img ? null : { src: card.img.src, fy: card.fy }} num={numberLine ?? card.num} year={card.rarity === 'SR' ? eraYear({ photoYear: card.photoYear ?? null, debutYear: null }) : null}
       />
       <i className="c-sheen" />
     </div>

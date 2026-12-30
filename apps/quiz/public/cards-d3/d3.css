@@ -11,6 +11,11 @@
 .kd3 .kd3-bd,.kd3 .kd3-frame{position:absolute;inset:0;pointer-events:none;background:no-repeat center/100% 100%}
 .card.kd3 .kb-win.kd3-win{background:transparent;border-radius:0;border:0;box-shadow:none}
 .kd3 .kd3-dim{filter:brightness(.72) saturate(.6)}
+/* CARDS B1: the face fit (card-design3-fit.ts). --fyf: the y the face needs when the card's own focal would hide it. A photo that cannot cover the window
+   with its face showing is drawn whole (.kd3-placed) over a soft copy of itself (.kd3-under). */
+.kd3 .kd3-fit .c-photo{object-position:var(--fx) var(--fyf)!important}
+.kd3 .kd3-win img.kd3-under{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(calc(2.4 * var(--q,1cqi))) brightness(.9);transform:scale(1.15);display:block;max-width:none}
+.kd3 .kd3-win img.kd3-placed{position:absolute;right:auto;bottom:auto;inset:auto;object-fit:cover;transform:none;display:block;max-width:none}
 /* a cut-out person: a light contact shade keeps the figure in front of the pattern (comp.py: 20 percent, sigma 20 px of 720) */
 .kd3 .kd3-cut>img,.kd3 .kd3-cut .c-photo{filter:drop-shadow(0 0 calc(5.56 * var(--q,1cqi)) rgba(0,0,0,.2))}
 .kd3 .kd3-hair{position:absolute;pointer-events:none;z-index:auto}
