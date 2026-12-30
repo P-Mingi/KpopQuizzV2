@@ -11,10 +11,14 @@ import { notFound } from 'next/navigation';
 
 import { CardsProvider } from '@/components/cards/cards-provider';
 import { CardsSprite } from '@/components/cards/card-art';
+import { Design3Defs } from '@/components/cards/card-design3';
+import { Design3LightGate } from '@/components/cards/card-design3-light-gate';
 import { KcStateHint } from '@/components/cards/cards-landing';
 import { cardsFace, cardsMono, cardsUi } from '@/components/cards/cards-font';
 import { KcShell } from '@/components/cards/kc-shell';
 import { demoOn } from '@/lib/cards/demo';
+// CARDS-V4: the two flags switch on together (Mingi 2026-12-26); one alone reads as both off, and the server log says so (v4-flags.ts).
+import { design3On, opening4On } from '@/lib/cards/v4-flags';
 import { loadCatalog } from '@/lib/cards/ui-catalog';
 import { cardsSocialHidden } from '@/lib/cards/social-flag';
 import { cardsFixtureOn, cardsOn } from '@/lib/cards/ui-flag';
@@ -37,9 +41,9 @@ export default async function KpopCardsLayout({ children }: { children: React.Re
   const cat = await loadCatalog();
   return (
     <UxPage width="full" padded={false} shell="focus" className={`bvc ${cardsFace.variable} ${cardsMono.variable} ${cardsUi.variable}`}>
-      <CardsSprite />
+      {design3On() ? <><CardsSprite /><Design3Defs /><Design3LightGate /></> : <CardsSprite />}
       {cat ? (
-        <CardsProvider catalog={buildSlim(cat)} fixture={cardsFixtureOn()} demo={cardsFixtureOn() || demoOn()} socialHidden={cardsSocialHidden()} upgrade={upgradeFlags()}>
+        <CardsProvider catalog={buildSlim(cat)} fixture={cardsFixtureOn()} demo={cardsFixtureOn() || demoOn()} socialHidden={cardsSocialHidden()} upgrade={upgradeFlags()} {...(design3On() ? { design3: true } : {})} {...(opening4On() ? { opening4: true } : {})}>
           <KcStateHint />
           <KcShell switcher={siteSwitchCards()}>{children}</KcShell>
         </CardsProvider>
