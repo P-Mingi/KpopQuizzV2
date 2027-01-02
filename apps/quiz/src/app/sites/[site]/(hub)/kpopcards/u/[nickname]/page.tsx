@@ -7,9 +7,9 @@ import { createServiceRoleClient } from '@/lib/supabase/server';
 
 import type { Metadata } from 'next';
 
-// The [site] layout allows no param that was not generated at build (dynamicParams = false, O1 guard). An empty list of static params is not
-// enough: a production server then answers every value with NoFallbackError (a 404; seen with next start on 2026-11-13). The rule of the
-// hub's open-ended pages (as u/[username]): rendered per request, dynamicParams = true.
+// Open-ended values: rendered per request (as u/[username]), dynamicParams = true. Until 2027-01-02 the [site] layout set dynamicParams =
+// false, which Next applies to the whole route, and an empty list of static params then answered every value with NoFallbackError (a 404;
+// seen with next start on 2026-11-13). The layout no longer sets it; this shape stays the rule of the hub's open-ended pages.
 export const dynamic = 'force-dynamic';
 export const dynamicParams = true;
 

@@ -16,8 +16,8 @@ const BUILT: readonly string[] = ['traiter', 'statistiques', 'joueurs', 'systeme
 const PENDING = SECTIONS.filter((s) => s.path !== '' && !BUILT.includes(s.key));
 
 /**
- * app/sites/[site] sets dynamicParams = false, so the names are listed here, each with the build's site: on the kpop build there is no
- * site, so the list is empty (a name without its site param stops the build).
+ * The names are listed here, each with the build's site: on the kpop build there is no site, so the list is empty (a name without its
+ * site param stops the build). The [site] layout no longer sets dynamicParams = false (2027-01-02); an unlisted name is still a 404.
  */
 export function generateStaticParams(): { site: string; section: string }[] {
   return siteStaticParams().flatMap(({ site }) => PENDING.map((s) => ({ site, section: s.key })));

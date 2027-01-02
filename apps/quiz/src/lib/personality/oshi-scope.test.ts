@@ -160,11 +160,14 @@ describe('who touches the oshi', () => {
 });
 
 describe('the page that carries the offer opens on a production build', () => {
-  it('the series quiz page is rendered per request (the [site] layout allows no param that was not generated, else a NoFallbackError 404)', () => {
+  it('the series quiz page is rendered per request, and the [site] layout lets an unlisted value through to its own guard', () => {
     const page = readFileSync(fileURLToPath(new URL('../../app/sites/[site]/(anime)/which-character/[group]/page.tsx', import.meta.url)), 'utf8');
     expect(page).toMatch(/^export const dynamic = 'force-dynamic';$/m);
     expect(page).toMatch(/^export const dynamicParams = true;$/m);
     const layout = readFileSync(fileURLToPath(new URL('../../app/sites/[site]/layout.tsx', import.meta.url)), 'utf8');
-    expect(layout).toMatch(/^export const dynamicParams = false;$/m);
+    // Until 2027-01-02 the layout set dynamicParams = false, which Next applies to the whole route (every anime quiz published after
+    // the build was a 404). The rule now: no false in the layout, and the layout refuses any site that is not this build's itself.
+    expect(layout).not.toMatch(/^export const dynamicParams = false;$/m);
+    expect(layout).toMatch(/if \(!isServedSite\(site\)\) notFound\(\);/);
   });
 });
