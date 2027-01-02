@@ -40,8 +40,11 @@ import { primeOwnerSeriesPictures } from '@/lib/anime/entity-images-read';
 // This replaces the x-pathname header hack, which was the only reason the root
 // layout was dynamic.
 // Run O1 guard (F0's spike, routes.md): only the build's own site is generated, so nothing under /sites exists on the
-// kpop build, and a direct /sites/... request is a 404 on every build.
-export const dynamicParams = false;
+// kpop build, and a direct /sites/... request is a 404 on every build: SiteLayout below calls notFound() for any site
+// param that is not this build's (isServedSite).
+// No dynamicParams = false here (removed 2027-01-02): Next applies a false of ANY segment to the whole route, so a child
+// could not set it back, and every anime quiz published after the build answered a 404. A dynamic page under this layout
+// answers an unlisted value on request; a page with a finite list refuses the other values itself (notFound()).
 const NAVIGATION_JSON_LD = siteNavigationJsonLd();
 export function generateStaticParams(): { site: string }[] {
   return siteStaticParams();

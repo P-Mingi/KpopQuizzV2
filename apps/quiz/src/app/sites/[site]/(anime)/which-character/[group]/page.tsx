@@ -38,8 +38,8 @@ import type { Metadata } from 'next';
 // ISR like the group hub: nothing is prerendered at build (no database call in
 // the build), each page renders on its first hit and is cached for an hour.
 export const revalidate = 3600;
-// Run O1 (OSHI): the [site] layout allows no param that was not generated at build (dynamicParams off) and this page generates none (no
-// database call at build), so on a production build every series answered NoFallbackError, a 404. Rendered per request instead, as the
+// Run O1 (OSHI): this page generates no params (no database call at build). While the [site] layout set dynamicParams = false (until
+// 2027-01-02, applied by Next to the whole route) every series answered NoFallbackError, a 404, so it is rendered per request, as the
 // profile page does (its reads are cached by lib/personality/data.ts for an hour, so the cost is the render).
 export const dynamic = 'force-dynamic';
 export const dynamicParams = true;

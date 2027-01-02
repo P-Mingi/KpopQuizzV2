@@ -1,9 +1,11 @@
-// The [site] layout sets dynamicParams = false (O1 guard), and every child segment inherits it. Seen with a production server (next start, 2026-11-13):
-// a dynamic page with dynamicParams = true and an EMPTY generateStaticParams answers every value with NoFallbackError (a 404), although a dev server
-// answers 200. Two shapes work, and every dynamic page of the KpopCards tree (and the old /cards redirect) must be one of them:
+// Until 2027-01-02 the [site] layout set dynamicParams = false (O1 guard), and Next applies a false of any segment to the whole route. Seen with a
+// production server (next start, 2026-11-13): a dynamic page with dynamicParams = true and an EMPTY generateStaticParams then answered every value
+// with NoFallbackError (a 404), although a dev server answered 200. The layout no longer sets it (the anime quiz 404s of 2027-01-02), and the two
+// shapes below stay the rule: every dynamic page of the KpopCards tree (and the old /cards redirect) must be one of them:
 // - open-ended values (a group, a card number, a nickname): rendered per request, dynamic = 'force-dynamic' and dynamicParams = true, no generateStaticParams
 //   (the shape of u/[username], which a production server answers);
-// - finite values (the five themes): a generateStaticParams that lists them with the build's site param (siteStaticParams), dynamicParams = true.
+// - finite values (the themes): a generateStaticParams that lists them with the build's site param (siteStaticParams), dynamicParams = true, and
+//   the page refuses any other value itself (notFound()): with the layout open, an unlisted value reaches the page (2027-01-02).
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -34,5 +36,10 @@ describe('the dynamic KpopCards pages answer on a production server', () => {
   it('the finite page is the themes page, the others are per request', () => {
     const listed = pages.filter((f) => /^export (async )?function generateStaticParams\(/m.test(readFileSync(f, 'utf8'))).map((f) => f.slice(HUB.length));
     expect(listed).toEqual(['/kpopcards/open/[theme]/page.tsx']);
+  });
+  it('the finite page lists and accepts one shared list, and refuses any other value', () => {
+    const src = readFileSync(join(HUB, 'kpopcards/open/[theme]/page.tsx'), 'utf8');
+    expect(src).toMatch(/OPEN_THEMES\.map\(/);
+    expect(src).toMatch(/if \(!OPEN_THEMES\.includes\(theme\)\) notFound\(\);/);
   });
 });

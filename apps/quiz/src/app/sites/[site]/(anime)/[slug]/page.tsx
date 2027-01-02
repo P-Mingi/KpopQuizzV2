@@ -116,8 +116,9 @@ export default async function SlugPage({ params }: SlugPageProps): Promise<React
 }
 
 // Run O1: a child of app/sites/[site] returns its params with the parent's site, and nothing on the kpop build
-// (the [site] layout generates no site there and refuses params without one). The parent layout has dynamicParams off,
-// so the anime hubs are the slugs of the site's published series, read at build time (lib/anime/directory.ts).
+// (the [site] layout generates no site there and refuses params without one). The anime hubs are the slugs of the site's
+// published series, read at build time (lib/anime/directory.ts); since 2027-01-02 the [site] layout no longer sets dynamicParams
+// = false, so a series published after the build renders on request, and the page answers 404 for any unknown slug.
 export async function generateStaticParams({ params }: { params?: { site?: string } } = {}): Promise<Array<Record<string, string>>> {
   if (O1_SITE_ID === 'kpop' || !params?.site) return [];
   return (await getSeriesHubSlugs()).map((slug) => ({ slug, site: params.site as string }));

@@ -10,13 +10,17 @@ import { siteStaticParams } from '@/lib/site/routing';
 
 import type { Metadata } from 'next';
 
-// The [site] layout has generateStaticParams and dynamicParams = false (O1 guard), and a dynamic segment of its own with no generateStaticParams still answers 404 under it.
-// The rule for every dynamic page of the hub: dynamicParams = true AND a generateStaticParams (the finite values when they are finite, else an empty list: rendered on first request).
+// The [site] layout no longer closes its children (2027-01-02, no dynamicParams = false). This page's values are finite: OPEN_THEMES is the
+// one list, used by generateStaticParams and by the page, which refuses any other theme itself (notFound()) before it reads its spec.
+// (A local next start answers a notFound() of this per-request page with a 200 and the not-found text, on origin/main as well: control
+// build of 2027-01-02. Production answers 404, as it does today for /kpopcards/open/group with the rhythm flag off.)
 export const dynamicParams = true;
+/** The themes of /kpopcards/open/<theme>: the build list and the only values the page accepts. */
+export const OPEN_THEMES: readonly string[] = ['all', 'girls', 'boys', 'solo', 'daily', 'bonus', 'group'];
 // The site param comes from the build (siteStaticParams: none on kpop, so nothing under /sites is generated there; the hub's own on the hub):
 // a list without it fails the kpop build ("the param site is missing from the generated route params").
 export function generateStaticParams(): { site: string; theme: string }[] {
-  return siteStaticParams().flatMap(({ site }) => ['all', 'girls', 'boys', 'solo', 'daily', 'bonus', 'group'].map((theme) => ({ site, theme })));
+  return siteStaticParams().flatMap(({ site }) => OPEN_THEMES.map((theme) => ({ site, theme })));
 }
 
 export const metadata: Metadata = { title: 'Opening a pack', robots: robotsFor(false) };
@@ -26,6 +30,7 @@ const one = (v: string | string[] | undefined): string | null => (typeof v === '
 
 export default async function OpenPage({ params, searchParams }: Props): Promise<React.ReactElement> {
   const [{ theme }, q] = await Promise.all([params, searchParams]);
+  if (!OPEN_THEMES.includes(theme)) notFound();
   const spec = specOf({ segments: [theme], packs: one(q.packs), from: one(q.from), demo: one(q.demo), rhythm: upgradeFlags().rhythm });
   if (!spec) notFound();
   return <OpeningMount spec={spec} />;

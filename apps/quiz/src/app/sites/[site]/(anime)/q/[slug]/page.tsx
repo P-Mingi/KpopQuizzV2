@@ -61,6 +61,11 @@ const BASE_PATH = process.env.__NEXT_ROUTER_BASEPATH || '';
 // NANO instance. Anything outside the top N still works via on-demand ISR
 // (Next caches on first request, served from cache thereafter).
 export const revalidate = 3600;
+// A quiz published after the build (absent from the build params) answered a 404 on bunnyverse.org/anime (seen 2027-01-02,
+// x-matched-path /sites/[site]/[...rest]), and so did /anime/daily, which redirects to the quiz of the day: the [site] layout
+// set dynamicParams = false, which Next applies to the whole route. The layout no longer sets it; with true here such a slug
+// renders on its first request and is then cached (ISR, revalidate above). An unknown slug stays a real 404 (quizOr404).
+export const dynamicParams = true;
 const TOP_PRERENDER = 1000;
 // Run O1: the build params list only the slugs of this build's site (forSite), never the kpop catalog.
 async function siteStaticParams(): Promise<Array<{ slug: string }>> {
