@@ -1,6 +1,5 @@
 // KpopCards (2027-01-02): since the [site] layout no longer sets dynamicParams = false, the open page keeps its themes closed itself:
-// one shared list (OPEN_THEMES) for the build params and for the page, and any other theme is a 404. The real 404 on a production
-// server comes from dynamicParams = false on this segment (kc-dynamic.test.ts); this test pins the page's own refusal and the list.
+// one shared list (OPEN_THEMES) for the build params and for the page, and any other theme is a 404 (the page's own notFound()).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/components/cards/opening-mount', () => ({ OpeningMount: (p: { spec: unknown }) => ({ mounted: p.spec }) }));

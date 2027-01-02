@@ -4,9 +4,8 @@
 // shapes below stay the rule: every dynamic page of the KpopCards tree (and the old /cards redirect) must be one of them:
 // - open-ended values (a group, a card number, a nickname): rendered per request, dynamic = 'force-dynamic' and dynamicParams = true, no generateStaticParams
 //   (the shape of u/[username], which a production server answers);
-// - finite values (the themes): a generateStaticParams that lists them with the build's site param (siteStaticParams). Since the layout is open
-//   (2027-01-02) the page closes its own segment (dynamicParams = false: any other value is a real 404 before the render, as before) and also
-//   refuses any other value itself (notFound()).
+// - finite values (the themes): a generateStaticParams that lists them with the build's site param (siteStaticParams), dynamicParams = true, and
+//   the page refuses any other value itself (notFound()): with the layout open, an unlisted value reaches the page (2027-01-02).
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -26,9 +25,7 @@ describe('the dynamic KpopCards pages answer on a production server', () => {
   it('finds the dynamic pages', () => { expect(pages.length).toBeGreaterThanOrEqual(6); }); // 6 since the focus pack page was deleted (owner request of 2026-11-25)
   it.each(pages.map((f) => [f.slice(HUB.length), f] as const))('%s is rendered per request, or lists its finite values with the site param', (_name, f) => {
     const src = readFileSync(f, 'utf8');
-    const perRequestShape = /^export const dynamic = 'force-dynamic';$/m.test(src);
-    // per request: open to every value; finite list: closed to the values it lists
-    expect(src).toMatch(perRequestShape ? /^export const dynamicParams = true;$/m : /^export const dynamicParams = false;$/m);
+    expect(src).toMatch(/^export const dynamicParams = true;$/m);
     // the shape that fails on a production server: an empty list of static params
     expect(src).not.toMatch(/generateStaticParams\([^)]*\)[^{]*\{\s*return \[\];\s*\}/);
     const perRequest = /^export const dynamic = 'force-dynamic';$/m.test(src);

@@ -11,10 +11,10 @@ import { siteStaticParams } from '@/lib/site/routing';
 import type { Metadata } from 'next';
 
 // The [site] layout no longer closes its children (2027-01-02, no dynamicParams = false). This page's values are finite: OPEN_THEMES is the
-// one list, used by generateStaticParams and by the page. dynamicParams = false on this segment keeps any other theme a real 404 before the
-// render (seen with next start: without it, the notFound() below ran after the streamed shell, a 200 with the not-found text). The
-// notFound() stays as the page's own refusal.
-export const dynamicParams = false;
+// one list, used by generateStaticParams and by the page, which refuses any other theme itself (notFound()) before it reads its spec.
+// (A local next start answers a notFound() of this per-request page with a 200 and the not-found text, on origin/main as well: control
+// build of 2027-01-02. Production answers 404, as it does today for /kpopcards/open/group with the rhythm flag off.)
+export const dynamicParams = true;
 /** The themes of /kpopcards/open/<theme>: the build list and the only values the page accepts. */
 export const OPEN_THEMES: readonly string[] = ['all', 'girls', 'boys', 'solo', 'daily', 'bonus', 'group'];
 // The site param comes from the build (siteStaticParams: none on kpop, so nothing under /sites is generated there; the hub's own on the hub):
