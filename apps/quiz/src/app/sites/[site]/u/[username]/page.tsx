@@ -14,8 +14,8 @@ import { createServiceRoleClient } from '@/lib/supabase/server';
 import type { Metadata } from 'next';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-// A member can be banned or hidden at any time: the page is rendered per request. The [site] layout allows no param that was
-// not generated at build (dynamicParams off), which would answer every username with NoFallbackError: this page allows them.
+// A member can be banned or hidden at any time: the page is rendered per request, open to every username (dynamicParams = true).
+// Until 2027-01-02 the [site] layout set dynamicParams = false, which Next applies to the whole route; it no longer does.
 export const dynamic = 'force-dynamic';
 export const dynamicParams = true;
 

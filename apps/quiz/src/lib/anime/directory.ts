@@ -60,8 +60,8 @@ export const getSeriesDirectory = unstable_cache(
 );
 
 /**
- * The hub slugs the anime build can serve (build time: the [slug] route is generated from this list because its parent
- * layout has dynamicParams off): `{series}-quiz` and `{series}-trivia` for every published series of the site, and
+ * The hub slugs the anime build prerenders (build time: the [slug] route is generated from this list; since 2027-01-02 its parent
+ * layout no longer sets dynamicParams = false, so a slug missing from it renders on request): `{series}-quiz` and `{series}-trivia` for every published series of the site, and
  * `anime-mix-quiz` when the site has its Anime Mix group. The page itself still answers 404 for a series that is
  * missing at request time or a trivia page under the fact floor. Throws on a failed read.
  */
