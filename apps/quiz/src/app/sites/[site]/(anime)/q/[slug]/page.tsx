@@ -61,6 +61,11 @@ const BASE_PATH = process.env.__NEXT_ROUTER_BASEPATH || '';
 // NANO instance. Anything outside the top N still works via on-demand ISR
 // (Next caches on first request, served from cache thereafter).
 export const revalidate = 3600;
+// The [site] layout sets dynamicParams = false (O1 guard) and every child segment inherits it: without this line a quiz
+// published after the build (absent from the build params) answered a 404 on bunnyverse.org/anime (seen 2027-01-02,
+// x-matched-path /sites/[site]/[...rest]), and so did /anime/daily, which redirects to the quiz of the day.
+// Set back to true, such a slug renders on its first request and is then cached (ISR, revalidate above).
+export const dynamicParams = true;
 const TOP_PRERENDER = 1000;
 // Run O1: the build params list only the slugs of this build's site (forSite), never the kpop catalog.
 async function siteStaticParams(): Promise<Array<{ slug: string }>> {
